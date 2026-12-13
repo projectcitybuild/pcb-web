@@ -4,25 +4,21 @@
 
 Local development uses `.docker/compose.yaml` with `.docker/compose.dev.yaml` as an override. The development file adds source-code mounts and development tools.
 
-Staging and production use `.docker/compose.yaml` with `.docker/compose.server.yaml` as an override. CI builds the PHP-FPM and nginx images. These images run without source-code mounts. Caddy settings are in `.docker/images/proxy/`.
+CI builds the PHP-FPM and nginx images without source-code mounts and pushes them to `ghcr.io/projectcitybuild/pcb-web`, tagged with the commit SHA (`<sha>-fpm` and `<sha>-nginx`).
 
-Staging runs one worker for each queue. Deployment scripts set the production worker scale to two for the critical, interactive, and default queues; bulk and maintenance remain at one.
+## Production deployment
 
-## Server setup
+Production is deployed by [pcb-infra](https://github.com/projectcitybuild/pcb-infra), not by this repository. `.github/workflows/deploy-production.yml` runs manually and:
 
-1. Create `/etc/pcb-web`. Set its owner to the deployment user and its mode to `0700`.
-2. In that directory, create these files and set each file's mode to `0600`:
-   - `staging.env`
-   - `production.env`
-   - `staging.db-root-password`
-   - `production.db-root-password`
-   - `proxy.env`
-3. Add `ACME_EMAIL` to `proxy.env`.
-4. Configure the GitHub `staging` and `production` environments:
-   - Set `APP_DOMAIN`.
-   - Add these secrets: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, `DEPLOY_PRIVATE_KEY`, `DEPLOY_KNOWN_HOSTS`, `GHCR_USERNAME`, and `GHCR_PULL_TOKEN`.
-   - Use the same absolute `DEPLOY_PATH` in both environments.
+1. Builds the images, or resolves the existing tag's digest when `image-tag` is provided.
+2. Creates the version tag and GitHub Release.
+3. Dispatches `deploy-web.yml` in `projectcitybuild/pcb-infra` with the digest-pinned PHP-FPM image (`web_fpm_image`), then waits for that run. The job fails if the deployment fails.
 
+### Setup
+
+1. Install a GitHub App on `projectcitybuild/pcb-infra` with the Actions permission set to read and write.
+2. In the GitHub `production` environment, add the variable `PCB_INFRA_APP_ID` and the secret `PCB_INFRA_APP_PRIVATE_KEY` for that app.
+3. Make sure pcb-infra can read the `pcb-web` package in GHCR.
 ## Healthchecks.io
 
 1. Create a regular heartbeat monitor named `Web - Redis Queue Worker`. Set the period to 5 minutes, the grace period to 2-3 minutes, and the timezone to UTC.

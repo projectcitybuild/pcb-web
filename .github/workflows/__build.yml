@@ -1,0 +1,99 @@
+name: Build
+
+on:
+  workflow_call:
+    inputs:
+      branch:
+        required: true
+        type: string
+      image-tag:
+        required: false
+        type: string
+      build-images:
+        required: true
+        type: boolean
+    outputs:
+      image-tag:
+        description: Commit SHA used to tag the images
+        value: ${{ jobs.build.outputs.image-tag }}
+      fpm-image:
+        description: Digest-pinned PHP-FPM image reference for deployment
+        value: ${{ jobs.build.outputs.fpm-image }}
+
+jobs:
+  facts:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      image-tag: ${{ steps.source.outputs.image-tag }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ inputs.image-tag || inputs.branch }}
+          persist-credentials: false
+
+      - name: Determine source revision
+        id: source
+        run: echo "image-tag=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  build:
+    runs-on: ubuntu-latest
+    needs: facts
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE_REPO: ghcr.io/projectcitybuild/pcb-web
+      IMAGE_TAG: ${{ needs.facts.outputs.image-tag }}
+    outputs:
+      image-tag: ${{ needs.facts.outputs.image-tag }}
+      fpm-image: ${{ steps.fpm-digest.outputs.fpm-image }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ needs.facts.outputs.image-tag }}
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        if: inputs.build-images
+        uses: docker/setup-buildx-action@v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build and push PHP-FPM image
+        if: inputs.build-images
+        run: >-
+          docker buildx build --push --file .docker/images/php/fpm.Dockerfile --target fpm
+          --cache-from type=gha,scope=fpm --cache-to type=gha,mode=max,scope=fpm
+          --tag "$IMAGE_REPO:$IMAGE_TAG-fpm"
+          --label "org.opencontainers.image.revision=$IMAGE_TAG"
+          --metadata-file "$RUNNER_TEMP/fpm-metadata.json" .
+
+      - name: Build and push nginx image
+        if: inputs.build-images
+        run: >-
+          docker buildx build --push --file .docker/images/php/fpm.Dockerfile --target nginx
+          --cache-from type=gha,scope=nginx --cache-to type=gha,mode=max,scope=nginx
+          --tag "$IMAGE_REPO:$IMAGE_TAG-nginx"
+          --label "org.opencontainers.image.revision=$IMAGE_TAG" .
+
+      - name: Resolve PHP-FPM image digest
+        id: fpm-digest
+        run: |
+          if [ "$BUILD_IMAGES" = true ]; then
+            digest=$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/fpm-metadata.json")
+          else
+            digest=$(docker buildx imagetools inspect "$IMAGE_REPO:$IMAGE_TAG-fpm" --format '{{.Manifest.Digest}}')
+          fi
+          echo "fpm-image=$IMAGE_REPO@$digest" >> "$GITHUB_OUTPUT"
+          echo "PHP-FPM image: $IMAGE_REPO@$digest" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          BUILD_IMAGES: ${{ inputs.build-images }}
+
+      - name: Log out of GitHub Container Registry
+        if: always()
+        run: docker logout ghcr.io || true

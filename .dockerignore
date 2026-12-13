@@ -1,8 +1,6 @@
 .git
 .github
 .devcontainer
-.docker/deployment
-.docker/images/proxy
 node_modules
 vendor
 .env

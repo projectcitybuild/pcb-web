@@ -4,9 +4,6 @@ paths:
   .github/workflows/deploy-production.yml:
     ignore:
       - '^reusable workflow call "\$/\.github/workflows/[^"/]+\.yml" at "uses" is not following the format'
-  .github/workflows/deploy-staging.yml:
-    ignore:
-      - '^reusable workflow call "\$/\.github/workflows/[^"/]+\.yml" at "uses" is not following the format'
-  .github/workflows/__deploy.yml:
+  .github/workflows/__build.yml:
     ignore:
       - '^reusable workflow call "\$/\.github/workflows/[^"/]+\.yml" at "uses" is not following the format'

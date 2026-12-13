@@ -20,92 +20,16 @@ jobs:
             persist-credentials: false
 
       - name: Prepare non-secret configuration files
-        run: |
-          cp .env.example .env
-          sudo install -d -m 755 /etc/pcb-web
-          printf 'ACME_EMAIL=ci@example.invalid\n' | sudo tee /etc/pcb-web/proxy.env >/dev/null
-          printf 'validation-only\n' | sudo tee /etc/pcb-web/staging.db-root-password >/dev/null
-          printf 'validation-only\n' | sudo tee /etc/pcb-web/production.db-root-password >/dev/null
-          mkdir -p .docker/deployment/proxy/sites
-          cp .docker/images/proxy/Caddyfile .docker/deployment/proxy/Caddyfile
+        run: cp .env.example .env
 
       - name: Validate shared Compose configuration
         run: docker compose --env-file .env -f .docker/compose.yaml config --quiet
 
-      - name: Validate deployment Compose configuration
-        env:
-          ENVIRONMENT: staging
-          DEPLOY_SLOT: blue
-          IMAGE_REPO: ghcr.io/projectcitybuild/web
-          IMAGE_TAG: ci
-          APP_ENV_FILE: ${{ github.workspace }}/.env
-          QUEUE_WORKER_SCALE: '1'
-        run: docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.server.yaml config --quiet
-
-      - name: Validate production Compose configuration
-        env:
-          ENVIRONMENT: production
-          DEPLOY_SLOT: blue
-          IMAGE_REPO: ghcr.io/projectcitybuild/web
-          IMAGE_TAG: ci
-          APP_ENV_FILE: ${{ github.workspace }}/.env
-          QUEUE_WORKER_SCALE: '2'
-        run: docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.server.yaml config --quiet
-
       - name: Validate development container Compose configuration
         run: docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml config --quiet
 
-      - name: Validate proxy Compose configuration
-        env:
-          DEPLOY_ROOT: ${{ github.workspace }}/.docker/deployment
-        run: docker compose --env-file .env -f .docker/images/proxy/compose.yaml config --quiet
-
-      - name: Verify PHP service release metadata
-        env:
-          IMAGE_TAG: 0123456789abcdef0123456789abcdef01234567
-          APP_VERSION: ''
-          DEPLOY_SLOT: blue
-          IMAGE_REPO: ghcr.io/projectcitybuild/web
-          APP_ENV_FILE: ${{ github.workspace }}/.env
-        run: |
-          for environment in staging production; do
-            export ENVIRONMENT="$environment"
-            compose_files=(-f .docker/compose.yaml -f .docker/compose.server.yaml)
-            export QUEUE_WORKER_SCALE=1
-            if [ "$environment" = production ]; then
-              export QUEUE_WORKER_SCALE=2
-            fi
-            config=$(docker compose --env-file .env \
-              "${compose_files[@]}" \
-              config --format json)
-            jq --exit-status --arg sha "$IMAGE_TAG" --arg environment "$environment" '
-              [
-                .services.fpm.environment,
-                .services["queue-critical"].environment,
-                .services["queue-interactive"].environment,
-                .services["queue-default"].environment,
-                .services["queue-bulk"].environment,
-                .services["queue-maintenance"].environment,
-                .services.scheduler.environment
-              ]
-              | all(.[];
-                  .APP_COMMIT_SHA == $sha
-                  and .APP_VERSION == $sha
-                  and .SENTRY_RELEASE == ("projectcitybuild@" + $sha)
-                  and .SENTRY_ENVIRONMENT == $environment
-              )
-            ' <<< "$config" >/dev/null
-            jq --exit-status --arg environment "$environment" '
-              .services["queue-critical"].scale == (if $environment == "production" then 2 else 1 end)
-              and .services["queue-interactive"].scale == (if $environment == "production" then 2 else 1 end)
-              and .services["queue-default"].scale == (if $environment == "production" then 2 else 1 end)
-              and .services["queue-bulk"].scale == 1
-              and .services["queue-maintenance"].scale == 1
-            ' <<< "$config" >/dev/null
-          done
-
   image-build:
-    name: Docker images and deployment scripts
+    name: Docker images
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -190,40 +114,3 @@ jobs:
           push: false
           cache-from: type=gha,scope=dev-container-cli
           cache-to: type=gha,mode=max,scope=dev-container-cli
-
-      - name: Validate deployment script
-        run: |
-          sh -n .docker/deployment/deploy.sh
-          bash -n .docker/deployment/deploy.sh
-          bash -n .docker/deployment/restart.sh
-          sh -n .docker/deployment/lib.sh
-
-      - name: Test deployed SHA verification
-        run: node --test scripts/verify-deployment.test.mjs
-
-      - name: Check deployment argument validation
-        run: |
-          if sh .docker/deployment/deploy.sh >/dev/null 2>&1; then
-            echo "Deployment script accepted missing arguments" >&2
-            exit 1
-          fi
-          if sh .docker/deployment/deploy.sh development aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa app.example ghcr.io/example/web /tmp/deploy >/dev/null 2>&1; then
-            echo "Deployment script accepted an unsupported environment" >&2
-            exit 1
-          fi
-          if bash .docker/deployment/restart.sh >/dev/null 2>&1; then
-            echo "Restart script accepted missing arguments" >&2
-            exit 1
-          fi
-          if bash .docker/deployment/restart.sh development aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ghcr.io/example/web /tmp/deploy >/dev/null 2>&1; then
-            echo "Restart script accepted an unsupported environment" >&2
-            exit 1
-          fi
-
-      - name: Install ShellCheck
-        run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends -y shellcheck
-
-      - name: Run ShellCheck
-        run: shellcheck .docker/deployment/deploy.sh .docker/deployment/restart.sh .docker/deployment/lib.sh
