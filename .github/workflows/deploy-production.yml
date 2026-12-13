@@ -117,8 +117,8 @@ jobs:
         id: pcb-infra-token
         uses: actions/create-github-app-token@v3.4.0
         with:
-          app-id: ${{ vars.PCB_INFRA_APP_ID }}
-          private-key: ${{ secrets.PCB_INFRA_APP_PRIVATE_KEY }}
+          client-id: ${{ vars.PCB_INFRA_GH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PCB_INFRA_GH_APP_PRIVATE_KEY }}
           owner: projectcitybuild
           repositories: pcb-infra
           permission-actions: write
