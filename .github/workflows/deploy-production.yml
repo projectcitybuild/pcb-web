@@ -134,7 +134,7 @@ jobs:
           gh workflow run deploy-web.yml --repo "$repo" --ref main -f "web_fpm_image=$WEB_FPM_IMAGE"
 
           run_id=""
-          for attempt in $(seq 1 12); do
+          for _ in $(seq 1 12); do
             sleep 5
             run_id=$(gh run list --repo "$repo" --workflow deploy-web.yml --event workflow_dispatch --limit 20 \
               --json databaseId,createdAt \
