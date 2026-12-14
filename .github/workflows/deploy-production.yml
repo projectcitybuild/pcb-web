@@ -127,11 +127,15 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.pcb-infra-token.outputs.token }}
           WEB_FPM_IMAGE: ${{ needs.build.outputs.fpm-image }}
-          IMAGE_TAG: ${{ needs.build.outputs.image-tag }}
+          WEB_NGINX_IMAGE: ${{ needs.build.outputs.nginx-image }}
+          SOURCE_COMMIT: ${{ needs.build.outputs.image-tag }}
         run: |
           repo=projectcitybuild/pcb-infra
           dispatched_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          gh workflow run deploy-web.yml --repo "$repo" --ref main -f "web_fpm_image=$WEB_FPM_IMAGE"
+          gh workflow run deploy-web.yml --repo "$repo" --ref main \
+            -f "web_fpm_image=$WEB_FPM_IMAGE" \
+            -f "web_nginx_image=$WEB_NGINX_IMAGE" \
+            -f "source_commit=$SOURCE_COMMIT"
 
           run_id=""
           for _ in $(seq 1 12); do
@@ -148,5 +152,5 @@ jobs:
 
           run_url="https://github.com/$repo/actions/runs/$run_id"
           echo "pcb-infra deploy run: $run_url" >> "$GITHUB_STEP_SUMMARY"
-          echo "Deploying revision \`$IMAGE_TAG\` as \`$WEB_FPM_IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Deploying revision \`$SOURCE_COMMIT\` as \`$WEB_FPM_IMAGE\` and \`$WEB_NGINX_IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
           gh run watch "$run_id" --repo "$repo" --exit-status --interval 30

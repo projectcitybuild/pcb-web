@@ -12,7 +12,7 @@ Production is deployed by [pcb-infra](https://github.com/projectcitybuild/pcb-in
 
 1. Builds the images, or resolves the existing tag's digest when `image-tag` is provided.
 2. Creates the version tag and GitHub Release.
-3. Dispatches `deploy-web.yml` in `projectcitybuild/pcb-infra` with the digest-pinned PHP-FPM image (`web_fpm_image`), then waits for that run. The job fails if the deployment fails.
+3. Dispatches `deploy-web.yml` in `projectcitybuild/pcb-infra` with the digest-pinned PHP-FPM image (`web_fpm_image`), the digest-pinned nginx image (`web_nginx_image`), and the source commit SHA (`source_commit`), then waits for that run. The job fails if the deployment fails.
 
 ### Setup
 

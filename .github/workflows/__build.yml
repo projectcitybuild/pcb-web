@@ -19,6 +19,9 @@ on:
       fpm-image:
         description: Digest-pinned PHP-FPM image reference for deployment
         value: ${{ jobs.build.outputs.fpm-image }}
+      nginx-image:
+        description: Digest-pinned nginx image reference for deployment
+        value: ${{ jobs.build.outputs.nginx-image }}
 
 jobs:
   facts:
@@ -49,6 +52,7 @@ jobs:
     outputs:
       image-tag: ${{ needs.facts.outputs.image-tag }}
       fpm-image: ${{ steps.fpm-digest.outputs.fpm-image }}
+      nginx-image: ${{ steps.nginx-digest.outputs.nginx-image }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -79,7 +83,8 @@ jobs:
           docker buildx build --push --file .docker/images/php/fpm.Dockerfile --target nginx
           --cache-from type=gha,scope=nginx --cache-to type=gha,mode=max,scope=nginx
           --tag "$IMAGE_REPO:$IMAGE_TAG-nginx"
-          --label "org.opencontainers.image.revision=$IMAGE_TAG" .
+          --label "org.opencontainers.image.revision=$IMAGE_TAG"
+          --metadata-file "$RUNNER_TEMP/nginx-metadata.json" .
 
       - name: Resolve PHP-FPM image digest
         id: fpm-digest
@@ -91,6 +96,19 @@ jobs:
           fi
           echo "fpm-image=$IMAGE_REPO@$digest" >> "$GITHUB_OUTPUT"
           echo "PHP-FPM image: $IMAGE_REPO@$digest" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          BUILD_IMAGES: ${{ inputs.build-images }}
+
+      - name: Resolve nginx image digest
+        id: nginx-digest
+        run: |
+          if [ "$BUILD_IMAGES" = true ]; then
+            digest=$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/nginx-metadata.json")
+          else
+            digest=$(docker buildx imagetools inspect "$IMAGE_REPO:$IMAGE_TAG-nginx" --format '{{.Manifest.Digest}}')
+          fi
+          echo "nginx-image=$IMAGE_REPO@$digest" >> "$GITHUB_OUTPUT"
+          echo "nginx image: $IMAGE_REPO@$digest" >> "$GITHUB_STEP_SUMMARY"
         env:
           BUILD_IMAGES: ${{ inputs.build-images }}
 
