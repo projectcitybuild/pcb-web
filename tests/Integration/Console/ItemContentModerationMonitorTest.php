@@ -1,14 +1,11 @@
 <?php
 
-use App\Domains\SecurityAlerts\Data\SecurityAlertSeverity;
-use App\Domains\SecurityAlerts\Notifications\SecurityAlertCreatedNotification;
 use App\Models\ItemContentAudit;
-use App\Models\SecurityAlert;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
-it('creates and groups a staff alert while moderation monitoring finds issues', function () {
+it('reports moderation backlog metrics without creating a staff alert', function () {
     $this->travelTo('2026-12-08 14:00:00');
     config(['discord.webhook_security_alert_channel' => 'https://discord.example.test/security-alerts']);
     Notification::fake();
@@ -38,18 +35,10 @@ it('creates and groups a staff alert while moderation monitoring finds issues', 
     ]);
 
     Artisan::call('item-content-audits:monitor');
-    Artisan::call('item-content-audits:monitor');
 
-    $alert = SecurityAlert::query()->firstOrFail();
-
-    expect($alert->type)->toBe('system.item_content_moderation')
-        ->and($alert->detector)->toBe('item_content.monitor')
-        ->and($alert->severity)->toBe(SecurityAlertSeverity::HIGH)
-        ->and($alert->evidence['metrics']['Pending scans older than threshold'])->toBe(1)
-        ->and($alert->evidence['metrics']['Dispatched scans not started before timeout'])->toBe(1)
-        ->and($alert->fresh()->occurrence_count)->toBe(2);
-    $this->assertDatabaseCount('security_alerts', 1);
-    Notification::assertSentToTimes($alert, SecurityAlertCreatedNotification::class, 1);
+    expect(Artisan::output())->toContain('Pending scans older than threshold');
+    $this->assertDatabaseCount('security_alerts', 0);
+    Notification::assertNothingSent();
 });
 
 it('does not create a staff alert when moderation monitoring finds no issues', function () {

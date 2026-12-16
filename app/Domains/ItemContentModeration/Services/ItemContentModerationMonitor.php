@@ -2,19 +2,11 @@
 
 namespace App\Domains\ItemContentModeration\Services;
 
-use App\Domains\SecurityAlerts\Data\SecurityAlertData;
-use App\Domains\SecurityAlerts\Data\SecurityAlertSeverity;
-use App\Domains\SecurityAlerts\Services\SecurityAlertService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 final class ItemContentModerationMonitor
 {
-    public function __construct(
-        private readonly SecurityAlertService $securityAlertService,
-    ) {}
-
     /**
      * @return array<string, int>
      */
@@ -72,23 +64,6 @@ final class ItemContentModerationMonitor
 
         if (array_sum($metrics) > 0) {
             Log::warning('Item content moderation monitoring found outstanding work or failures.', $metrics);
-
-            $this->securityAlertService->createOrGroup(new SecurityAlertData(
-                eventId: (string) Str::uuid(),
-                type: 'system.item_content_moderation',
-                detector: 'item_content.monitor',
-                severity: SecurityAlertSeverity::HIGH,
-                occurredAt: now()->toImmutable(),
-                playerUuid: null,
-                playerName: null,
-                title: 'Item content moderation requires attention',
-                description: 'The moderation monitor found outstanding issues: '.collect($metrics)
-                    ->filter(fn (int $count): bool => $count > 0)
-                    ->map(fn (int $count, string $label): string => "{$label}: {$count}")
-                    ->implode('; '),
-                deduplicationKey: 'item-content-moderation:monitor',
-                evidence: ['metrics' => $metrics],
-            ));
         }
 
         return $metrics;
