@@ -13,6 +13,7 @@ use App\Models\Account;
 use App\Models\Role;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Inertia\Response;
 
 class AccountRoleController extends WebController
@@ -22,9 +23,11 @@ class AccountRoleController extends WebController
 
     public function index(Request $request, Account $account): Response
     {
-        $this->requires(WebManagePermission::ACCOUNTS_VIEW);
+        $this->requires(WebManagePermission::ROLES_ASSIGN);
 
-        $roles = Role::where('is_default', false)->get();
+        $roles = Role::where('is_default', false)
+            ->when(! $request->user()->isAdmin(), fn ($query) => $query->where('is_admin', false))
+            ->get();
         $accountRoleIds = $account->roles->pluck(Role::primaryKey());
 
         return $this->inertiaRender('Accounts/AccountRoleSelect', [
@@ -40,14 +43,24 @@ class AccountRoleController extends WebController
         DiscordRoleSyncDispatcher $dispatcher,
     ): RedirectResponse {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
+        $this->requires(WebManagePermission::ROLES_ASSIGN);
 
         $validated = collect($request->validate([
             'account_role_ids' => ['array'],
+            'account_role_ids.*' => ['integer', 'exists:roles,id'],
         ]));
+        $requestedRoleIds = collect($validated->get('account_role_ids', []))
+            ->map(intval(...))
+            ->unique()
+            ->values();
+
+        if (! $request->user()->isAdmin()) {
+            $this->abortIfAdminRolesWouldChange($account, $requestedRoleIds);
+        }
 
         $account->auditSync(
             'roles',
-            $validated->get('account_role_ids', []),
+            $requestedRoleIds->all(),
             true,
             ['roles.id', 'roles.name'],
         );
@@ -55,5 +68,32 @@ class AccountRoleController extends WebController
 
         return to_route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account)
             ->with(['success' => 'Roles updated successfully.']);
+    }
+
+    /**
+     * Only administrators may grant or revoke admin roles, so a non-admin
+     * cannot escalate their own account or demote an existing administrator.
+     *
+     * @param  Collection<int, int>  $requestedRoleIds
+     */
+    private function abortIfAdminRolesWouldChange(Account $account, Collection $requestedRoleIds): void
+    {
+        $currentAdminRoleIds = $account->roles()
+            ->where('roles.is_admin', true)
+            ->pluck('roles.id')
+            ->map(intval(...))
+            ->sort()
+            ->values()
+            ->all();
+
+        $requestedAdminRoleIds = Role::whereIn(Role::primaryKey(), $requestedRoleIds)
+            ->where('is_admin', true)
+            ->pluck(Role::primaryKey())
+            ->map(intval(...))
+            ->sort()
+            ->values()
+            ->all();
+
+        abort_unless($currentAdminRoleIds === $requestedAdminRoleIds, 403);
     }
 }

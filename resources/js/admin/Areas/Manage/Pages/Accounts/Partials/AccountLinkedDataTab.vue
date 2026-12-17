@@ -109,7 +109,7 @@ function forceSyncDiscordAccount(): void {
         <Card padding="none">
             <div class="flex items-center justify-between gap-4 border-b border-border p-4">
                 <h2 class="text-base font-semibold text-foreground">Roles</h2>
-                <LinkButton v-if="can('web.manage.accounts.edit')" :href="Routes.manage.accounts.roles(props.account.id)" variant="outline">
+                <LinkButton v-if="can('web.manage.accounts.edit') && can('web.manage.roles.assign')" :href="Routes.manage.accounts.roles(props.account.id)" variant="outline">
                     <SvgIcon :svg="Icons.pencil" />
                     Edit
                 </LinkButton>
