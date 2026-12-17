@@ -6,7 +6,9 @@ use App\Domains\PasswordReset\Notifications\AccountPasswordResetNotification;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 use App\Models\PasswordReset;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
 use Mockery\MockInterface;
 
 beforeEach(function () {
@@ -86,6 +88,22 @@ describe('submit', function () {
         $this->post($this->requestEndpoint, ['email' => strtoupper(' '.$this->account->email.' ')])
             ->assertStatus(429);
     });
+
+    it('signs the emailed link to expire when the saved token expires', function () {
+        $this->post($this->requestEndpoint, ['email' => $this->account->email]);
+
+        $reset = PasswordReset::where('account_id', $this->account->id)->firstOrFail();
+
+        Notification::assertSentTo(
+            $this->account,
+            AccountPasswordResetNotification::class,
+            function (AccountPasswordResetNotification $notification) use ($reset) {
+                parse_str(parse_url($notification->toMail($this->account)->actionUrl, PHP_URL_QUERY), $query);
+
+                return (int) $query['expires'] === Carbon::parse($reset->expires_at)->getTimestamp();
+            },
+        );
+    });
 });
 
 describe('set new password', function () {
@@ -94,6 +112,30 @@ describe('set new password', function () {
             'email' => $this->account->email,
             'account_id' => $this->account->id,
         ]);
+    });
+
+    it('rejects an expired token on the reset page', function () {
+        $this->reset->update(['expires_at' => now()->subMinute()]);
+
+        $this->get(URL::temporarySignedRoute(
+            RoutesWebFront::FRONT_PASSWORD_RESET_EDIT,
+            now()->addHour(),
+            ['token' => $this->reset->token],
+        ))->assertRedirectToRoute(RoutesWebFront::FRONT_PASSWORD_RESET_CREATE);
+    });
+
+    it('does not change the password with an expired token', function () {
+        $this->reset->update(['expires_at' => now()->subMinute()]);
+        $originalPassword = $this->account->password;
+
+        $this->patch($this->setPasswordEndpoint, [
+            'password_token' => $this->reset->token,
+            'password' => 'new_password_1234',
+            'password_confirm' => 'new_password_1234',
+        ])->assertNotFound();
+
+        expect($this->account->refresh()->password)->toBe($originalPassword);
+        Notification::assertNothingSent();
     });
 
     it('changes the account password', function () {

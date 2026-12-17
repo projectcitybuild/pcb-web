@@ -41,7 +41,10 @@ final class PasswordResetController extends WebController
                 ->withErrors('error', 'Invalid URL. Please try again');
         }
 
-        $passwordReset = PasswordReset::where('token', $token)->first();
+        $passwordReset = PasswordReset::whereToken($token)
+            ->whereActive()
+            ->first();
+
         if ($passwordReset === null) {
             return redirect()
                 ->route(RoutesWebFront::FRONT_PASSWORD_RESET_CREATE)
