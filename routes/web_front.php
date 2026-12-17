@@ -200,7 +200,7 @@ Route::prefix('auth')->group(function () {
 
         Route::post('/', [PasswordResetController::class, 'store'])
             ->name(RoutesWebFront::FRONT_PASSWORD_RESET_STORE)
-            ->middleware(['guest']);
+            ->middleware(['guest', 'throttle:password-reset']);
 
         Route::get('edit', [PasswordResetController::class, 'edit'])
             ->name(RoutesWebFront::FRONT_PASSWORD_RESET_EDIT)

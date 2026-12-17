@@ -23,16 +23,12 @@ final class PasswordResetController extends WebController
         SendPasswordResetEmail $sendPasswordResetEmail,
     ) {
         $input = $request->validated();
-        $email = $input['email'];
 
-        $sendPasswordResetEmail->execute(
-            account: $request->getAccount(),
-            email: $email,
-        );
+        $sendPasswordResetEmail->execute(email: $input['email']);
 
         return redirect()
             ->back()
-            ->with(['success' => 'An email has been sent to '.$email.' with password reset instructions.']);
+            ->with(['success' => 'If an account exists for that email address, password reset instructions have been sent.']);
     }
 
     public function edit(Request $request)

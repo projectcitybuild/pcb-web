@@ -19,8 +19,28 @@ beforeEach(function () {
 });
 
 describe('submit', function () {
-    it('throws a validation exception if account not found', function () {
+    it('returns the same response whether or not the account exists', function () {
+        $genericMessage = 'If an account exists for that email address, password reset instructions have been sent.';
+
+        $this->post($this->requestEndpoint, ['email' => $this->account->email])
+            ->assertRedirect()
+            ->assertSessionHas('success', $genericMessage);
+
         $this->post($this->requestEndpoint, ['email' => 'missing@foo.bar'])
+            ->assertRedirect()
+            ->assertSessionHas('success', $genericMessage);
+    });
+
+    it('does not send an email or save a token for an unknown account', function () {
+        $this->post($this->requestEndpoint, ['email' => 'missing@foo.bar'])
+            ->assertRedirect();
+
+        Notification::assertNothingSent();
+        $this->assertDatabaseMissing(PasswordReset::tableName(), ['email' => 'missing@foo.bar']);
+    });
+
+    it('rejects an invalid email address', function () {
+        $this->post($this->requestEndpoint, ['email' => 'not-an-email'])
             ->assertInvalid('email');
     });
 
@@ -48,6 +68,23 @@ describe('submit', function () {
             'token' => $token,
             'account_id' => $this->account->id,
         ]);
+    });
+
+    it('does not send another email within the resend cooldown', function () {
+        $this->post($this->requestEndpoint, ['email' => $this->account->email]);
+        $this->post($this->requestEndpoint, ['email' => $this->account->email]);
+
+        Notification::assertSentToTimes($this->account, AccountPasswordResetNotification::class, 1);
+        expect(PasswordReset::where('account_id', $this->account->id)->count())->toBe(1);
+    });
+
+    it('throttles repeated requests for the same normalized email address', function () {
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            $this->post($this->requestEndpoint, ['email' => $this->account->email]);
+        }
+
+        $this->post($this->requestEndpoint, ['email' => strtoupper(' '.$this->account->email.' ')])
+            ->assertStatus(429);
     });
 });
 
