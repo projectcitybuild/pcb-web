@@ -45,7 +45,7 @@ it('serializes server token list and edit pages through the server token DTO wit
 
 it('reveals a newly created server token on the next list page only', function () {
     config(['inertia.ssr.enabled' => false]);
-    Server::factory()->create();
+    $server = Server::factory()->create();
 
     $manager = $this->createStaffAccountWithPermissions([
         WebManagePermission::SERVER_TOKENS_VIEW->value,
@@ -56,8 +56,11 @@ it('reveals a newly created server token on the next list page only', function (
         ->post(route(RoutesWebAdmin::MANAGE_SERVER_TOKENS_STORE), [
             'token' => 'freshly-created-token',
             'description' => 'New credential',
+            'server_id' => $server->id,
         ])
         ->assertRedirect(route(RoutesWebAdmin::MANAGE_SERVER_TOKENS_INDEX));
+
+    expect(ServerToken::where('description', 'New credential')->value('server_id'))->toBe($server->id);
 
     $this->get(route(RoutesWebAdmin::MANAGE_SERVER_TOKENS_INDEX))
         ->assertInertia(fn (Assert $page) => $page
@@ -68,4 +71,19 @@ it('reveals a newly created server token on the next list page only', function (
         ->assertInertia(fn (Assert $page) => $page
             ->where('revealed_token', null)
         );
+});
+
+it('requires a server when creating a server token', function () {
+    $manager = $this->createStaffAccountWithPermissions([
+        WebManagePermission::SERVER_TOKENS_EDIT->value,
+    ]);
+
+    $this->actingAs($manager)
+        ->post(route(RoutesWebAdmin::MANAGE_SERVER_TOKENS_STORE), [
+            'token' => 'orphan-token',
+            'description' => 'No server',
+        ])
+        ->assertSessionHasErrors('server_id');
+
+    expect(ServerToken::count())->toBe(0);
 });

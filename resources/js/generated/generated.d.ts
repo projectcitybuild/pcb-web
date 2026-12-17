@@ -820,6 +820,7 @@ declare namespace App {
                 | "manage.servers"
                 | "manage.server-tokens.edit"
                 | "manage.server-tokens"
+                | "manage.server-tokens.store"
                 | "manage.warnings.edit"
                 | "manage.warnings"
                 | "manage.accounts.activate.destroy"

@@ -230,9 +230,12 @@ declare global {
             direction: 'asc' | 'desc' | null
             revealed_token: string | null
         }
-        'manage/ServerTokens/ServerTokenCreate': {}
+        'manage/ServerTokens/ServerTokenCreate': {
+            servers: { id: number, name: string }[]
+        }
         'manage/ServerTokens/ServerTokenEdit': {
             token: App.Http.Data.AdminServerTokenData
+            servers: { id: number, name: string }[]
         }
         'manage/PlayerBans/PlayerBanList': {
             sort: string | null

@@ -49,7 +49,9 @@ class ServerTokenController extends WebController
     {
         $this->requires(WebManagePermission::SERVER_TOKENS_EDIT);
 
-        return $this->inertiaRender('ServerTokens/ServerTokenCreate');
+        return $this->inertiaRender('ServerTokens/ServerTokenCreate', [
+            'servers' => $this->serverOptions(),
+        ]);
     }
 
     public function store(Request $request)
@@ -60,11 +62,8 @@ class ServerTokenController extends WebController
             'token' => ['required', 'string'],
             'description' => ['required', 'string'],
             'allowed_ips' => 'nullable',
+            'server_id' => ['required', 'integer', 'exists:servers,id'],
         ]);
-
-        // TODO: remove server_id column
-        $server = Server::first();
-        $validated['server_id'] = $server->id;
 
         $allowedIps = $validated['allowed_ips'] ?? '';
         if (! empty($allowedIps)) {
@@ -89,6 +88,7 @@ class ServerTokenController extends WebController
 
         return $this->inertiaRender('ServerTokens/ServerTokenEdit', [
             'token' => AdminServerTokenData::fromModel($serverToken),
+            'servers' => $this->serverOptions(),
         ]);
     }
 
@@ -99,6 +99,7 @@ class ServerTokenController extends WebController
         $validated = $request->validate([
             'description' => ['required', 'string'],
             'allowed_ips' => 'nullable',
+            'server_id' => ['required', 'integer', 'exists:servers,id'],
         ]);
 
         $allowedIps = $validated['allowed_ips'];
@@ -122,5 +123,17 @@ class ServerTokenController extends WebController
 
         return to_route(RoutesWebAdmin::MANAGE_SERVER_TOKENS_INDEX)
             ->with(['success' => 'Server token deleted successfully.']);
+    }
+
+    /**
+     * @return array<int, array{id: int, name: string}>
+     */
+    private function serverOptions(): array
+    {
+        return Server::query()
+            ->orderBy('name')
+            ->get(['id', 'name'])
+            ->map(fn (Server $server): array => ['id' => $server->id, 'name' => $server->name])
+            ->all();
     }
 }

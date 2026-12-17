@@ -11,6 +11,6 @@ function submit(form: Parameters<InstanceType<typeof ServerTokenForm>['$props'][
 
 <template>
     <ManageFormPage title="Edit Server Token" description="Update this API credential's name and access settings.">
-        <ServerTokenForm :token="props.token" :submit="submit" />
+        <ServerTokenForm :token="props.token" :servers="props.servers" :submit="submit" />
     </ManageFormPage>
 </template>
