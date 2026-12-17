@@ -21,6 +21,7 @@ const { can } = usePermissions()
 const fields = [
     { key: 'id', label: 'ID' },
     { key: 'token', label: 'Token', sortable: false },
+    { key: 'server', label: 'Server' },
     { key: 'description', label: 'Description' },
     { key: 'allowed_ips', label: 'Allowed IPs', sortable: false },
     { key: 'created_at', label: 'Created At' },
@@ -39,6 +40,10 @@ const rows = computed(
     <DataTable :fields="fields" :rows="rows" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
         <template #token>
             <span class="font-mono">***</span>
+        </template>
+
+        <template #server="{ item }">
+            <span><Link :href="Routes.manage.servers.edit(item.server_id)">{{ item.server_name }}</Link></span>
         </template>
 
         <template #allowed_ips="{ item }">

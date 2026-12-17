@@ -33,7 +33,7 @@ class ServerTokenController extends WebController
         ];
         $sortState = $this->adminListSortState($request, $sortableColumns);
 
-        $query = ServerToken::query();
+        $query = ServerToken::query()->with('server:id,name');
         $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
         $tokens = $query->get()
             ->map(fn (ServerToken $serverToken): array => AdminServerTokenData::fromModel($serverToken)->toArray());

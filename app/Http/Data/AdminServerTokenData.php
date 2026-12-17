@@ -15,6 +15,7 @@ class AdminServerTokenData extends Data
         public ?string $description,
         public ?string $allowed_ips,
         public int $server_id,
+        public ?string $server_name,
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: 'Y-m-d\\TH:i:s.u\\Z', setTimeZone: 'UTC')]
         public ?CarbonInterface $created_at,
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: 'Y-m-d\\TH:i:s.u\\Z', setTimeZone: 'UTC')]
@@ -28,6 +29,7 @@ class AdminServerTokenData extends Data
             description: $serverToken->description,
             allowed_ips: $serverToken->allowed_ips,
             server_id: $serverToken->server_id,
+            server_name: $serverToken->server?->name,
             created_at: $serverToken->created_at,
             updated_at: $serverToken->updated_at,
         );

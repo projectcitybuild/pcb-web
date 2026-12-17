@@ -495,6 +495,7 @@ declare namespace App {
                 description: string | null;
                 allowed_ips: string | null;
                 server_id: number;
+                server_name: string | null;
                 created_at: string | null;
                 updated_at: string | null;
             };

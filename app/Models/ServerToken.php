@@ -10,7 +10,7 @@ use App\Core\Utilities\Traits\HasStaticTable;
 use App\Http\Routes\RoutesWebAdmin;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
@@ -65,12 +65,12 @@ final class ServerToken extends Model implements AuditableContract, LinkableAudi
         return self::where('token_hash', self::hashToken($token))->first();
     }
 
-    public function server(): HasOne
+    /**
+     * @return BelongsTo<Server, $this>
+     */
+    public function server(): BelongsTo
     {
-        return $this->hasOne(
-            related: Server::class,
-            foreignKey: 'server_id',
-        );
+        return $this->belongsTo(Server::class, 'server_id');
     }
 
     public function getActivitySubjectLink(): ?string
