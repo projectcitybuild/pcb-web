@@ -64,13 +64,13 @@ final class MinecraftWarpController extends ApiController
     #[OpenApiResponse(status: 201, type: MinecraftWarpData::class)]
     public function store(Request $request): JsonResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'alpha_dash', Rule::unique(MinecraftWarp::tableName())],
             ...$this->coordinateRules,
         ]);
 
         return response()->json(
-            MinecraftWarpData::from(MinecraftWarp::create($request->all()))->toArray(),
+            MinecraftWarpData::from(MinecraftWarp::create($validated))->toArray(),
             201,
         );
     }
