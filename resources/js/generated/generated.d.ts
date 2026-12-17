@@ -559,14 +559,14 @@ declare namespace App {
             };
             export type MinecraftConnectionBansData = {
                 uuid: App.Http.Data.MinecraftPlayerBanData | null;
-                ip: undefined | null;
+                ip: Record<string, JsonValue> | null;
             };
             export type MinecraftConnectionPlayerData = {
                 roles: App.Http.Data.MinecraftConnectionRoleData[];
                 badges: App.Http.Data.MinecraftConnectionBadgeData[];
-                account: undefined | null;
-                player: undefined;
-                elevation: undefined | null;
+                account: Record<string, JsonValue> | null;
+                player: Record<string, JsonValue>;
+                elevation: Record<string, JsonValue> | null;
             };
             export type MinecraftConnectionRoleData = {
                 id: number;
