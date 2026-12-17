@@ -20,7 +20,7 @@ const { can } = usePermissions()
 
 const fields = [
     { key: 'id', label: 'ID' },
-    { key: 'token', label: 'Token' },
+    { key: 'token', label: 'Token', sortable: false },
     { key: 'description', label: 'Description' },
     { key: 'allowed_ips', label: 'Allowed IPs', sortable: false },
     { key: 'created_at', label: 'Created At' },
@@ -37,6 +37,10 @@ const rows = computed(
 
 <template>
     <DataTable :fields="fields" :rows="rows" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+        <template #token>
+            <span class="font-mono">***</span>
+        </template>
+
         <template #allowed_ips="{ item }">
             <span v-if="!item.allowed_ips">*</span>
             <ul v-else>

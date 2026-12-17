@@ -19,13 +19,14 @@ class ServerTokenController extends WebController
     use RendersAdminApp;
     use SortsAdminLists;
 
+    private const REVEALED_TOKEN_SESSION_KEY = 'revealed_server_token';
+
     public function index(Request $request)
     {
         $this->requires(WebManagePermission::SERVER_TOKENS_VIEW);
 
         $sortableColumns = [
             'id' => 'id',
-            'token' => 'token',
             'description' => 'description',
             'created_at' => 'created_at',
             'updated_at' => 'updated_at',
@@ -37,7 +38,11 @@ class ServerTokenController extends WebController
         $tokens = $query->get()
             ->map(fn (ServerToken $serverToken): array => AdminServerTokenData::fromModel($serverToken)->toArray());
 
-        return $this->inertiaRender('ServerTokens/ServerTokensList', compact('tokens') + $sortState);
+        return $this->inertiaRender('ServerTokens/ServerTokensList', [
+            'tokens' => $tokens,
+            // Only present on the request immediately after creation; see store()
+            'revealed_token' => $request->session()->get(self::REVEALED_TOKEN_SESSION_KEY),
+        ] + $sortState);
     }
 
     public function create(Request $request)
@@ -70,8 +75,12 @@ class ServerTokenController extends WebController
 
         ServerToken::create($validated);
 
+        // The plaintext token is only shown once, so it's flashed to the next page rather than stored in the list
         return to_route(RoutesWebAdmin::MANAGE_SERVER_TOKENS_INDEX)
-            ->with(['success' => 'Server token created successfully.']);
+            ->with([
+                'success' => 'Server token created successfully.',
+                self::REVEALED_TOKEN_SESSION_KEY => $validated['token'],
+            ]);
     }
 
     public function edit(ServerToken $serverToken)
@@ -88,7 +97,6 @@ class ServerTokenController extends WebController
         $this->requires(WebManagePermission::SERVER_TOKENS_EDIT);
 
         $validated = $request->validate([
-            'token' => ['required', 'string'],
             'description' => ['required', 'string'],
             'allowed_ips' => 'nullable',
         ]);

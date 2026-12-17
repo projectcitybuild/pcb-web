@@ -10,9 +10,6 @@ import FormSection from '../../../../../Components/Forms/FormSection.vue'
 import Input from '../../../../../Components/Input.vue'
 import Textarea from '../../../../../Components/Textarea.vue'
 import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUnsavedChangesWarning'
-import SvgIcon from '../../../../../Components/SvgIcon.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import FilledButton from '../../../../../Components/FilledButton.vue'
 
 interface Props {
     token?: App.Http.Data.AdminServerTokenData,
@@ -29,7 +26,7 @@ const props = defineProps<Props>()
 
 const form = useForm<ServerTokenFormData>({
     description: props.token?.description ?? '',
-    token: props.token?.token ?? generate(),
+    token: props.token ? '' : generate(),
     allowed_ips: props.token?.allowed_ips?.split(',').join('\n') ?? '',
 })
 
@@ -65,7 +62,7 @@ function destroy(): void {
 
         <FormSection
             title="Token Details"
-            description="Configure the token description, credential, and allowed IP addresses."
+            description="Configure the token description and allowed IP addresses."
         >
             <div class="grid gap-4 sm:grid-cols-2">
                 <FormField
@@ -78,27 +75,9 @@ function destroy(): void {
                 >
                     <Input v-bind="field" v-model="form.description" placeholder="For PCBridge" />
                 </FormField>
-                <FormField
-                    id="token"
-                    label="Access Token"
-                    :error="form.errors.token"
-                    required
-                    v-slot="field"
-                >
-                    <div class="flex gap-2">
-                        <div class="min-w-0 flex-1">
-                            <Input v-bind="field" v-model="form.token" />
-                        </div>
-                        <FilledButton
-                            type="button"
-                            variant="danger"
-                            aria-label="Generate a new access token"
-                            @click="form.token = generate()"
-                        >
-                            <SvgIcon :svg="Icons.refresh" />
-                        </FilledButton>
-                    </div>
-                </FormField>
+                <p v-if="isEdit" class="text-sm text-gray-600 dark:text-gray-400">
+                    The access token is hidden after creation. To use a new token, delete this one and create a new token.
+                </p>
                 <FormField
                     id="allowed_ips"
                     label="Allowed IPs"

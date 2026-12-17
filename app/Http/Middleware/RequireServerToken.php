@@ -38,7 +38,7 @@ class RequireServerToken
         abort_if(! $hasAuthHeader, code: 401, message: 'Invalid authorization header. Must be a bearer token');
 
         $token = $matches[1];
-        return ServerToken::where('token', $token)->first();
+        return ServerToken::findByToken($token);
     }
 
     private function assertWhitelistedIp(Request $request, ServerToken $serverToken): void

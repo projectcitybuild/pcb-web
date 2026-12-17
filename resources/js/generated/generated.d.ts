@@ -492,7 +492,6 @@ declare namespace App {
             };
             export type AdminServerTokenData = {
                 id: number;
-                token: string;
                 description: string | null;
                 allowed_ips: string | null;
                 server_id: number;

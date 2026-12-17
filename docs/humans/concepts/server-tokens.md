@@ -12,12 +12,13 @@ Each row in `server_tokens` links a token string to a server:
 
 | Column | Purpose |
 |---|---|
-| `token` | The secret string sent in the `Authorization` header |
+| `token` | The secret string, encrypted at rest. Used to call the game server when the web app sends events |
+| `token_hash` | SHA-256 hash of the secret. Inbound requests are matched against this column |
 | `server_id` | The server this token acts for |
 | `description` | Free text noting what consumes the token (for example, "PCBridge") |
 | `allowed_ips` | Optional comma-separated list of IPs allowed to use the token |
 
-Admins create and manage tokens in the admin area under the server token pages. Creating a token requires the `web.manage.server_tokens.edit` permission. The form pre-fills a random value, but an admin can type their own.
+Admins create and manage tokens in the admin area under the server token pages. Creating a token requires the `web.manage.server_tokens.edit` permission. The form pre-fills a random value, but an admin can type their own. The token is shown once, on the list page straight after creation, and can't be viewed again. The list and edit pages never display it. To rotate a token, delete it and create a new one.
 
 ## Inbound requests: servers calling the API
 
@@ -49,7 +50,7 @@ Leave `allowed_ips` empty to accept the token from any address. When it's set, t
 
 ## Outbound events: the web app calling a server
 
-The relationship also works in reverse. When the web app needs to push something to a game server, `PostEventToServer` sends the server's token as a bearer header to the server's web port.
+The relationship also works in reverse. When the web app needs to push something to a game server, `PostEventToServer` decrypts the server's token and sends it as a bearer header to the server's web port.
 
 Note that this lookup is simpler than the inbound one. It finds the first token that matches the server, with no ordering:
 
@@ -61,7 +62,7 @@ If no token exists, the event is skipped and a warning is logged. Nothing fails 
 
 ## Things to watch for
 
-- **Tokens are stored in plaintext.** The database holds the actual secret, so treat database access as access to every server credential.
+- **Tokens are encrypted, not hashed, for outbound calls.** The web app needs the plaintext to call game servers, so `token` is stored with Laravel's `encrypted` cast and `token_hash` (SHA-256) handles inbound lookups. Database access alone doesn't reveal the token, but anyone with the database and `APP_KEY` can decrypt it. Changing `APP_KEY` breaks outbound events until tokens are recreated. Inbound requests keep working because they use the hash.
 - **Outbound and inbound share the same row.** Changing or deleting a token affects both directions, so check what the game server expects before rotating it.
 - **Outbound picks an arbitrary token.** If a server has more than one token, the one used for outbound calls isn't guaranteed. Keep one token per server unless you have a reason not to.
 - **New tokens are attached to the first server.** `ServerTokenController::store()` still has a `TODO: remove server_id column` and assigns `Server::first()`, because the form doesn't ask for a server. Only one server is supported in practice until that's resolved.

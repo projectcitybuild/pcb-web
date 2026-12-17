@@ -30,12 +30,41 @@ final class ServerToken extends Model implements AuditableContract, LinkableAudi
     protected $attributeModifiers = [
         'token' => MaskedValueRedactor::class,
     ];
+    protected $casts = [
+        'token' => 'encrypted',
+    ];
+    protected $hidden = [
+        'token',
+        'token_hash',
+    ];
     protected $fillable = [
         'token',
         'server_id',
         'description',
         'allowed_ips',
     ];
+
+    public function setAttribute($key, $value)
+    {
+        parent::setAttribute($key, $value);
+
+        if ($key === 'token' && is_string($value)) {
+            $this->attributes['token_hash'] = self::hashToken($value);
+        }
+
+        return $this;
+    }
+
+    public static function hashToken(string $token): string
+    {
+        return hash('sha256', $token);
+    }
+
+    public static function findByToken(string $token): ?self
+    {
+        return self::where('token_hash', self::hashToken($token))->first();
+    }
+
     public function server(): HasOne
     {
         return $this->hasOne(
