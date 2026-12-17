@@ -15,9 +15,6 @@ class TrustProxies extends Middleware
      * @var array
      */
     protected $proxies = [
-        // Internal Docker reverse proxy network
-        '172.19.0.0/16',
-
         // Cloudflare IP ranges
         '173.245.48.0/20',
         '103.21.244.0/22',
@@ -42,6 +39,20 @@ class TrustProxies extends Middleware
         '2a06:98c0::/29',
         '2c0f:f248::/32',
     ];
+
+    /**
+     * Internal reverse proxy subnets come from config/trusted_proxies.php (TRUSTED_PROXIES_INTERNAL).
+     * Without this, requests from the admin panel would be blocked.
+     *
+     * @return array<int, string>
+     */
+    protected function proxies()
+    {
+        return array_merge(
+            parent::proxies() ?? [],
+            config('trusted_proxies.internal', []),
+        );
+    }
 
     /**
      * The headers that should be used to detect proxies.
