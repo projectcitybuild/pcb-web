@@ -75,7 +75,7 @@ it('returns all warps as an unpaginated list', function () {
 });
 
 it('creates a warp with the resource response status', function () {
-    $this->postJson('http://api.localhost/v3/warps', [
+    $this->withServerToken()->postJson('http://api.localhost/v3/warps', [
         'name' => 'created-warp',
         'world' => 'world',
         'x' => 1,

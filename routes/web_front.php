@@ -200,7 +200,7 @@ Route::prefix('auth')->group(function () {
 
         Route::post('/', [PasswordResetController::class, 'store'])
             ->name(RoutesWebFront::FRONT_PASSWORD_RESET_STORE)
-            ->middleware(['guest']);
+            ->middleware(['guest', 'throttle:password-reset']);
 
         Route::get('edit', [PasswordResetController::class, 'edit'])
             ->name(RoutesWebFront::FRONT_PASSWORD_RESET_EDIT)
@@ -311,13 +311,16 @@ Route::group([
                 ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA);
 
             Route::post('/', MfaStartController::class)
-                ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_START);
+                ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_START)
+                ->middleware('password.confirm');
 
             Route::get('setup', MfaSetupController::class)
-                ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_SETUP);
+                ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_SETUP)
+                ->middleware('password.confirm');
 
             Route::post('finish', MfaFinishController::class)
-                ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_FINISH);
+                ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_FINISH)
+                ->middleware(['password.confirm', 'throttle:6,1']);
 
             Route::get('disable', [MfaDisableController::class, 'show'])
                 ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_DISABLE)

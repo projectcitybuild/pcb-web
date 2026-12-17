@@ -18,7 +18,8 @@ final class CloseSecurityAlert
     ) {}
 
     /**
-     * The resolved notification is sent after the closure is committed, and is skipped when no Discord channel is configured.
+     * Closes a security alert and records the activity.
+     * If no user is assigned, the closing user is assigned to the alert.
      *
      * @throws ValidationException if the alert is already closed
      */
@@ -39,7 +40,14 @@ final class CloseSecurityAlert
                 'resolution_reason' => $reason,
             ]);
 
-            return ['resolution_reason' => $reason->value];
+            $metadata = ['resolution_reason' => $reason->value];
+
+            if ($alert->assigned_to === null) {
+                $alert->assigned_to = $account->id;
+                $metadata['assigned_to'] = $account->id;
+            }
+
+            return $metadata;
         });
 
         $webhook = $securityAlert->routeNotificationForDiscord();

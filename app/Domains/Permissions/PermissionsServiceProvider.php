@@ -11,17 +11,23 @@ use Inertia\Inertia;
 
 class PermissionsServiceProvider extends ServiceProvider
 {
-    public function boot(PermissionsRepository $permissionsRepository)
+    public function register(): void
     {
-        $this->registerPermissionGate($permissionsRepository);
-        $this->registerInertiaProps($permissionsRepository);
+        $this->app->scoped(PermissionsRepository::class);
+        $this->app->terminating(fn () => $this->app->forgetScopedInstances());
     }
 
-    private function registerPermissionGate(PermissionsRepository $permissionsRepository)
+    public function boot(): void
+    {
+        $this->registerPermissionGate();
+        $this->registerInertiaProps();
+    }
+
+    private function registerPermissionGate(): void
     {
         Gate::define(
             ability: 'permission',
-            callback: fn ($account, $permissionName) => $permissionsRepository->hasPermission(
+            callback: fn ($account, $permissionName) => app(PermissionsRepository::class)->hasPermission(
                 $permissionName,
                 $account,
             ),
@@ -31,7 +37,7 @@ class PermissionsServiceProvider extends ServiceProvider
         Gate::define('access-audit', fn (Account $account): bool => $account->isAdmin());
     }
 
-    private function registerInertiaProps(PermissionsRepository $permissionsRepository)
+    private function registerInertiaProps(): void
     {
         Inertia::share([
             'is_admin' => function () {
@@ -41,14 +47,14 @@ class PermissionsServiceProvider extends ServiceProvider
                 }
                 return AdminSharedPagePropsData::serializeProp('is_admin', $account->isAdmin());
             },
-            'permissions' => function () use ($permissionsRepository) {
+            'permissions' => function () {
                 $account = Auth::user();
                 if (! $account) {
                     return AdminSharedPagePropsData::serializeProp('permissions', null);
                 }
                 return AdminSharedPagePropsData::serializeProp(
                     'permissions',
-                    $permissionsRepository->getPermissionNames($account),
+                    app(PermissionsRepository::class)->getPermissionNames($account),
                 );
             },
         ]);

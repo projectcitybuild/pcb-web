@@ -23,16 +23,12 @@ final class PasswordResetController extends WebController
         SendPasswordResetEmail $sendPasswordResetEmail,
     ) {
         $input = $request->validated();
-        $email = $input['email'];
 
-        $sendPasswordResetEmail->execute(
-            account: $request->getAccount(),
-            email: $email,
-        );
+        $sendPasswordResetEmail->execute(email: $input['email']);
 
         return redirect()
             ->back()
-            ->with(['success' => 'An email has been sent to '.$email.' with password reset instructions.']);
+            ->with(['success' => 'If an account exists for that email address, password reset instructions have been sent.']);
     }
 
     public function edit(Request $request)
@@ -45,7 +41,10 @@ final class PasswordResetController extends WebController
                 ->withErrors('error', 'Invalid URL. Please try again');
         }
 
-        $passwordReset = PasswordReset::where('token', $token)->first();
+        $passwordReset = PasswordReset::whereToken($token)
+            ->whereActive()
+            ->first();
+
         if ($passwordReset === null) {
             return redirect()
                 ->route(RoutesWebFront::FRONT_PASSWORD_RESET_CREATE)

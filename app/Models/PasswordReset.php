@@ -29,6 +29,11 @@ final class PasswordReset extends Model
         $query->where('token', $token);
     }
 
+    public function scopeWhereActive(Builder $query)
+    {
+        $query->where('expires_at', '>', now());
+    }
+
     public function prunable(): Builder
     {
         return self::where('expires_at', '<=', now());

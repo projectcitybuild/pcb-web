@@ -36,6 +36,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 final class AppServiceProvider extends ServiceProvider
@@ -68,6 +69,15 @@ final class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('login', function (Request $request) {
             return Limit::perMinute(6)->by($request->ip());
+        });
+
+        RateLimiter::for('password-reset', function (Request $request) {
+            $normalizedEmail = Str::lower(trim((string) $request->input('email')));
+
+            return [
+                Limit::perHour(10)->by('ip:'.$request->ip()),
+                Limit::perHour(3)->by('email:'.$normalizedEmail),
+            ];
         });
 
         RateLimiter::for('player-mail-send', function (Request $request) {

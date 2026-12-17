@@ -93,6 +93,7 @@ enum RoutesWebAdmin: string
     case MANAGE_SERVERS = 'manage.servers';
     case MANAGE_SERVER_TOKENS_EDIT = 'manage.server-tokens.edit';
     case MANAGE_SERVER_TOKENS = 'manage.server-tokens';
+    case MANAGE_SERVER_TOKENS_STORE = 'manage.server-tokens.store';
     case MANAGE_WARNINGS_EDIT = 'manage.warnings.edit';
     case MANAGE_WARNINGS = 'manage.warnings';
     case MANAGE_ACCOUNTS_ACTIVATE_DESTROY = 'manage.accounts.activate.destroy';

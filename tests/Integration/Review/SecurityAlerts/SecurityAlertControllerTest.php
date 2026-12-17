@@ -347,6 +347,39 @@ it('records assignments, notes, closure reasons, and reopening in the investigat
     ]);
 });
 
+it('assigns an unassigned alert to the closing reviewer if not assigned', function () {
+    $reviewer = createSecurityAlertReviewer([
+        WebReviewPermission::SECURITY_ALERTS_VIEW,
+        WebReviewPermission::SECURITY_ALERTS_UPDATE,
+    ]);
+    $otherReviewer = createSecurityAlertReviewer([
+        WebReviewPermission::SECURITY_ALERTS_VIEW,
+        WebReviewPermission::SECURITY_ALERTS_UPDATE,
+    ]);
+    $unassignedAlert = SecurityAlert::factory()->create(['assigned_to' => null]);
+    $assignedAlert = SecurityAlert::factory()->create(['assigned_to' => $otherReviewer->id]);
+
+    $this->actingAs($reviewer)
+        ->post(route(RoutesWebAdmin::REVIEW_SECURITY_ALERTS_CLOSE, $unassignedAlert), [
+            'resolution_reason' => SecurityAlertResolutionReason::FALSE_POSITIVE->value,
+        ])->assertRedirect();
+    $this->assertDatabaseHas('security_alerts', [
+        'id' => $unassignedAlert->id,
+        'status' => 'closed',
+        'assigned_to' => $reviewer->id,
+    ]);
+
+    $this->actingAs($reviewer)
+        ->post(route(RoutesWebAdmin::REVIEW_SECURITY_ALERTS_CLOSE, $assignedAlert), [
+            'resolution_reason' => SecurityAlertResolutionReason::FALSE_POSITIVE->value,
+        ])->assertRedirect();
+    $this->assertDatabaseHas('security_alerts', [
+        'id' => $assignedAlert->id,
+        'status' => 'closed',
+        'assigned_to' => $otherReviewer->id,
+    ]);
+});
+
 it('sends a Discord notification after a security alert is resolved', function () {
     Notification::fake();
     config(['discord.webhook_security_alert_channel' => 'https://discord.example.test/security-alerts']);

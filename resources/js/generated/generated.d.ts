@@ -492,7 +492,6 @@ declare namespace App {
             };
             export type AdminServerTokenData = {
                 id: number;
-                token: string;
                 description: string | null;
                 allowed_ips: string | null;
                 server_id: number;
@@ -560,14 +559,14 @@ declare namespace App {
             };
             export type MinecraftConnectionBansData = {
                 uuid: App.Http.Data.MinecraftPlayerBanData | null;
-                ip: undefined | null;
+                ip: Record<string, JsonValue> | null;
             };
             export type MinecraftConnectionPlayerData = {
                 roles: App.Http.Data.MinecraftConnectionRoleData[];
                 badges: App.Http.Data.MinecraftConnectionBadgeData[];
-                account: undefined | null;
-                player: undefined;
-                elevation: undefined | null;
+                account: Record<string, JsonValue> | null;
+                player: Record<string, JsonValue>;
+                elevation: Record<string, JsonValue> | null;
             };
             export type MinecraftConnectionRoleData = {
                 id: number;
@@ -821,6 +820,7 @@ declare namespace App {
                 | "manage.servers"
                 | "manage.server-tokens.edit"
                 | "manage.server-tokens"
+                | "manage.server-tokens.store"
                 | "manage.warnings.edit"
                 | "manage.warnings"
                 | "manage.accounts.activate.destroy"

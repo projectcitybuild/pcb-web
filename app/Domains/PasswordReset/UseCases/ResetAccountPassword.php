@@ -11,7 +11,9 @@ final class ResetAccountPassword
 {
     public function execute(string $token, string $newPassword)
     {
-        $passwordReset = PasswordReset::whereToken($token)->firstOrFail();
+        $passwordReset = PasswordReset::whereToken($token)
+            ->whereActive()
+            ->firstOrFail();
 
         $account = Account::whereEmail($passwordReset->email)->firstOrFail();
 

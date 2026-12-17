@@ -2,22 +2,10 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Account;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Validator;
 
 final class SendPasswordEmailRequest extends FormRequest
 {
-    /**
-     * @var Account
-     */
-    private $account;
-
-    public function getAccount(): ?Account
-    {
-        return $this->account;
-    }
-
     /**
      * Get the validation rules that apply to the request.
      */
@@ -26,35 +14,6 @@ final class SendPasswordEmailRequest extends FormRequest
         return [
             'email' => 'required|email',
         ];
-    }
-
-    /**
-     * Configure the validator instance.
-     *
-     * @param  Validator  $validator
-     * @return void
-     */
-    public function withValidator($validator)
-    {
-        if ($validator->failed()) {
-            return;
-        }
-
-        $validator->after(function ($validator) {
-            $input = $validator->getData();
-            $email = $input['email'];
-
-            if (empty($email)) {
-                return;
-            }
-            $account = Account::whereEmail($email)->first();
-
-            if ($account === null) {
-                $validator->errors()->add('email', 'No account belongs to the given email address');
-            }
-
-            $this->account = $account;
-        });
     }
 
     /**

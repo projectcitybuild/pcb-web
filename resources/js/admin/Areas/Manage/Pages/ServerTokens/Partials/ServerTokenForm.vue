@@ -8,14 +8,13 @@ import FormErrorSummary from '../../../../../Components/Forms/FormErrorSummary.v
 import FormField from '../../../../../Components/Forms/FormField.vue'
 import FormSection from '../../../../../Components/Forms/FormSection.vue'
 import Input from '../../../../../Components/Input.vue'
+import Select from '../../../../../Components/Select.vue'
 import Textarea from '../../../../../Components/Textarea.vue'
 import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUnsavedChangesWarning'
-import SvgIcon from '../../../../../Components/SvgIcon.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import FilledButton from '../../../../../Components/FilledButton.vue'
 
 interface Props {
     token?: App.Http.Data.AdminServerTokenData,
+    servers: { id: number, name: string }[],
     submit: (form: InertiaForm<ServerTokenFormData>) => void,
 }
 
@@ -23,14 +22,16 @@ interface ServerTokenFormData {
     description: string,
     token: string,
     allowed_ips: string,
+    server_id: number | null,
 }
 
 const props = defineProps<Props>()
 
 const form = useForm<ServerTokenFormData>({
     description: props.token?.description ?? '',
-    token: props.token?.token ?? generate(),
+    token: props.token ? '' : generate(),
     allowed_ips: props.token?.allowed_ips?.split(',').join('\n') ?? '',
+    server_id: props.token?.server_id ?? null,
 })
 
 const isEdit = computed(() => props.token != null)
@@ -65,9 +66,24 @@ function destroy(): void {
 
         <FormSection
             title="Token Details"
-            description="Configure the token description, credential, and allowed IP addresses."
+            description="Configure the server, token description, and allowed IP addresses."
         >
             <div class="grid gap-4 sm:grid-cols-2">
+                <FormField
+                    id="server_id"
+                    label="Server"
+                    description="The server this token is used to send events to and authenticate with."
+                    :error="form.errors.server_id"
+                    required
+                    v-slot="field"
+                >
+                    <Select v-bind="field" v-model.number="form.server_id">
+                        <option :value="null" disabled>Select a server</option>
+                        <option v-for="server in props.servers" :key="server.id" :value="server.id">
+                            {{ server.name }}
+                        </option>
+                    </Select>
+                </FormField>
                 <FormField
                     id="description"
                     label="Description"
@@ -78,27 +94,9 @@ function destroy(): void {
                 >
                     <Input v-bind="field" v-model="form.description" placeholder="For PCBridge" />
                 </FormField>
-                <FormField
-                    id="token"
-                    label="Access Token"
-                    :error="form.errors.token"
-                    required
-                    v-slot="field"
-                >
-                    <div class="flex gap-2">
-                        <div class="min-w-0 flex-1">
-                            <Input v-bind="field" v-model="form.token" />
-                        </div>
-                        <FilledButton
-                            type="button"
-                            variant="danger"
-                            aria-label="Generate a new access token"
-                            @click="form.token = generate()"
-                        >
-                            <SvgIcon :svg="Icons.refresh" />
-                        </FilledButton>
-                    </div>
-                </FormField>
+                <p v-if="isEdit" class="text-sm text-gray-600 dark:text-gray-400">
+                    The access token is hidden after creation. To use a new token, delete this one and create a new token.
+                </p>
                 <FormField
                     id="allowed_ips"
                     label="Allowed IPs"

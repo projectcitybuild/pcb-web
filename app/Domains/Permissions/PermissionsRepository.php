@@ -3,20 +3,22 @@
 namespace App\Domains\Permissions;
 
 use App\Models\Account;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class PermissionsRepository
 {
-    private const CACHE_MINS = 60;
+    /** @var array<int, array<int, string>> */
+    private array $permissionNamesByAccountId = [];
 
     public function getPermissionNames(Account $account): array
     {
-        return Cache::tags('permissions')->remember(
-            key: $this->key($account),
-            ttl: self::CACHE_MINS,
-            callback: fn () => $this->fetch($account),
-        );
+        return $this->permissionNamesByAccountId[$account->id] ??= $account->roles()
+            ->with('permissions')
+            ->get()
+            ->pluck('permissions.*.name')
+            ->flatten()
+            ->unique()
+            ->toArray();
     }
 
     public function hasPermission(string $permissionName, Account $account): bool
@@ -35,19 +37,4 @@ class PermissionsRepository
         return false;
     }
 
-    private function key(Account $account): string
-    {
-        return 'account_'.$account->id.'_permissions';
-    }
-
-    private function fetch(Account $account): array
-    {
-        return $account->roles()
-            ->with('permissions')
-            ->get()
-            ->pluck('permissions.*.name')
-            ->flatten()
-            ->unique()
-            ->toArray();
-    }
 }

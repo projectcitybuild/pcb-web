@@ -107,7 +107,8 @@ Route::domain(config('app.api_url'))->group(function () {
 
         Route::prefix('warps')->group(function () {
             Route::get('/', [MinecraftWarpController::class, 'index']);
-            Route::post('/', [MinecraftWarpController::class, 'store']);
+            Route::post('/', [MinecraftWarpController::class, 'store'])
+                ->middleware('require-server-token');
             Route::get('names', [MinecraftWarpNameController::class, 'index']);
             Route::get('all', [MinecraftWarpController::class, 'bulk']);
 

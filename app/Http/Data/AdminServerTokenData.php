@@ -12,7 +12,6 @@ class AdminServerTokenData extends Data
 {
     public function __construct(
         public int $id,
-        public string $token,
         public ?string $description,
         public ?string $allowed_ips,
         public int $server_id,
@@ -26,7 +25,6 @@ class AdminServerTokenData extends Data
     {
         return new self(
             id: $serverToken->id,
-            token: $serverToken->token,
             description: $serverToken->description,
             allowed_ips: $serverToken->allowed_ips,
             server_id: $serverToken->server_id,
