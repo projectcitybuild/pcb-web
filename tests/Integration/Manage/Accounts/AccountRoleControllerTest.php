@@ -1,11 +1,36 @@
 <?php
 
+use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\Role;
+use Tests\Support\StaffAccountFactory;
+
+uses(StaffAccountFactory::class);
 
 beforeEach(function () {
     config(['audit.console' => true]);
+});
+
+it('revokes permissions on the next request when an account loses a role', function () {
+    config(['inertia.ssr.enabled' => false]);
+
+    $actor = $this->adminAccount();
+    $staff = $this->createStaffAccountWithPermissions([WebManagePermission::ROLES_VIEW->value]);
+
+    $this->actingAs($staff)
+        ->get(route(RoutesWebAdmin::MANAGE_ROLES_INDEX))
+        ->assertOk();
+
+    $this->actingAs($actor)
+        ->put('/manage/accounts/'.$staff->id.'/roles', [
+            'account_role_ids' => [],
+        ])
+        ->assertRedirect();
+
+    $this->actingAs($staff)
+        ->get(route(RoutesWebAdmin::MANAGE_ROLES_INDEX))
+        ->assertForbidden();
 });
 
 it('audits account role changes through the manage endpoint', function () {
