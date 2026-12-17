@@ -347,7 +347,7 @@ it('records assignments, notes, closure reasons, and reopening in the investigat
     ]);
 });
 
-it('assigns an unassigned alert to the closing reviewer', function () {
+it('assigns an unassigned alert to the closing reviewer if not assigned', function () {
     $reviewer = createSecurityAlertReviewer([
         WebReviewPermission::SECURITY_ALERTS_VIEW,
         WebReviewPermission::SECURITY_ALERTS_UPDATE,
