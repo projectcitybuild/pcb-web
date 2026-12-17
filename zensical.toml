@@ -1,0 +1,45 @@
+[project]
+site_name = "pcb-web"
+docs_dir = "docs/humans"
+site_dir = "site"
+repo_url = "https://github.com/projectcitybuild/pcb-web"
+
+[[project.theme.palette]]
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[project.theme]
+features = [
+  "navigation.tabs",
+  "navigation.top",
+  "content.action.edit",
+  "content.action.view",
+]
+
+[project.validation]
+invalid_links = true
+invalid_link_anchors = true
+unresolved_references = false
+unresolved_footnotes = false
+unused_definitions = false
+unused_footnotes = false
+shadowed_definitions = false
+shadowed_footnotes = false
+
+[project.markdown_extensions]
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.snippets = {}
+pymdownx.superfences = {}
+# Allow PHP syntax highlighting without a <?php
+pymdownx.highlight.extend_pygments_lang = [{ name = "php-inline", lang = "php", options = { startinline = true } }]
+admonition = {}
+pymdownx.details = {}

@@ -18,6 +18,7 @@ yarn-error.log
 /.docker/.env
 
 # generated resources/builds
+/site
 /public/assets/css
 /public/assets/js
 /public/assets/admin
