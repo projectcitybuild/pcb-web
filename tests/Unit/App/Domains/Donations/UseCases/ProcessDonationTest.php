@@ -9,7 +9,9 @@ use App\Models\DonationTier;
 use App\Models\Payment;
 use App\Models\Role;
 use App\Models\StripeProduct;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
 beforeEach(function () {
@@ -213,6 +215,66 @@ describe('DonationPerk', function () {
                 ]);
             });
         });
+    });
+});
+
+describe('concurrent donations from different payments', function () {
+    it('stacks the duration of both donations onto an existing perk', function () {
+        $this->freezeTime(function (Carbon $now) {
+            $secondPayment = Payment::factory()
+                ->for($this->account)
+                ->product($this->product)
+                ->create();
+
+            $processDonation = app(ProcessDonation::class);
+            $processDonation->execute(
+                account: $this->account,
+                productId: $this->payment->stripe_product,
+                priceId: $this->payment->stripe_price,
+                paymentId: $this->payment->id,
+                unitAmount: 500,
+                unitQuantity: 2,
+            );
+            $processDonation->execute(
+                account: $this->account,
+                productId: $secondPayment->stripe_product,
+                priceId: $secondPayment->stripe_price,
+                paymentId: $secondPayment->id,
+                unitAmount: 500,
+                unitQuantity: 2,
+            );
+
+            expect(DonationPerk::count())->toBe(1);
+            expect(DonationPerk::sole()->expires_at->toDateTimeString())
+                ->toBe($now->copy()->addMonths(4)->toDateTimeString());
+        });
+    });
+
+    it('locks the account row before reading perks so concurrent fulfilments are serialised', function () {
+        $queries = [];
+        DB::listen(function (QueryExecuted $query) use (&$queries) {
+            $queries[] = $query->sql;
+        });
+
+        app(ProcessDonation::class)->execute(
+            account: $this->account,
+            productId: $this->payment->stripe_product,
+            priceId: $this->payment->stripe_price,
+            paymentId: $this->payment->id,
+            unitAmount: 500,
+            unitQuantity: 2,
+        );
+
+        $accountLockIndex = collect($queries)->search(
+            fn (string $sql) => str_contains($sql, 'from `accounts`') && str_contains($sql, 'for update'),
+        );
+        $perkReadIndex = collect($queries)->search(
+            fn (string $sql) => str_contains($sql, 'from `donation_perks`') && ! str_contains($sql, 'insert'),
+        );
+
+        expect($accountLockIndex)->not->toBeFalse();
+        expect($perkReadIndex)->not->toBeFalse();
+        expect($accountLockIndex)->toBeLessThan($perkReadIndex);
     });
 });
 

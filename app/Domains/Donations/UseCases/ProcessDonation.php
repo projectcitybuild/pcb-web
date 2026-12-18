@@ -36,6 +36,13 @@ class ProcessDonation
             // Locks the payment so concurrent deliveries of the same payment are serialised
             Payment::whereKey($paymentId)->lockForUpdate()->firstOrFail();
 
+            // Serialises perk fulfilment per account, so concurrent donations from different
+            // payments cannot read the same perk state and overwrite each other's expiry.
+            // Must run before any non-locking read in this transaction (see MySQL REPEATABLE READ).
+            if ($account !== null) {
+                Account::whereKey($account->id)->lockForUpdate()->firstOrFail();
+            }
+
             if (Donation::where('payment_id', $paymentId)->exists()) {
                 Log::info('Donation already processed for payment', ['payment_id' => $paymentId]);
                 return;
