@@ -147,6 +147,30 @@ describe('idempotency', function () {
         $this->assertDatabaseHas(Payment::tableName(), ['stripe_reference' => $json['data']['object']['id']]);
     });
 
+    it('returns the existing payment when a concurrent event records the same Stripe object first', function () {
+        Account::factory()->create(['stripe_id' => 'cus_JyjQ8xLdu1UmFs']);
+        $json = JsonFixture::loadFromStorage('stripe/webhook-checkout-session-completed.json');
+        $stripeReference = $json['data']['object']['id'];
+
+        // Another event commits the same Stripe object after this event's lookup but before its insert.
+        $raced = false;
+        Payment::creating(function () use (&$raced, $stripeReference) {
+            if ($raced) {
+                return;
+            }
+
+            $raced = true;
+            Payment::withoutEvents(fn () => Payment::factory()->create(['stripe_reference' => $stripeReference]));
+        });
+
+        $this->app->make(StripeEventListener::class)->handle(new WebhookReceived($json));
+
+        $this->assertDatabaseCount(Payment::tableName(), 1);
+        $this->assertDatabaseHas(Payment::tableName(), ['stripe_reference' => $stripeReference]);
+        $this->assertDatabaseCount('event_receipts', 1);
+        Event::assertDispatchedTimes(PaymentCreated::class, 1);
+    });
+
     it('can retry an event after recording fails', function () {
         Account::factory()->create(['stripe_id' => 'cus_JyjQ8xLdu1UmFs']);
         $json = JsonFixture::loadFromStorage('stripe/webhook-checkout-session-completed.json');

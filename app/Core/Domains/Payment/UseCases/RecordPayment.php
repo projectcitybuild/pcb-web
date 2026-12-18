@@ -3,13 +3,15 @@
 namespace App\Core\Domains\Payment\UseCases;
 
 use App\Models\Payment;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Laravel\Cashier\Cashier;
 use Money\Money;
 
 final class RecordPayment
 {
     /**
-     * Returns the existing payment if one was already recorded for the Stripe reference.
+     * Returns the existing payment if one was already recorded for the Stripe reference, including when a
+     * concurrent event wins the race to insert it.
      */
     public function save(
         string $stripeReference,
@@ -43,16 +45,26 @@ final class RecordPayment
 
         $account = Cashier::findBillable($customerId);
 
-        return Payment::create([
-            'account_id' => $account?->id,
-            'stripe_reference' => $stripeReference,
-            'stripe_product' => $productId,
-            'stripe_price' => $priceId,
-            'paid_currency' => $paidUnitAmount->getCurrency()->getCode(),
-            'paid_unit_amount' => $paidUnitAmount->getAmount(),
-            'original_currency' => $originalUnitAmount->getCurrency(),
-            'original_unit_amount' => $originalUnitAmount->getAmount(),
-            'unit_quantity' => $unitQuantity,
-        ]);
+        try {
+            return Payment::create([
+                'account_id' => $account?->id,
+                'stripe_reference' => $stripeReference,
+                'stripe_product' => $productId,
+                'stripe_price' => $priceId,
+                'paid_currency' => $paidUnitAmount->getCurrency()->getCode(),
+                'paid_unit_amount' => $paidUnitAmount->getAmount(),
+                'original_currency' => $originalUnitAmount->getCurrency(),
+                'original_unit_amount' => $originalUnitAmount->getAmount(),
+                'unit_quantity' => $unitQuantity,
+            ]);
+        } catch (UniqueConstraintViolationException $exception) {
+            if (! str_contains($exception->getMessage(), 'stripe_reference')) {
+                throw $exception;
+            }
+
+            // A concurrent event committed the same Stripe reference after the lookup above.
+            // A locking read is needed because the earlier plain SELECT fixed the transaction's snapshot.
+            return Payment::where('stripe_reference', $stripeReference)->lockForUpdate()->firstOrFail();
+        }
     }
 }
