@@ -45,8 +45,11 @@ class StripeEventListener implements ShouldQueue
     {
         $type = $event->payload['type'];
 
-        if ($type === 'checkout.session.completed') {
+        if ($type === 'checkout.session.completed' || $type === 'checkout.session.async_payment_succeeded') {
             $this->checkoutSessionCompleted($event->payload);
+        }
+        if ($type === 'checkout.session.async_payment_failed') {
+            $this->checkoutSessionAsyncPaymentFailed($event->payload);
         }
         if ($type === 'invoice.paid') {
             $this->invoicePaid($event->payload);
@@ -60,12 +63,19 @@ class StripeEventListener implements ShouldQueue
      * through Checkout initially. However, the `invoice.paid` event is sent for any
      * subscription payment (including the first), so there's no point handling
      * subscription logic here.
+     *
+     * Delayed payment methods complete the session as `unpaid`. These are recorded
+     * once `checkout.session.async_payment_succeeded` arrives with a `paid` status.
      */
     private function checkoutSessionCompleted(array $payload): void
     {
-        Log::info('[webhook] checkout.session.completed', compact('payload'));
+        Log::info('[webhook] '.$payload['type'], compact('payload'));
 
         $session = Session::constructFrom($payload['data']['object']);
+
+        if ($session->payment_status === 'unpaid') {
+            return;
+        }
 
         $lineItems = $this->stripeClient->checkout->sessions->allLineItems(
             id: $session->id,
@@ -93,6 +103,14 @@ class StripeEventListener implements ShouldQueue
             lineItem: $lineItem,
             originalPrice: $originalPrice,
         );
+    }
+
+    /**
+     * A delayed payment failed to settle, so no payment is recorded and no perks are granted.
+     */
+    private function checkoutSessionAsyncPaymentFailed(array $payload): void
+    {
+        Log::warning('[webhook] checkout.session.async_payment_failed', compact('payload'));
     }
 
     /**

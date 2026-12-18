@@ -73,6 +73,54 @@ describe('subscription payment', function () {
     });
 });
 
+describe('delayed payment methods', function () {
+    it('does not record a payment while the checkout session is unpaid', function () {
+        Account::factory()->create(['stripe_id' => 'cus_JyjQ8xLdu1UmFs']);
+        $json = JsonFixture::loadFromStorage('stripe/webhook-checkout-session-completed.json');
+        $json['data']['object']['payment_status'] = 'unpaid';
+
+        $this->app->make(StripeEventListener::class)->handle(new WebhookReceived($json));
+
+        $this->assertDatabaseCount(Payment::tableName(), 0);
+        Event::assertNotDispatched(PaymentCreated::class);
+    });
+
+    it('records the payment once the delayed payment succeeds', function () {
+        $account = Account::factory()->create(['stripe_id' => 'cus_JyjQ8xLdu1UmFs']);
+        $json = JsonFixture::loadFromStorage('stripe/webhook-checkout-session-completed.json');
+        $json['data']['object']['payment_status'] = 'unpaid';
+        $listener = $this->app->make(StripeEventListener::class);
+        $listener->handle(new WebhookReceived($json));
+
+        $succeeded = JsonFixture::loadFromStorage('stripe/webhook-checkout-session-completed.json');
+        $succeeded['id'] = 'evt_async_payment_succeeded';
+        $succeeded['type'] = 'checkout.session.async_payment_succeeded';
+        $listener->handle(new WebhookReceived($succeeded));
+
+        $this->assertDatabaseCount(Payment::tableName(), 1);
+        $this->assertDatabaseHas(Payment::tableName(), [
+            'account_id' => $account->id,
+            'stripe_reference' => $succeeded['data']['object']['id'],
+        ]);
+        Event::assertDispatchedTimes(PaymentCreated::class, 1);
+    });
+
+    it('records nothing when the delayed payment fails', function () {
+        Account::factory()->create(['stripe_id' => 'cus_JyjQ8xLdu1UmFs']);
+        $json = JsonFixture::loadFromStorage('stripe/webhook-checkout-session-completed.json');
+        $json['data']['object']['payment_status'] = 'unpaid';
+        $listener = $this->app->make(StripeEventListener::class);
+        $listener->handle(new WebhookReceived($json));
+
+        $json['id'] = 'evt_async_payment_failed';
+        $json['type'] = 'checkout.session.async_payment_failed';
+        $listener->handle(new WebhookReceived($json));
+
+        $this->assertDatabaseCount(Payment::tableName(), 0);
+        Event::assertNotDispatched(PaymentCreated::class);
+    });
+});
+
 describe('idempotency', function () {
     it('records a redelivered event only once', function () {
         Account::factory()->create(['stripe_id' => 'cus_JyjQ8xLdu1UmFs']);
