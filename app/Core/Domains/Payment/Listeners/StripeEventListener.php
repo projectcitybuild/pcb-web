@@ -66,6 +66,9 @@ class StripeEventListener implements ShouldQueue
      *
      * Delayed payment methods complete the session as `unpaid`. These are recorded
      * once `checkout.session.async_payment_succeeded` arrives with a `paid` status.
+     *
+     * Only `paid` sessions are recorded. `no_payment_required` sessions (e.g. fully discounted)
+     * received no money, so recording them at the catalogue price would overstate donations.
      */
     private function checkoutSessionCompleted(array $payload): void
     {
@@ -73,7 +76,7 @@ class StripeEventListener implements ShouldQueue
 
         $session = Session::constructFrom($payload['data']['object']);
 
-        if ($session->payment_status === 'unpaid') {
+        if ($session->payment_status !== 'paid') {
             return;
         }
 

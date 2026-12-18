@@ -85,6 +85,17 @@ describe('delayed payment methods', function () {
         Event::assertNotDispatched(PaymentCreated::class);
     });
 
+    it('does not record a payment when no payment is required', function () {
+        Account::factory()->create(['stripe_id' => 'cus_JyjQ8xLdu1UmFs']);
+        $json = JsonFixture::loadFromStorage('stripe/webhook-checkout-session-completed.json');
+        $json['data']['object']['payment_status'] = 'no_payment_required';
+
+        $this->app->make(StripeEventListener::class)->handle(new WebhookReceived($json));
+
+        $this->assertDatabaseCount(Payment::tableName(), 0);
+        Event::assertNotDispatched(PaymentCreated::class);
+    });
+
     it('records the payment once the delayed payment succeeds', function () {
         $account = Account::factory()->create(['stripe_id' => 'cus_JyjQ8xLdu1UmFs']);
         $json = JsonFixture::loadFromStorage('stripe/webhook-checkout-session-completed.json');

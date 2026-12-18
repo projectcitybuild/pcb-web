@@ -115,7 +115,7 @@ class ProcessDonation
                 'expires_at' => $expiryDate,
             ]);
             $account->notify(
-                new DonationPerkStartedNotification($expiryDate),
+                (new DonationPerkStartedNotification($expiryDate))->afterCommit(),
             );
         }
     }
