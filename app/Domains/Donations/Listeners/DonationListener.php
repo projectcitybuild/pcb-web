@@ -4,9 +4,11 @@ namespace App\Domains\Donations\Listeners;
 
 use App\Core\Data\JobQueue;
 use App\Core\Domains\Payment\Events\PaymentCreated;
+use App\Core\Domains\Payment\Services\PaymentFulfilmentOutbox;
 use App\Domains\Donations\UseCases\ProcessDonation;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class DonationListener implements ShouldQueue
 {
@@ -17,6 +19,7 @@ class DonationListener implements ShouldQueue
 
     public function __construct(
         private readonly ProcessDonation $processDonation,
+        private readonly PaymentFulfilmentOutbox $paymentFulfilmentOutbox,
     ) {}
 
     public function handle(PaymentCreated $event): void
@@ -34,5 +37,15 @@ class DonationListener implements ShouldQueue
             unitAmount: $payment->original_unit_amount,
             unitQuantity: $payment->unit_quantity,
         );
+
+        $this->paymentFulfilmentOutbox->markFulfilled($payment->id);
+    }
+
+    /**
+     * Runs once the queue has exhausted its retries. Reopens the payment in the outbox for redispatch.
+     */
+    public function failed(PaymentCreated $event, Throwable $exception): void
+    {
+        $this->paymentFulfilmentOutbox->markFulfilmentFailed($event->payment->id, $exception);
     }
 }

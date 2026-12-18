@@ -9,7 +9,10 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Makes sure every recorded payment eventually dispatches PaymentCreated, even if the queue push fails after commit.
+ * Makes sure every recorded payment eventually dispatches PaymentCreated and is fulfilled by its listeners.
+ *
+ * `delivered_at` means the event was queued. `fulfilled_at` means a listener finished successfully. A listener that
+ * fails permanently reopens the payment via markFulfilmentFailed(), so it is dispatched again.
  *
  * Downstream listeners must be idempotent, because a dispatch can be repeated after a lost acknowledgement.
  */
@@ -101,6 +104,34 @@ final class PaymentFulfilmentOutbox
             ]);
 
         return true;
+    }
+
+    public function markFulfilled(int $paymentId): void
+    {
+        DB::table(self::TABLE)
+            ->where('payment_id', $paymentId)
+            ->whereNull('fulfilled_at')
+            ->update([
+                'fulfilled_at' => now(),
+                'last_error' => null,
+                'updated_at' => now(),
+            ]);
+    }
+
+    /**
+     * Reopens a payment whose listener failed permanently, so the scheduled dispatcher queues it again.
+     */
+    public function markFulfilmentFailed(int $paymentId, Throwable $exception): void
+    {
+        DB::table(self::TABLE)
+            ->where('payment_id', $paymentId)
+            ->whereNull('fulfilled_at')
+            ->update([
+                'delivered_at' => null,
+                'updated_at' => now(),
+            ]);
+
+        $this->recordFailure($paymentId, $exception);
     }
 
     private function recordFailure(int $paymentId, Throwable $exception): void
