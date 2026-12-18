@@ -44,6 +44,7 @@ enum RoutesWebAdmin: string
     case REVIEW_BAN_APPEALS = 'review.ban-appeals';
     case REVIEW_BAN_APPEALS_SHOW = 'review.ban-appeals.show';
     case REVIEW_BUILDER_RANKS_SHOW = 'review.builder-ranks.show';
+    case REVIEW_BUILDER_RANKS_DISCUSSION_MESSAGES = 'review.builder-ranks.discussion-messages';
     case REVIEW_BUILDER_RANKS = 'review.builder-ranks.';
     case REVIEW_PLAYER_REPORTS_INDEX = 'review.player-reports.index';
     case REVIEW_PLAYER_REPORTS_SHOW = 'review.player-reports.show';

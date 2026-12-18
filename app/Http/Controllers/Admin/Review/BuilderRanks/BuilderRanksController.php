@@ -7,12 +7,17 @@ use App\Domains\BuilderRankApplications\UseCases\ApproveBuildRankApplication;
 use App\Domains\BuilderRankApplications\UseCases\DenyBuildRankApplication;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebReviewPermission;
+use App\Domains\ReviewDiscussions\Authorization\ReviewDiscussionAccess;
+use App\Domains\ReviewDiscussions\Services\ReviewDiscussionService;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminBuilderRankApplicationData;
+use App\Http\Data\AdminReviewDiscussionData;
 use App\Http\Data\AdminRoleData;
 use App\Http\Routes\RoutesWebAdmin;
+use App\Models\Account;
 use App\Models\BuilderRankApplication;
+use App\Models\ReviewDiscussion;
 use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -45,7 +50,7 @@ class BuilderRanksController extends WebController
         ]);
     }
 
-    public function show(Request $request, BuilderRankApplication $application)
+    public function show(Request $request, BuilderRankApplication $application, ReviewDiscussionAccess $reviewDiscussionAccess)
     {
         $this->requires(WebReviewPermission::BUILD_RANK_APPS_VIEW);
 
@@ -60,11 +65,25 @@ class BuilderRanksController extends WebController
             fn (Role $role): array => AdminRoleData::fromModel($role)->toArray(),
         );
 
+        /** @var Account $viewer */
+        $viewer = $request->user();
+        $canViewDiscussion = $reviewDiscussionAccess->canViewSubject($viewer, $application);
+        $discussion = $canViewDiscussion
+            ? $application->reviewDiscussions()->purpose(ReviewDiscussion::PURPOSE_REVIEW)->first()
+            : null;
+
         return $this->inertiaRender(
             'BuilderRankApplications/BuilderRankApplicationShow',
             [
                 'application' => AdminBuilderRankApplicationData::fromModel($application),
                 'buildRoles' => $buildRoles,
+                'canViewDiscussion' => $canViewDiscussion,
+                'discussion' => $discussion === null
+                    ? null
+                    : AdminReviewDiscussionData::fromModel(
+                        $discussion,
+                        app(ReviewDiscussionService::class)->latestMessages($discussion),
+                    ),
             ],
         );
     }

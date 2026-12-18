@@ -124,6 +124,7 @@ export const Routes = {
         builderRanks: {
             list: review('builder-ranks'),
             show: (id: RouteParameter) => review(`builder-ranks/${id}`),
+            discussionMessages: (id: RouteParameter) => review(`builder-ranks/${id}/discussion/messages`),
         },
         playerReports: {
             list: review('player-reports'),

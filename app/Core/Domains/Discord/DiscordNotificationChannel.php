@@ -21,6 +21,6 @@ class DiscordNotificationChannel
         /** @var DiscordMessage $message */
         $payload = $notification->toDiscord($notifiable);
 
-        $this->discordWebhook->send($url, $payload, wait: true);
+        return $this->discordWebhook->send($url, $payload, wait: true);
     }
 }

@@ -7,6 +7,11 @@ return [
     'webhook_architect_forum_channel' => env('DISCORD_WEBHOOK_ARCHITECT_FORUM'),
 
     /**
+     * ID of the forum channel that the architect forum webhook posts into (the parent of each review thread)
+     */
+    'architect_forum_channel_id' => env('DISCORD_ARCHITECT_FORUM_CHANNEL_ID'),
+
+    /**
      * Channel for architect notifications
      */
     'webhook_architect_chat_channel' => env('DISCORD_WEBHOOK_ARCHITECT_CHAT'),

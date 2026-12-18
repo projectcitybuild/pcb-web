@@ -33,6 +33,7 @@ final class PassportServiceProvider extends ServiceProvider
             'profile' => 'Access account profile information',
             'email' => 'Access the account email address',
             'discord.roles.sync' => 'Synchronize Discord roles',
+            'discord.review-discussions.write' => 'Synchronize Discord review discussion messages and threads',
         ]);
         Passport::setDefaultScope(['openid']);
     }

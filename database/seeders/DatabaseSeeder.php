@@ -39,6 +39,7 @@ class DatabaseSeeder extends Seeder
         $this->call(BadgeSeeder::class);
         $this->call(BanAppealSeeder::class);
         $this->call(BuilderRankApplicationSeeder::class);
+        $this->call(ReviewDiscussionSeeder::class);
 
         MinecraftConfig::factory()
             ->create();

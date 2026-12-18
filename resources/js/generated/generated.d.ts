@@ -128,6 +128,12 @@ declare namespace App {
                 export type TeleportMode = "off" | "request" | "auto";
             }
         }
+        export namespace ReviewDiscussions {
+            export namespace Data {
+                export type ReviewDiscussionStatus =
+                    "creating" | "active" | "archived" | "deleted" | "failed";
+            }
+        }
         export namespace SecurityAlerts {
             export namespace Data {
                 export type SecurityAlertResolutionReason =
@@ -420,6 +426,27 @@ declare namespace App {
                 updated_at: string | null;
                 warned_player: App.Http.Data.MinecraftPlayerData;
                 warner_player: App.Http.Data.MinecraftPlayerData;
+            };
+            export type AdminReviewDiscussionData = {
+                id: number;
+                status: App.Domains.ReviewDiscussions.Data.ReviewDiscussionStatus;
+                thread_url: string | null;
+                messages: App.Http.Data.AdminReviewDiscussionMessageData[];
+                next_cursor: string | null;
+            };
+            export type AdminReviewDiscussionMessageData = {
+                id: number;
+                discord_user_id: string;
+                author_username: string;
+                author_display_name: string | null;
+                author_avatar_url: string | null;
+                author_is_bot: boolean;
+                content: string | null;
+                attachments: Array<any> | null;
+                discord_created_at: string;
+                discord_edited_at: string | null;
+                discord_deleted_at: string | null;
+                discord_url: string | null;
             };
             export type AdminRoleData = {
                 id: number;
@@ -722,6 +749,10 @@ declare namespace App {
                 | "version"
                 | "v3."
                 | "discord."
+                | "review-discussions."
+                | "messages."
+                | "upsert"
+                | "update"
                 | "users.roles"
                 | "players.mail."
                 | "index"
@@ -772,6 +803,7 @@ declare namespace App {
                 | "review.ban-appeals"
                 | "review.ban-appeals.show"
                 | "review.builder-ranks.show"
+                | "review.builder-ranks.discussion-messages"
                 | "review.builder-ranks."
                 | "review.player-reports.index"
                 | "review.player-reports.show"

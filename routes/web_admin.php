@@ -46,6 +46,7 @@ use App\Http\Controllers\Admin\Manage\Servers\ServerController;
 use App\Http\Controllers\Admin\Manage\Servers\ServerTokenController;
 use App\Http\Controllers\Admin\Manage\Warnings\PlayerWarningController;
 use App\Http\Controllers\Admin\Review\BanAppeals\BanAppealController;
+use App\Http\Controllers\Admin\Review\BuilderRanks\BuilderRankDiscussionMessagesController;
 use App\Http\Controllers\Admin\Review\BuilderRanks\BuilderRanksController;
 use App\Http\Controllers\Admin\Review\HomeController as ReviewHomeController;
 use App\Http\Controllers\Admin\Review\PlayerReports\PlayerReportController;
@@ -272,6 +273,7 @@ Route::prefix('review')
 
             Route::prefix('{application}')->group(function () {
                 Route::get('/', [BuilderRanksController::class, 'show'])->name(RoutesWebAdmin::REVIEW_BUILDER_RANKS_SHOW);
+                Route::get('discussion/messages', BuilderRankDiscussionMessagesController::class)->name(RoutesWebAdmin::REVIEW_BUILDER_RANKS_DISCUSSION_MESSAGES);
                 Route::post('approve', [BuilderRanksController::class, 'approve'])->name(RoutesWebAdmin::REVIEW_BUILDER_RANKS);
                 Route::post('deny', [BuilderRanksController::class, 'deny'])->name(RoutesWebAdmin::REVIEW_BUILDER_RANKS);
             });

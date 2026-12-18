@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use App\Core\Utilities\Traits\HasStaticTable;
 use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
+use App\Domains\ReviewDiscussions\Concerns\HasReviewDiscussions;
 use App\Http\Routes\RoutesWebAdmin;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,6 +19,7 @@ final class BuilderRankApplication extends Model implements AuditableContract, L
 {
     use Auditable;
     use HasFactory;
+    use HasReviewDiscussions;
     use HasStaticTable;
     use Notifiable;
 

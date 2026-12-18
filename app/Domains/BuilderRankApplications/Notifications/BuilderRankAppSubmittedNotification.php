@@ -10,6 +10,8 @@ use App\Core\Domains\Discord\Data\DiscordEmbedField;
 use App\Core\Domains\Discord\Data\DiscordMessage;
 use App\Core\Domains\Discord\Data\DiscordPoll;
 use App\Core\Domains\Discord\Data\DiscordPollMedia;
+use App\Domains\ReviewDiscussions\Data\ReviewDiscussionStatus;
+use App\Domains\ReviewDiscussions\Services\ReviewDiscussionService;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\BuilderRankApplication;
@@ -18,6 +20,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
+use Throwable;
 
 use function route;
 
@@ -74,6 +77,20 @@ class BuilderRankAppSubmittedNotification extends Notification implements Should
                 url: route(RoutesWebFront::FRONT_RANK_UP_STATUS, $this->builderRankApplication->id),
             )
             ->line('If you have any questions, please feel free to reach out to architects or staff at any time.');
+    }
+
+    /**
+     * Only a discussion that never received its Discord thread is marked failed, so a mail failure cannot
+     * mark an already-linked discussion as failed.
+     */
+    public function failed(Throwable $exception): void
+    {
+        $reviewDiscussionService = app(ReviewDiscussionService::class);
+        $discussion = $reviewDiscussionService->findOrCreate($this->builderRankApplication);
+
+        if ($discussion->status === ReviewDiscussionStatus::CREATING) {
+            $reviewDiscussionService->markFailed($discussion);
+        }
     }
 
     public function toDiscord($notifiable)

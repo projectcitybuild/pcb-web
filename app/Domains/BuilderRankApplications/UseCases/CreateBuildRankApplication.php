@@ -6,11 +6,16 @@ use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
 use App\Domains\BuilderRankApplications\Data\BuilderRank;
 use App\Domains\BuilderRankApplications\Exceptions\ApplicationAlreadyInProgressException;
 use App\Domains\BuilderRankApplications\Notifications\BuilderRankAppSubmittedNotification;
+use App\Domains\ReviewDiscussions\Services\ReviewDiscussionService;
 use App\Models\Account;
 use App\Models\BuilderRankApplication;
 
 class CreateBuildRankApplication
 {
+    public function __construct(
+        private readonly ReviewDiscussionService $reviewDiscussionService,
+    ) {}
+
     /**
      * @throws ApplicationAlreadyInProgressException if the account already has an application in progress
      */
@@ -41,6 +46,8 @@ class CreateBuildRankApplication
             'next_reminder_at' => now()->addWeek(),
             'closed_at' => null,
         ]);
+
+        $this->reviewDiscussionService->findOrCreate($application);
 
         $application->notify(new BuilderRankAppSubmittedNotification($application));
 

@@ -380,9 +380,11 @@ declare global {
                 next_page_url: string | null
             }
         }
-        'review/BuilderRankApplications/BuilderRankApplicationShow': {
+            'review/BuilderRankApplications/BuilderRankApplicationShow': {
             application: App.Http.Data.AdminBuilderRankApplicationData
             buildRoles: App.Http.Data.AdminRoleData[]
+            canViewDiscussion: boolean
+            discussion: App.Http.Data.AdminReviewDiscussionData | null
         }
         'audit/OpElevations/OpElevationList': {
             sort: string | null

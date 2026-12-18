@@ -10,6 +10,7 @@ import { ApplicationStatus } from '../../../../../generated/openapi-enums'
 import SvgIcon from '../../../../Components/SvgIcon.vue'
 import OutlinedButton from '../../../../Components/OutlinedButton.vue'
 import Pill from '../../../../Components/Pill.vue'
+import ReviewDiscussion from '../../../../Components/ReviewDiscussion.vue'
 import AwaitingDecisionAlert from './Partials/AwaitingDecisionAlert.vue'
 import BuilderRankDecision from './Partials/BuilderRankDecision.vue'
 import BuilderRankDecisionForm from './Partials/BuilderRankDecisionForm.vue'
@@ -196,6 +197,13 @@ const alts = computed(() => props.application.account?.minecraft_account?.slice(
                         </div>
                     </div>
                 </Card>
+
+                <ReviewDiscussion
+                    v-if="canViewDiscussion"
+                    :discussion="discussion"
+                    :messages-url="Routes.review.builderRanks.discussionMessages(application.id)"
+                    class="mb-4"
+                />
 
                 <BuilderRankDecision
                     v-if="hasDecision"

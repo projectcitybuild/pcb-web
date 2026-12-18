@@ -1,10 +1,14 @@
 <?php
 
+use App\Core\Domains\Discord\DiscordSnowflake;
 use App\Http\Controllers\Api\v3\Bans\PlayerBanController;
 use App\Http\Controllers\Api\v3\Builds\MinecraftBuildController;
 use App\Http\Controllers\Api\v3\Builds\MinecraftBuildNameController;
 use App\Http\Controllers\Api\v3\Builds\MinecraftBuildVoteController;
 use App\Http\Controllers\Api\v3\Discord\DiscordRoleSyncController;
+use App\Http\Controllers\Api\v3\Discord\ReviewDiscussionAssociationController;
+use App\Http\Controllers\Api\v3\Discord\ReviewDiscussionMessageController;
+use App\Http\Controllers\Api\v3\Discord\ReviewDiscussionThreadController;
 use App\Http\Controllers\Api\v3\Players\Homes\MinecraftPlayerHomeController;
 use App\Http\Controllers\Api\v3\Players\Homes\MinecraftPlayerHomeLimitController;
 use App\Http\Controllers\Api\v3\Players\Homes\MinecraftPlayerHomeNameController;
@@ -41,15 +45,37 @@ Route::domain(config('app.api_url'))->group(function () {
         'environment' => config('app.env'),
     ]))->name(RoutesApi::VERSION);
 
-    Route::prefix('v3')->name(RoutesApi::V3)->group(function () {
-        Route::prefix('discord')
-            ->middleware(EnsureDiscordIntegrationClient::using('discord.roles.sync'))
-            ->name(RoutesApi::DISCORD)
-            ->group(function () {
-                Route::get('users/{discordUserId}/roles', [DiscordRoleSyncController::class, 'show'])
-                    ->where('discordUserId', '[0-9]{17,20}')
-                    ->name(RoutesApi::USERS_ROLES);
-            });
+    Route::prefix('v3')->group(function () {
+        Route::prefix('discord')->group(function () {
+            Route::middleware(EnsureDiscordIntegrationClient::using('discord.roles.sync'))
+                ->group(function () {
+                    Route::get('users/{discordUserId}/roles', [DiscordRoleSyncController::class, 'show'])
+                        ->where('discordUserId', '[0-9]{17,20}')
+                        ->name(RoutesApi::USERS_ROLES);
+                });
+
+            Route::middleware(EnsureDiscordIntegrationClient::using('discord.review-discussions.write'))
+                ->group(function () {
+                    Route::prefix('review-discussions')
+                        ->group(function () {
+                            Route::put('{threadId}', [ReviewDiscussionThreadController::class, 'update'])
+                                ->where('threadId', DiscordSnowflake::ROUTE_PATTERN)
+                                ->name(RoutesApi::UPDATE);
+
+                            Route::post('/', [ReviewDiscussionAssociationController::class, 'store'])
+                                ->name(RoutesApi::ASSOCIATE);
+
+                            Route::prefix('{threadId}/messages/{messageId}')
+                                ->where(['threadId' => DiscordSnowflake::ROUTE_PATTERN, 'messageId' => DiscordSnowflake::ROUTE_PATTERN])
+                                ->group(function () {
+                                    Route::put('/', [ReviewDiscussionMessageController::class, 'upsert'])
+                                        ->name(RoutesApi::UPSERT);
+                                    Route::delete('/', [ReviewDiscussionMessageController::class, 'destroy'])
+                                        ->name(RoutesApi::MESSAGES_DESTROY);
+                                });
+                        });
+                });
+        });
 
         Route::prefix('server')
             ->middleware('require-server-token')
@@ -128,7 +154,6 @@ Route::domain(config('app.api_url'))->group(function () {
 
             Route::prefix('mail')
                 ->middleware('require-server-token')
-                ->name(RoutesApi::PLAYERS_MAIL)
                 ->group(function () {
                     Route::get('/', [MinecraftPlayerMailController::class, 'index'])->name(RoutesApi::INDEX);
                     Route::post('/', [MinecraftPlayerMailController::class, 'store'])
