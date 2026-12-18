@@ -2324,6 +2324,17 @@ export interface operations {
                     "application/json": string;
                 };
             };
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: "processing";
+                    };
+                };
+            };
             422: components["responses"]["ValidationException"];
         };
     };
@@ -2460,7 +2471,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": string[] | string | null;
+                    "application/json": string[] | null | string;
                 };
             };
             202: {
@@ -2502,6 +2513,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: "processing";
+                    };
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -2730,6 +2752,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: "processing";
+                    };
                 };
             };
             422: components["responses"]["ValidationException"];

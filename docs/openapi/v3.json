@@ -2571,6 +2571,25 @@
                             }
                         }
                     },
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "processing"
+                                        }
+                                    },
+                                    "required": [
+                                        "status"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     }
@@ -2801,10 +2820,10 @@
                                             "maxItems": 0
                                         },
                                         {
-                                            "type": "string"
+                                            "type": "null"
                                         },
                                         {
-                                            "type": "null"
+                                            "type": "string"
                                         }
                                     ]
                                 }
@@ -2883,6 +2902,25 @@
                             "application/json": {
                                 "schema": {
                                     "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "processing"
+                                        }
+                                    },
+                                    "required": [
+                                        "status"
+                                    ]
                                 }
                             }
                         }
@@ -3348,6 +3386,25 @@
                             "application/json": {
                                 "schema": {
                                     "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "processing"
+                                        }
+                                    },
+                                    "required": [
+                                        "status"
+                                    ]
                                 }
                             }
                         }
