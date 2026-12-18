@@ -125,3 +125,44 @@ describe('idempotency', function () {
         Event::assertDispatchedTimes(PaymentCreated::class, 1);
     });
 });
+
+describe('fulfilment recovery', function () {
+    it('keeps a pending fulfilment when the dispatch fails, then delivers it from the scheduled dispatcher', function () {
+        Account::factory()->create(['stripe_id' => 'cus_JyjQ8xLdu1UmFs']);
+        $json = JsonFixture::loadFromStorage('stripe/webhook-checkout-session-completed.json');
+
+        // Fail only the PaymentCreated dispatch, as a queue outage after commit would.
+        $fake = Event::getFacadeRoot();
+        $failingFake = Mockery::mock($fake)->makePartial();
+        $failingFake->shouldReceive('dispatch')->andReturnUsing(
+            function (object|string $event, mixed ...$args) use ($fake) {
+                if ($event instanceof PaymentCreated) {
+                    throw new RuntimeException('queue unavailable');
+                }
+
+                return $fake->dispatch($event, ...$args);
+            },
+        );
+        Event::swap($failingFake);
+
+        $this->app->make(StripeEventListener::class)->handle(new WebhookReceived($json));
+
+        $payment = Payment::firstOrFail();
+        $this->assertDatabaseHas('payment_fulfilment_outbox', [
+            'payment_id' => $payment->id,
+            'attempt_count' => 1,
+            'delivered_at' => null,
+            'last_error' => 'RuntimeException: queue unavailable',
+        ]);
+
+        Event::swap($fake);
+        $this->travel(1)->hour();
+        $this->artisan('payment-fulfilments:dispatch')->assertSuccessful();
+
+        Event::assertDispatched(PaymentCreated::class, fn (PaymentCreated $event) => $event->payment->is($payment));
+        $this->assertDatabaseMissing('payment_fulfilment_outbox', [
+            'payment_id' => $payment->id,
+            'delivered_at' => null,
+        ]);
+    });
+});

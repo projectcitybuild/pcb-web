@@ -6,7 +6,7 @@ use App\Core\Data\JobQueue;
 use App\Core\Domains\Idempotency\Data\EventOutcome;
 use App\Core\Domains\Idempotency\EventIdempotency;
 use App\Core\Domains\Payment\Data\PaymentType;
-use App\Core\Domains\Payment\Events\PaymentCreated;
+use App\Core\Domains\Payment\Services\PaymentFulfilmentOutbox;
 use App\Core\Domains\Payment\UseCases\RecordPayment;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\DB;
@@ -24,8 +24,8 @@ use Stripe\StripeClient;
  * Each event is recorded through EventIdempotency, so redelivered webhooks do not create duplicate payments.
  * Stripe API calls happen before the idempotent operation, so the database transaction stays free of network I/O.
  *
- * It then dispatches a PaymentCreated event so that specific
- * domains can actually fulfill the payments downstream.
+ * Each new payment also gets a pending fulfilment row in the same transaction. A PaymentCreated event
+ * is then dispatched so that specific domains can fulfill the payment downstream.
  */
 class StripeEventListener implements ShouldQueue
 {
@@ -38,6 +38,7 @@ class StripeEventListener implements ShouldQueue
         private readonly StripeClient $stripeClient,
         private readonly RecordPayment $recordPayment,
         private readonly EventIdempotency $eventIdempotency,
+        private readonly PaymentFulfilmentOutbox $paymentFulfilmentOutbox,
     ) {}
 
     public function handle(WebhookReceived $event): void
@@ -119,11 +120,11 @@ class StripeEventListener implements ShouldQueue
     }
 
     /**
-     * Records the payment once per Stripe event, and dispatches PaymentCreated only after the commit.
+     * Records the payment once per Stripe event. The payment and its pending fulfilment row are written in the
+     * same transaction, and PaymentCreated is dispatched only after the commit so downstream listeners never see
+     * a rolled-back payment.
      *
-     * Dispatching after commit means the downstream listeners never see a payment that was rolled back.
-     * The queue push itself is not part of the transaction, so a failed push after commit leaves the receipt
-     * complete without a PaymentCreated event.
+     * If the post-commit dispatch fails, the pending row remains and PaymentFulfilmentOutbox retries it.
      *
      * @param  array<string, mixed>  $payload
      */
@@ -151,7 +152,9 @@ class StripeEventListener implements ShouldQueue
                     unitQuantity: $lineItem->quantity,
                 );
 
-                DB::afterCommit(fn () => PaymentCreated::dispatch($payment));
+                $this->paymentFulfilmentOutbox->enqueue($payment);
+
+                DB::afterCommit(fn () => $this->paymentFulfilmentOutbox->dispatch($payment->id));
 
                 return new EventOutcome(body: ['payment_id' => $payment->id], status: 200);
             },

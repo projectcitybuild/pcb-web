@@ -84,6 +84,10 @@ This has two consequences:
 
 - A failure inside the listener doesn't reach Stripe. Stripe sees a success, so it won't retry. Look for failed jobs in the queue instead.
 - Anything the listener needs has to exist by the time the job runs. Our failure modes are covered in the next section.
+#### Queue push after commit can fail.
+
+`PaymentCreated` is dispatched with `DB::afterCommit()`, so listeners never see a rolled-back payment. If that push fails after the commit, the payment is still saved. To cover this, the payment and a `payment_fulfilment_outbox` row are written in the same transaction. The row stays pending until `PaymentCreated` is dispatched. `StripeEventListener` attempts the dispatch after commit, and the `payment-fulfilments:dispatch` command runs every minute to retry pending rows with backoff. Downstream listeners must stay idempotent, because a row can be dispatched more than once if the process dies after the push but before the row is marked delivered.
+
 
 ## Pitfalls
 
@@ -95,9 +99,7 @@ Stripe redelivers events it considers unacknowledged. `StripeEventListener` reco
 
 The listener fetches line items and prices from Stripe before it opens the idempotency transaction, so no network calls run while the receipt row is locked. Keep it that way.
 
-#### Queue push after commit is not guaranteed.
 
-`PaymentCreated` is dispatched with `DB::afterCommit()`, so listeners never see a rolled-back payment. The queue config has no `after_commit`, so if the push fails after the commit, the payment and receipt exist but `DonationListener` never runs. Recovery means re-dispatching `PaymentCreated` by hand for that payment.
 
 #### Missing `stripe_products` rows fail fulfilment.
 

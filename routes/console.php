@@ -1,6 +1,7 @@
 <?php
 
 use App\Console\Commands\DispatchItemContentAudits;
+use App\Console\Commands\DispatchPaymentFulfilments;
 use App\Console\Commands\MonitorItemContentAudits;
 use App\Console\Commands\RecoverServerEventSecurityAlerts;
 use App\Console\Commands\RecoverServerEventStats;
@@ -17,6 +18,10 @@ Schedule::command(DispatchItemContentAudits::class)
 
 Schedule::command(MonitorItemContentAudits::class)
     ->everyFiveMinutes()
+    ->withoutOverlapping();
+
+Schedule::command(DispatchPaymentFulfilments::class)
+    ->everyMinute()
     ->withoutOverlapping();
 
 Schedule::command(RecoverServerEventStats::class)
