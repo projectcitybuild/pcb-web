@@ -13,8 +13,12 @@ flowchart TD
     StripeCheckout -.->|POST /stripe/webhook| Cashier[Cashier WebhookController]
     Cashier --> Listener[StripeEventListener]
     Listener --> Payment[(Payment)]
-    Listener -->|PaymentCreated| DonationListener[DonationListener]
+    Listener --> Outbox[(payment_fulfilment_outbox)]
+    Listener -.->|after commit| PaymentCreated[PaymentCreated]
+    Scheduler -.->|every minute, retries undelivered rows| PaymentCreated
+    PaymentCreated --> DonationListener[DonationListener]
     DonationListener --> ProcessDonation[ProcessDonation]
+    DonationListener -->|fulfilled_at| Outbox
 ```
 
 Stripe never tells us about a payment through the browser redirect. The success page doesn't grant anything. Only the webhook does, so a donor who closes the tab after paying still gets their perks.
@@ -28,7 +32,10 @@ Stripe never tells us about a payment through the browser redirect. The success 
 | Stripe client binding | `app/Core/Domains/Payment/PaymentServiceProvider.php` |
 | Webhook listener | `app/Core/Domains/Payment/Listeners/StripeEventListener.php` |
 | Payment record creation | `app/Core/Domains/Payment/UseCases/RecordPayment.php` |
+| Fulfilment outbox (delivery and retries) | `app/Core/Domains/Payment/Services/PaymentFulfilmentOutbox.php` |
+| Scheduled outbox redispatch | `app/Console/Commands/DispatchPaymentFulfilments.php` (`payment-fulfilments:dispatch`, every minute in `routes/console.php`) |
 | Event deduplication | `app/Core/Domains/Idempotency/EventIdempotency.php` |
+| Donation fulfilment listener | `app/Domains/Donations/Listeners/DonationListener.php` |
 | Donation fulfilment | `app/Domains/Donations/UseCases/ProcessDonation.php` |
 | Customer link to accounts | `app/Models/Account.php` and `app/Core/Support/Cashier/CashierServiceProvider.php` |
 | Price IDs per tier | `config/donations.php` |
@@ -66,11 +73,13 @@ For every verified event, Cashier:
 2. Runs its own handler if it has one (for example, `customer.subscription.created` creates or updates the local subscription record).
 3. Returns `200` for event types it doesn't handle.
 
-We listen to `WebhookReceived` in `PaymentServiceProvider` and only act on two types:
+We listen to `WebhookReceived` in `PaymentServiceProvider` and act on four types:
 
 | Event | Meaning | What we do |
 | --- | --- | --- |
-| `checkout.session.completed` | A Checkout session finished | Records a payment for one-off purchases. Subscription sessions are skipped. |
+| `checkout.session.completed` | A Checkout session finished | Records a payment for one-off purchases when `payment_status` is `paid`. Sessions that are `unpaid` (a delayed method is still pending) or `no_payment_required` (for example, fully discounted) are skipped. Subscription sessions are skipped in all cases. |
+| `checkout.session.async_payment_succeeded` | A delayed payment method settled | Records the one-off payment the same way as above, once the session is `paid`. |
+| `checkout.session.async_payment_failed` | A delayed payment method failed to settle | Logs a warning. Nothing is recorded and no perks are granted. |
 | `invoice.paid` | An invoice was paid | Records a payment for each subscription invoice, including the first. |
 
 Subscriptions are handled by `invoice.paid` only. The `checkout.session.completed` event also fires for subscriptions, so the listener returns early for those to avoid counting the payment twice.
@@ -84,9 +93,21 @@ This has two consequences:
 
 - A failure inside the listener doesn't reach Stripe. Stripe sees a success, so it won't retry. Look for failed jobs in the queue instead.
 - Anything the listener needs has to exist by the time the job runs. Our failure modes are covered in the next section.
-#### Queue push after commit can fail.
+### Fulfilment outbox
 
-`PaymentCreated` is dispatched with `DB::afterCommit()`, so listeners never see a rolled-back payment. If that push fails after the commit, the payment is still saved. To cover this, the payment and a `payment_fulfilment_outbox` row are written in the same transaction. The row stays pending until `PaymentCreated` is dispatched. `StripeEventListener` attempts the dispatch after commit, and the `payment-fulfilments:dispatch` command runs every minute to retry pending rows with backoff. Downstream listeners must stay idempotent, because a row can be dispatched more than once if the process dies after the push but before the row is marked delivered.
+The payment and a `payment_fulfilment_outbox` row are written in the same transaction, so a payment can't exist without its fulfilment row. The row has two separate timestamps, and they mean different things:
+
+- `delivered_at` is set once `PaymentCreated` has been pushed to the queue. It only means the event was queued, not that any listener ran.
+- `fulfilled_at` is set by `DonationListener` after `ProcessDonation` finishes. This is the only point at which a payment counts as fulfilled.
+
+The lifecycle is:
+
+1. `StripeEventListener` saves the payment and the outbox row (both timestamps `NULL`), then dispatches `PaymentCreated` with `DB::afterCommit()`, so listeners never see a rolled-back payment.
+2. If the push succeeds, `delivered_at` is set. If it fails, the row stays undelivered and `next_attempt_at` is pushed out with exponential backoff (5 seconds, doubling, capped at 15 minutes).
+3. `payment-fulfilments:dispatch` runs every minute and picks up undelivered rows that are due. Each dispatch claims its row with a 5-minute lease so two dispatchers don't push the same payment at once.
+4. If `DonationListener` fails permanently after the queue's retries, its `failed()` method clears `delivered_at` and records the error. The scheduled command then dispatches the payment again. Once `fulfilled_at` is set, the row is never reopened.
+
+A row can be dispatched more than once, for example if the process dies after the push but before `delivered_at` is written. Downstream listeners must stay idempotent.
 
 
 ## Pitfalls
@@ -103,7 +124,7 @@ The listener fetches line items and prices from Stripe before it opens the idemp
 
 #### Missing `stripe_products` rows fail fulfilment.
 
-`ProcessDonation` throws if no `stripe_products` row matches the product and price. The `Payment` has already been saved by then, so a retry of the fulfilment job won't re-record the payment. The donation just stays unfulfilled until the row exists and the job is retried.
+`ProcessDonation` throws if no `stripe_products` row matches the product and price. The `Payment` and its outbox row are already committed, so the payment is kept and the donation stays unfulfilled. The queue retries the listener first. If those retries are exhausted, `DonationListener::failed()` reopens the outbox row and the scheduled dispatcher keeps retrying with backoff until the row exists. `payment_fulfilment_outbox.last_error` shows the most recent failure.
 
 #### An unlinked customer gives a donation with no perks.
 
@@ -120,7 +141,7 @@ Subscription checkouts don't pass a quantity, so each invoice's line quantity is
 
 #### Delayed payment methods aren't configured in code.
 
-`BeginDonationCheckout` sets neither `payment_method_types` nor `automatic_payment_methods`. Stripe's defaults (or the dashboard settings) decide which methods appear. Delayed methods such as bank debits settle after `checkout.session.completed`. `invoice.paid` is what records those, so confirm the dashboard setup before enabling one.
+`BeginDonationCheckout` sets neither `payment_method_types` nor `automatic_payment_methods`. Stripe's defaults (or the dashboard settings) decide which methods appear. Delayed methods such as bank debits complete the session as `unpaid`, so nothing is recorded at that point. The payment is recorded when `checkout.session.async_payment_succeeded` arrives. If the payment fails, `checkout.session.async_payment_failed` is only logged. Confirm the dashboard setup before enabling one.
 
 ## Configuration
 
