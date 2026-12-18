@@ -1,0 +1,126 @@
+# Stripe payments
+
+Donations are the only thing we sell through Stripe. Donors can pay once or subscribe monthly, and each payment extends their donor perks. Stripe Checkout takes the payment, and Laravel Cashier handles the Stripe customer and subscription records. Everything else (recording the payment and granting perks) is our code, driven by Stripe webhooks.
+
+The webhook flow is covered in detail below.
+
+## How the pieces fit together
+
+```mermaid
+flowchart TD
+    Browser -->|POST /donate/checkout| BeginCheckout[BeginDonationCheckout]
+    BeginCheckout --> StripeCheckout[Stripe Checkout]
+    StripeCheckout -.->|POST /stripe/webhook| Cashier[Cashier WebhookController]
+    Cashier --> Listener[StripeEventListener]
+    Listener --> Payment[(Payment)]
+    Listener -->|PaymentCreated| DonationListener[DonationListener]
+    DonationListener --> ProcessDonation[ProcessDonation]
+```
+
+Stripe never tells us about a payment through the browser redirect. The success page doesn't grant anything. Only the webhook does, so a donor who closes the tab after paying still gets their perks.
+
+## Where things live
+
+| Concern | Location |
+| --- | --- |
+| Checkout start (one-off vs subscription) | `app/Domains/Donations/UseCases/BeginDonationCheckout.php` |
+| Checkout route and controller | `app/Http/Controllers/Front/DonationController.php` |
+| Stripe client binding | `app/Core/Domains/Payment/PaymentServiceProvider.php` |
+| Webhook listener | `app/Core/Domains/Payment/Listeners/StripeEventListener.php` |
+| Payment record creation | `app/Core/Domains/Payment/UseCases/RecordPayment.php` |
+| Donation fulfilment | `app/Domains/Donations/UseCases/ProcessDonation.php` |
+| Customer link to accounts | `app/Models/Account.php` and `app/Core/Support/Cashier/CashierServiceProvider.php` |
+| Price IDs per tier | `config/donations.php` |
+
+`Account` is the Cashier "billable", so `accounts.stripe_id` is the Stripe customer ID. `RecordPayment` uses it to find which account paid.
+
+## Checkout
+
+`BeginDonationCheckout` looks up the Stripe price, then checks that a matching `stripe_products` row exists and is assigned to a donation tier. It then starts one of two flows:
+
+- **Subscription** (`recurring` price): Cashier's `newSubscription()->checkout()`. Each monthly invoice is one month of perks.
+- **One-off** (`one_time` price): `checkout()` with the chosen number of months as the line item quantity. The quantity becomes the number of months granted.
+
+The `stripe_products` rows are what connect a Stripe price to a donation tier. If a price isn't in that table, checkout fails.
+
+## Webhooks
+
+### Endpoint and signature check
+
+Cashier registers the webhook route at `POST /stripe/webhook`. The `stripe` prefix comes from `CASHIER_PATH`, which defaults to `stripe`. The route is exempt from CSRF in `bootstrap/app.php`, using the `stripe/*` pattern.
+
+Cashier's `VerifyWebhookSignature` middleware checks the `Stripe-Signature` header against `STRIPE_WEBHOOK_SECRET`. Requests older than `STRIPE_WEBHOOK_TOLERANCE` seconds (default 300) are rejected.
+
+!!! warning
+
+    The signature middleware is only attached when a webhook secret is set. If `STRIPE_WEBHOOK_SECRET` is empty, the endpoint accepts unsigned requests. Always set it in production.
+
+The secret is read from `cashier.webhook.secret`. The `stripe.webhook` block in `config/services.php` isn't used by the signature check, so set `STRIPE_WEBHOOK_SECRET` in `.env` and don't rely on that block.
+
+### What Cashier does and what we do
+
+For every verified event, Cashier:
+
+1. Dispatches `WebhookReceived` with the decoded payload.
+2. Runs its own handler if it has one (for example, `customer.subscription.created` creates or updates the local subscription record).
+3. Returns `200` for event types it doesn't handle.
+
+We listen to `WebhookReceived` in `PaymentServiceProvider` and only act on two types:
+
+| Event | Meaning | What we do |
+| --- | --- | --- |
+| `checkout.session.completed` | A Checkout session finished | Records a payment for one-off purchases. Subscription sessions are skipped. |
+| `invoice.paid` | An invoice was paid | Records a payment for each subscription invoice, including the first. |
+
+Subscriptions are handled by `invoice.paid` only. The `checkout.session.completed` event also fires for subscriptions, so the listener returns early for those to avoid counting the payment twice.
+
+### Registering the endpoint with Stripe
+
+Create the endpoint with:
+
+```shell
+php artisan cashier:webhook
+```
+
+The command uses `cashier.webhook.events` if it's set, and otherwise falls back to Cashier's `DEFAULT_EVENTS`. That default list does **not** include `checkout.session.completed` or `invoice.paid`, and this app doesn't override it. An endpoint created with the default list won't send the events the listener needs, so either add them to `webhook.events` before running the command, or subscribe to them in the Stripe dashboard.
+
+Use `--url` to point the endpoint somewhere other than the route name, and `--disabled` to create it in a disabled state. After creating the endpoint, copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
+
+### Processing happens in a queued job
+
+`StripeEventListener` implements `ShouldQueue` and runs on the `critical` queue. The webhook request returns `200` as soon as `WebhookReceived` is dispatched, before the listener runs.
+
+This has two consequences:
+
+- A failure inside the listener doesn't reach Stripe. Stripe sees a success, so it won't retry. Look for failed jobs in the queue instead.
+- Anything the listener needs has to exist by the time the job runs. Our failure modes are covered in the next section.
+
+## Pitfalls
+
+**Duplicate events create duplicate payments.** The `payments` table in `database/schema/mariadb-schema.sql` has no unique key on any Stripe ID, and `RecordPayment` always inserts a new row. Stripe redelivers events it considers unacknowledged, and a redelivery is treated as a new payment. That means a second `Payment`, a second `Donation`, and an extra block of perk time. There's no idempotency guard in the listener today. If you add one, key it on the Stripe event or checkout session ID and store that ID on `payments`.
+
+**Missing `stripe_products` rows fail fulfilment.** `ProcessDonation` throws if no `stripe_products` row matches the product and price. The `Payment` has already been saved by then, so a retry of the fulfilment job won't re-record the payment. The donation just stays unfulfilled until the row exists and the job is retried.
+
+**An unlinked customer gives a donation with no perks.** If `stripe_id` doesn't match any account, `RecordPayment` saves the payment with `account_id` set to `null`. `ProcessDonation` then records a donation with no account and grants nothing. Watch for these in the logs (`Payment had no account to fulfill a donation`).
+
+**`invoice.paid` takes the first line item only.** The listener assumes one line per invoice, which matches how our subscription prices are set up. If a price with multiple line items is ever added, that code needs updating.
+
+**Subscriptions grant one month per invoice.** Subscription checkouts don't pass a quantity, so each invoice's line quantity is `1`.
+
+## Configuration
+
+| Variable | Purpose |
+| --- | --- |
+| `STRIPE_KEY` | Publishable key, read by Cashier as `cashier.key` |
+| `STRIPE_SECRET` | Secret key, used for the `StripeClient` and Cashier API calls |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret for the webhook endpoint. Required in production. |
+| `STRIPE_WEBHOOK_TOLERANCE` | Maximum age of a signed webhook, in seconds. Defaults to `300`. |
+| `CASHIER_PATH` | URL prefix for the Cashier routes. Defaults to `stripe`. |
+| `CASHIER_CURRENCY` | Default currency for Cashier. Set to `usd` in `.env.example`. |
+| `STRIPE_PRICE_ID_{TIER}_ONEOFF` / `_SUBSCRIPTION` | Price IDs per donation tier (`COPPER`, `IRON`, `DIAMOND`). Defaults are in `config/donations.php`. |
+
+## Testing
+
+`tests/Unit/App/Core/Domains/Payment/Listeners/StripeEventListenerTest.php` calls the listener directly with the JSON fixtures in `storage/testing/stripe/`. It checks that the right `Payment` row is written and that `PaymentCreated` is dispatched.
+
+Nothing in the test suite posts to `/stripe/webhook` over HTTP, so signature checking and the CSRF exemption aren't covered by automated tests. To check them end to end, use the Stripe CLI to forward events to your local app (`stripe listen --forward-to <app url>/stripe/webhook`) and confirm the signing secret it prints matches `STRIPE_WEBHOOK_SECRET`.
