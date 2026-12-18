@@ -8,7 +8,11 @@ use Money\Money;
 
 final class RecordPayment
 {
+    /**
+     * Returns the existing payment if one was already recorded for the Stripe reference.
+     */
     public function save(
+        string $stripeReference,
         string $customerId,
         string $productId,
         string $priceId,
@@ -32,10 +36,16 @@ final class RecordPayment
             message: 'Quantity purchased was zero',
         );
 
+        $existingPayment = Payment::where('stripe_reference', $stripeReference)->first();
+        if ($existingPayment !== null) {
+            return $existingPayment;
+        }
+
         $account = Cashier::findBillable($customerId);
 
         return Payment::create([
             'account_id' => $account?->id,
+            'stripe_reference' => $stripeReference,
             'stripe_product' => $productId,
             'stripe_price' => $priceId,
             'paid_currency' => $paidUnitAmount->getCurrency()->getCode(),

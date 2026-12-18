@@ -1,6 +1,6 @@
-# Stripe payments
+# Stripe Payments
 
-Donations are the only thing we sell through Stripe. Donors can pay once or subscribe monthly, and each payment extends their donor perks. Stripe Checkout takes the payment, and Laravel Cashier handles the Stripe customer and subscription records. Everything else (recording the payment and granting perks) is our code, driven by Stripe webhooks.
+Donations are sold through Stripe. Donors can pay once or subscribe monthly, and each payment extends their donor perks. Stripe Checkout takes the payment, and Laravel Cashier handles the Stripe customer and subscription records. Everything else (recording the payment and granting perks) is our code, driven by Stripe webhooks.
 
 The webhook flow is covered in detail below.
 
@@ -28,6 +28,7 @@ Stripe never tells us about a payment through the browser redirect. The success 
 | Stripe client binding | `app/Core/Domains/Payment/PaymentServiceProvider.php` |
 | Webhook listener | `app/Core/Domains/Payment/Listeners/StripeEventListener.php` |
 | Payment record creation | `app/Core/Domains/Payment/UseCases/RecordPayment.php` |
+| Event deduplication | `app/Core/Domains/Idempotency/EventIdempotency.php` |
 | Donation fulfilment | `app/Domains/Donations/UseCases/ProcessDonation.php` |
 | Customer link to accounts | `app/Models/Account.php` and `app/Core/Support/Cashier/CashierServiceProvider.php` |
 | Price IDs per tier | `config/donations.php` |
@@ -47,11 +48,11 @@ The `stripe_products` rows are what connect a Stripe price to a donation tier. I
 
 ### Endpoint and signature check
 
-Cashier registers the webhook route at `POST /stripe/webhook`. The `stripe` prefix comes from `CASHIER_PATH`, which defaults to `stripe`. The route is exempt from CSRF in `bootstrap/app.php`, using the `stripe/*` pattern.
+Cashier registers the webhook route at `POST /stripe/webhook`. The `stripe` prefix comes from `CASHIER_PATH`. This route is exempt from CSRF.
 
 Cashier's `VerifyWebhookSignature` middleware checks the `Stripe-Signature` header against `STRIPE_WEBHOOK_SECRET`. Requests older than `STRIPE_WEBHOOK_TOLERANCE` seconds (default 300) are rejected.
 
-!!! warning
+!!! Danger
 
     The signature middleware is only attached when a webhook secret is set. If `STRIPE_WEBHOOK_SECRET` is empty, the endpoint accepts unsigned requests. Always set it in production.
 
@@ -74,21 +75,10 @@ We listen to `WebhookReceived` in `PaymentServiceProvider` and only act on two t
 
 Subscriptions are handled by `invoice.paid` only. The `checkout.session.completed` event also fires for subscriptions, so the listener returns early for those to avoid counting the payment twice.
 
-### Registering the endpoint with Stripe
 
-Create the endpoint with:
+### Event processing
 
-```shell
-php artisan cashier:webhook
-```
-
-The command uses `cashier.webhook.events` if it's set, and otherwise falls back to Cashier's `DEFAULT_EVENTS`. That default list does **not** include `checkout.session.completed` or `invoice.paid`, and this app doesn't override it. An endpoint created with the default list won't send the events the listener needs, so either add them to `webhook.events` before running the command, or subscribe to them in the Stripe dashboard.
-
-Use `--url` to point the endpoint somewhere other than the route name, and `--disabled` to create it in a disabled state. After creating the endpoint, copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
-
-### Processing happens in a queued job
-
-`StripeEventListener` implements `ShouldQueue` and runs on the `critical` queue. The webhook request returns `200` as soon as `WebhookReceived` is dispatched, before the listener runs.
+`StripeEventListener` runs on the `critical` queue. The webhook request returns `200` as soon as `WebhookReceived` is dispatched, before the listener runs.
 
 This has two consequences:
 
@@ -97,15 +87,38 @@ This has two consequences:
 
 ## Pitfalls
 
-**Duplicate events create duplicate payments.** The `payments` table in `database/schema/mariadb-schema.sql` has no unique key on any Stripe ID, and `RecordPayment` always inserts a new row. Stripe redelivers events it considers unacknowledged, and a redelivery is treated as a new payment. That means a second `Payment`, a second `Donation`, and an extra block of perk time. There's no idempotency guard in the listener today. If you add one, key it on the Stripe event or checkout session ID and store that ID on `payments`.
+#### Stripe redeliveries are deduplicated, but only through the receipt.
 
-**Missing `stripe_products` rows fail fulfilment.** `ProcessDonation` throws if no `stripe_products` row matches the product and price. The `Payment` has already been saved by then, so a retry of the fulfilment job won't re-record the payment. The donation just stays unfulfilled until the row exists and the job is retried.
+Stripe redelivers events it considers unacknowledged. `StripeEventListener` records each event in `event_receipts` (provider `stripe`, scope = the Connect account or `platform`) via `EventIdempotency`, so a redelivered event is skipped. `payments.stripe_reference` (unique, the checkout session or invoice ID) and `donations.payment_id` (unique) are a second guard for the same payment arriving under a different event ID. If you add a new Stripe event type, make sure it goes through the same `recordPaymentOnce()` path.
 
-**An unlinked customer gives a donation with no perks.** If `stripe_id` doesn't match any account, `RecordPayment` saves the payment with `account_id` set to `null`. `ProcessDonation` then records a donation with no account and grants nothing. Watch for these in the logs (`Payment had no account to fulfill a donation`).
+#### Stripe API calls happen outside the transaction.
 
-**`invoice.paid` takes the first line item only.** The listener assumes one line per invoice, which matches how our subscription prices are set up. If a price with multiple line items is ever added, that code needs updating.
+The listener fetches line items and prices from Stripe before it opens the idempotency transaction, so no network calls run while the receipt row is locked. Keep it that way.
 
-**Subscriptions grant one month per invoice.** Subscription checkouts don't pass a quantity, so each invoice's line quantity is `1`.
+#### Queue push after commit is not guaranteed.
+
+`PaymentCreated` is dispatched with `DB::afterCommit()`, so listeners never see a rolled-back payment. The queue config has no `after_commit`, so if the push fails after the commit, the payment and receipt exist but `DonationListener` never runs. Recovery means re-dispatching `PaymentCreated` by hand for that payment.
+
+#### Missing `stripe_products` rows fail fulfilment.
+
+`ProcessDonation` throws if no `stripe_products` row matches the product and price. The `Payment` has already been saved by then, so a retry of the fulfilment job won't re-record the payment. The donation just stays unfulfilled until the row exists and the job is retried.
+
+#### An unlinked customer gives a donation with no perks.
+
+If `stripe_id` doesn't match any account, `RecordPayment` saves the payment with `account_id` set to `null`. `ProcessDonation` then records a donation with no account and grants nothing. Watch for these in the logs (`Payment had no account to fulfill a donation`).
+
+#### `invoice.paid` takes the first line item only.
+
+The listener assumes one line per invoice, which matches how our subscription prices are set up. If a price with multiple line items is ever added, that code needs updating.
+
+
+#### Subscriptions grant one month per invoice.
+
+Subscription checkouts don't pass a quantity, so each invoice's line quantity is `1`.
+
+#### Delayed payment methods aren't configured in code.
+
+`BeginDonationCheckout` sets neither `payment_method_types` nor `automatic_payment_methods`. Stripe's defaults (or the dashboard settings) decide which methods appear. Delayed methods such as bank debits settle after `checkout.session.completed`. `invoice.paid` is what records those, so confirm the dashboard setup before enabling one.
 
 ## Configuration
 

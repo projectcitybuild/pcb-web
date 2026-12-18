@@ -3,10 +3,13 @@
 namespace App\Core\Domains\Payment\Listeners;
 
 use App\Core\Data\JobQueue;
+use App\Core\Domains\Idempotency\Data\EventOutcome;
+use App\Core\Domains\Idempotency\EventIdempotency;
 use App\Core\Domains\Payment\Data\PaymentType;
 use App\Core\Domains\Payment\Events\PaymentCreated;
 use App\Core\Domains\Payment\UseCases\RecordPayment;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Laravel\Cashier\Events\WebhookReceived;
 use Money\Currency;
@@ -17,6 +20,9 @@ use Stripe\StripeClient;
 
 /**
  * Listens to Stripe webhook events and records any payments.
+ *
+ * Each event is recorded through EventIdempotency, so redelivered webhooks do not create duplicate payments.
+ * Stripe API calls happen before the idempotent operation, so the database transaction stays free of network I/O.
  *
  * It then dispatches a PaymentCreated event so that specific
  * domains can actually fulfill the payments downstream.
@@ -31,6 +37,7 @@ class StripeEventListener implements ShouldQueue
     public function __construct(
         private readonly StripeClient $stripeClient,
         private readonly RecordPayment $recordPayment,
+        private readonly EventIdempotency $eventIdempotency,
     ) {}
 
     public function handle(WebhookReceived $event): void
@@ -78,16 +85,13 @@ class StripeEventListener implements ShouldQueue
         // The price plan we created in Stripe for this purchased item
         $originalPrice = $this->stripeClient->prices->retrieve($lineItem->price->id);
 
-        $payment = $this->recordPayment->save(
+        $this->recordPaymentOnce(
+            payload: $payload,
+            stripeReference: $session->id,
             customerId: $session->customer,
-            productId: $lineItem->price->product,
-            priceId: $lineItem->price->id,
-            paidUnitAmount: new Money($lineItem->price->unit_amount, new Currency($lineItem->price->currency)),
-            originalUnitAmount: new Money($originalPrice->unit_amount, new Currency($originalPrice->currency)),
-            unitQuantity: $lineItem->quantity,
+            lineItem: $lineItem,
+            originalPrice: $originalPrice,
         );
-
-        PaymentCreated::dispatch($payment);
     }
 
     /**
@@ -105,15 +109,52 @@ class StripeEventListener implements ShouldQueue
         // The price plan we created in Stripe for this purchased item
         $originalPrice = $this->stripeClient->prices->retrieve($lineItem->price->id);
 
-        $payment = $this->recordPayment->save(
+        $this->recordPaymentOnce(
+            payload: $payload,
+            stripeReference: $invoice->id,
             customerId: $invoice->customer,
-            productId: $lineItem->price->product,
-            priceId: $lineItem->price->id,
-            paidUnitAmount: new Money($lineItem->price->unit_amount, new Currency($lineItem->price->currency)),
-            originalUnitAmount: new Money($originalPrice->unit_amount, new Currency($originalPrice->currency)),
-            unitQuantity: $lineItem->quantity,
+            lineItem: $lineItem,
+            originalPrice: $originalPrice,
         );
+    }
 
-        PaymentCreated::dispatch($payment);
+    /**
+     * Records the payment once per Stripe event, and dispatches PaymentCreated only after the commit.
+     *
+     * Dispatching after commit means the downstream listeners never see a payment that was rolled back.
+     * The queue push itself is not part of the transaction, so a failed push after commit leaves the receipt
+     * complete without a PaymentCreated event.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function recordPaymentOnce(
+        array $payload,
+        string $stripeReference,
+        string $customerId,
+        object $lineItem,
+        object $originalPrice,
+    ): void {
+        $this->eventIdempotency->execute(
+            provider: 'stripe',
+            scope: $payload['account'] ?? 'platform',
+            eventType: $payload['type'],
+            eventId: $payload['id'],
+            payload: $payload,
+            operation: function () use ($stripeReference, $customerId, $lineItem, $originalPrice): EventOutcome {
+                $payment = $this->recordPayment->save(
+                    stripeReference: $stripeReference,
+                    customerId: $customerId,
+                    productId: $lineItem->price->product,
+                    priceId: $lineItem->price->id,
+                    paidUnitAmount: new Money($lineItem->price->unit_amount, new Currency($lineItem->price->currency)),
+                    originalUnitAmount: new Money($originalPrice->unit_amount, new Currency($originalPrice->currency)),
+                    unitQuantity: $lineItem->quantity,
+                );
+
+                DB::afterCommit(fn () => PaymentCreated::dispatch($payment));
+
+                return new EventOutcome(body: ['payment_id' => $payment->id], status: 200);
+            },
+        );
     }
 }

@@ -215,3 +215,23 @@ describe('DonationPerk', function () {
         });
     });
 });
+
+it('does not create a second donation or extend the perk when the same payment is processed again', function () {
+    $processDonation = app(ProcessDonation::class);
+    $arguments = [
+        'account' => $this->account,
+        'productId' => $this->payment->stripe_product,
+        'priceId' => $this->payment->stripe_price,
+        'paymentId' => $this->payment->id,
+        'unitAmount' => 500,
+        'unitQuantity' => 1,
+    ];
+
+    $processDonation->execute(...$arguments);
+    $expiresAt = DonationPerk::sole()->expires_at;
+
+    $processDonation->execute(...$arguments);
+
+    $this->assertDatabaseCount(Donation::tableName(), 1);
+    expect(DonationPerk::sole()->expires_at->equalTo($expiresAt))->toBeTrue();
+});

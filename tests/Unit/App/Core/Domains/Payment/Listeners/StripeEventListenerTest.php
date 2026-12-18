@@ -11,7 +11,8 @@ use Tests\Support\JsonFixture;
 
 beforeEach(function () {
     Notification::fake();
-    Event::fake();
+    // Fake only PaymentCreated so Eloquent model events still fire in the retry test.
+    Event::fake([PaymentCreated::class]);
 });
 
 describe('one time payment', function () {
@@ -69,5 +70,58 @@ describe('subscription payment', function () {
         $listener->handle(new WebhookReceived($json));
 
         Event::assertDispatched(PaymentCreated::class);
+    });
+});
+
+describe('idempotency', function () {
+    it('records a redelivered event only once', function () {
+        Account::factory()->create(['stripe_id' => 'cus_JyjQ8xLdu1UmFs']);
+        $json = JsonFixture::loadFromStorage('stripe/webhook-checkout-session-completed.json');
+        $listener = $this->app->make(StripeEventListener::class);
+        $listener->handle(new WebhookReceived($json));
+        $listener->handle(new WebhookReceived($json));
+
+        $this->assertDatabaseCount(Payment::tableName(), 1);
+        $this->assertDatabaseCount('event_receipts', 1);
+        Event::assertDispatchedTimes(PaymentCreated::class, 1);
+    });
+
+    it('does not record a second payment for a different event on the same Stripe object', function () {
+        Account::factory()->create(['stripe_id' => 'cus_JyjQ8xLdu1UmFs']);
+        $json = JsonFixture::loadFromStorage('stripe/webhook-invoice-paid.json');
+        $listener = $this->app->make(StripeEventListener::class);
+        $listener->handle(new WebhookReceived($json));
+
+        $json['id'] = 'evt_redelivered_with_new_id';
+        $listener->handle(new WebhookReceived($json));
+
+        $this->assertDatabaseCount(Payment::tableName(), 1);
+        $this->assertDatabaseHas(Payment::tableName(), ['stripe_reference' => $json['data']['object']['id']]);
+    });
+
+    it('can retry an event after recording fails', function () {
+        Account::factory()->create(['stripe_id' => 'cus_JyjQ8xLdu1UmFs']);
+        $json = JsonFixture::loadFromStorage('stripe/webhook-checkout-session-completed.json');
+
+        $attempts = 0;
+        Payment::creating(function () use (&$attempts) {
+            if (++$attempts === 1) {
+                throw new RuntimeException('database unavailable');
+            }
+        });
+
+        expect(fn () => $this->app->make(StripeEventListener::class)->handle(new WebhookReceived($json)))
+            ->toThrow(RuntimeException::class, 'database unavailable');
+
+        $this->assertDatabaseCount('event_receipts', 0);
+        $this->assertDatabaseCount(Payment::tableName(), 0);
+        Event::assertNotDispatched(PaymentCreated::class);
+
+        $listener = $this->app->make(StripeEventListener::class);
+        $listener->handle(new WebhookReceived($json));
+
+        $this->assertDatabaseCount(Payment::tableName(), 1);
+        $this->assertDatabaseCount('event_receipts', 1);
+        Event::assertDispatchedTimes(PaymentCreated::class, 1);
     });
 });

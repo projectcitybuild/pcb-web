@@ -15,6 +15,7 @@ final class Payment extends Model
     protected $table = 'payments';
     protected $fillable = [
         'account_id',
+        'stripe_reference',
         'stripe_price',
         'stripe_product',
         'paid_currency',

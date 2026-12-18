@@ -7,6 +7,7 @@ use App\Domains\Donations\Notifications\DonationPerkStartedNotification;
 use App\Models\Account;
 use App\Models\Donation;
 use App\Models\DonationPerk;
+use App\Models\Payment;
 use App\Models\Role;
 use App\Models\StripeProduct;
 use Illuminate\Support\Carbon;
@@ -32,6 +33,14 @@ class ProcessDonation
         abort_if($unitQuantity <= 0, code: 400, message: 'Quantity purchased was zero');
 
         DB::transaction(function () use ($account, $productId, $priceId, $paymentId, $unitAmount, $unitQuantity) {
+            // Locks the payment so concurrent deliveries of the same payment are serialised
+            Payment::whereKey($paymentId)->lockForUpdate()->firstOrFail();
+
+            if (Donation::where('payment_id', $paymentId)->exists()) {
+                Log::info('Donation already processed for payment', ['payment_id' => $paymentId]);
+                return;
+            }
+
             $donation = Donation::create([
                 'account_id' => $account?->id,
                 'amount' => $unitAmount * $unitQuantity,
