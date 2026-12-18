@@ -349,7 +349,7 @@ describe('player world-time ingestion', function () {
             ->where('player_id', $player->id)
             ->where('world_uuid', $worldUuid)
             ->value('survival_time'))->toBe(5);
-        expect(DB::table('server_event_receipts')
+        expect(DB::table('event_receipts')
             ->where('event_type', 'minecraft.player_world_time')
             ->where('event_id', $eventId)
             ->count())->toBe(1);
@@ -378,7 +378,7 @@ describe('player world-time ingestion', function () {
         $this->withServerToken($serverToken)->postJson('http://api.localhost/v3/server/stats/world-times', $envelope)
             ->assertNoContent();
 
-        expect(DB::table('server_event_receipts')
+        expect(DB::table('event_receipts')
             ->where('event_type', 'minecraft.player_world_time')
             ->where('event_id', $eventId)
             ->count())->toBe(1);

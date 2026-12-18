@@ -34,7 +34,7 @@ final class ProcessSecurityAlertJob implements ShouldQueue
         SecurityAlertService $securityAlertService,
     ): void {
         $idempotency->executeReserved(
-            serverId: $this->serverId,
+            scope: $this->serverId,
             eventType: SecurityAlertService::EVENT_TYPE,
             eventId: $this->eventId,
             payload: $this->payload,

@@ -53,7 +53,7 @@ final class MinecraftItemContentAuditController
             $occurredAt,
         ): array {
             $duplicate = $this->idempotency->reserve(
-                serverId: $serverId,
+                scope: $serverId,
                 eventType: 'minecraft.item_content_audit',
                 eventId: $eventId,
                 payload: $validated,

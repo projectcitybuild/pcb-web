@@ -138,7 +138,7 @@ describe('endpoint', function () {
         $this->withServerToken($serverToken)
             ->postJson('http://api.localhost/v3/server/stats', $envelope)
             ->assertStatus(202);
-        $this->assertDatabaseHas('server_event_receipts', [
+        $this->assertDatabaseHas('event_receipts', [
             'server_id' => $serverToken->server_id,
             'event_type' => 'minecraft.player_stats',
             'event_id' => $eventId,
@@ -154,7 +154,7 @@ describe('endpoint', function () {
             ->assertHeader('X-Server-Event-Replayed', 'true');
 
         expect(MinecraftPlayer::query()->where('uuid', $uuid->trimmed())->value('deaths'))->toBe(3);
-        expect(DB::table('server_event_receipts')
+        expect(DB::table('event_receipts')
             ->where('event_type', 'minecraft.player_stats')
             ->where('event_id', $eventId)
             ->count())->toBe(1);
@@ -191,13 +191,13 @@ describe('endpoint', function () {
         $payload = ['players' => [$uuid->trimmed() => ['deaths' => 2]]];
 
         expect(app(ServerEventIdempotency::class)->reserve(
-            serverId: $serverToken->server_id,
+            scope: $serverToken->server_id,
             eventType: 'minecraft.player_stats',
             eventId: $eventId,
             payload: $payload,
         ))->toBeNull();
 
-        DB::table('server_event_receipts')
+        DB::table('event_receipts')
             ->where('server_id', $serverToken->server_id)
             ->where('event_id', $eventId)
             ->update(['updated_at' => now()->subMinutes(6)]);

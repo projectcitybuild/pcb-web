@@ -6,6 +6,7 @@ use App\Models\MinecraftPlayer;
 use App\Models\MinecraftVote;
 use App\Models\Server;
 use App\Models\ServerToken;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 
@@ -159,6 +160,33 @@ it('processes enveloped vote events idempotently and rejects payload conflicts',
         ->assertStatus(409);
 
     $this->assertDatabaseCount(MinecraftVote::tableName(), 1);
+});
+
+it('returns service unavailable while the original vote result is still pending', function () {
+    Queue::fake([FetchPlayerAliasJob::class]);
+
+    $serverToken = ServerToken::factory()->create();
+    $event = [
+        'event_id' => '4c7e0f7a-2d1b-4f0e-9a51-6b2c8d9e0f13',
+        'event_type' => 'minecraft.vote',
+        'payload' => [
+            'player_uuid' => MinecraftUUID::random()->trimmed(),
+            'service_name' => 'ExampleVoteSite',
+            'address' => '203.0.113.10',
+            'timestamp' => 1735689600123,
+        ],
+    ];
+
+    $this->withServerToken($serverToken)
+        ->postJson('http://api.localhost/v3/server/votes', $event)
+        ->assertCreated();
+
+    DB::table('event_receipts')->update(['response_body' => null, 'response_status' => null]);
+
+    $this->withServerToken($serverToken)
+        ->postJson('http://api.localhost/v3/server/votes', $event)
+        ->assertServiceUnavailable()
+        ->assertJsonPath('message', 'The original event result is not available yet.');
 });
 
 it('rejects invalid timestamps without recording a vote', function () {

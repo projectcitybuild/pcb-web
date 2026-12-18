@@ -27,7 +27,7 @@ class IncrementPlayerStatsBatchJob implements ShouldQueue
     public function handle(ServerEventIdempotency $idempotency): void
     {
         $idempotency->executeReserved(
-            serverId: $this->serverId,
+            scope: $this->serverId,
             eventType: 'minecraft.player_stats',
             eventId: $this->eventId,
             payload: $this->payload,

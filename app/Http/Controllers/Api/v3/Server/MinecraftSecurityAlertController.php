@@ -24,7 +24,7 @@ final class MinecraftSecurityAlertController
         $serverId = (int) $request->attributes->get(RequireServerToken::SERVER_ID_ATTRIBUTE);
 
         $duplicate = $this->idempotency->reserve(
-            serverId: $serverId,
+            scope: $serverId,
             eventType: SecurityAlertService::EVENT_TYPE,
             eventId: $eventId,
             payload: $payload,

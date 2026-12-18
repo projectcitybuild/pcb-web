@@ -208,7 +208,7 @@ it('returns the canonical ban for a repeated event and rejects payload conflicts
         ->assertConflict();
 
     $this->assertDatabaseCount(GamePlayerBan::tableName(), 1);
-    $this->assertDatabaseCount('server_event_receipts', 1);
+    $this->assertDatabaseCount('event_receipts', 1);
 });
 
 it('rejects delayed ban versions after an unban', function () {

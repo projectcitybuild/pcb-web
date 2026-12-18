@@ -31,7 +31,7 @@ class MinecraftStatsController
             playerStats: $request->playerStats(),
         );
         $duplicate = $this->idempotency->reserve(
-            serverId: $job->serverId,
+            scope: $job->serverId,
             eventType: 'minecraft.player_stats',
             eventId: $job->eventId,
             payload: $job->payload,

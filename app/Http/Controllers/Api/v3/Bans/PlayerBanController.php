@@ -46,7 +46,7 @@ final class PlayerBanController extends ApiController
         $isBan = $eventType === 'ban.create';
 
         return $this->serverEventIdempotency->execute(
-            serverId: $serverId,
+            scope: $serverId,
             eventType: $eventType,
             eventId: $event['event_id'],
             payload: $event['payload'],

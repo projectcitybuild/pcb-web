@@ -34,7 +34,7 @@ final class MinecraftVoteController extends ApiController
         $serverId = (int) $request->attributes->get(RequireServerToken::SERVER_ID_ATTRIBUTE);
 
         return $idempotency->execute(
-            serverId: $serverId,
+            scope: $serverId,
             eventType: 'minecraft.vote',
             eventId: $envelope['event_id'],
             payload: $validated,

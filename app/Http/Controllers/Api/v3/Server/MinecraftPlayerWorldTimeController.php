@@ -17,7 +17,7 @@ class MinecraftPlayerWorldTimeController
         $validated = $request->validated();
 
         return $idempotency->execute(
-            serverId: (int) $request->attributes->get(RequireServerToken::SERVER_ID_ATTRIBUTE),
+            scope: (int) $request->attributes->get(RequireServerToken::SERVER_ID_ATTRIBUTE),
             eventType: 'minecraft.player_world_time',
             eventId: $request->validated('event_id'),
             payload: ['increments' => $validated['increments']],

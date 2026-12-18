@@ -54,7 +54,7 @@ class MinecraftPlayerKillController
                 unset($payload['event_id']);
 
                 $idempotency->execute(
-                    serverId: $serverId,
+                    scope: $serverId,
                     eventType: 'minecraft.player_kill',
                     eventId: $kill['event_id'],
                     payload: $payload,

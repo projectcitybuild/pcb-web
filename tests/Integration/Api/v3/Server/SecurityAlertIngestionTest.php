@@ -242,7 +242,7 @@ it('reserves and processes a valid alert once and replays its durable receipt', 
     $job->handle(app(ServerEventIdempotency::class), app(SecurityAlertService::class));
 
     $this->assertDatabaseCount('security_alerts', 1);
-    $this->assertDatabaseHas('server_event_receipts', [
+    $this->assertDatabaseHas('event_receipts', [
         'server_id' => $serverToken->server_id,
         'event_type' => SecurityAlertService::EVENT_TYPE,
         'event_id' => $payload['event_id'],
@@ -282,7 +282,7 @@ it('rolls back failed reserved processing and retries the same event', function 
     $alertData = array_diff_key($payload, ['event_id' => true]);
     $idempotency = app(ServerEventIdempotency::class);
     $idempotency->reserve(
-        serverId: $serverToken->server_id,
+        scope: $serverToken->server_id,
         eventType: SecurityAlertService::EVENT_TYPE,
         eventId: $eventId,
         payload: $alertData,
@@ -300,7 +300,7 @@ it('rolls back failed reserved processing and retries the same event', function 
     }
 
     $this->assertDatabaseCount('security_alerts', 0);
-    expect(DB::table('server_event_receipts')
+    expect(DB::table('event_receipts')
         ->where('event_id', $eventId)
         ->whereNull('response_body')
         ->exists())->toBeTrue();
@@ -308,7 +308,7 @@ it('rolls back failed reserved processing and retries the same event', function 
     $job->handle($idempotency, app(SecurityAlertService::class));
 
     $this->assertDatabaseCount('security_alerts', 1);
-    expect(DB::table('server_event_receipts')
+    expect(DB::table('event_receipts')
         ->where('event_id', $eventId)
         ->whereNotNull('response_body')
         ->exists())->toBeTrue();
@@ -321,13 +321,13 @@ it('recovers a stale reserved alert using the existing server-event receipt', fu
     $alertPayload = array_diff_key($payload, ['event_id' => true]);
 
     app(ServerEventIdempotency::class)->reserve(
-        serverId: $serverToken->server_id,
+        scope: $serverToken->server_id,
         eventType: SecurityAlertService::EVENT_TYPE,
         eventId: $payload['event_id'],
         payload: $alertPayload,
     );
 
-    DB::table('server_event_receipts')
+    DB::table('event_receipts')
         ->where('server_id', $serverToken->server_id)
         ->where('event_id', $payload['event_id'])
         ->update(['updated_at' => now()->subMinutes(6)]);

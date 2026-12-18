@@ -81,7 +81,7 @@ class CommandExecutionIngestionService
                 unset($payload['id']);
                 try {
                     $response = $this->idempotency->execute(
-                        serverId: $serverId,
+                        scope: $serverId,
                         eventType: 'minecraft.command_execution',
                         eventId: $eventId,
                         payload: $payload,

@@ -343,7 +343,7 @@ it('keeps new scans pending until dispatched and omits content from receipt payl
     expect($outboxEntry->dispatched_at)->toBeNull()
         ->and($outboxEntry->processing_started_at)->toBeNull();
 
-    $receiptPayload = DB::table('server_event_receipts')
+    $receiptPayload = DB::table('event_receipts')
         ->where('server_id', $serverToken->server_id)
         ->where('event_id', $payload['event_id'])
         ->value('processing_payload');
