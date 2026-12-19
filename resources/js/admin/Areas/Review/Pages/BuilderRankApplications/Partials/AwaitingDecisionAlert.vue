@@ -5,7 +5,7 @@ import { Icons } from '../../../../../Components/SvgIcon.vue'
 </script>
 
 <template>
-    <Card padding="none" class="rounded-xl border border-warning bg-warning-soft p-4">
+    <Card variant="warning">
         <h2 class="mb-2 flex items-center gap-2 text-base font-semibold text-warning">
             <SvgIcon :svg="Icons.hourglass" class="size-6" aria-hidden="true" />
             Review in progress

@@ -99,7 +99,7 @@ async function loadOlderMessages(): Promise<void> {
 </script>
 
 <template>
-    <Card padding="none" class="overflow-hidden rounded-xl border border-border bg-surface">
+    <Card padding="none">
         <div class="flex items-center justify-between gap-2 border-b border-border p-4">
             <h2 class="text-base font-semibold">Discussion</h2>
             <div class="flex items-center gap-3">
@@ -136,7 +136,7 @@ async function loadOlderMessages(): Promise<void> {
                     {{ isLoadingOlder ? 'Loading…' : 'Load older messages' }}
                 </OutlinedButton>
 
-                <p v-if="loadError" class="mb-4 text-sm text-red-500">{{ loadError }}</p>
+                <p v-if="loadError" class="mb-4 text-sm text-danger">{{ loadError }}</p>
 
                 <p v-if="messages.length === 0" class="text-sm text-muted">{{ emptyNotice }}</p>
 

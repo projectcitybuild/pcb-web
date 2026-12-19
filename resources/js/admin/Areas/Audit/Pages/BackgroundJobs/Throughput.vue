@@ -310,31 +310,31 @@ onBeforeUnmount(() => {
         </div>
 
         <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Job summary">
-            <Card class="rounded-xl border border-border bg-surface">
+            <Card>
                 <p class="text-sm text-muted">Completed jobs</p>
                 <p class="mt-2 text-2xl font-semibold text-foreground">{{ dashboard.summary.succeeded.toLocaleString() }}</p>
                 <p class="mt-1 text-xs text-muted">Successful runs in this range</p>
             </Card>
-            <Card class="rounded-xl border border-border bg-surface">
+            <Card>
                 <p class="text-sm text-muted">Success rate</p>
                 <p class="mt-2 text-2xl font-semibold text-foreground">
                     {{ dashboard.summary.successRate === null ? '—' : `${dashboard.summary.successRate}%` }}
                 </p>
                 <p class="mt-1 text-xs text-muted">Of completed and failed runs</p>
             </Card>
-            <Card class="rounded-xl border border-border bg-surface">
+            <Card>
                 <p class="text-sm text-muted">Failed jobs</p>
                 <p class="mt-2 text-2xl font-semibold text-foreground">{{ dashboard.summary.failed.toLocaleString() }}</p>
                 <p class="mt-1 text-xs text-muted">Runs that ended unsuccessfully</p>
             </Card>
-            <Card class="rounded-xl border border-border bg-surface">
+            <Card>
                 <p class="text-sm text-muted">Average processing duration</p>
                 <p class="mt-2 text-2xl font-semibold text-foreground">{{ durationLabel(dashboard.summary.averageDurationMs) }}</p>
                 <p class="mt-1 text-xs text-muted">Across terminal runs in this range</p>
             </Card>
         </section>
 
-        <Card class="space-y-4 rounded-xl border border-border bg-surface">
+        <Card class="space-y-4">
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div>
                     <h2 class="text-base font-semibold text-foreground">Job throughput</h2>
@@ -368,7 +368,7 @@ onBeforeUnmount(() => {
         </Card>
 
         <div class="grid gap-4 xl:grid-cols-2">
-            <Card class="space-y-4 rounded-xl border border-border bg-surface">
+            <Card class="space-y-4">
                 <div>
                     <h2 class="text-base font-semibold text-foreground">Completed jobs by queue</h2>
                     <p class="mt-1 text-sm text-muted">Successful and failed runs in the selected range.</p>
@@ -389,7 +389,7 @@ onBeforeUnmount(() => {
                 </ul>
             </Card>
 
-            <Card class="space-y-4 rounded-xl border border-border bg-surface">
+            <Card class="space-y-4">
                 <div>
                     <h2 class="text-base font-semibold text-foreground">Queue health</h2>
                     <p class="mt-1 text-sm text-muted">Lifecycle-tracked counts using the {{ dashboard.queueHealth.driver }} queue driver.</p>
@@ -416,7 +416,7 @@ onBeforeUnmount(() => {
             </Card>
         </div>
 
-        <Card class="space-y-4 rounded-xl border border-border bg-surface">
+        <Card class="space-y-4">
             <div>
                 <h2 class="text-base font-semibold text-foreground">Scheduled tasks</h2>
                 <p class="mt-1 text-sm text-muted">Upcoming recurring tasks and their next run times.</p>
@@ -471,7 +471,7 @@ onBeforeUnmount(() => {
             </p>
         </Card>
 
-        <Card class="space-y-4 rounded-xl border border-border bg-surface">
+        <Card class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 class="text-base font-semibold text-foreground">Recent activity</h2>

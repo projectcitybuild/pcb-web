@@ -95,7 +95,7 @@ function destroy(): void {
                 >
                     <Input v-bind="field" v-model="form.description" @change="form.validate('description')" placeholder="For PCBridge" />
                 </FormField>
-                <p v-if="isEdit" class="text-sm text-gray-600 dark:text-gray-400">
+                <p v-if="isEdit" class="text-sm text-muted">
                     The access token is hidden after creation. To use a new token, delete this one and create a new token.
                 </p>
                 <FormField

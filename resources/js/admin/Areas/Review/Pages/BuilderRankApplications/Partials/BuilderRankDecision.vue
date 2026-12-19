@@ -12,12 +12,12 @@ defineProps<Props>()
 <template>
     <div>
         <Card
-            padding="none"
             v-if="application.status === ApplicationStatus.denied"
-            class="overflow-hidden rounded-xl border border-danger bg-surface"
+            variant="danger"
+            padding="none"
         >
-            <div class="bg-red-500 p-4">
-                <h2 class="text-base font-semibold text-white">Decision: Denied</h2>
+            <div class="bg-danger p-4">
+                <h2 class="text-base font-semibold text-danger-foreground">Decision: Denied</h2>
             </div>
 
             <div class="p-4 italic">
@@ -35,12 +35,12 @@ defineProps<Props>()
         </Card>
 
         <Card
-            padding="none"
             v-if="application.status === ApplicationStatus.approved"
-            class="overflow-hidden rounded-xl border border-success bg-surface"
+            variant="success"
+            padding="none"
         >
-            <div class="bg-green-500 p-4">
-                <h2 class="text-base font-semibold text-white">Decision: Approved</h2>
+            <div class="bg-success p-4">
+                <h2 class="text-base font-semibold text-success-foreground">Decision: Approved</h2>
             </div>
 
             <div class="p-4 border-t border-border">

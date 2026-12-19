@@ -154,7 +154,7 @@ async function updateConnectionFlag(value: boolean) {
         />
         <ErrorAlert v-if="error" :errors="[error]" />
 
-        <Card padding="none" class="overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface">
+        <Card padding="none">
             <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:gap-5 sm:p-6">
                 <MinecraftAvatar :uuid="player.uuid" :size="72" class="shrink-0 rounded-lg shadow-sm" />
                 <div class="min-w-0 flex-1">
@@ -246,7 +246,7 @@ async function updateConnectionFlag(value: boolean) {
 
         <TabPanel tab-id="overview" id-prefix="player" :active-tab="activeTab" class="space-y-4">
             <div class="grid gap-4 xl:grid-cols-2">
-                <Card padding="none" class="overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface">
+                <Card padding="none">
                     <header class="border-b border-border p-4 sm:px-5">
                         <h2 class="text-base font-semibold text-foreground">Activity</h2>
                         <p class="mt-0.5 text-sm text-muted">Play time, chat status, and community activity.</p>
@@ -277,7 +277,7 @@ async function updateConnectionFlag(value: boolean) {
                     </div>
                 </Card>
 
-                <Card padding="none" class="overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface">
+                <Card padding="none">
                     <header class="border-b border-border p-4 sm:px-5">
                         <h2 class="text-base font-semibold text-foreground">Block activity</h2>
                         <p class="mt-0.5 text-sm text-muted">Recorded building and movement totals.</p>
@@ -298,7 +298,7 @@ async function updateConnectionFlag(value: boolean) {
                     </div>
                 </Card>
 
-                <Card padding="none" class="overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface">
+                <Card padding="none">
                     <header class="border-b border-border p-4 sm:px-5">
                         <h2 class="text-base font-semibold text-foreground">Movement</h2>
                         <p class="mt-0.5 text-sm text-muted">Current player movement attributes.</p>
@@ -315,7 +315,7 @@ async function updateConnectionFlag(value: boolean) {
                     </div>
                 </Card>
 
-                <Card padding="none" class="overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface">
+                <Card padding="none">
                     <header class="flex items-center justify-between gap-3 border-b border-border p-4 sm:px-5">
                         <div>
                             <h2 class="text-base font-semibold text-foreground">Last location</h2>

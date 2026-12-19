@@ -25,7 +25,7 @@ defineSlots<{
 
 <template>
     <div
-        class="manage-form-page mx-auto w-full space-y-6"
+        class="mx-auto w-full space-y-6"
         :class="wide || layout === 'wide' ? 'max-w-none' : 'max-w-6xl'"
     >
         <Head :title="title" />
@@ -44,7 +44,7 @@ defineSlots<{
                     : '',
             ]"
         >
-            <Card v-if="framed" padding="none" :class="wide || layout === 'wide' ? 'max-w-none' : 'max-w-5xl'">
+            <Card v-if="framed" padding="none" :clip="false" :class="wide || layout === 'wide' ? 'max-w-none' : 'max-w-5xl'">
                 <div class="space-y-6 p-5 sm:p-8">
                     <slot />
                 </div>

@@ -230,7 +230,7 @@ function closeImagePreview(event: MouseEvent): void {
 
         <div class="grid gap-4 lg:grid-cols-3">
             <section class="space-y-4 lg:col-span-2">
-                <Card v-if="isCompleted" class="rounded-xl border border-success">
+                <Card variant="success" v-if="isCompleted">
                     <h2 class="text-base font-semibold text-foreground">Case Closed</h2>
                     <p class="mt-1 text-sm text-muted">Completed {{ format(report.resolved_at) }}</p>
                     <p v-if="report.completion_message" class="mt-3 whitespace-pre-wrap leading-7 text-foreground">
@@ -239,7 +239,7 @@ function closeImagePreview(event: MouseEvent): void {
                     <p v-else class="mt-3 text-sm text-muted">No message was sent to the reporter.</p>
                 </Card>
 
-                <Card class="rounded-xl border border-border bg-surface">
+                <Card>
                     <h2 class="text-base font-semibold text-foreground">Report details</h2>
                     <p class="mt-1 text-sm text-muted">Submitted {{ format(report.created_at) }}</p>
                     <dl class="mt-4 grid gap-4 sm:grid-cols-2">
@@ -270,7 +270,7 @@ function closeImagePreview(event: MouseEvent): void {
                     </div>
                 </Card>
 
-                <Card class="rounded-xl border border-border bg-surface">
+                <Card>
                     <h2 class="text-base font-semibold text-foreground">Attachments</h2>
                     <ul v-if="report.attachments.length" class="mt-3 divide-y divide-border">
                         <li v-for="attachment in report.attachments" :key="attachment.id" class="py-3">
@@ -305,7 +305,7 @@ function closeImagePreview(event: MouseEvent): void {
             </section>
 
             <aside class="space-y-4">
-                <Card v-if="!isCompleted" class="rounded-xl border border-border bg-surface">
+                <Card v-if="!isCompleted">
                     <h2 class="text-base font-semibold text-foreground">Assignment</h2>
                     <p class="mt-1 text-sm text-muted">
                         Assigned users
@@ -434,7 +434,7 @@ function closeImagePreview(event: MouseEvent): void {
                     </p>
                 </Card>
 
-                <Card v-if="props.is_admin" class="rounded-xl border border-border bg-surface">
+                <Card v-if="props.is_admin">
                     <h2 class="text-base font-semibold text-foreground">Visibility</h2>
                     <fieldset class="mt-3 grid gap-3">
                         <legend class="sr-only">Report visibility</legend>
@@ -459,7 +459,7 @@ function closeImagePreview(event: MouseEvent): void {
                     </fieldset>
                 </Card>
 
-                <Card v-if="canUpdate && !isCompleted" class="rounded-xl border border-border bg-surface">
+                <Card v-if="canUpdate && !isCompleted">
                     <h2 class="text-base font-semibold text-foreground">Complete report</h2>
                     <p class="mt-1 text-sm text-muted">
                         Add an optional message for the reporter. If they provided an email address, the message will be emailed to them.

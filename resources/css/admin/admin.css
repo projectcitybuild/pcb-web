@@ -41,10 +41,35 @@
     --color-info-foreground: var(--app-color-info-foreground);
     --color-info-soft: var(--app-color-info-soft);
     --color-focus: var(--app-color-focus-ring);
+    --color-accent: var(--app-color-accent);
+    --color-accent-hover: var(--app-color-accent-hover);
+    --color-accent-strong: var(--app-color-accent-strong);
+    --color-accent-foreground: var(--app-color-accent-foreground);
+    --color-accent-soft: var(--app-color-accent-soft);
     --font-sans: var(--app-font-family-sans);
     --font-body: var(--app-font-family-sans);
     --font-display: var(--app-font-family-display);
     --font-mono: var(--app-font-family-mono);
+    --ease-in: var(--app-ease-in);
+    --ease-out: var(--app-ease-out);
+    --ease-in-out: var(--app-ease-in-out);
+    --default-transition-duration: var(--app-duration-fast);
+    --default-transition-timing-function: var(--app-ease-out);
+}
+
+@utility duration-fast {
+    --tw-duration: var(--app-duration-fast);
+    transition-duration: var(--app-duration-fast);
+}
+
+@utility duration-base {
+    --tw-duration: var(--app-duration-base);
+    transition-duration: var(--app-duration-base);
+}
+
+@utility duration-slow {
+    --tw-duration: var(--app-duration-slow);
+    transition-duration: var(--app-duration-slow);
 }
 
 @custom-variant dark (&:where(.dark, .dark *));

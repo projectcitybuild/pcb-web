@@ -63,7 +63,7 @@ function confirmDecision() {
 
 <template>
     <div>
-        <Card padding="none" class="overflow-hidden rounded-xl border border-border bg-surface">
+        <Card padding="none">
             <div class="p-4">
                 <h2 class="text-base font-semibold">Review panel</h2>
                 <p class="mt-1 text-sm text-muted">Choose an outcome for this application.</p>

@@ -116,7 +116,7 @@ function confirmDecision() {
 
         <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
             <section aria-label="Requester and ban details" class="space-y-4">
-                <Card padding="none" class="overflow-hidden rounded-xl border border-border bg-surface">
+                <Card padding="none">
                     <div class="p-4">
                         <h2 class="text-base font-semibold">Appealer</h2>
                     </div>
@@ -153,7 +153,6 @@ function confirmDecision() {
                 <Card
                     v-if="banAppeal.game_player_ban"
                     padding="none"
-                    class="overflow-hidden rounded-xl border border-border bg-surface"
                 >
                     <div class="flex items-center justify-between gap-2 border-b border-border p-4">
                         <h2 class="text-base font-semibold">Player Ban</h2>
@@ -226,8 +225,7 @@ function confirmDecision() {
             <section aria-label="Appeal review" class="space-y-4">
                 <Card
                     v-if="!hasDecision"
-                    padding="none"
-                    class="rounded-xl border border-warning bg-warning-soft p-4"
+                    variant="warning"
                 >
                     <h2 class="mb-2 flex items-center gap-2 text-base font-semibold text-warning">
                         <SvgIcon :svg="Icons.hourglass" class="size-6" aria-hidden="true" />
@@ -238,7 +236,7 @@ function confirmDecision() {
                     </p>
                 </Card>
 
-                <Card padding="none" class="overflow-hidden rounded-xl border border-border bg-surface">
+                <Card padding="none">
                     <div class="border-b border-border p-4">
                         <h2 class="text-base font-semibold">Appeal request</h2>
                         <p class="mt-1 text-xs text-muted">Submitted {{ format(banAppeal.created_at) }}</p>
@@ -282,7 +280,6 @@ function confirmDecision() {
                 <Card
                     v-if="!hasDecision"
                     padding="none"
-                    class="overflow-hidden rounded-xl border border-border bg-surface"
                 >
                     <div class="border-b border-border p-4">
                         <h2 class="text-base font-semibold">Decision</h2>
@@ -346,7 +343,6 @@ function confirmDecision() {
                 <Card
                     v-else
                     padding="none"
-                    class="overflow-hidden rounded-xl border border-border bg-surface"
                 >
                     <div class="border-b border-border p-4">
                         <h2 class="flex items-center gap-2 text-base font-semibold">

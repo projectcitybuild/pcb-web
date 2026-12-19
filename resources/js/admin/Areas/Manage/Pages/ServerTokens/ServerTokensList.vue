@@ -33,7 +33,7 @@ const { can } = usePermissions()
 
     <section>
         <SuccessAlert v-if="success" :message="success" class="mb-4"/>
-        <div v-if="props.revealed_token" class="mb-4 rounded-md border border-amber-500 bg-amber-50 p-4 text-sm dark:bg-amber-950">
+        <div v-if="props.revealed_token" class="mb-4 rounded-lg border border-warning bg-warning-soft p-4 text-sm text-foreground">
             <p class="font-semibold">Copy this token now. It won't be shown again.</p>
             <div class="mt-2 flex items-start gap-2">
                 <code class="min-w-0 flex-1 select-all break-all font-mono">{{ props.revealed_token }}</code>

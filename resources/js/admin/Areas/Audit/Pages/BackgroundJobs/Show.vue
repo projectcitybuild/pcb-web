@@ -79,7 +79,7 @@ function durationLabel(milliseconds: number | null): string {
             </template>
         </PageHeader>
 
-        <Card class="space-y-6 rounded-xl border border-border bg-surface">
+        <Card class="space-y-6">
             <header class="flex flex-wrap items-start justify-between gap-4">
                 <div class="min-w-0">
                     <p class="text-sm text-muted">Tracking ID</p>

@@ -67,7 +67,7 @@ const alts = computed(() => props.application.account?.minecraft_account?.slice(
 
         <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(16rem,0.8fr)_minmax(0,1.8fr)]">
             <section aria-label="Applicant details">
-                <Card padding="none" class="overflow-hidden rounded-xl border border-border bg-surface">
+                <Card padding="none">
                     <template v-if="player">
                         <div class="p-4">
                             <h2 class="text-base font-semibold">Player</h2>
@@ -97,7 +97,7 @@ const alts = computed(() => props.application.account?.minecraft_account?.slice(
                                 {{ application.account?.username ?? 'Account' }}
                             </a>
 
-                            <div class="flex items-center gap-2 text-red-500">
+                            <div class="flex items-center gap-2 text-danger">
                                 <span class="text-sm font-medium">This account has no linked players</span>
                             </div>
                         </div>
@@ -157,7 +157,7 @@ const alts = computed(() => props.application.account?.minecraft_account?.slice(
 
                 <Card
                     padding="none"
-                    class="mb-4 overflow-hidden rounded-xl border border-border bg-surface"
+                    class="mb-4"
                 >
                     <div class="border-b border-border p-4">
                         <h2 class="text-base font-semibold">Application</h2>

@@ -15,6 +15,9 @@
     @endphp
     <meta name="api-base-url" content="{{ $apiOrigin }}" />
     <meta name="sentry-dsn" content="{{ config('sentry.dsn') }}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
     <script>
         (() => {
             const preference = window.localStorage.getItem('admin-theme');

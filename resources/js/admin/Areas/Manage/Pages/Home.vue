@@ -43,7 +43,7 @@ function eventVariant(event: string): 'default' | 'success' | 'info' | 'warning'
                 </Link>
             </div>
 
-            <Card padding="none" class="overflow-hidden rounded-xl border border-border bg-surface">
+            <Card padding="none">
                 <ol v-if="props.recentActivities.length > 0">
                     <li
                         v-for="activity in props.recentActivities"

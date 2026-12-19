@@ -45,7 +45,7 @@ function countFor(item: SidebarChild): number {
             aria-label="Review queues"
             class="grid grid-cols-1 gap-4 sm:grid-cols-2"
         >
-            <Card v-for="item in metrics" :key="item.route" padding="none" class="overflow-hidden rounded-xl border border-border bg-surface-muted">
+            <Card variant="muted" v-for="item in metrics" :key="item.route" padding="none">
                 <Link
                     prefetch
                     :href="item.route"
