@@ -8,12 +8,21 @@ type PageModule = {
     default: DefineComponent
 }
 
-const pages = import.meta.glob<PageModule>(
-    ['./Areas/Manage/Pages/**/*.vue', './Areas/Review/Pages/**/*.vue', './Areas/Audit/Pages/**/*.vue']
-)
+type AreaId = typeof adminAreas[number]['id']
+
+type AreaPages = {
+    pages: Record<string, () => Promise<PageModule>>
+}
+
+// Each area's page loaders live in their own chunk, so visiting one area does not download the others' loader maps.
+const areaPages: Record<AreaId, () => Promise<AreaPages>> = {
+    manage: () => import('./Areas/Manage/pages'),
+    review: () => import('./Areas/Review/pages'),
+    audit: () => import('./Areas/Audit/pages'),
+}
 
 createInertiaApp({
-    resolve: (name, page) => {
+    resolve: async (name, page) => {
         if (!page) {
             throw new Error(`Cannot resolve administrative page "${name}" without page URL.`)
         }
@@ -24,19 +33,18 @@ createInertiaApp({
             throw new Error(`Cannot determine administrative area for "${page.url}".`)
         }
 
-        const areaName = `${area[0].toUpperCase()}${area.slice(1)}`
-        const loadPage = pages[`./Areas/${areaName}/Pages/${name}.vue`]
+        const { pages } = await areaPages[area]()
+        const loadPage = pages[`./Pages/${name}.vue`]
 
         if (!loadPage) {
             throw new Error(`Unable to resolve administrative page "${name}" for "${area}".`)
         }
 
-        return loadPage().then(pageModule => {
-            const component = pageModule.default
-            component.layout = component.layout || AdminAppLayout
+        const pageModule = await loadPage()
+        const component = pageModule.default
+        component.layout = component.layout || AdminAppLayout
 
-            return component
-        })
+        return component
     },
     setup({ el, App, props, plugin }) {
         const app = createApp({ render: () => h(App, props) }).use(plugin)
