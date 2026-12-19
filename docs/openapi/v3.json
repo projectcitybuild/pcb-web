@@ -3567,6 +3567,238 @@
                     }
                 }
             }
+        },
+        "/v3/discord/review-discussions": {
+            "post": {
+                "operationId": "v3.discord.review-discussions.associate",
+                "summary": "Links an existing Discord thread (for example one created before discussions were recorded) to its subject",
+                "tags": [
+                    "ReviewDiscussionAssociation"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreReviewDiscussionAssociationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "creating",
+                                                "active",
+                                                "archived",
+                                                "deleted",
+                                                "failed"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "status"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/v3/discord/review-discussions/{threadId}/messages/{messageId}": {
+            "put": {
+                "operationId": "v3.discord.review-discussions.messages.upsert",
+                "tags": [
+                    "ReviewDiscussionMessage"
+                ],
+                "parameters": [
+                    {
+                        "name": "threadId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "messageId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpsertReviewDiscussionMessageRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "deleted": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "deleted"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            },
+            "delete": {
+                "operationId": "v3.discord.review-discussions.messages.destroy",
+                "tags": [
+                    "ReviewDiscussionMessage"
+                ],
+                "parameters": [
+                    {
+                        "name": "threadId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "messageId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/v3/discord/review-discussions/{threadId}": {
+            "put": {
+                "operationId": "v3.discord.review-discussions.update",
+                "tags": [
+                    "ReviewDiscussionThread"
+                ],
+                "parameters": [
+                    {
+                        "name": "threadId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateReviewDiscussionThreadRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "creating",
+                                                "active",
+                                                "archived",
+                                                "deleted",
+                                                "failed"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
         }
     },
     "components": {
@@ -5386,6 +5618,53 @@
                 ],
                 "title": "StoreMinecraftStatsRequest"
             },
+            "StoreReviewDiscussionAssociationRequest": {
+                "type": "object",
+                "properties": {
+                    "discussable_type": {
+                        "type": "string",
+                        "enum": [
+                            "builder_rank_application"
+                        ]
+                    },
+                    "discussable_id": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "purpose": {
+                        "type": "string",
+                        "enum": [
+                            "review"
+                        ]
+                    },
+                    "guild_id": {
+                        "type": "string",
+                        "pattern": "^[0-9]{17,20}$"
+                    },
+                    "parent_channel_id": {
+                        "type": "string",
+                        "pattern": "^[0-9]{17,20}$"
+                    },
+                    "thread_id": {
+                        "type": "string",
+                        "pattern": "^[0-9]{17,20}$"
+                    },
+                    "starter_message_id": {
+                        "type": "string",
+                        "pattern": "^[0-9]{17,20}$"
+                    }
+                },
+                "required": [
+                    "discussable_type",
+                    "discussable_id",
+                    "purpose",
+                    "guild_id",
+                    "parent_channel_id",
+                    "thread_id",
+                    "starter_message_id"
+                ],
+                "title": "StoreReviewDiscussionAssociationRequest"
+            },
             "StoreSecurityAlertRequest": {
                 "type": "object",
                 "properties": {
@@ -5474,6 +5753,160 @@
                     "auto"
                 ],
                 "title": "TeleportMode"
+            },
+            "UpdateReviewDiscussionThreadRequest": {
+                "type": "object",
+                "properties": {
+                    "guild_id": {
+                        "type": "string",
+                        "pattern": "^[0-9]{17,20}$"
+                    },
+                    "parent_channel_id": {
+                        "type": "string",
+                        "pattern": "^[0-9]{17,20}$"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "archived",
+                            "deleted"
+                        ]
+                    }
+                },
+                "required": [
+                    "guild_id",
+                    "parent_channel_id",
+                    "status"
+                ],
+                "title": "UpdateReviewDiscussionThreadRequest"
+            },
+            "UpsertReviewDiscussionMessageRequest": {
+                "type": "object",
+                "properties": {
+                    "guild_id": {
+                        "type": "string",
+                        "pattern": "^[0-9]{17,20}$"
+                    },
+                    "parent_channel_id": {
+                        "type": "string",
+                        "pattern": "^[0-9]{17,20}$"
+                    },
+                    "author": {
+                        "type": "object",
+                        "properties": {
+                            "discord_user_id": {
+                                "type": "string",
+                                "pattern": "^[0-9]{17,20}$"
+                            },
+                            "username": {
+                                "type": "string",
+                                "maxLength": 100
+                            },
+                            "display_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 100
+                            },
+                            "avatar_url": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "uri",
+                                "maxLength": 2048
+                            },
+                            "is_bot": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "discord_user_id",
+                            "username",
+                            "is_bot"
+                        ]
+                    },
+                    "content": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 4000
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "edited_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "attachments": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "pattern": "^[0-9]{17,20}$"
+                                },
+                                "filename": {
+                                    "type": "string",
+                                    "maxLength": 255
+                                },
+                                "url": {
+                                    "type": "string",
+                                    "format": "uri",
+                                    "maxLength": 2048
+                                },
+                                "content_type": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 255
+                                },
+                                "size": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ],
+                                    "minimum": 0
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "filename",
+                                "url"
+                            ]
+                        },
+                        "maxItems": 25
+                    },
+                    "embeds": {
+                        "type": "array",
+                        "items": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "maxItems": 10
+                    }
+                },
+                "required": [
+                    "guild_id",
+                    "parent_channel_id",
+                    "author",
+                    "created_at",
+                    "attachments",
+                    "embeds"
+                ],
+                "title": "UpsertReviewDiscussionMessageRequest"
             }
         },
         "responses": {

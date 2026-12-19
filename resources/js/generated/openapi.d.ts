@@ -612,6 +612,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v3/discord/review-discussions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Links an existing Discord thread (for example one created before discussions were recorded) to its subject */
+        post: operations["v3.discord.review-discussions.associate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v3/discord/review-discussions/{threadId}/messages/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["v3.discord.review-discussions.messages.upsert"];
+        post?: never;
+        delete: operations["v3.discord.review-discussions.messages.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v3/discord/review-discussions/{threadId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["v3.discord.review-discussions.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1035,6 +1084,18 @@ export interface components {
                 [key: string]: components["schemas"]["MinecraftPlayerStatsData"];
             };
         };
+        /** StoreReviewDiscussionAssociationRequest */
+        StoreReviewDiscussionAssociationRequest: {
+            /** @enum {string} */
+            discussable_type: "builder_rank_application";
+            discussable_id: number;
+            /** @enum {string} */
+            purpose: "review";
+            guild_id: string;
+            parent_channel_id: string;
+            thread_id: string;
+            starter_message_id: string;
+        };
         /** StoreSecurityAlertRequest */
         StoreSecurityAlertRequest: {
             /** Format: uuid */
@@ -1060,6 +1121,40 @@ export interface components {
          * @enum {string}
          */
         TeleportMode: "off" | "request" | "auto";
+        /** UpdateReviewDiscussionThreadRequest */
+        UpdateReviewDiscussionThreadRequest: {
+            guild_id: string;
+            parent_channel_id: string;
+            /** @enum {string} */
+            status: "active" | "archived" | "deleted";
+        };
+        /** UpsertReviewDiscussionMessageRequest */
+        UpsertReviewDiscussionMessageRequest: {
+            guild_id: string;
+            parent_channel_id: string;
+            author: {
+                discord_user_id: string;
+                username: string;
+                display_name?: string | null;
+                /** Format: uri */
+                avatar_url?: string | null;
+                is_bot: boolean;
+            };
+            content?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            edited_at?: string | null;
+            attachments: {
+                id: string;
+                filename: string;
+                /** Format: uri */
+                url: string;
+                content_type?: string | null;
+                size?: number | null;
+            }[];
+            embeds: string[][];
+        };
     };
     responses: {
         /** @description Not found */
@@ -2831,6 +2926,128 @@ export interface operations {
                     "application/json": string[];
                 };
             };
+        };
+    };
+    "v3.discord.review-discussions.associate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreReviewDiscussionAssociationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        /** @enum {string} */
+                        status: "creating" | "active" | "archived" | "deleted" | "failed";
+                    };
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v3.discord.review-discussions.messages.upsert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                threadId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertReviewDiscussionMessageRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        deleted: boolean;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v3.discord.review-discussions.messages.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                threadId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "v3.discord.review-discussions.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                threadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateReviewDiscussionThreadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "creating" | "active" | "archived" | "deleted" | "failed";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
 }

@@ -121,6 +121,14 @@ export const PlayerReportVisibility = {
     "administrators": "administrators",
 } as const
 
+export const ReviewDiscussionStatus = {
+    "creating": "creating",
+    "active": "active",
+    "archived": "archived",
+    "deleted": "deleted",
+    "failed": "failed",
+} as const
+
 export const RoutesWebRedirects = {
     "terms": "terms",
     "privacy": "privacy",
@@ -169,6 +177,14 @@ export const StoreMinecraftStatsRequestEvent_type = {
     "minecraftPlayerStats": "minecraft.player_stats",
 } as const
 
+export const StoreReviewDiscussionAssociationRequestDiscussable_type = {
+    "builderRankApplication": "builder_rank_application",
+} as const
+
+export const StoreReviewDiscussionAssociationRequestPurpose = {
+    "review": "review",
+} as const
+
 export const TeleportMode = {
     "off": "off",
     "request": "request",
@@ -179,6 +195,28 @@ export const UnbanType = {
     "expired": "expired",
     "manual": "manual",
     "appealed": "appealed",
+} as const
+
+export const UpdateReviewDiscussionThreadRequestStatus = {
+    "active": "active",
+    "archived": "archived",
+    "deleted": "deleted",
+} as const
+
+export const V3DiscordReviewDiscussionsAssociateResponse200Status = {
+    "creating": "creating",
+    "active": "active",
+    "archived": "archived",
+    "deleted": "deleted",
+    "failed": "failed",
+} as const
+
+export const V3DiscordReviewDiscussionsUpdateResponse200Status = {
+    "creating": "creating",
+    "active": "active",
+    "archived": "archived",
+    "deleted": "deleted",
+    "failed": "failed",
 } as const
 
 export const V3PlayersMailIndexParameterCategory = {
