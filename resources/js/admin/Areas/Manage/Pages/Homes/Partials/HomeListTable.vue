@@ -48,6 +48,7 @@ const rows = computed(
             <div class="flex flex-row items-center gap-3">
                 <MinecraftAvatar v-if="item.player?.uuid" :uuid="item.player.uuid" :size="32"/>
                 <Link
+                    prefetch
                     :href="Routes.manage.players.show(item.player?.id)"
                     class="text-primary font-semibold underline"
                 >

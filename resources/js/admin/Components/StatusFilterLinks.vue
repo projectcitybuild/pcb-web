@@ -32,6 +32,7 @@ function isActive(value: string | null): boolean {
 <template>
     <nav :aria-label="ariaLabel" class="flex flex-wrap gap-2">
         <Link
+            prefetch
             v-for="option in filterOptions"
             :key="option.label"
             :href="hrefFor(option.value)"

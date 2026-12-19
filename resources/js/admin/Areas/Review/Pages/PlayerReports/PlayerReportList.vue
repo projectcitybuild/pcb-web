@@ -36,6 +36,7 @@ function paginationLabel(label: string): string {
         <ul v-if="reports.data.length" class="space-y-3">
             <li v-for="report in reports.data" :key="report.id">
                 <Link
+                    prefetch
                     :href="Routes.review.playerReports.show(report.id)"
                     class="block rounded-xl border border-border bg-surface p-4 transition-colors hover:border-border-strong hover:bg-surface-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
                 >
@@ -101,6 +102,7 @@ function paginationLabel(label: string): string {
 
         <nav v-if="reports.links.length > 3" aria-label="Report pages" class="flex flex-wrap gap-2">
             <Link
+                prefetch
                 v-for="link in reports.links"
                 :key="link.label"
                 :href="link.url ?? '#'"

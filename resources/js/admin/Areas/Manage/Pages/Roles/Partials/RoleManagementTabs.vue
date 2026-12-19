@@ -12,6 +12,7 @@ defineProps<Props>()
 <template>
     <nav aria-label="Role management pages" class="flex gap-6 overflow-x-auto border-b border-border">
         <Link
+            prefetch
             :href="Routes.manage.roles.list"
             class="shrink-0 border-b-2 px-1 pb-3 text-sm font-medium transition-colors"
             :class="activeTab === 'roles' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-foreground dark:text-subtle dark:hover:text-foreground'"
@@ -20,6 +21,7 @@ defineProps<Props>()
             Roles
         </Link>
         <Link
+            prefetch
             :href="Routes.manage.discordRoleMappings.list"
             class="shrink-0 border-b-2 px-1 pb-3 text-sm font-medium transition-colors"
             :class="activeTab === 'discord-role-mappings' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-foreground dark:text-subtle dark:hover:text-foreground'"

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
-import { InertiaForm, useForm } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import DangerZone from '../../../../../Components/Forms/DangerZone.vue'
 import FormActions from '../../../../../Components/Forms/FormActions.vue'
@@ -13,32 +13,31 @@ import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUns
 
 interface Props {
     badge?: App.Http.Data.AdminAccountBadgeData,
-    submit: (form: InertiaForm<BadgeFormData>) => void,
+    method: 'post' | 'put',
+    url: string,
 }
 
 interface BadgeFormData {
     display_name: string,
     unicode_icon: string,
     list_hidden: '1' | '0',
-    created_at: Date,
 }
 
 const props = defineProps<Props>()
 
-const form = useForm<BadgeFormData>({
+const form = useForm<BadgeFormData>(() => props.method, () => props.url, {
     display_name: props.badge?.display_name ?? '',
     unicode_icon: props.badge?.unicode_icon ?? '',
     list_hidden: props.badge?.list_hidden ? '1' : '0',
-    created_at: props.badge?.created_at
-        ? new Date(props.badge.created_at)
-        : new Date(),
 })
 
 const isEdit = computed(() => props.badge != null)
 useUnsavedChangesWarning(form)
 
 function submit(): void {
-    props.submit(form)
+    if (!form.processing) {
+        form.submit()
+    }
 }
 
 function destroy(): void {
@@ -64,7 +63,12 @@ function destroy(): void {
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.display_name" placeholder="eg. Build-Off Winner" />
+                    <Input
+                        v-bind="field"
+                        v-model="form.display_name"
+                        placeholder="eg. Build-Off Winner"
+                        @change="form.validate('display_name')"
+                    />
                 </FormField>
                 <MiniMessageInput
                     id="unicode_icon"
@@ -72,6 +76,7 @@ function destroy(): void {
                     description="Character/s to use as the badge icon in chat. Supports MiniMessage format."
                     :error="form.errors.unicode_icon"
                     v-model="form.unicode_icon"
+                    @change="form.validate('unicode_icon')"
                     placeholder="<gold>★</gold>"
                     preview-placeholder="★"
                 />

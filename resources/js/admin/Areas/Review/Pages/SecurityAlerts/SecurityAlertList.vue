@@ -102,6 +102,7 @@ function severityVariant(severity: string): 'danger' | 'warning' | 'primary' | '
                     Apply filters
                 </button>
                 <Link
+                    prefetch
                     :href="Routes.review.securityAlerts.list"
                     class="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-hover"
                 >
@@ -134,6 +135,7 @@ function severityVariant(severity: string): 'danger' | 'warning' | 'primary' | '
                         </td>
                         <td class="px-4 py-3">
                             <Link
+                                prefetch
                                 :href="Routes.review.securityAlerts.show(alert.id)"
                                 class="font-semibold text-primary hover:underline"
                             >
@@ -160,6 +162,7 @@ function severityVariant(severity: string): 'danger' | 'warning' | 'primary' | '
 
         <nav v-if="alerts.links.length > 3" aria-label="Security alert pages" class="flex flex-wrap gap-2">
             <Link
+                prefetch
                 v-for="link in alerts.links"
                 :key="link.label"
                 :href="link.url ?? '#'"

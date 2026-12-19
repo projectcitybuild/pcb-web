@@ -44,6 +44,7 @@ const rows = computed(
 
         <template #username="{ item }">
             <Link
+                prefetch
                 :href="Routes.manage.accounts.show(item.id)"
                 class="font-medium text-primary-active underline-offset-2 font-semibold underline"
             >

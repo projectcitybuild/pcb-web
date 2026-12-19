@@ -27,6 +27,7 @@ const fields = [
         </template>
         <template #uuid="{ item }">
             <Link
+                prefetch
                 :href="Routes.manage.players.show(item.id)"
                 class="text-primary font-semibold underline"
             >

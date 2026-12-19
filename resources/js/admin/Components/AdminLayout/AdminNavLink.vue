@@ -16,6 +16,7 @@ const active = computed(() => isAdminPathActive(page.url, props.href))
 
 <template>
     <Link
+        prefetch
         :href="href"
         :aria-current="active ? 'page' : undefined"
         :class="[

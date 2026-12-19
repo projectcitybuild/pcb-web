@@ -43,6 +43,7 @@ const rows = computed(
 
         <template #uuid="{ item }">
             <Link
+                prefetch
                 :href="Routes.manage.players.show(item.id)"
                 class="text-primary font-semibold underline-offset-2 underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
             >
@@ -52,6 +53,7 @@ const rows = computed(
 
         <template #linked_account="{ item }">
             <Link
+                prefetch
                 v-if="item.account"
                 :href="Routes.manage.accounts.show(item.account?.id)"
                 class="text-primary font-semibold underline-offset-2 underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"

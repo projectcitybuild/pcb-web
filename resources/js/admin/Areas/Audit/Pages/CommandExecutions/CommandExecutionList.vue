@@ -224,6 +224,7 @@ function readableValue(value: string): string {
                 >
                     <template v-for="(link, index) in executions.links" :key="`${index}-${link.label}`">
                         <Link
+                            prefetch
                             v-if="link.url"
                             :href="link.url"
                             :aria-current="link.active ? 'page' : undefined"

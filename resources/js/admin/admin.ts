@@ -1,27 +1,23 @@
 import { createApp, h } from 'vue'
-import { createInertiaApp } from '@inertiajs/vue3'
-import type { DefineComponent } from 'vue'
+import { createInertiaApp, router } from '@inertiajs/vue3'
 import AdminAppLayout from './Layouts/Admin/AdminAppLayout.vue'
+import { areaPages } from './Navigation/areaPages'
 import { adminAreas, isAdminPathWithin } from './Navigation/useAdminNavigation'
 
-type PageModule = {
-    default: DefineComponent
-}
-
-type AreaId = typeof adminAreas[number]['id']
-
-type AreaPages = {
-    pages: Record<string, () => Promise<PageModule>>
-}
-
-// Each area's page loaders live in their own chunk, so visiting one area does not download the others' loader maps.
-const areaPages: Record<AreaId, () => Promise<AreaPages>> = {
-    manage: () => import('./Areas/Manage/pages'),
-    review: () => import('./Areas/Review/pages'),
-    audit: () => import('./Areas/Audit/pages'),
-}
+// A write can change any prefetched list or detail page, so drop the whole prefetch cache once it completes.
+router.on('finish', (event) => {
+    if (event.detail.visit.method !== 'get') {
+        router.flushAll()
+    }
+})
 
 createInertiaApp({
+    defaults: {
+        prefetch: {
+            cacheFor: '30s',
+            hoverDelay: 75,
+        },
+    },
     resolve: async (name, page) => {
         if (!page) {
             throw new Error(`Cannot resolve administrative page "${name}" without page URL.`)

@@ -180,6 +180,7 @@ async function updateConnectionFlag(value: boolean) {
                 <div class="pt-4 sm:w-64 sm:shrink-0 sm:pl-5 sm:pt-0">
                     <p class="text-xs font-semibold uppercase tracking-wide text-muted">Linked account</p>
                     <Link
+                        prefetch
                         v-if="player.account_id"
                         :href="Routes.manage.accounts.show(player.account_id)"
                         class="group mt-2 flex items-center justify-between gap-3 rounded-md border border-border bg-surface-muted/30 p-3 transition-colors hover:border-primary hover:bg-surface-hover"

@@ -60,7 +60,7 @@ function paginationLabel(label: string): string {
                     <Badge v-else variant="default" size="sm">Ended</Badge>
                 </template>
                 <template #player="{ item }">
-                    <Link :href="Routes.manage.players.show(item.player.id)" class="font-medium text-foreground">
+                    <Link prefetch :href="Routes.manage.players.show(item.player.id)" class="font-medium text-foreground">
                         {{ item.player.alias ?? "No alias" }}
                     </Link>
                 </template>
@@ -90,7 +90,7 @@ function paginationLabel(label: string): string {
                 </template>
 
                 <template #actions="{ item }">
-                    <Link :href="item.showUrl" class="font-medium text-primary hover:text-primary-active">
+                    <Link prefetch :href="item.showUrl" class="font-medium text-primary hover:text-primary-active">
                         View commands
                     </Link>
                 </template>
@@ -104,6 +104,7 @@ function paginationLabel(label: string): string {
                 >
                     <template v-for="(link, index) in props.elevations.links" :key="`${index}-${link.label}`">
                         <Link
+                            prefetch
                             v-if="link.url"
                             :href="link.url"
                             :aria-current="link.active ? 'page' : undefined"

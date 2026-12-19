@@ -34,6 +34,7 @@ function eventVariant(event: string): 'default' | 'success' | 'info' | 'warning'
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 class="text-base font-semibold text-foreground">Recent activity</h2>
                 <Link
+                    prefetch
                     v-if="props.activityUrl"
                     :href="props.activityUrl"
                     class="text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:text-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"

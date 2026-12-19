@@ -102,6 +102,7 @@ defineExpose({ focusFirst })
                     <ul class="space-y-1">
                         <li v-for="area in adminAreas" :key="area.id">
                             <Link
+                                prefetch
                                 :href="area.href"
                                 :aria-current="currentArea === area.id ? 'page' : undefined"
                                 :class="[

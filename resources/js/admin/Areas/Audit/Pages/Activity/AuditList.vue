@@ -128,6 +128,7 @@ function paginationLabel(label: string): string {
                     >
                         <template v-for="(link, index) in audits.links" :key="`${index}-${link.label}`">
                             <Link
+                                prefetch
                                 v-if="link.url"
                                 :href="link.url"
                                 :aria-current="link.active ? 'page' : undefined"

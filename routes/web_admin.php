@@ -52,6 +52,7 @@ use App\Http\Controllers\Admin\Review\HomeController as ReviewHomeController;
 use App\Http\Controllers\Admin\Review\PlayerReports\PlayerReportController;
 use App\Http\Controllers\Admin\Review\SecurityAlerts\SecurityAlertController;
 use App\Http\Routes\RoutesWebAdmin;
+use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 use Inertia\EncryptHistoryMiddleware;
 
@@ -63,6 +64,7 @@ Route::prefix('manage')
         'can:access-manage',
         'require-mfa',
         EncryptHistoryMiddleware::class,
+        HandlePrecognitiveRequests::class,
     ])
     ->group(function () {
         Route::get('/', HomeIndexController::class)
@@ -262,6 +264,7 @@ Route::prefix('review')
         'can:access-review',
         'require-mfa',
         EncryptHistoryMiddleware::class,
+        HandlePrecognitiveRequests::class,
     ])
     ->group(function () {
         Route::get('/', ReviewHomeController::class)
@@ -327,6 +330,7 @@ Route::prefix('audit')
         'can:access-audit',
         'require-mfa',
         EncryptHistoryMiddleware::class,
+        HandlePrecognitiveRequests::class,
     ])
     ->group(function () {
         Route::get('/', [ActivityController::class, 'index'])

@@ -20,6 +20,7 @@ const fields = [
     <DataTable :fields="fields" :rows="props.accounts" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
         <template #username="{ item }">
             <Link
+                prefetch
                 :href="Routes.manage.accounts.show(item.id)"
                 class="text-primary font-bold"
             >

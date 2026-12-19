@@ -273,6 +273,7 @@ function prettyEvidence(evidence: Record<string, JsonValue>): string {
                 </section>
 
                 <Link
+                    prefetch
                     :href="Routes.review.securityAlerts.list"
                     class="block rounded-md border border-border px-3 py-2 text-center text-sm font-medium text-foreground hover:bg-surface-hover"
                 >

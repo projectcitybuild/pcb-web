@@ -31,6 +31,7 @@ defineEmits<{
     >
         <div class="flex flex-col-reverse gap-3 sm:flex-row">
             <Link
+                prefetch
                 v-if="cancelHref"
                 :href="cancelHref"
                 class="inline-flex min-h-11 items-center justify-center rounded-md px-4 text-sm font-medium text-muted hover:bg-surface-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"

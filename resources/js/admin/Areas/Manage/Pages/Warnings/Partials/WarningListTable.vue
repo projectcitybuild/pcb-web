@@ -40,6 +40,7 @@ const rows = computed(
             <div class="px-4 py-3 flex flex-row items-center gap-2">
                 <MinecraftAvatar :uuid="item.warned_player.uuid" :size="16"/>
                 <Link
+                    prefetch
                     :href="Routes.manage.players.show(item.warned_player.id)"
                     class="text-primary"
                 >

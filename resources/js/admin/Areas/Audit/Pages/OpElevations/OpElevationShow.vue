@@ -50,7 +50,7 @@ function outcomeVariant(outcome: string | null): 'success' | 'danger' | 'warning
                 <div>
                     <dt class="text-muted">Player</dt>
                     <dd class="mt-1 font-medium text-foreground">
-                        <Link :href="Routes.manage.players.show(props.elevation.player.id)" class="underline underline-offset-4">
+                        <Link prefetch :href="Routes.manage.players.show(props.elevation.player.id)" class="underline underline-offset-4">
                             {{ props.elevation.player.alias ?? 'No alias' }}
                         </Link>
                     </dd>
@@ -167,6 +167,7 @@ function outcomeVariant(outcome: string | null): 'success' | 'danger' | 'warning
                 >
                     <template v-for="(link, index) in props.commands.links" :key="`${index}-${link.label}`">
                         <Link
+                            prefetch
                             v-if="link.url"
                             :href="link.url"
                             :aria-current="link.active ? 'page' : undefined"

@@ -40,6 +40,7 @@ const rows = computed(
     <DataTable :fields="fields" :rows="rows" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
         <template #accounts_count="{ item }">
             <Link
+                prefetch
                 :href="Routes.manage.badges.accounts(item.id)"
                 class="text-primary-active underline-offset-2 underline"
             >

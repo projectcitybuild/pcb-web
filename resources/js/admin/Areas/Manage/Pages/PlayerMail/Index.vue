@@ -144,6 +144,7 @@ function formatDate(value: string): string {
             <template v-else>
                 <div class="divide-y divide-border md:hidden">
                     <Link
+                        prefetch
                         v-for="broadcast in broadcasts.data"
                         :key="broadcast.id"
                         :href="broadcastUrl(broadcast.id)"

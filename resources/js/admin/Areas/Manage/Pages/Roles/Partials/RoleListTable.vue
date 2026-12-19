@@ -34,6 +34,7 @@ const fields = [
     <DataTable :fields="fields" :rows="props.roles" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
         <template #accounts_count="{ item }">
             <Link
+                prefetch
                 :href="Routes.manage.roles.accounts(item.id)"
                 class="text-primary underline"
             >

@@ -105,6 +105,7 @@ function durationLabel(milliseconds: number | null): string {
         <PageHeader title="Background Jobs" description="Browse tracked background job runs.">
             <template #actions>
                 <Link
+                    prefetch
                     :href="Routes.audit.backgroundJobs.throughput"
                     class="inline-flex min-h-10 items-center rounded-md border border-border-strong px-3 text-sm font-medium text-foreground hover:bg-surface-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
                 >
@@ -219,6 +220,7 @@ function durationLabel(milliseconds: number | null): string {
                     >
                         <template v-for="(link, index) in runs.links" :key="`${index}-${link.label}`">
                             <Link
+                                prefetch
                                 v-if="link.url"
                                 :href="link.url"
                                 :aria-current="link.active ? 'page' : undefined"

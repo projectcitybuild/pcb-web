@@ -69,6 +69,7 @@ function durationLabel(milliseconds: number | null): string {
                         {{ isRetrying ? 'Requeuing...' : 'Requeue job' }}
                     </OutlinedButton>
                     <Link
+                        prefetch
                         :href="Routes.audit.backgroundJobs.throughput"
                         class="inline-flex min-h-10 items-center rounded-md border border-border-strong px-3 text-sm font-medium text-foreground hover:bg-surface-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
                     >

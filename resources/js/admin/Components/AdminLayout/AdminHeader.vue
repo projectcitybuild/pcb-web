@@ -78,6 +78,7 @@ const breadcrumbs = computed(
                         </li>
                         <li class="min-w-0 truncate">
                             <Link
+                                prefetch
                                 v-if="breadcrumb.href"
                                 :href="breadcrumb.href"
                                 class="whitespace-nowrap text-muted hover:text-foreground"

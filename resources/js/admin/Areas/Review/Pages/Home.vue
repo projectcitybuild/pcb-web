@@ -47,6 +47,7 @@ function countFor(item: SidebarChild): number {
         >
             <Card v-for="item in metrics" :key="item.route" padding="none" class="overflow-hidden rounded-xl border border-border bg-surface-muted">
                 <Link
+                    prefetch
                     :href="item.route"
                     class="flex min-h-40 flex-col items-start gap-3 rounded-xl p-4 text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset"
                 >

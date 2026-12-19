@@ -478,6 +478,7 @@ onBeforeUnmount(() => {
                     <p class="mt-1 text-sm text-muted">Latest tracked job runs.</p>
                 </div>
                 <Link
+                    prefetch
                     :href="Routes.audit.backgroundJobs.runs"
                     class="text-sm font-medium text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
                 >
@@ -488,6 +489,7 @@ onBeforeUnmount(() => {
             <ul v-if="dashboard.recentRuns.length > 0" class="divide-y divide-border">
                 <li v-for="run in dashboard.recentRuns" :key="run.id">
                     <Link
+                        prefetch
                         :href="Routes.audit.backgroundJobs.show(run.id)"
                         class="flex flex-wrap items-center justify-between gap-3 py-3 hover:bg-surface-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
                     >

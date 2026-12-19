@@ -30,6 +30,7 @@ defineProps<Props>()
     <ul v-if="banAppeals.length > 0" class="space-y-3">
         <li v-for="appeal in banAppeals" :key="appeal.id">
             <Link
+                prefetch
                 :href="Routes.review.banAppeals.show(appeal.id)"
                 class="group block rounded-xl border border-border bg-surface p-4 transition-colors hover:border-border-strong hover:bg-surface-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:transition-none"
             >

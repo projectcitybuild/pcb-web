@@ -130,6 +130,7 @@ function statusLabel(status: string): string {
                     Search
                 </button>
                 <Link
+                    prefetch
                     :href="Routes.audit.itemContentAudits.list"
                     class="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-hover"
                 >
@@ -195,6 +196,7 @@ function statusLabel(status: string): string {
 
         <nav v-if="records.links.length > 3" aria-label="Item content audit pages" class="flex flex-wrap gap-2">
             <Link
+                prefetch
                 v-for="link in records.links"
                 :key="link.label"
                 :href="link.url ?? '#'"

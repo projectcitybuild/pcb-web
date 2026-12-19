@@ -3,6 +3,7 @@ import logo from '../../../../../../images/logo-alt.png'
 import SvgIcon from '../SvgIcon.vue'
 import { Icons } from '../../Components/SvgIcon.vue'
 import { Link } from '@inertiajs/vue3'
+import { preloadAreaPages } from '../../Navigation/areaPages'
 import AdminAccountMenu from './AdminAccountMenu.vue'
 import useAdminNavigation, { adminAreas } from '../../Navigation/useAdminNavigation'
 
@@ -24,9 +25,12 @@ const { currentArea } = useAdminNavigation()
             <Link
                 v-for="area in adminAreas"
                 :key="area.id"
+                :prefetch="['mount', 'hover']"
                 :href="area.href"
                 :aria-label="area.label"
                 :aria-current="currentArea === area.id ? 'page' : undefined"
+                @mouseenter="preloadAreaPages(area.id)"
+                @focus="preloadAreaPages(area.id)"
                 :class="[
                     'group relative flex size-10 items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface-muted motion-reduce:transition-none',
                     currentArea === area.id ? 'bg-surface text-foreground shadow-xs' : 'text-muted hover:bg-surface-hover hover:text-foreground',

@@ -57,6 +57,7 @@ const sides = computed(() => [
                     {{ side.value.text }}
                 </Badge>
                 <Link
+                    prefetch
                     v-else-if="side.value.href"
                     :href="side.value.href"
                     class="break-words text-sm font-medium text-primary-active underline decoration-border underline-offset-4 hover:text-primary"

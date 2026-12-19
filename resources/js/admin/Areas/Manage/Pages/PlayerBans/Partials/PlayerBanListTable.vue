@@ -46,6 +46,7 @@ const { can } = usePermissions()
             <div class="px-4 py-3 flex flex-row items-center gap-2">
                 <MinecraftAvatar :uuid="item.banned_player.uuid" :size="16"/>
                 <Link
+                    prefetch
                     :href="Routes.manage.players.show(item.banned_player.id)"
                     class="text-primary"
                 >

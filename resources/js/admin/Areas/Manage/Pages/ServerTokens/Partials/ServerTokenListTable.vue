@@ -43,7 +43,7 @@ const rows = computed(
         </template>
 
         <template #server="{ item }">
-            <span><Link :href="Routes.manage.servers.edit(item.server_id)">{{ item.server_name }}</Link></span>
+            <span><Link prefetch :href="Routes.manage.servers.edit(item.server_id)">{{ item.server_name }}</Link></span>
         </template>
 
         <template #allowed_ips="{ item }">
