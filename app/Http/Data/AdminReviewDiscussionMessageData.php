@@ -10,6 +10,9 @@ use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
 
 class AdminReviewDiscussionMessageData extends Data
 {
+    /**
+     * @param  list<array{id: string, filename: string, url: string, content_type: ?string, size: ?int}>|null  $attachments
+     */
     public function __construct(
         public int $id,
         public string $discord_user_id,

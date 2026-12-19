@@ -8,7 +8,7 @@
         "../.docker/compose.yaml",
         "../.docker/compose.dev.yaml"
     ],
-    "initializeCommand": "ln -sfn ../.env \"${localWorkspaceFolder}/.docker/.env\"",
+    "initializeCommand": "ln -sfn ../.env \"${localWorkspaceFolder}/.docker/.env\" || copy /Y \"${localWorkspaceFolder}\\.env\" \"${localWorkspaceFolder}\\.docker\\.env\"",
     "customizations": {
         "vscode": {
             "extensions": [

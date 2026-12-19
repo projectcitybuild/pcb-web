@@ -260,6 +260,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v3/players/{minecraftUUID}/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Accounts this player has blocked */
+        get: operations["minecraftPlayerBlock.index"];
+        put?: never;
+        /** Block a player. Also removes any friendship and pending friend requests between them */
+        post: operations["minecraftPlayerBlock.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v3/players/{minecraftUUID}/blocks/{targetUuid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["minecraftPlayerBlock.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v3/players/{minecraftUUID}/friends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** This player's friends */
+        get: operations["minecraftPlayerFriend.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v3/players/{minecraftUUID}/friends/{targetUuid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["minecraftPlayerFriend.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v3/players/{minecraftUUID}/friend-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pending (unexpired) friend requests sent to and by this player */
+        get: operations["minecraftPlayerFriendRequest.index"];
+        put?: never;
+        /**
+         * Send a friend request. If the target already sent this player a request, they
+         *     become friends immediately and the outcome is `accepted`
+         */
+        post: operations["minecraftPlayerFriendRequest.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v3/players/{minecraftUUID}/friend-requests/{targetUuid}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept a friend request that the target player sent to this player */
+        post: operations["minecraftPlayerFriendRequest.accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v3/players/{minecraftUUID}/friend-requests/{targetUuid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Decline a friend request that the target player sent to this player */
+        delete: operations["minecraftPlayerFriendRequest.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v3/players/{minecraftUUID}/homes": {
         parameters: {
             query?: never;
@@ -789,6 +911,24 @@ export interface components {
          * @enum {string}
          */
         CommandExecutionOutcome: "success" | "failure" | "unknown";
+        /**
+         * FriendRequestOutcome
+         * @description | |
+         *     |---|
+         *     | `sent` <br/> A new friend request was sent |
+         *     | `accepted` <br/> The other player had already sent a request, so the two are now friends |
+         * @enum {string}
+         */
+        FriendRequestOutcome: "sent" | "accepted";
+        /** FriendRequestResultData */
+        FriendRequestResultData: {
+            outcome: components["schemas"]["FriendRequestOutcome"];
+        };
+        /** FriendRequestsData */
+        FriendRequestsData: {
+            incoming: components["schemas"]["SocialAccountData"][];
+            outgoing: components["schemas"]["SocialAccountData"][];
+        };
         /** GameIPBan */
         GameIPBan: {
             id: number;
@@ -854,6 +994,7 @@ export interface components {
             account: components["schemas"]["Account"] | null;
             player: components["schemas"]["MinecraftPlayer"];
             elevation: components["schemas"]["PlayerOpElevation"] | null;
+            social: components["schemas"]["MinecraftConnectionSocialData"];
         };
         /** MinecraftConnectionRoleData */
         MinecraftConnectionRoleData: {
@@ -864,6 +1005,11 @@ export interface components {
             minecraft_display_name: string | null;
             role_type: string | null;
             display_priority: number | null;
+        };
+        /** MinecraftConnectionSocialData */
+        MinecraftConnectionSocialData: {
+            blocked_uuids: string[];
+            incoming_friend_requests: number;
         };
         /** MinecraftHomeData */
         MinecraftHomeData: {
@@ -1036,6 +1182,12 @@ export interface components {
          * @enum {string}
          */
         SecurityAlertSeverity: "low" | "medium" | "high" | "critical";
+        /** SocialAccountData */
+        SocialAccountData: {
+            name: string;
+            uuids: string[];
+            since: string;
+        };
         /** StoreItemContentAuditRequest */
         StoreItemContentAuditRequest: {
             /** Format: uuid */
@@ -1915,6 +2067,238 @@ export interface operations {
             };
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "minecraftPlayerBlock.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The minecraft u u i d ID */
+                minecraftUUID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SocialAccountData"][];
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "minecraftPlayerBlock.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The minecraft u u i d ID */
+                minecraftUUID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    target_uuid: string;
+                };
+            };
+        };
+        responses: {
+            /** @description `SocialAccountData` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SocialAccountData"];
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "minecraftPlayerBlock.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The minecraft u u i d ID */
+                minecraftUUID: string;
+                targetUuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "minecraftPlayerFriend.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The minecraft u u i d ID */
+                minecraftUUID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SocialAccountData"][];
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "minecraftPlayerFriend.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The minecraft u u i d ID */
+                minecraftUUID: string;
+                targetUuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "minecraftPlayerFriendRequest.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The minecraft u u i d ID */
+                minecraftUUID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `FriendRequestsData` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FriendRequestsData"];
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "minecraftPlayerFriendRequest.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The minecraft u u i d ID */
+                minecraftUUID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    target_uuid: string;
+                };
+            };
+        };
+        responses: {
+            /** @description `FriendRequestResultData` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FriendRequestResultData"];
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "minecraftPlayerFriendRequest.accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The minecraft u u i d ID */
+                minecraftUUID: string;
+                targetUuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "minecraftPlayerFriendRequest.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The minecraft u u i d ID */
+                minecraftUUID: string;
+                targetUuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "minecraftPlayerHome.index": {

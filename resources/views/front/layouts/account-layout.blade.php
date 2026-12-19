@@ -40,6 +40,10 @@
                                 <x-front::account-nav-link href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_USERNAME) }}" :active="request()->routeIs(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_USERNAME->value.'*')">Username</x-front::account-nav-link>
                             </div>
                             <div>
+                                <p class="px-3 pb-1 pt-1 text-[11px] font-bold uppercase tracking-[0.18em] text-gray-500">In-game</p>
+                                <x-front::account-nav-link href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL) }}" :active="request()->routeIs(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL->value.'*')">Friends &amp; blocks</x-front::account-nav-link>
+                            </div>
+                            <div>
                                 <p class="px-3 pb-1 pt-1 text-[11px] font-bold uppercase tracking-[0.18em] text-gray-500">Security</p>
                                 <div class="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
                                     <x-front::account-nav-link href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_EMAIL) }}" :active="request()->routeIs(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_EMAIL->value.'*')">Email address</x-front::account-nav-link>

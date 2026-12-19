@@ -12,6 +12,7 @@ use App\Http\Controllers\Front\Account\Settings\MfaResetBackupController;
 use App\Http\Controllers\Front\Account\Settings\MfaSetupController;
 use App\Http\Controllers\Front\Account\Settings\MfaStartController;
 use App\Http\Controllers\Front\Account\Settings\MfaStatusController;
+use App\Http\Controllers\Front\Account\Settings\SocialSettingsController;
 use App\Http\Controllers\Front\Account\Settings\UpdateEmailController;
 use App\Http\Controllers\Front\Account\Settings\UpdatePasswordController;
 use App\Http\Controllers\Front\Account\Settings\UpdateUsernameController;
@@ -276,6 +277,26 @@ Route::group([
 
             Route::post('sync', [DiscordAccountController::class, 'sync'])
                 ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_DISCORD_SYNC);
+        });
+
+        Route::prefix('friends-and-blocks')->group(function () {
+            Route::get('/', [SocialSettingsController::class, 'show'])
+                ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL);
+
+            Route::delete('friends/{target}', [SocialSettingsController::class, 'removeFriend'])
+                ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_FRIEND_REMOVE);
+
+            Route::post('requests/{target}/accept', [SocialSettingsController::class, 'acceptRequest'])
+                ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_REQUEST_ACCEPT);
+
+            Route::delete('requests/{target}/decline', [SocialSettingsController::class, 'declineRequest'])
+                ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_REQUEST_DECLINE);
+
+            Route::delete('requests/{target}/cancel', [SocialSettingsController::class, 'cancelRequest'])
+                ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_REQUEST_CANCEL);
+
+            Route::delete('blocks/{target}', [SocialSettingsController::class, 'unblock'])
+                ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_UNBLOCK);
         });
 
         Route::prefix('username')->group(function () {
