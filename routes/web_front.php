@@ -36,6 +36,7 @@ use App\Http\Controllers\Front\HomeController;
 use App\Http\Controllers\Front\InstagramImageController;
 use App\Http\Controllers\Front\PlayerReportController;
 use App\Http\Controllers\Front\PublicProfileController;
+use App\Http\Controllers\Front\VoteController;
 use App\Http\Routes\RoutesWebFront;
 use Illuminate\Support\Facades\Route;
 
@@ -51,6 +52,9 @@ Route::view('connect', 'front.pages.connect')
 
 Route::get('maps', fn () => view('front.pages.maps'))
     ->name(RoutesWebFront::FRONT_MAPS);
+
+Route::get('vote', [VoteController::class, 'index'])
+    ->name(RoutesWebFront::FRONT_VOTE);
 
 Route::get('profile/{minecraft_uuid}', [PublicProfileController::class, 'show'])
     ->name(RoutesWebFront::FRONT_PROFILE_SHOW);

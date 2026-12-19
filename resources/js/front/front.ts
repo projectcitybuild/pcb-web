@@ -15,6 +15,7 @@ import './home-hero-background'
 import './home-reveal'
 import './server-address-copy'
 import './mfa-code-input'
+import './vote-countdown'
 
 document.querySelectorAll<HTMLElement>('[data-session-activity-scroll]').forEach(scrollContainer => {
     scrollContainer.scrollLeft = scrollContainer.scrollWidth

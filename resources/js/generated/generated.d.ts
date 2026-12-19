@@ -955,6 +955,7 @@ declare namespace App {
                 | "front.instagram.image"
                 | "front.connect"
                 | "front.maps"
+                | "front.vote"
                 | "front.profile.show"
                 | "report"
                 | "report.submit"

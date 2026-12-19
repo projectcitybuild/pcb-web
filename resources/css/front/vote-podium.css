@@ -1,0 +1,477 @@
+/*
+ * Vote page podium for a month's top 3 voters.
+ *
+ * Each place is a player standing on a podium block. The blocks sit flush against each other
+ * on a shared floor, in the classic 2nd / 1st / 3rd arrangement.
+ *
+ * data-medal picks the colour palette (gold, silver, bronze) from the voter's rank, so tied
+ * voters share a medal. data-step sets the column and block height from the podium position
+ * (1, 2, 3), so the podium keeps its shape even when ranks are tied.
+ *
+ * aura      soft medal-coloured glow behind the player
+ * sparkles  twinkling stars around the player (gold only)
+ * crown     floating crown above the player (gold only)
+ */
+
+.vote-podium {
+    align-items: end;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-inline: auto;
+    max-width: 48rem;
+    position: relative;
+}
+
+/* The floor the podium stands on */
+.vote-podium::after {
+    background:
+        linear-gradient(90deg, transparent, rgb(251 191 36 / 0.5), transparent) top / 100% 1px no-repeat,
+        radial-gradient(ellipse at top, rgb(251 191 36 / 0.16), transparent 70%);
+    bottom: -1.75rem;
+    content: "";
+    height: 1.75rem;
+    left: -6%;
+    pointer-events: none;
+    position: absolute;
+    right: -6%;
+}
+
+.vote-podium__place {
+    --vp-accent: #fbbf24;
+    --vp-accent-strong: #fef3c7;
+    --vp-accent-dark: #b45309;
+    --vp-glow: rgb(251 191 36 / 0.45);
+    --vp-block-height: 8rem;
+    --vp-rank-size: 4.5rem;
+    --vp-avatar-size: 4.5rem;
+
+    display: flex;
+    flex-direction: column;
+    grid-row: 1;
+    isolation: isolate;
+    min-width: 0;
+    position: relative;
+}
+
+.vote-podium__place[data-medal="silver"] {
+    --vp-accent: #cbd5e1;
+    --vp-accent-strong: #f8fafc;
+    --vp-accent-dark: #64748b;
+    --vp-glow: rgb(203 213 225 / 0.3);
+}
+
+.vote-podium__place[data-medal="bronze"] {
+    --vp-accent: #f0975a;
+    --vp-accent-strong: #fed7aa;
+    --vp-accent-dark: #9a3412;
+    --vp-glow: rgb(240 151 90 / 0.35);
+}
+
+.vote-podium__place[data-step="1"] {
+    --vp-block-height: 8rem;
+    --vp-rank-size: 4.5rem;
+    --vp-avatar-size: 4.5rem;
+
+    grid-column: 2;
+    z-index: 1;
+}
+
+.vote-podium__place[data-step="2"] {
+    --vp-block-height: 5.75rem;
+    --vp-rank-size: 3.25rem;
+    --vp-avatar-size: 3.5rem;
+
+    grid-column: 1;
+}
+
+.vote-podium__place[data-step="3"] {
+    --vp-block-height: 4.75rem;
+    --vp-rank-size: 2.75rem;
+    --vp-avatar-size: 3.5rem;
+
+    grid-column: 3;
+}
+
+@media (min-width: 40rem) {
+    .vote-podium__place[data-step="1"] {
+        --vp-block-height: 11rem;
+        --vp-rank-size: 6.5rem;
+        --vp-avatar-size: 6.5rem;
+    }
+
+    .vote-podium__place[data-step="2"] {
+        --vp-block-height: 8.5rem;
+        --vp-rank-size: 4.5rem;
+        --vp-avatar-size: 5rem;
+    }
+
+    .vote-podium__place[data-step="3"] {
+        --vp-block-height: 6.75rem;
+        --vp-rank-size: 3.5rem;
+        --vp-avatar-size: 5rem;
+    }
+}
+
+/* ---------- player ---------- */
+.vote-podium__player {
+    animation: vote-podium-bob 4.5s ease-in-out var(--vp-bob-delay, 0s) infinite;
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    isolation: isolate;
+    padding: 0 0.375rem 1rem;
+    position: relative;
+    text-align: center;
+}
+
+/* Uses `scale` rather than `transform` so it combines with the idle bob's `translate` */
+a.vote-podium__player {
+    transform-origin: bottom center;
+    transition: scale 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+a.vote-podium__player:hover,
+a.vote-podium__player:focus-visible {
+    scale: 1.07;
+}
+
+.vote-podium__player:focus-visible {
+    border-radius: 1rem;
+    outline: 2px solid var(--vp-accent);
+    outline-offset: 4px;
+}
+
+/* Negative delays start each player part-way through the bob, so they move out of step */
+.vote-podium__place[data-step="2"] {
+    --vp-bob-delay: -1.5s;
+}
+
+.vote-podium__place[data-step="3"] {
+    --vp-bob-delay: -3s;
+}
+
+.vote-podium__aura {
+    animation: vote-podium-breathe 4s ease-in-out infinite;
+    aspect-ratio: 1;
+    background: radial-gradient(circle, var(--vp-glow), transparent 70%);
+    filter: blur(14px);
+    left: 50%;
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    width: calc(var(--vp-avatar-size) * 2);
+    z-index: -1;
+}
+
+.vote-podium__crown {
+    animation: vote-podium-float 3.5s ease-in-out infinite;
+    color: var(--vp-accent);
+    filter: drop-shadow(0 0 10px var(--vp-glow)) drop-shadow(0 2px 0 var(--vp-accent-dark));
+    height: 2.75rem;
+    margin-bottom: 0.25rem;
+    width: 2.75rem;
+}
+
+@media (min-width: 40rem) {
+    .vote-podium__crown {
+        height: 3.5rem;
+        width: 3.5rem;
+    }
+}
+
+.vote-podium__sparkles {
+    /*
+     * The glow lives on the container because clip-path would cut off a shadow on each star.
+     * The stars sit on the place rather than the player so they stay still while the player
+     * bobs. They cover the player's area, which ends where the block starts.
+     */
+    filter: drop-shadow(0 0 4px var(--vp-accent)) drop-shadow(0 0 10px var(--vp-glow));
+    inset: -1rem -1.5rem calc(var(--vp-block-height) + 0.85rem + 1rem);
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+}
+
+.vote-podium__sparkles > span {
+    animation: vote-podium-twinkle var(--star-duration, 3s) ease-in-out var(--star-delay, 0s) infinite;
+    background: radial-gradient(circle, #ffffff 0%, var(--vp-accent-strong) 30%, var(--vp-accent) 70%);
+    clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+    height: var(--star-size, 10px);
+    left: var(--star-x, 50%);
+    opacity: 0.15;
+    position: absolute;
+    top: var(--star-y, 50%);
+    width: var(--star-size, 10px);
+}
+
+.vote-podium__avatar {
+    background: linear-gradient(135deg, var(--vp-accent-strong), var(--vp-accent) 45%, var(--vp-accent-dark));
+    border-radius: 1.1rem;
+    box-shadow: 0 0 32px -6px var(--vp-glow);
+    padding: 3px;
+}
+
+.vote-podium__avatar img,
+.vote-podium__avatar > span {
+    border-radius: calc(1.1rem - 3px);
+    display: block;
+    height: var(--vp-avatar-size);
+    width: var(--vp-avatar-size);
+}
+
+.vote-podium__name {
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-top: 0.75rem;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vote-podium__votes {
+    background: linear-gradient(180deg, var(--vp-accent-strong), var(--vp-accent));
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 14px var(--vp-glow));
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1;
+    margin-top: 0.375rem;
+}
+
+.vote-podium__votes-label {
+    color: #9ca3af;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    margin-top: 0.125rem;
+    text-transform: uppercase;
+}
+
+@media (min-width: 40rem) {
+    .vote-podium__name {
+        font-size: 1.125rem;
+    }
+
+    .vote-podium__votes {
+        font-size: 2.75rem;
+    }
+
+    .vote-podium__votes-label {
+        font-size: 0.7rem;
+    }
+}
+
+/* ---------- block ---------- */
+.vote-podium__block {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+/* A faint reflection of the block on the floor */
+.vote-podium__block::after {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--vp-accent) 22%, transparent), transparent);
+    content: "";
+    height: 1.5rem;
+    left: 0;
+    mask: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    top: 100%;
+}
+
+/*
+ * The lit top surface of the block, seen slightly from above. It is darker at the back and
+ * brightest at the front lip, where it meets the front face.
+ *
+ * All three blocks share one vanishing point at the centre of the podium, so each receding edge
+ * leans towards the centre by an amount proportional to its distance from it: the middle block's
+ * edges (half a block away) lean in 4%, the outer edges of the side blocks (1.5 blocks away) lean
+ * 12%. The side blocks' inner edges would lean past the middle block, which hides them, so they
+ * stay vertical. The lower side blocks are viewed from higher up, so their top faces look deeper.
+ */
+.vote-podium__block-top {
+    background:
+        linear-gradient(var(--vp-accent-strong), var(--vp-accent-strong)) bottom / 100% 1px no-repeat,
+        linear-gradient(180deg, color-mix(in srgb, var(--vp-accent) 55%, #000), var(--vp-accent) 65%, color-mix(in srgb, var(--vp-accent-strong) 60%, var(--vp-accent)));
+    display: block;
+    height: 0.85rem;
+}
+
+.vote-podium__place[data-step="1"] .vote-podium__block-top {
+    clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%);
+    height: 0.65rem;
+}
+
+.vote-podium__place[data-step="2"] .vote-podium__block-top {
+    clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.vote-podium__place[data-step="3"] .vote-podium__block-top {
+    clip-path: polygon(0 0, 88% 0, 100% 100%, 0 100%);
+}
+
+/*
+ * The front face, layered from top to bottom: a thin trim line under the top edge, a darker
+ * base trim with a highlight line above it, and the main metal gradient.
+ */
+.vote-podium__block-front {
+    --vp-base-height: 0.85rem;
+
+    align-items: center;
+    background:
+        linear-gradient(color-mix(in srgb, var(--vp-accent) 45%, transparent), color-mix(in srgb, var(--vp-accent) 45%, transparent)) 0 0.45rem / 100% 1px no-repeat,
+        linear-gradient(color-mix(in srgb, var(--vp-accent) 35%, transparent), color-mix(in srgb, var(--vp-accent) 35%, transparent)) 0 calc(100% - var(--vp-base-height)) / 100% 1px no-repeat,
+        linear-gradient(180deg, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.6)) bottom / 100% var(--vp-base-height) no-repeat,
+        linear-gradient(180deg, color-mix(in srgb, var(--vp-accent) 50%, #111827), color-mix(in srgb, var(--vp-accent) 20%, #0b0f1a) 50%, color-mix(in srgb, var(--vp-accent) 8%, #070a12));
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, var(--vp-accent-strong) 70%, transparent),
+        inset 1px 0 0 rgb(255 255 255 / 0.1),
+        inset -1px 0 0 rgb(0 0 0 / 0.35);
+    display: flex;
+    flex-direction: column;
+    height: var(--vp-block-height);
+    isolation: isolate;
+    overflow: hidden;
+    padding-top: 0.85rem;
+    position: relative;
+}
+
+/* Brushed metal grain with a soft, static sheen */
+.vote-podium__block-front::before {
+    background:
+        linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.07) 45%, transparent 60%),
+        repeating-linear-gradient(90deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 3px);
+    content: "";
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+}
+
+/* Shade the outer edges of the side blocks so the podium reads as one solid shape */
+.vote-podium__block-front::after {
+    content: "";
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+}
+
+.vote-podium__place[data-step="2"] .vote-podium__block-front::after {
+    background: linear-gradient(90deg, rgb(0 0 0 / 0.4), transparent 45%);
+}
+
+.vote-podium__place[data-step="3"] .vote-podium__block-front::after {
+    background: linear-gradient(270deg, rgb(0 0 0 / 0.4), transparent 45%);
+}
+
+/* The middle block stands in front, with dark seams where it meets the side blocks */
+.vote-podium__place[data-step="1"] .vote-podium__block-front {
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, var(--vp-accent-strong) 70%, transparent),
+        inset 1px 0 0 rgb(255 255 255 / 0.14),
+        inset -1px 0 0 rgb(255 255 255 / 0.14),
+        -1px 0 0 rgb(0 0 0 / 0.6),
+        1px 0 0 rgb(0 0 0 / 0.6),
+        0 0 40px -12px var(--vp-glow);
+}
+
+.vote-podium__rank {
+    background: linear-gradient(180deg, var(--vp-accent-strong), var(--vp-accent) 60%, var(--vp-accent-dark));
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 -1px 0 rgb(255 255 255 / 0.25)) drop-shadow(0 2px 0 rgb(0 0 0 / 0.6)) drop-shadow(0 0 16px var(--vp-glow));
+    font-family: var(--font-display);
+    font-size: var(--vp-rank-size);
+    line-height: 1;
+}
+
+/* A small plaque under the rank number */
+.vote-podium__medal {
+    background: rgb(0 0 0 / 0.3);
+    border: 1px solid color-mix(in srgb, var(--vp-accent) 40%, transparent);
+    border-radius: 9999px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+    color: var(--vp-accent-strong);
+    display: none;
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.25em;
+    margin-top: 0.4rem;
+    padding: 0.2rem 0.65rem 0.2rem 0.9rem;
+    text-transform: uppercase;
+}
+
+@media (min-width: 40rem) {
+    .vote-podium__medal {
+        display: block;
+    }
+}
+
+/* ---------- keyframes ---------- */
+@keyframes vote-podium-bob {
+    0%,
+    100% {
+        translate: 0 0;
+    }
+
+    50% {
+        translate: 0 -4px;
+    }
+}
+
+@keyframes vote-podium-breathe {
+    0%,
+    100% {
+        opacity: 0.7;
+        transform: translateX(-50%) scale(0.95);
+    }
+
+    50% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.08);
+    }
+}
+
+@keyframes vote-podium-float {
+    0%,
+    100% {
+        transform: translateY(0) rotate(-4deg);
+    }
+
+    50% {
+        transform: translateY(-5px) rotate(4deg);
+    }
+}
+
+@keyframes vote-podium-twinkle {
+    0%,
+    100% {
+        opacity: 0.15;
+        transform: scale(0.4) rotate(0deg);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1) rotate(45deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vote-podium__place *,
+    .vote-podium__place *::before,
+    .vote-podium__place *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .vote-podium__sparkles > span {
+        opacity: 0.6;
+    }
+}

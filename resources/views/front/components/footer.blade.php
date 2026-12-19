@@ -41,7 +41,7 @@
                 </a>
               </li>
               <li>
-                <a href="{{ route(\App\Http\Routes\RoutesWebRedirects::VOTE) }}" class="text-gray-400 hover:text-amber-400">
+                <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_VOTE) }}" class="text-gray-400 hover:text-amber-400">
                     Vote For Our Server
                 </a>
               </li>
