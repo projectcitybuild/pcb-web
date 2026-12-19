@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import Badge from './Badge.vue'
 import Card from './Card.vue'
+import { DiscordMarkdown } from './DiscordMarkdown'
 import OutlinedButton from './OutlinedButton.vue'
 import { format } from '../Utilities/DateFormatter'
 
@@ -184,7 +185,7 @@ async function loadOlderMessages(): Promise<void> {
                                 class="mt-1 break-words whitespace-pre-wrap text-sm leading-6"
                                 :class="message.discord_deleted_at ? 'text-muted line-through' : 'text-foreground'"
                             >
-                                {{ message.content }}
+                                <DiscordMarkdown :content="message.content" />
                             </div>
 
                             <ul v-if="message.attachments?.length" class="mt-2 space-y-1">
