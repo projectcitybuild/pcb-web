@@ -1,6 +1,5 @@
 import { createApp, h } from 'vue'
 import { createInertiaApp } from '@inertiajs/vue3'
-import * as Sentry from '@sentry/vue'
 import type { DefineComponent } from 'vue'
 import AdminAppLayout from './Layouts/Admin/AdminAppLayout.vue'
 import { adminAreas, isAdminPathWithin } from './Navigation/useAdminNavigation'
@@ -43,10 +42,12 @@ createInertiaApp({
         const app = createApp({ render: () => h(App, props) }).use(plugin)
         const sentryDsn = document.querySelector<HTMLMetaElement>('meta[name="sentry-dsn"]')?.content
 
-        if (sentryDsn) {
-            Sentry.init({ app, dsn: sentryDsn })
-        }
-
         app.mount(el)
+
+        // Error reporting is not needed to render the page, so keep it out of the entry chunk
+        // and load it once the app is interactive.
+        if (sentryDsn) {
+            void import('@sentry/vue').then(Sentry => Sentry.init({ app, dsn: sentryDsn }))
+        }
     },
 })
