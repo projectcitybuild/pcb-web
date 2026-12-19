@@ -188,7 +188,7 @@ function durationLabel(milliseconds: number | null): string {
                     <span class="font-medium text-foreground">{{ jobName(item.job_name) }}</span>
                 </template>
                 <template #status="{ item }">
-                    <Badge :variant="statusVariant(item.status)" size="sm">
+                    <Badge dot :variant="statusVariant(item.status)" size="sm">
                         {{ item.status === 'succeeded' ? 'Successful' : item.status.charAt(0).toUpperCase() + item.status.slice(1) }}
                     </Badge>
                 </template>

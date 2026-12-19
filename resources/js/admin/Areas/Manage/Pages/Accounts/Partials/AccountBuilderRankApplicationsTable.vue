@@ -29,9 +29,9 @@ const fields = [
     >
         <DataTable :fields="fields" :rows="source.data">
             <template #status="{ item }">
-                <Pill v-if="item.status === ApplicationStatus.pending">Pending</Pill>
-                <Pill v-if="item.status === ApplicationStatus.denied" variant="danger">Denied</Pill>
-                <Pill v-if="item.status === ApplicationStatus.approved" variant="success">Approved</Pill>
+                <Pill dot v-if="item.status === ApplicationStatus.pending">Pending</Pill>
+                <Pill dot v-if="item.status === ApplicationStatus.denied" variant="danger">Denied</Pill>
+                <Pill dot v-if="item.status === ApplicationStatus.approved" variant="success">Approved</Pill>
             </template>
             <template #created_at="{ item }">
                 {{ format(item.created_at) }}

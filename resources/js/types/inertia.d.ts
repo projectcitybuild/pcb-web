@@ -565,7 +565,9 @@ declare global {
             recentActivities: App.Http.Data.ManageHomeRecentActivityData[]
             activityUrl?: string
         }
-        'review/Home': {}
+        'review/Home': {
+            oldestPending: App.Http.Data.ReviewHomeOldestPendingData
+        }
         'manage/MinecraftConfig/MinecraftConfig': {
             config: App.Http.Data.MinecraftConfigPageData
         }

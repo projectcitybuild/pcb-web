@@ -140,7 +140,7 @@ async function updateConnectionFlag(value: boolean) {
                 <MinecraftAvatar :uuid="player.uuid" :size="72" class="shrink-0 rounded-lg shadow-sm" />
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <p class="text-xs font-semibold uppercase tracking-wide text-muted">
+                        <p class="text-xs font-semibold text-muted">
                             Minecraft player #{{ player.id }}
                         </p>
                         <Pill v-if="connectionFlagged" variant="danger" size="sm">
@@ -159,7 +159,7 @@ async function updateConnectionFlag(value: boolean) {
                     </div>
                 </div>
                 <div class="pt-4 sm:w-64 sm:shrink-0 sm:pl-5 sm:pt-0">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-muted">Linked account</p>
+                    <p class="text-xs font-semibold text-muted">Linked account</p>
                     <Link
                         prefetch
                         v-if="player.account_id"
@@ -244,7 +244,7 @@ async function updateConnectionFlag(value: boolean) {
                         <dl class="rounded-md border border-border p-3">
                             <dt class="text-xs text-muted">Chat status</dt>
                             <dd class="mt-2">
-                                <Pill :variant="player.muted ? 'warning' : 'success'" size="sm">
+                                <Pill dot :variant="player.muted ? 'warning' : 'success'" size="sm">
                                     {{ player.muted ? 'Muted' : 'Not muted' }}
                                 </Pill>
                             </dd>

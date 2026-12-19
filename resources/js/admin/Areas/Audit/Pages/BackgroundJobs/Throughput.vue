@@ -494,7 +494,7 @@ onBeforeUnmount(() => {
                             <span class="mt-1 block text-xs text-muted">{{ run.queue_label }}</span>
                         </span>
                         <span class="flex items-center gap-3">
-                            <Badge :variant="statusVariant(run.status)" size="sm">{{ statusLabel(run.status) }}</Badge>
+                            <Badge dot :variant="statusVariant(run.status)" size="sm">{{ statusLabel(run.status) }}</Badge>
                             <span class="text-xs tabular-nums text-muted">{{ durationLabel(run.duration_ms) }}</span>
                             <time :datetime="run.queued_at ?? run.created_at" class="min-w-24 text-right text-xs text-muted">
                                 {{ timeAgo(run.queued_at ?? run.created_at) ?? format(run.queued_at ?? run.created_at) }}

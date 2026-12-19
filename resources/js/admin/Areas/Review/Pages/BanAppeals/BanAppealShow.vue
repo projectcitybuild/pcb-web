@@ -103,7 +103,7 @@ function confirmDecision() {
             class="mb-4"
         >
             <template #actions>
-                <Badge :variant="status.variant">{{ status.label }}</Badge>
+                <Badge dot :variant="status.variant">{{ status.label }}</Badge>
                 <span class="inline-flex items-center gap-2 text-sm text-muted">
                     <SvgIcon :svg="Icons.clock" class="size-5" />
                     {{ hasDecision ? 'Resolved in' : 'Open for' }}
@@ -243,36 +243,26 @@ function confirmDecision() {
                     <div class="space-y-4 p-4">
                         <div>
                             <h3 class="text-sm font-semibold text-muted">Date of Ban</h3>
-                            <div class="mt-2 rounded-none border border-border bg-surface-muted p-3 text-sm leading-6 text-foreground">
+                            <div class="mt-2 rounded-lg border border-border bg-surface-muted p-3 text-sm leading-6 text-foreground">
                                 {{ banAppeal.date_of_ban }}
                             </div>
                         </div>
 
                         <div>
                             <h3 class="text-sm font-semibold text-muted">Ban Reason</h3>
-                            <div class="mt-2 rounded-none border border-border bg-surface-muted p-3 text-sm leading-6 text-foreground">
+                            <div class="mt-2 rounded-lg border border-border bg-surface-muted p-3 text-sm leading-6 text-foreground">
                                 {{ banAppeal.ban_reason }}
                             </div>
                         </div>
 
                         <div>
                             <h3 class="text-sm font-semibold text-muted">Why should this ban be lifted?</h3>
-                            <div class="mt-2 rounded-none border border-border bg-surface-muted p-4 text-sm leading-6 text-foreground">
+                            <div class="mt-2 rounded-lg border border-border bg-surface-muted p-4 text-sm leading-6 text-foreground">
                                 {{ banAppeal.unban_reason }}
                             </div>
                         </div>
                     </div>
 
-                    <div class="border-t border-border p-4">
-                        <div class="space-y-4">
-                            <dl class="flex items-center justify-between gap-2">
-                                <dt class="text-sm text-muted">Created At</dt>
-                                <dd class="text-sm text-foreground">
-                                    {{ format(banAppeal.created_at) }}
-                                </dd>
-                            </dl>
-                        </div>
-                    </div>
                 </Card>
 
                 <Card
@@ -345,7 +335,7 @@ function confirmDecision() {
                     <div class="border-b border-border p-4">
                         <h2 class="flex items-center gap-2 text-base font-semibold">
                             Review outcome
-                            <Badge :variant="status.variant">{{ status.label }}</Badge>
+                            <Badge dot :variant="status.variant">{{ status.label }}</Badge>
                         </h2>
                     </div>
 

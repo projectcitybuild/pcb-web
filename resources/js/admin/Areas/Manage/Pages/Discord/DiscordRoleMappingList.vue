@@ -179,7 +179,7 @@ function deleteMapping(): void {
                         <td class="px-4 py-3">{{ mapping.role_name }}</td>
                         <td class="px-4 py-3 font-mono">{{ mapping.discord_role_id }}</td>
                         <td class="px-4 py-3">
-                            <Pill :variant="mapping.enabled ? 'success' : 'danger'">
+                            <Pill dot :variant="mapping.enabled ? 'success' : 'danger'">
                                 {{ mapping.enabled ? 'Enabled' : 'Disabled' }}
                             </Pill>
                         </td>

@@ -119,7 +119,6 @@ function destroy(): void {
                         :aria-invalid="field.ariaInvalid"
                         :aria-describedby="form.errors.is_active ? `${field.id}-error` : undefined"
                         type="checkbox"
-                        class="size-4 rounded border-border-strong accent-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
                     >
                 </FormField>
             </div>

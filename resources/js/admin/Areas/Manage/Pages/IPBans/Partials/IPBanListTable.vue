@@ -30,9 +30,9 @@ function isActive(ban: App.Http.Data.AdminGameIPBanData) {
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="props.bans" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.bans" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
         <template #status="{ item }">
-            <Pill :variant="isActive(item) ? 'danger' : 'default'">
+            <Pill dot :variant="isActive(item) ? 'danger' : 'default'">
                 {{ isActive(item) ? 'Active' : 'Expired' }}
             </Pill>
         </template>

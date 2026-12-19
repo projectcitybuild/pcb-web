@@ -21,7 +21,7 @@ const isActive = computed(() => {
 </script>
 
 <template>
-    <Pill :variant="isActive ? 'danger' : 'default'">
+    <Pill dot :variant="isActive ? 'danger' : 'default'">
         {{ isActive ? 'Active' : 'Expired' }}
     </Pill>
 </template>

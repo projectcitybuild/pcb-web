@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, provide, ref, useId } from 'vue'
 import Card from './ManageCard.vue'
 import Button from './Button.vue'
 import SvgIcon from './SvgIcon.vue'
 import { Icons } from '../Components/SvgIcon.vue'
+import { listTotalKey } from './listTotal'
 
 interface Props {
     count?: number | null,
@@ -26,6 +27,8 @@ defineSlots<{
 }>()
 
 const filtersExpanded = ref(false)
+const reportedTotal = ref<number | null>(null)
+provide(listTotalKey, reportedTotal)
 const filterRegionId = `manage-list-filters-${useId()}`
 
 const countText = computed(() => {
@@ -36,7 +39,7 @@ const countText = computed(() => {
     const label = props.countLabel ?? ''
     const from = props.from ?? (props.count && props.count > 0 ? 1 : 0)
     const to = props.to ?? props.count ?? 0
-    const total = props.total ?? props.count
+    const total = reportedTotal.value ?? props.total ?? props.count
 
     if (total != null) {
         return `Showing ${from}-${to} of ${total} ${label}`.trim()

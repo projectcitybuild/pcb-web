@@ -1,12 +1,13 @@
 <script setup lang="ts" generic="T">
 import { Paginated } from '../Data/Paginated'
-import { onBeforeMount, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { inject, onBeforeMount, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import axios from 'axios'
 import { useIntersectionObserver, watchDebounced } from '@vueuse/core'
 import Button from './Button.vue'
 import Spinner from './Spinner.vue'
 import TableSkeleton from './TableSkeleton.vue'
 import CardListSkeleton from './CardListSkeleton.vue'
+import { listTotalKey } from './listTotal'
 import { nextTableSort, type TableSortDirection } from '../Composables/useTableSorting'
 
 type QueryValue = string | number | boolean | null | undefined
@@ -32,6 +33,11 @@ const props = withDefaults(defineProps<Props>(), {
 const MAX_AUTOMATIC_PAGES = 5
 
 const itemCount = defineModel<number>('count', { default: 0 })
+const listTotal = inject(listTotalKey, null)
+
+if (listTotal && props.initial) {
+    listTotal.value = props.initial.total
+}
 
 const items = shallowRef<T[]>(props.initial?.data ?? [])
 const currentPage = ref(props.initial?.current_page ?? 1)
@@ -162,6 +168,10 @@ const loadFirstPage = async (): Promise<void> => {
             refreshing.value = false
             items.value = []
             itemCount.value = 0
+
+            if (listTotal) {
+                listTotal.value = 0
+            }
         }
 
         return
@@ -176,6 +186,11 @@ const loadFirstPage = async (): Promise<void> => {
     reachedEnd.value = result.data.next_page_url == null
     items.value = result.data.data ?? []
     itemCount.value = items.value.length
+
+    if (listTotal) {
+        listTotal.value = result.data.total
+    }
+
     void loadVisiblePages()
 }
 

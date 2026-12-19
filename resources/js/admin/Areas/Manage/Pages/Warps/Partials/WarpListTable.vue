@@ -31,7 +31,7 @@ const fields = [
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="props.warps" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.warps" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
         <template #actions="{ item }">
             <div class="flex items-center justify-end gap-2">
                 <CopyIconButton

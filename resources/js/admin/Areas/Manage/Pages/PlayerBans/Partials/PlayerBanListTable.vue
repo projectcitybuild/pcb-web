@@ -21,14 +21,14 @@ const fields = [
     { key: 'player', label: 'Player', sortable: false },
     { key: 'reason', label: 'Reason' },
     { key: 'created_at', label: 'Created At', type: 'datetime' as const },
-    { key: 'expires_at', label: 'Expires At', type: 'datetime' as const },
+    { key: 'expires_at', label: 'Expires At', type: 'datetime' as const, emptyLabel: 'Never' },
 ]
 
 const { can } = usePermissions()
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="props.bans" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.bans" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
         <template #status="{ item }">
             <PlayerBanStatus :ban="item" />
         </template>

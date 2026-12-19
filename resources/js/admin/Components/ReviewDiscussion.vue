@@ -103,7 +103,7 @@ async function loadOlderMessages(): Promise<void> {
         <div class="flex items-center justify-between gap-2 border-b border-border p-4">
             <h2 class="text-base font-semibold">Discussion</h2>
             <div class="flex items-center gap-3">
-                <Badge v-if="discussion" :variant="status.variant">{{ status.label }}</Badge>
+                <Badge dot v-if="discussion" :variant="status.variant">{{ status.label }}</Badge>
                 <a
                     v-if="discussion?.thread_url"
                     :href="discussion.thread_url"

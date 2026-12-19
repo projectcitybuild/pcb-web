@@ -23,7 +23,7 @@ const variants: Record<string, 'warning' | 'info' | 'success' | 'danger'> = {
 </script>
 
 <template>
-    <Pill :variant="variants[status] ?? 'default'" class="whitespace-nowrap">
+    <Pill dot :variant="variants[status] ?? 'default'" class="whitespace-nowrap">
         {{ labels[status] ?? status }}
     </Pill>
 </template>

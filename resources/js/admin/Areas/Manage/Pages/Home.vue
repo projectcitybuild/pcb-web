@@ -1,26 +1,16 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
 import Card from '../../../Components/Card.vue'
-import Badge from '../../../Components/Badge.vue'
 import PageHeader from '../../../Components/PageHeader.vue'
+import EmptyState from '../../../Components/EmptyState.vue'
 import MinecraftAvatar from '../../../Components/MinecraftAvatar.vue'
-import { format, timeAgo } from '../../../Utilities/DateFormatter'
+import RelativeTime from '../../../Components/RelativeTime.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Home']>()
 
-function eventVariant(event: string): 'default' | 'success' | 'info' | 'warning' | 'danger' {
-    switch (event) {
-        case 'created':
-            return 'success'
-        case 'updated':
-            return 'info'
-        case 'deleted':
-            return 'danger'
-        case 'restored':
-            return 'warning'
-        default:
-            return 'default'
-    }
+/** Deletions are the change most worth noticing when scanning the feed. */
+function eventClass(event: string): string {
+    return event === 'deleted' ? 'text-danger' : 'text-muted'
 }
 </script>
 
@@ -44,49 +34,38 @@ function eventVariant(event: string): 'default' | 'success' | 'info' | 'warning'
             </div>
 
             <Card padding="none">
-                <ol v-if="props.recentActivities.length > 0">
+                <ol v-if="props.recentActivities.length > 0" class="divide-y divide-border">
                     <li
                         v-for="activity in props.recentActivities"
                         :key="activity.id"
-                        class="flex items-start gap-3 border-b border-border p-4 last:border-b-0 sm:gap-4 sm:p-5"
+                        class="flex items-start gap-3 px-5 py-3.5"
                     >
                         <MinecraftAvatar
                             v-if="activity.avatarUuid"
                             :uuid="activity.avatarUuid"
-                            :size="40"
-                            class="size-10 shrink-0 overflow-hidden rounded-full"
+                            :size="32"
+                            class="mt-0.5 size-8 shrink-0 overflow-hidden rounded-full"
                         />
                         <span
                             v-else
                             aria-hidden="true"
-                            class="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-muted text-sm font-semibold text-muted"
+                            class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-muted text-xs font-semibold text-muted"
                         >
                             {{ activity.actor.charAt(0).toUpperCase() }}
                         </span>
-                        <div class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                            <div class="min-w-0 space-y-1">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <h3 class="break-words text-sm font-semibold text-foreground">{{ activity.action }}</h3>
-                                    <Badge :variant="eventVariant(activity.event)" size="sm">{{ activity.event }}</Badge>
-                                </div>
-                                <p class="break-words text-sm text-muted">
-                                    by <span class="font-medium text-foreground">{{ activity.actor }}</span>
-                                    <span aria-hidden="true"> · </span>
-                                    {{ activity.subject }}
-                                </p>
-                            </div>
-                            <time
-                                :datetime="activity.createdAt"
-                                :title="format(activity.createdAt) ?? undefined"
-                                class="flex shrink-0 flex-col text-xs text-muted sm:items-end"
-                            >
-                                <span class="font-medium text-foreground">{{ timeAgo(activity.createdAt) ?? activity.when }}</span>
-                                <span>{{ format(activity.createdAt) }}</span>
-                            </time>
-                        </div>
+                        <p class="min-w-0 flex-1 break-words pt-1.5 text-sm text-foreground">
+                            <span class="font-semibold">{{ activity.actor }}</span>
+                            {{ ' ' }}<span :class="eventClass(activity.event)">{{ activity.event }}</span>
+                            {{ ' ' }}<span class="font-medium">{{ activity.subject }}</span>
+                        </p>
+                        <RelativeTime :value="activity.createdAt" class="shrink-0 pt-2 text-xs text-muted" />
                     </li>
                 </ol>
-                <p v-else class="p-4 text-sm text-muted">No changes have been recorded yet.</p>
+                <EmptyState
+                    v-else
+                    title="No changes yet"
+                    description="Changes made in the admin panel will be listed here as they happen."
+                />
             </Card>
         </section>
     </div>

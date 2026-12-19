@@ -14,6 +14,8 @@ interface Field {
     sortKey?: string,
     /** "datetime" renders an ISO timestamp as relative time with the exact time on hover. */
     type?: 'text' | 'datetime',
+    /** Shown in place of an empty datetime, e.g. "Never" for a ban without an expiry. */
+    emptyLabel?: string,
 }
 
 interface Props {
@@ -97,7 +99,7 @@ const slots = useSlots()
                 <template v-if="slots[field.key]">
                     <slot :name="field.key" :item="row" />
                 </template>
-                <RelativeTime v-else-if="field.type === 'datetime'" :value="getValue(row, field.key)" />
+                <RelativeTime v-else-if="field.type === 'datetime'" :value="getValue(row, field.key)" :fallback="field.emptyLabel" />
                 <span v-else>
                     {{ getValue(row, field.key) }}
                 </span>

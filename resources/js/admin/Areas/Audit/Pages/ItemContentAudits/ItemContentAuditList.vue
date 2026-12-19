@@ -156,7 +156,7 @@ function statusLabel(status: string): string {
                         </p>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <Badge :variant="statusVariant(record.moderation_status)" size="sm">
+                        <Badge dot :variant="statusVariant(record.moderation_status)" size="sm">
                             {{ statusLabel(record.moderation_status) }}
                         </Badge>
                         <Badge v-if="record.severity" variant="danger" size="sm">

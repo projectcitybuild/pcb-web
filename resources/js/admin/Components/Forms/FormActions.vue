@@ -27,7 +27,7 @@ defineEmits<{
 <template>
     <div
         class="flex flex-col-reverse gap-3 border-t border-border bg-surface pt-4 sm:flex-row sm:items-center sm:justify-between"
-        :class="sticky ? 'sticky bottom-0 z-10 -mx-5 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:-mx-8 sm:px-8' : ''"
+        :class="sticky ? 'sticky bottom-0 z-10 -mx-5 -mb-5 rounded-b-xl px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:-mx-8 sm:-mb-8 sm:px-8' : ''"
     >
         <div class="flex flex-col-reverse gap-3 sm:flex-row">
             <Link

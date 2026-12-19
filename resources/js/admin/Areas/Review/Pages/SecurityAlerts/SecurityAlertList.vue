@@ -113,7 +113,7 @@ function severityVariant(severity: string): 'danger' | 'warning' | 'primary' | '
 
         <div v-if="alerts.data.length" class="overflow-x-auto rounded-xl border border-border bg-surface">
             <table class="w-full min-w-[900px] text-left text-sm">
-                <thead class="border-b border-border bg-surface-muted text-xs uppercase text-muted">
+                <thead class="border-b border-border bg-surface-muted text-xs text-muted">
                     <tr>
                         <th scope="col" class="px-4 py-3">Severity</th>
                         <th scope="col" class="px-4 py-3">Status</th>
@@ -131,7 +131,7 @@ function severityVariant(severity: string): 'danger' | 'warning' | 'primary' | '
                             <Badge :variant="severityVariant(alert.severity)" size="sm">{{ alert.severity }}</Badge>
                         </td>
                         <td class="px-4 py-3">
-                            <Badge :variant="statusVariant(alert.status)" size="sm">{{ alert.status }}</Badge>
+                            <Badge dot :variant="statusVariant(alert.status)" size="sm">{{ alert.status }}</Badge>
                         </td>
                         <td class="px-4 py-3">
                             <Link

@@ -68,7 +68,7 @@ function prettyEvidence(evidence: Record<string, JsonValue>): string {
                 <Badge :variant="alert.severity === 'critical' || alert.severity === 'high' ? 'danger' : 'warning'">
                     {{ alert.severity }}
                 </Badge>
-                <Badge :variant="alert.status === 'closed' ? 'success' : alert.status === 'investigating' ? 'primary' : 'warning'">
+                <Badge dot :variant="alert.status === 'closed' ? 'success' : alert.status === 'investigating' ? 'primary' : 'warning'">
                     {{ alert.status }}
                 </Badge>
             </template>
@@ -81,30 +81,30 @@ function prettyEvidence(evidence: Record<string, JsonValue>): string {
                     <p class="mt-3 whitespace-pre-wrap text-sm leading-6 text-foreground">{{ alert.description }}</p>
                     <dl class="mt-5 grid gap-4 sm:grid-cols-2">
                         <div>
-                            <dt class="text-xs font-medium uppercase text-muted">Detector</dt>
+                            <dt class="text-xs font-medium text-muted">Detector</dt>
                             <dd class="mt-1 text-sm text-foreground">{{ alert.detector }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs font-medium uppercase text-muted">Player</dt>
+                            <dt class="text-xs font-medium text-muted">Player</dt>
                             <dd class="mt-1 text-sm text-foreground">
                                 {{ alert.player?.name ?? 'Unknown' }}
                                 <span v-if="alert.player?.uuid" class="block font-mono text-xs text-muted">{{ alert.player.uuid }}</span>
                             </dd>
                         </div>
                         <div>
-                            <dt class="text-xs font-medium uppercase text-muted">First seen</dt>
+                            <dt class="text-xs font-medium text-muted">First seen</dt>
                             <dd class="mt-1 text-sm text-foreground">{{ format(alert.first_seen_at) }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs font-medium uppercase text-muted">Last seen</dt>
+                            <dt class="text-xs font-medium text-muted">Last seen</dt>
                             <dd class="mt-1 text-sm text-foreground">{{ format(alert.last_seen_at) }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs font-medium uppercase text-muted">Occurrences</dt>
+                            <dt class="text-xs font-medium text-muted">Occurrences</dt>
                             <dd class="mt-1 text-sm text-foreground">{{ alert.occurrence_count }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs font-medium uppercase text-muted">Assigned staff</dt>
+                            <dt class="text-xs font-medium text-muted">Assigned staff</dt>
                             <dd class="mt-1 text-sm text-foreground">{{ alert.assignee?.name ?? 'Unassigned' }}</dd>
                         </div>
                     </dl>
@@ -255,15 +255,15 @@ function prettyEvidence(evidence: Record<string, JsonValue>): string {
                     <h2 class="text-base font-semibold text-foreground">Event metadata</h2>
                     <dl class="mt-3 space-y-3 text-sm">
                         <div>
-                            <dt class="text-xs font-medium uppercase text-muted">Event ID</dt>
+                            <dt class="text-xs font-medium text-muted">Event ID</dt>
                             <dd class="mt-1 break-all font-mono text-xs text-foreground">{{ alert.event_id }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs font-medium uppercase text-muted">Deduplication key</dt>
+                            <dt class="text-xs font-medium text-muted">Deduplication key</dt>
                             <dd class="mt-1 break-all font-mono text-xs text-foreground">{{ alert.deduplication_key }}</dd>
                         </div>
                         <div v-if="alert.closed_at">
-                            <dt class="text-xs font-medium uppercase text-muted">Closed</dt>
+                            <dt class="text-xs font-medium text-muted">Closed</dt>
                             <dd class="mt-1 text-foreground">{{ format(alert.closed_at) }} by {{ alert.closed_by_name ?? 'Unknown staff' }}</dd>
                             <dd class="mt-1 text-muted">{{ alert.resolution_reason }}</dd>
                         </div>

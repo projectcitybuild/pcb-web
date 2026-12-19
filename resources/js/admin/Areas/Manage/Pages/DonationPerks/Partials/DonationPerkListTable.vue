@@ -36,7 +36,7 @@ const { can } = usePermissions()
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="rows" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="rows" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
         <template #account_username="{ item }">
             {{ item.account_username || `Account #${item.account_id}` }}
         </template>
@@ -46,7 +46,7 @@ const { can } = usePermissions()
         </template>
 
         <template #status="{ item }">
-            <Pill :variant="item.status === 'Active' ? 'success' : 'danger'">
+            <Pill dot :variant="item.status === 'Active' ? 'success' : 'danger'">
                 {{ item.status }}
             </Pill>
         </template>

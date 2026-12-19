@@ -48,7 +48,7 @@ function paginationLabel(label: string): string {
                             </p>
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            <Badge :variant="report.status === 'open' ? 'warning' : 'success'" size="sm">
+                            <Badge dot :variant="report.status === 'open' ? 'warning' : 'success'" size="sm">
                                 {{ report.status === 'open' ? 'Open' : 'Completed' }}
                             </Badge>
                             <Badge v-if="report.visibility === 'administrators'" variant="danger" size="sm">

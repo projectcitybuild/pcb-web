@@ -120,7 +120,7 @@ function applyRolePreview(): void {
                         v-model="selectedRoleIds"
                         :value="role.id"
                         type="checkbox"
-                        class="mt-0.5 size-4 rounded border-border-strong accent-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
+                        class="mt-0.5"
                     >
                     <span class="grid gap-1">
                         <span class="font-medium text-foreground">{{ role.name }}</span>

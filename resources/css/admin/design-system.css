@@ -195,6 +195,67 @@
     accent-color: var(--app-color-primary);
 }
 
+@layer base {
+    /* One checkbox look in every browser: the native one is faint and changes size between engines. */
+    input[type='checkbox'] {
+        appearance: none;
+        display: inline-grid;
+        place-content: center;
+        flex-shrink: 0;
+        width: 1rem;
+        height: 1rem;
+        margin: 0;
+        border: 1px solid var(--app-color-border-strong);
+        border-radius: var(--app-radius-sm);
+        background-color: var(--app-color-surface);
+        cursor: pointer;
+        transition:
+            background-color var(--app-duration-fast) var(--app-ease-out),
+            border-color var(--app-duration-fast) var(--app-ease-out);
+    }
+
+    input[type='checkbox']::before {
+        content: '';
+        width: 0.625rem;
+        height: 0.625rem;
+        background-color: var(--app-color-primary-foreground);
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / contain no-repeat;
+        scale: 0.6;
+        opacity: 0;
+        transition:
+            scale var(--app-duration-fast) var(--app-ease-out),
+            opacity var(--app-duration-fast) var(--app-ease-out);
+    }
+
+    input[type='checkbox']:hover:not(:disabled) {
+        border-color: var(--app-color-text-muted);
+    }
+
+    input[type='checkbox']:checked {
+        border-color: var(--app-color-primary);
+        background-color: var(--app-color-primary);
+    }
+
+    input[type='checkbox']:checked::before {
+        scale: 1;
+        opacity: 1;
+    }
+
+    input[type='checkbox']:focus-visible {
+        outline: 2px solid var(--app-color-focus-ring);
+        outline-offset: 2px;
+    }
+
+    input[type='checkbox']:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    input[type='checkbox'][aria-invalid='true'] {
+        border-color: var(--app-color-danger);
+    }
+}
+
 label {
     color: var(--app-color-text);
     font-size: 0.875rem;

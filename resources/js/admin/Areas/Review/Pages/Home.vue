@@ -1,65 +1,105 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
+import { differenceInCalendarDays } from 'date-fns'
+import { IconChevronRight } from '@tabler/icons-vue'
 import Card from '../../../Components/Card.vue'
+import EmptyState from '../../../Components/EmptyState.vue'
 import PageHeader from '../../../Components/PageHeader.vue'
+import RelativeTime from '../../../Components/RelativeTime.vue'
 import SvgIcon from '../../../Components/SvgIcon.vue'
 import usePermissions from '../../../Composables/usePermissions'
 import { Icons } from '../../../Components/SvgIcon.vue'
 import type { SidebarChild } from '../../../Navigation/Sidebar'
 import { sidebarMenu } from '../Sidebar.js'
 
+const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['review/Home']>()
+
 const page = usePage()
 const { can } = usePermissions()
+
+type QueueKey = keyof App.Http.Data.ReviewHomeOldestPendingData
+type ReviewQueue = SidebarChild & { countKey: QueueKey }
+
+/** An item waiting longer than this is flagged so stalled queues stand out. */
+const STALE_AFTER_DAYS = 7
+
 const queues = computed(() => sidebarMenu
     .flatMap(section => section.children)
-    .filter(item => item.route !== '/review' && (!item.permission || can(item.permission)))
-)
+    .filter((item): item is ReviewQueue => item.countKey !== undefined && (!item.permission || can(item.permission)))
+    .map(item => {
+        const oldest = props.oldestPending[item.countKey]
 
-const metricLabels = {
-    pending_appeals: 'Ban Appeals',
-    pending_build_rank_apps: 'Applications',
-    pending_player_reports: 'Player Reports',
-    pending_security_alerts: 'Security Alerts',
-}
+        return {
+            ...item,
+            count: Number(page.props[item.countKey] ?? 0),
+            oldest,
+            isStale: oldest !== null && differenceInCalendarDays(new Date(), new Date(oldest)) > STALE_AFTER_DAYS,
+        }
+    }))
 
-type ReviewMetric = SidebarChild & { countKey: keyof typeof metricLabels }
+const totalWaiting = computed(() => queues.value.reduce((total, queue) => total + queue.count, 0))
 
-const metrics = computed(() => queues.value.filter(
-    (item): item is ReviewMetric => item.countKey !== undefined,
-))
+const description = computed(() => {
+    if (queues.value.length === 0) {
+        return undefined
+    }
 
-function countFor(item: SidebarChild): number {
-    return item.countKey ? Number(page.props[item.countKey] ?? 0) : 0
-}
+    return totalWaiting.value === 0
+        ? 'Every queue is clear.'
+        : `${totalWaiting.value} ${totalWaiting.value === 1 ? 'item is' : 'items are'} waiting for a decision.`
+})
 </script>
 
 <template>
     <Head title="Overview" />
 
     <div class="space-y-6">
-        <PageHeader title="Overview" description="Your review workspace at a glance." class="border-b border-border pb-6" />
+        <PageHeader title="Overview" :description="description" />
 
-        <section
-            v-if="metrics.length > 0"
-            aria-label="Review queues"
-            class="grid grid-cols-1 gap-4 sm:grid-cols-2"
-        >
-            <Card variant="muted" v-for="item in metrics" :key="item.route" padding="none">
-                <Link
-                    prefetch
-                    :href="item.route"
-                    class="flex min-h-40 flex-col items-start gap-3 rounded-xl p-4 text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset"
-                >
-                    <SvgIcon :svg="Icons[item.icon]" class="size-5 shrink-0 text-muted" aria-hidden="true" />
-                    <span class="text-3xl font-semibold leading-none text-foreground">{{ countFor(item) }}</span>
-                    <span class="text-sm font-medium text-muted">{{ metricLabels[item.countKey] }}</span>
-                </Link>
-            </Card>
-        </section>
+        <Card v-if="queues.length > 0" padding="none">
+            <ul aria-label="Review queues" class="divide-y divide-border">
+                <li v-for="queue in queues" :key="queue.route">
+                    <Link
+                        prefetch
+                        :href="queue.route"
+                        class="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-surface-muted/60 focus-visible:bg-surface-muted focus-visible:outline-hidden"
+                    >
+                        <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-muted" aria-hidden="true">
+                            <SvgIcon :svg="Icons[queue.icon]" class="size-[18px]" />
+                        </span>
 
-        <Card v-else class="text-sm text-muted">
-            No review queues are available to your account.
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate text-sm font-medium text-foreground">{{ queue.title }}</span>
+                            <span v-if="queue.oldest" class="mt-0.5 block text-xs" :class="queue.isStale ? 'font-medium text-warning' : 'text-muted'">
+                                Oldest arrived <RelativeTime :value="queue.oldest" />
+                            </span>
+                            <span v-else class="mt-0.5 block text-xs text-subtle">Nothing waiting</span>
+                        </span>
+
+                        <span
+                            class="min-w-8 text-right text-lg font-semibold tabular-nums"
+                            :class="queue.count > 0 ? 'text-foreground' : 'text-subtle'"
+                        >
+                            {{ queue.count }}
+                            <span class="sr-only">waiting</span>
+                        </span>
+
+                        <IconChevronRight
+                            :size="16"
+                            class="shrink-0 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-muted"
+                            aria-hidden="true"
+                        />
+                    </Link>
+                </li>
+            </ul>
+        </Card>
+
+        <Card v-else>
+            <EmptyState
+                title="No review queues"
+                description="Your account can't review any queues yet. Ask an administrator for access."
+            />
         </Card>
     </div>
 </template>

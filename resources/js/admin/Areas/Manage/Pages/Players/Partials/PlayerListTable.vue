@@ -26,7 +26,7 @@ const fields = [
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="props.players" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.players" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
         <template #skin="{ item }">
             <MinecraftAvatar :uuid="item.uuid" :size="32"/>
         </template>

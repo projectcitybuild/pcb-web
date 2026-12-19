@@ -85,7 +85,7 @@ function durationLabel(milliseconds: number | null): string {
                     <p class="text-sm text-muted">Tracking ID</p>
                     <p class="mt-1 break-all font-mono text-sm text-foreground">{{ run.id }}</p>
                 </div>
-                <Badge :variant="statusVariant(run.status)">{{ statusLabel(run.status) }}</Badge>
+                <Badge dot :variant="statusVariant(run.status)">{{ statusLabel(run.status) }}</Badge>
             </header>
 
             <dl class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

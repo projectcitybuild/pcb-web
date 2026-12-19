@@ -34,7 +34,7 @@ const fields = [
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="props.homes" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.homes" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
         <template #player="{ item }">
             <div class="flex flex-row items-center gap-3">
                 <MinecraftAvatar v-if="item.player?.uuid" :uuid="item.player.uuid" :size="32"/>

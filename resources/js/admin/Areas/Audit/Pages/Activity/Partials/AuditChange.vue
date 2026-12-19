@@ -26,7 +26,7 @@ const sides = computed(() => [
                 class="min-w-0 p-4"
                 :aria-label="side.label"
             >
-                <h4 class="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{{ side.label }}</h4>
+                <h4 class="mb-2 text-xs font-semibold text-muted">{{ side.label }}</h4>
 
                 <ul v-if="side.entries !== null" class="space-y-1.5">
                     <li

@@ -768,6 +768,12 @@ declare namespace App {
                 read_at: string | null;
                 received_at: string | null;
             };
+            export type ReviewHomeOldestPendingData = {
+                pending_appeals: string | null;
+                pending_build_rank_apps: string | null;
+                pending_player_reports: string | null;
+                pending_security_alerts: string | null;
+            };
             export type SocialAccountData = {
                 name: string;
                 uuids: string[];

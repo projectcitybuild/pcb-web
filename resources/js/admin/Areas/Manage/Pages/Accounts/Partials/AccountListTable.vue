@@ -24,7 +24,7 @@ const fields = [
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="props.accounts" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.accounts" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
         <template #activated="{ item }">
             <BooleanCheck :value="item.activated" />
         </template>

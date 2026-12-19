@@ -54,7 +54,7 @@ const alts = computed(() => props.application.account?.minecraft_account?.slice(
             class="mb-4"
         >
             <template #actions>
-                <Badge :variant="status.variant">{{ status.label }}</Badge>
+                <Badge dot :variant="status.variant">{{ status.label }}</Badge>
                 <span class="inline-flex items-center gap-2 text-sm text-muted">
                     <SvgIcon :svg="Icons.clock" class="size-5" />
                     {{ hasDecision ? 'Resolved in' : 'Open for' }}

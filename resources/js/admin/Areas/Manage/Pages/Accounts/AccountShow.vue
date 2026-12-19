@@ -55,7 +55,7 @@ const initials = computed(() => props.account.username
 </script>
 
 <template>
-    <div class="[&_.table-frame]:border-t-0">
+    <div class="space-y-6 [&_.table-frame]:border-t-0">
         <Head :title="'Viewing Account: ' + account.username" />
 
         <PageHeader title="Account Details">
@@ -122,7 +122,6 @@ const initials = computed(() => props.account.username
             :tabs="tabs"
             id-prefix="account"
             ariaLabel="Account sections"
-            class="mt-5"
         />
         <AccountLinkedDataTab :account="account" :active-tab="activeTab" />
         <AccountSecurityTab :account="account" :active-tab="activeTab" />
