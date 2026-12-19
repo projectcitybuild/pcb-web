@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ApplicationStatus } from '../../../../../../generated/openapi-enums'
-import { format } from '../../../../../Utilities/DateFormatter'
 import Card from '../../../../../Components/Card.vue'
+import DateTime from '../../../../../Components/DateTime.vue'
 
 interface Props {
     application: App.Http.Data.AdminBuilderRankApplicationData,
@@ -28,7 +28,7 @@ defineProps<Props>()
                 <dl class="flex items-center justify-between gap-2">
                     <dt class="text-sm text-muted">Decided At</dt>
                     <dd class="text-sm text-foreground">
-                        {{ format(application.closed_at) }}
+                        <DateTime :value="application.closed_at" />
                     </dd>
                 </dl>
             </div>
@@ -47,7 +47,7 @@ defineProps<Props>()
                 <dl class="flex items-center justify-between gap-2">
                     <dt class="text-sm text-muted">Decided At</dt>
                     <dd class="text-sm text-foreground">
-                        {{ format(application.closed_at) }}
+                        <DateTime :value="application.closed_at" />
                     </dd>
                 </dl>
             </div>

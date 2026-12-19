@@ -5,8 +5,9 @@ import Badge from '../../../../Components/Badge.vue'
 import DataTable from '../../../../Components/DataTable.vue'
 import ListPage from '../../../../Components/ListPage.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
-import { distance, distanceFromNow, format, timeAgo } from '../../../../Utilities/DateFormatter.js'
+import { distance } from '../../../../Utilities/DateFormatter'
 import { useServerListSorting } from '../../../../Composables/useTableSorting'
+import RelativeTime from '../../../../Components/RelativeTime.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['audit/OpElevations/OpElevationList']>()
 const onSort = useServerListSorting(() => ({ sort: props.sort, direction: props.direction }))
@@ -23,7 +24,7 @@ const fields = [
 
 function duration(elevation: App.Http.Data.AdminPlayerOpElevationData): string {
     return elevation.isActive
-        ? distanceFromNow(elevation.startedAt) ?? 'Unavailable'
+        ? distance(elevation.startedAt) ?? 'Unavailable'
         : distance(elevation.startedAt, elevation.endedAt) ?? 'Unavailable'
 }
 
@@ -74,15 +75,11 @@ function paginationLabel(label: string): string {
                 </template>
 
                 <template #startedAt="{ item }">
-                    <time :datetime="item.startedAt" :title="timeAgo(item.startedAt) ?? undefined">
-                        {{ format(item.startedAt) }}
-                    </time>
+                    <RelativeTime :value="item.startedAt" />
                 </template>
 
                 <template #endedAt="{ item }">
-                    <time :datetime="item.endedAt" :title="timeAgo(item.endedAt) ?? undefined">
-                        {{ item.isActive ? 'Expires' : 'Ended' }} {{ format(item.endedAt) }}
-                    </time>
+                    {{ item.isActive ? 'Expires' : 'Ended' }} <RelativeTime :value="item.endedAt" />
                 </template>
 
                 <template #duration="{ item }">

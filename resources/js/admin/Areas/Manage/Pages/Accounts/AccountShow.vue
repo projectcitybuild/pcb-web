@@ -2,7 +2,6 @@
 import { Routes } from '../../../../Navigation/Routes'
 import { Head, router, usePage } from '@inertiajs/vue3'
 import Card from '../../../../Components/ManageCard.vue'
-import { format, timeAgo } from '../../../../Utilities/DateFormatter'
 import Pill from '../../../../Components/Pill.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import SvgIcon from '../../../../Components/SvgIcon.vue'
@@ -15,6 +14,7 @@ import AccountApplicationsTab from './Partials/AccountApplicationsTab.vue'
 import AccountContributionsTab from './Partials/AccountContributionsTab.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import LinkButton from '../../../../Components/LinkButton.vue'
+import DateTime from '../../../../Components/DateTime.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Accounts/AccountShow']>()
 
@@ -101,18 +101,15 @@ const initials = computed(() => props.account.username
             <div class="grid grid-cols-1 gap-4 border border-surface-muted rounded-[var(--radius-md)] px-5 py-4 sm:grid-cols-3 sm:gap-6 sm:px-6">
                 <div>
                     <p class="text-xs text-muted">Created</p>
-                    <p class="mt-1 text-sm font-medium text-foreground">{{ format(account.created_at) }}</p>
-                    <p class="mt-0.5 text-xs text-muted">{{ timeAgo(account.created_at) }}</p>
+                    <p class="mt-1 text-sm font-medium text-foreground"><DateTime :value="account.created_at" relative /></p>
                 </div>
                 <div>
                     <p class="text-xs text-muted">Last updated</p>
-                    <p class="mt-1 text-sm font-medium text-foreground">{{ format(account.updated_at) }}</p>
-                    <p class="mt-0.5 text-xs text-muted">{{ timeAgo(account.updated_at) }}</p>
+                    <p class="mt-1 text-sm font-medium text-foreground"><DateTime :value="account.updated_at" relative /></p>
                 </div>
                 <div>
                     <p class="text-xs text-muted">Last login</p>
-                    <p class="mt-1 text-sm font-medium text-foreground">{{ account.last_login_at ? format(account.last_login_at) : 'Never' }}</p>
-                    <p v-if="account.last_login_at" class="mt-0.5 text-xs text-muted">{{ timeAgo(account.last_login_at) }}</p>
+                    <p class="mt-1 text-sm font-medium text-foreground"><DateTime :value="account.last_login_at" fallback="Never" relative /></p>
                 </div>
             </div>
         </Card>

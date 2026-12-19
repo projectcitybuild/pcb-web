@@ -8,7 +8,9 @@ import ConfirmDialog from '../../../../Components/ConfirmDialog.vue'
 import LineGraph from '../../../../Components/LineGraph.vue'
 import OutlinedButton from '../../../../Components/OutlinedButton.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
-import { format, timeAgo } from '../../../../Utilities/DateFormatter'
+import { formatDateTime, formatRelative } from '../../../../Utilities/DateFormatter'
+import DateTime from '../../../../Components/DateTime.vue'
+import RelativeTime from '../../../../Components/RelativeTime.vue'
 
 type ChartSeries = {
     key: string
@@ -109,7 +111,7 @@ function pendingAge(timestamp: string | null): string {
         return 'None'
     }
 
-    return timeAgo(timestamp) ?? format(timestamp) ?? 'Unknown'
+    return formatRelative(timestamp) ?? 'Unknown'
 }
 
 function taskCountdown(task: AdminInertiaPageProps['audit/BackgroundJobs/Throughput']['scheduledTasks'][number]): string {
@@ -298,7 +300,7 @@ onBeforeUnmount(() => {
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted" role="status" aria-live="polite">
             <span v-if="refreshError" class="text-danger">Refresh failed. Showing the last successful update.</span>
             <span v-else>{{ isRefreshing ? 'Refreshing metrics…' : 'Updates every 15 seconds while this page is visible.' }}</span>
-            <span>Last updated {{ format(dashboard.generatedAt) }}</span>
+            <span>Last updated <DateTime :value="dashboard.generatedAt" /></span>
         </div>
 
         <div v-if="refreshError" class="rounded-lg border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">
@@ -428,7 +430,7 @@ onBeforeUnmount(() => {
                             <code class="ml-1 rounded bg-surface-muted px-1.5 py-0.5 text-xs">{{ task.expression }}</code>
                         </p>
                         <p class="mt-1 text-xs text-muted">
-                            Next run {{ taskCountdown(task) }} · {{ format(task.nextRunAt) }} {{ task.timezone }}
+                            Next run {{ taskCountdown(task) }} · {{ formatDateTime(task.nextRunAt) }} {{ task.timezone }}
                         </p>
                     </div>
                     <div class="flex shrink-0 flex-col items-end gap-2">
@@ -496,9 +498,7 @@ onBeforeUnmount(() => {
                         <span class="flex items-center gap-3">
                             <Badge dot :variant="statusVariant(run.status)" size="sm">{{ statusLabel(run.status) }}</Badge>
                             <span class="text-xs tabular-nums text-muted">{{ durationLabel(run.duration_ms) }}</span>
-                            <time :datetime="run.queued_at ?? run.created_at" class="min-w-24 text-right text-xs text-muted">
-                                {{ timeAgo(run.queued_at ?? run.created_at) ?? format(run.queued_at ?? run.created_at) }}
-                            </time>
+                            <RelativeTime :value="run.queued_at ?? run.created_at" class="min-w-24 text-right text-xs text-muted" />
                         </span>
                     </Link>
                 </li>

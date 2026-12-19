@@ -4,7 +4,7 @@ import { Head, useForm } from '@inertiajs/vue3'
 import Card from '../../../../Components/Card.vue'
 import ConfirmDialog from '../../../../Components/ConfirmDialog.vue'
 import MinecraftAvatar from '../../../../Components/MinecraftAvatar.vue'
-import { distance, distanceFromNow, format } from '../../../../Utilities/DateFormatter'
+import { distance } from '../../../../Utilities/DateFormatter'
 import { computed, ref } from 'vue'
 import { BanAppealStatus } from '../../../../../generated/openapi-enums'
 import ErrorAlert from '../../../../Components/ErrorAlert.vue'
@@ -15,6 +15,7 @@ import Badge from '../../../../Components/Badge.vue'
 import Button from '../../../../Components/Button.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import Textarea from '../../../../Components/Textarea.vue'
+import DateTime from '../../../../Components/DateTime.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['review/BanAppeals/BanAppealShow']>()
 
@@ -30,7 +31,7 @@ const waitingTime = computed(() => {
     if (props.banAppeal.decided_at) {
         return distance(props.banAppeal.created_at, props.banAppeal.decided_at)
     }
-    return distanceFromNow(props.banAppeal.created_at)
+    return distance(props.banAppeal.created_at)
 })
 
 const status = computed(() => {
@@ -202,18 +203,13 @@ function confirmDecision() {
                         <dl class="flex items-center justify-between gap-2">
                             <dt class="text-sm text-muted">Created At</dt>
                             <dd class="text-sm text-foreground">
-                                {{ format(banAppeal.game_player_ban.created_at) }}
+                                <DateTime :value="banAppeal.game_player_ban.created_at" />
                             </dd>
                         </dl>
                         <dl class="flex items-center justify-between gap-2">
                             <dt class="text-sm text-muted">Expires At</dt>
                             <dd class="text-sm text-foreground">
-                                <span v-if="banAppeal.game_player_ban.expires_at">
-                                    {{ format(banAppeal.game_player_ban.expires_at) }}
-                                </span>
-                                <span v-else>
-                                    Never
-                                </span>
+                                <DateTime :value="banAppeal.game_player_ban.expires_at" fallback="Never" />
                             </dd>
                         </dl>
                     </div>
@@ -237,7 +233,7 @@ function confirmDecision() {
                 <Card padding="none">
                     <div class="border-b border-border p-4">
                         <h2 class="text-base font-semibold">Appeal request</h2>
-                        <p class="mt-1 text-xs text-muted">Submitted {{ format(banAppeal.created_at) }}</p>
+                        <p class="mt-1 text-xs text-muted">Submitted <DateTime :value="banAppeal.created_at" /></p>
                     </div>
 
                     <div class="space-y-4 p-4">
@@ -348,7 +344,7 @@ function confirmDecision() {
                             <dl class="flex items-center justify-between gap-2">
                                 <dt class="text-sm text-muted">Decided At</dt>
                                 <dd class="text-sm text-foreground">
-                                    {{ format(banAppeal.decided_at) }}
+                                    <DateTime :value="banAppeal.decided_at" />
                                 </dd>
                             </dl>
                             <dl class="flex items-center justify-between gap-2">

@@ -98,6 +98,13 @@ onBeforeUnmount(() => {
 
 <template>
     <div class="min-h-screen bg-background text-foreground" :data-theme="theme">
+        <a
+            href="#main-content"
+            class="fixed left-3 top-3 z-[60] -translate-y-16 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg transition-transform focus-visible:translate-y-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+        >
+            Skip to content
+        </a>
+
         <AdminAreaRail :area-badges="props.areaBadges" :collapsed="sidebarCollapsed" />
 
         <AdminHeader
@@ -121,7 +128,9 @@ onBeforeUnmount(() => {
         <AdminSidebar ref="sidebar" :open="sidebarOpen" :collapsed="sidebarCollapsed" :area-badges="props.areaBadges" @close="closeSidebar" />
 
         <main
-            class="min-h-screen min-w-0 px-4 pb-8 pt-20 transition-[margin] duration-base ease-out sm:px-6 md:px-8"
+            id="main-content"
+            tabindex="-1"
+            class="min-h-screen focus:outline-hidden min-w-0 px-4 pb-8 pt-20 transition-[margin] duration-base ease-out sm:px-6 md:px-8"
             :class="sidebarCollapsed ? 'md:ml-14' : 'md:ml-[18.5rem]'"
         >
             <section

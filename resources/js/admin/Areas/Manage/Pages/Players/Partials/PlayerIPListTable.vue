@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { format } from '../../../../../Utilities/DateFormatter'
 import DataTable from '../../../../../Components/DataTable.vue'
+import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
 interface Props {
     ips: App.Http.Data.MinecraftPlayerIpData[],
@@ -18,10 +18,10 @@ const fields = [
 <template>
     <DataTable :fields="fields" :rows="ips">
         <template #updated_at="{ item }">
-            {{ format(item.updated_at) }}
+            <RelativeTime :value="item.updated_at" />
         </template>
         <template #created_at="{ item }">
-            {{ format(item.created_at) }}
+            <RelativeTime :value="item.created_at" />
         </template>
     </DataTable>
 </template>

@@ -3,7 +3,7 @@ import { Routes } from '../../../../Navigation/Routes'
 import { Head, Link, router } from '@inertiajs/vue3'
 import Card from '../../../../Components/ManageCard.vue'
 import MinecraftAvatar from '../../../../Components/MinecraftAvatar.vue'
-import { format, formatDuration, timeAgo } from '../../../../Utilities/DateFormatter'
+import { formatDuration } from '../../../../Utilities/DateFormatter'
 import { computed, ref } from 'vue'
 import OutlinedButton from '../../../../Components/OutlinedButton.vue'
 import Pill from '../../../../Components/Pill.vue'
@@ -23,6 +23,7 @@ import PlayerCreatedTab from './Partials/PlayerCreatedTab.vue'
 import PlayerSessionsTab from './Partials/PlayerSessionsTab.vue'
 import PlayerIPAddressesTab from './Partials/PlayerIPAddressesTab.vue'
 import PlayerAuditingTab from './Partials/PlayerAuditingTab.vue'
+import DateTime from '../../../../Components/DateTime.vue'
 
 const { can } = usePermissions()
 const toast = useToast()
@@ -189,31 +190,19 @@ async function updateConnectionFlag(value: boolean) {
             <div class="grid grid-cols-2 gap-4 border-t border-border bg-surface-muted/30 p-4 sm:grid-cols-4 sm:gap-5 sm:px-6">
                 <div>
                     <p class="text-xs font-medium text-muted">Created</p>
-                    <p class="mt-1 text-sm font-semibold text-foreground">{{ format(player.created_at) }}</p>
-                    <p class="mt-0.5 text-xs text-muted">{{ timeAgo(player.created_at) }}</p>
+                    <p class="mt-1 text-sm font-semibold text-foreground"><DateTime :value="player.created_at" relative /></p>
                 </div>
                 <div>
                     <p class="text-xs font-medium text-muted">Last updated</p>
-                    <p class="mt-1 text-sm font-semibold text-foreground">{{ format(player.updated_at) }}</p>
-                    <p class="mt-0.5 text-xs text-muted">{{ timeAgo(player.updated_at) }}</p>
+                    <p class="mt-1 text-sm font-semibold text-foreground"><DateTime :value="player.updated_at" relative /></p>
                 </div>
                 <div>
                     <p class="text-xs font-medium text-muted">Last connected</p>
-                    <p class="mt-1 text-sm font-semibold text-foreground">
-                        {{ player.last_connected_at ? format(player.last_connected_at) : 'Never' }}
-                    </p>
-                    <p v-if="player.last_connected_at" class="mt-0.5 text-xs text-muted">
-                        {{ timeAgo(player.last_connected_at) }}
-                    </p>
+                    <p class="mt-1 text-sm font-semibold text-foreground"><DateTime :value="player.last_connected_at" fallback="Never" relative /></p>
                 </div>
                 <div>
                     <p class="text-xs font-medium text-muted">Last seen</p>
-                    <p class="mt-1 text-sm font-semibold text-foreground">
-                        {{ player.last_seen_at ? format(player.last_seen_at) : 'Never' }}
-                    </p>
-                    <p v-if="player.last_seen_at" class="mt-0.5 text-xs text-muted">
-                        {{ timeAgo(player.last_seen_at) }}
-                    </p>
+                    <p class="mt-1 text-sm font-semibold text-foreground"><DateTime :value="player.last_seen_at" fallback="Never" relative /></p>
                 </div>
             </div>
         </Card>

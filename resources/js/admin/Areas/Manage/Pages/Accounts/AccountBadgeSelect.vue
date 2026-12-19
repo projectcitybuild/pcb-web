@@ -54,6 +54,7 @@ function toggleBadge(badge: App.Http.Data.AdminAccountBadgeData): void {
                         v-model="form.account_badge_ids"
                         :value="item.id"
                         :id="'badge-' + item.id"
+                        :aria-label="`Select ${item.display_name}`"
                         type="checkbox"
                         @click.stop
                     />

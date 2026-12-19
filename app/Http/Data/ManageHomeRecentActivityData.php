@@ -14,6 +14,5 @@ class ManageHomeRecentActivityData extends Data
         public string $event,
         public string $subject,
         public string $createdAt,
-        public string $when,
     ) {}
 }

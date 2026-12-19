@@ -51,7 +51,6 @@ class HomeController extends WebController
                     event: $audit->event,
                     subject: $subjectType.($audit->auditable_id !== null ? ' #'.$audit->auditable_id : ''),
                     createdAt: $audit->created_at?->toIso8601String() ?? '',
-                    when: $audit->created_at?->shortRelativeDiffForHumans() ?? '',
                 ))->toArray();
             })
             ->values()

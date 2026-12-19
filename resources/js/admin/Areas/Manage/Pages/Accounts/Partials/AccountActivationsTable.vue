@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { format } from '../../../../../Utilities/DateFormatter'
 import DataTable from '../../../../../Components/DataTable.vue'
+import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
 interface Props {
     activations: App.Http.Data.AdminAccountActivationData[],
@@ -17,10 +17,10 @@ const fields = [
 <template>
     <DataTable :fields="fields" :rows="activations" empty-message="No pending activations">
         <template #created_at="{ item }">
-            {{ format(item.created_at) }}
+            <RelativeTime :value="item.created_at" />
         </template>
         <template #expires_at="{ item }">
-            {{ format(item.expires_at) }}
+            <RelativeTime :value="item.expires_at" />
         </template>
     </DataTable>
 </template>

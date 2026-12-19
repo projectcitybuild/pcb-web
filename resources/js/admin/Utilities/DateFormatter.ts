@@ -1,25 +1,56 @@
-import { format as formatDate, formatDistance } from 'date-fns'
+import { format as formatWithPattern, formatDistance } from 'date-fns'
 
-export const format = (string?: string | null): string|null => {
-    if (!string) return null
-    const date = new Date(string)
-    return formatDate(date, 'yyyy/MM/dd h:mma')
+/**
+ * Date and time formatting for the admin panel. See .ai/guidelines/admin-dates.md.
+ *
+ * - An exact moment:        formatDateTime → "19 Dec 2026, 10:34 PM"
+ * - A calendar day:         formatDate     → "19 Dec 2026"
+ * - Time from now:          formatRelative → "3 days ago", "in 2 hours"
+ * - A length of time:       distance / formatDuration → "4 days"
+ *
+ * In templates, prefer the components, which also render a <time> element:
+ * <DateTime> on detail pages and <RelativeTime> in tables, lists and feeds.
+ */
+
+export const DATE_PATTERN = 'd MMM yyyy'
+export const DATE_TIME_PATTERN = 'd MMM yyyy, h:mm a'
+
+type DateInput = string | Date | null | undefined
+
+function toDate(value: DateInput): Date | null {
+    if (!value) {
+        return null
+    }
+
+    const date = value instanceof Date ? value : new Date(value)
+
+    return Number.isNaN(date.getTime()) ? null : date
 }
 
-export const distance = (lhs?: string | null, rhs?: string | null): string|null => {
-    if (!lhs || !rhs) return null
-    return formatDistance(new Date(lhs), new Date(rhs))
+export const formatDateTime = (value: DateInput): string | null => {
+    const date = toDate(value)
+
+    return date ? formatWithPattern(date, DATE_TIME_PATTERN) : null
 }
 
-export const distanceFromNow = (string?: string | null): string|null => {
-    if (!string) return null
-    return formatDistance(new Date(string), new Date())
+export const formatDate = (value: DateInput): string | null => {
+    const date = toDate(value)
+
+    return date ? formatWithPattern(date, DATE_PATTERN) : null
 }
 
-export const timeAgo = (string?: string | null): string|null => {
-    if (!string) return null
-    const date = new Date(string)
-    return formatDistance(date, new Date(), { addSuffix: true })
+export const formatRelative = (value: DateInput): string | null => {
+    const date = toDate(value)
+
+    return date ? formatDistance(date, new Date(), { addSuffix: true }) : null
+}
+
+/** The length of time between two moments, e.g. "4 days". Without an end, measures until now. */
+export const distance = (start: DateInput, end?: DateInput): string | null => {
+    const startDate = toDate(start)
+    const endDate = end === undefined ? new Date() : toDate(end)
+
+    return startDate && endDate ? formatDistance(startDate, endDate) : null
 }
 
 export const formatDuration = (seconds: number): string => {

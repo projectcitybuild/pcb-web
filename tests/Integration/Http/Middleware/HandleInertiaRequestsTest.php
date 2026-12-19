@@ -40,7 +40,7 @@ it('shares the authenticated account name and avatar with admin areas', function
             ->where('appVersion', '1.8.0')
             ->where('commitSha', '0123456789abcdef0123456789abcdef01234567')
             ->where('environment', 'staging')
-            ->where('account', [
+            ->where('signed_in_account', [
                 'name' => 'ReviewUser',
                 'avatarUuid' => $player->uuid,
             ])
@@ -72,9 +72,30 @@ it('shares the authenticated account name and avatar with the auditing area', fu
             ->where('appVersion', '1.8.0')
             ->where('commitSha', '0123456789abcdef0123456789abcdef01234567')
             ->where('environment', 'staging')
-            ->where('account', [
+            ->where('signed_in_account', [
                 'name' => $account->username,
                 'avatarUuid' => $player->uuid,
             ])
+        );
+});
+
+it('keeps the signed-in account separate from an account page\'s own account', function () {
+    $viewer = $this->adminAccount();
+    $viewedAccount = Account::factory()->create(['username' => 'ViewedUser']);
+
+    Gate::before(fn () => true);
+    config(['inertia.ssr.enabled' => false]);
+    $this->withoutMiddleware([
+        MfaAuthenticated::class,
+        RequireMfaEnabled::class,
+    ]);
+
+    $this->actingAs($viewer)
+        ->get(route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $viewedAccount))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('signed_in_account.name', $viewer->username)
+            ->where('account.username', 'ViewedUser')
+            ->etc()
         );
 });

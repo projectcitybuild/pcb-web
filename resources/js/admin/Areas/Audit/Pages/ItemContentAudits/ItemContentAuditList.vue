@@ -3,7 +3,7 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import { Routes } from '../../../../Navigation/Routes'
 import Badge from '../../../../Components/Badge.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
-import { format } from '../../../../Utilities/DateFormatter'
+import RelativeTime from '../../../../Components/RelativeTime.vue'
 
 const props = defineProps<AdminPageProps<'audit/ItemContentAudits/ItemContentAuditList'>>()
 const filterForm = useForm({ ...props.filters })
@@ -152,7 +152,7 @@ function statusLabel(status: string): string {
                             <span class="ml-1 font-mono text-xs font-normal text-muted">{{ record.player.uuid }}</span>
                         </p>
                         <p class="text-xs text-muted">
-                            {{ record.content_type }} · {{ format(record.occurred_at) }} · Event {{ record.event_id }}
+                            {{ record.content_type }} · <RelativeTime :value="record.occurred_at" /> · Event {{ record.event_id }}
                         </p>
                     </div>
                     <div class="flex flex-wrap gap-2">

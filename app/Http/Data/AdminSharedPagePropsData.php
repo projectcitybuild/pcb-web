@@ -11,7 +11,7 @@ class AdminSharedPagePropsData extends Data
      * @param  list<string>|null  $permissions
      */
     public function __construct(
-        public Optional|AdminAccountSummaryData|null $account,
+        public Optional|AdminAccountSummaryData|null $signed_in_account,
         public Optional|string|null $success,
         public Optional|int|null $pending_appeals,
         public Optional|int|null $pending_build_rank_apps,

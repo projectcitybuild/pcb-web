@@ -7,7 +7,7 @@ import ListPage from '../../../../Components/ListPage.vue'
 import OutlinedButton from '../../../../Components/OutlinedButton.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import { useServerListSorting } from '../../../../Composables/useTableSorting'
-import { format, timeAgo } from '../../../../Utilities/DateFormatter'
+import RelativeTime from '../../../../Components/RelativeTime.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['audit/CommandExecutions/CommandExecutionList']>()
 const filters = reactive({ ...props.filters })
@@ -210,9 +210,7 @@ function readableValue(value: string): string {
                     </Badge>
                 </template>
                 <template #createdAt="{ item }">
-                    <time :datetime="item.createdAt" :title="format(item.createdAt) ?? undefined">
-                        {{ timeAgo(item.createdAt) }}
-                    </time>
+                    <RelativeTime :value="item.createdAt" />
                 </template>
             </DataTable>
 

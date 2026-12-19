@@ -73,10 +73,16 @@ const breadcrumbs = computed(
             <nav v-if="breadcrumbs.length" aria-label="Breadcrumb" class="min-w-0">
                 <ol class="flex min-w-0 items-center gap-2 text-sm">
                     <template v-for="(breadcrumb, index) in breadcrumbs" :key="`${breadcrumb.label}-${index}`">
-                        <li v-if="index > 0" aria-hidden="true" class="flex items-center text-subtle">
+                        <li
+                            v-if="index > 0"
+                            aria-hidden="true"
+                            class="items-center text-subtle"
+                            :class="index < breadcrumbs.length - 1 ? 'hidden sm:flex' : 'flex'"
+                        >
                             <SvgIcon :svg="Icons.chevronRight" class="size-4" aria-hidden="true" />
                         </li>
-                        <li class="min-w-0 truncate">
+                        <!-- Small screens keep the parent and current page; the rest is in the navigation menu. -->
+                        <li class="min-w-0 truncate" :class="index < breadcrumbs.length - 2 ? 'hidden sm:list-item' : ''">
                             <Link
                                 prefetch
                                 v-if="breadcrumb.href"

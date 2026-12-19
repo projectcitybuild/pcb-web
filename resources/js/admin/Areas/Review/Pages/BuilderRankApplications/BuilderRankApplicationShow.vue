@@ -3,7 +3,7 @@ import { Routes } from '../../../../Navigation/Routes'
 import { Head } from '@inertiajs/vue3'
 import Card from '../../../../Components/Card.vue'
 import MinecraftAvatar from '../../../../Components/MinecraftAvatar.vue'
-import { distance, distanceFromNow, format } from '../../../../Utilities/DateFormatter'
+import { distance } from '../../../../Utilities/DateFormatter'
 import { computed } from 'vue'
 import { ApplicationStatus } from '../../../../../generated/openapi-enums'
 import SvgIcon from '../../../../Components/SvgIcon.vue'
@@ -16,6 +16,7 @@ import BuilderRankDecisionForm from './Partials/BuilderRankDecisionForm.vue'
 import { Icons } from '../../../../Components/SvgIcon.vue'
 import Badge from '../../../../Components/Badge.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
+import DateTime from '../../../../Components/DateTime.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['review/BuilderRankApplications/BuilderRankApplicationShow']>()
 
@@ -36,7 +37,7 @@ const waitingTime = computed(() => {
     if (props.application.closed_at) {
         return distance(props.application.created_at, props.application.closed_at)
     }
-    return distanceFromNow(props.application.created_at)
+    return distance(props.application.created_at)
 })
 
 const player = computed(() => props.application.account?.minecraft_account?.at(0))
@@ -189,7 +190,7 @@ const alts = computed(() => props.application.account?.minecraft_account?.slice(
                             <dl class="flex items-center justify-between gap-2">
                                 <dt class="text-sm text-muted">Submitted At</dt>
                                 <dd class="text-sm text-foreground">
-                                    {{ format(application.created_at) }}
+                                    <DateTime :value="application.created_at" />
                                 </dd>
                             </dl>
                         </div>

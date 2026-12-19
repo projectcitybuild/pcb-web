@@ -6,18 +6,10 @@ import BroadcastProgress from '../../../../Components/PlayerMail/BroadcastProgre
 import BroadcastStatus from '../../../../Components/PlayerMail/BroadcastStatus.vue'
 import MailPreview from '../../../../Components/PlayerMail/MailPreview.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
+import DateTime from '../../../../Components/DateTime.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/PlayerMail/Show']>()
 let refreshTimer: ReturnType<typeof setInterval> | undefined
-
-function formatDate(value: string | null): string {
-    if (!value) return 'Not started'
-
-    return new Intl.DateTimeFormat(undefined, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-    }).format(new Date(value))
-}
 
 onMounted(() => {
     refreshTimer = setInterval(() => {
@@ -75,15 +67,15 @@ onBeforeUnmount(() => {
                             </div>
                             <div>
                                 <dt class="text-muted">Created</dt>
-                                <dd class="mt-1 font-medium text-foreground">{{ formatDate(broadcast.created_at) }}</dd>
+                                <dd class="mt-1 font-medium text-foreground"><DateTime :value="broadcast.created_at" /></dd>
                             </div>
                             <div>
                                 <dt class="text-muted">Started</dt>
-                                <dd class="mt-1 font-medium text-foreground">{{ formatDate(broadcast.started_at) }}</dd>
+                                <dd class="mt-1 font-medium text-foreground"><DateTime :value="broadcast.started_at" fallback="Not started" /></dd>
                             </div>
                             <div class="col-span-2">
                                 <dt class="text-muted">Completed</dt>
-                                <dd class="mt-1 font-medium text-foreground">{{ formatDate(broadcast.completed_at) }}</dd>
+                                <dd class="mt-1 font-medium text-foreground"><DateTime :value="broadcast.completed_at" fallback="Not completed" /></dd>
                             </div>
                         </dl>
 

@@ -6,7 +6,7 @@ import Badge from '../../../../Components/Badge.vue'
 import Card from '../../../../Components/Card.vue'
 import OutlinedButton from '../../../../Components/OutlinedButton.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
-import { format } from '../../../../Utilities/DateFormatter'
+import DateTime from '../../../../Components/DateTime.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['audit/BackgroundJobs/Show']>()
 const isRetrying = ref(false)
@@ -109,15 +109,15 @@ function durationLabel(milliseconds: number | null): string {
                 </div>
                 <div>
                     <dt class="text-sm text-muted">Queued</dt>
-                    <dd class="mt-1 text-sm font-medium text-foreground">{{ format(run.queued_at) ?? 'Not available' }}</dd>
+                    <dd class="mt-1 text-sm font-medium text-foreground"><DateTime :value="run.queued_at" fallback="Not available" /></dd>
                 </div>
                 <div>
                     <dt class="text-sm text-muted">Started</dt>
-                    <dd class="mt-1 text-sm font-medium text-foreground">{{ format(run.started_at) ?? 'Not started' }}</dd>
+                    <dd class="mt-1 text-sm font-medium text-foreground"><DateTime :value="run.started_at" fallback="Not started" /></dd>
                 </div>
                 <div>
                     <dt class="text-sm text-muted">Completed</dt>
-                    <dd class="mt-1 text-sm font-medium text-foreground">{{ format(run.completed_at) ?? 'Not completed' }}</dd>
+                    <dd class="mt-1 text-sm font-medium text-foreground"><DateTime :value="run.completed_at" fallback="Not completed" /></dd>
                 </div>
             </dl>
 

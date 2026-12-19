@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
-import { format } from '../../../../../Utilities/DateFormatter'
 import usePermissions from '../../../../../Composables/usePermissions'
 import SvgIcon from '../../../../../Components/SvgIcon.vue'
 import { Icons } from '../../../../../Components/SvgIcon.vue'
@@ -8,6 +7,7 @@ import LinkButton from '../../../../../Components/LinkButton.vue'
 import DataTable from '../../../../../Components/DataTable.vue'
 import CopyIconButton from '../../../../../Components/CopyIconButton.vue'
 import { formatLocationCoordinates } from '../../../../../Utilities/LocationCoordinates'
+import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
 interface Props {
     homes: App.Http.Data.MinecraftHomeData[],
@@ -47,7 +47,7 @@ const fields = [
             {{ Number(item.yaw).toFixed(2) }}
         </template>
         <template #created_at="{ item }">
-            {{ format(item.created_at) }}
+            <RelativeTime :value="item.created_at" />
         </template>
         <template #actions="{ item }">
             <div class="flex items-center justify-end gap-2">

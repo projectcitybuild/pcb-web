@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { format } from '../Utilities/DateFormatter'
+import { formatDateTime } from '../Utilities/DateFormatter'
 
 type SeriesColor = 'success' | 'danger'
 type SeriesValue = { timestamp: string; value: number }
@@ -109,7 +109,7 @@ const tooltip = computed(() => {
         x: Math.min(Math.max(point.x - 78, plot.left), plot.right - 156),
         y: Math.max(plot.top, point.y - 48),
         value: point.value,
-        timestamp: format(point.timestamp),
+        timestamp: formatDateTime(point.timestamp),
         series: series.label,
     }
 })
@@ -183,13 +183,13 @@ function tickLabel(index: number): string {
                         class="cursor-crosshair fill-current"
                         :class="item.color === 'success' ? 'text-success' : 'text-danger'"
                         tabindex="0"
-                        :aria-label="`${point.value} ${item.label.toLowerCase()} at ${format(point.timestamp)}`"
+                        :aria-label="`${point.value} ${item.label.toLowerCase()} at ${formatDateTime(point.timestamp)}`"
                         @mouseenter="activeTooltip = { series: item.key, index }"
                         @mouseleave="activeTooltip = null"
                         @focus="activeTooltip = { series: item.key, index }"
                         @blur="activeTooltip = null"
                     >
-                        <title>{{ point.value }} {{ item.label.toLowerCase() }} · {{ format(point.timestamp) }}</title>
+                        <title>{{ point.value }} {{ item.label.toLowerCase() }} · {{ formatDateTime(point.timestamp) }}</title>
                     </circle>
                 </g>
 

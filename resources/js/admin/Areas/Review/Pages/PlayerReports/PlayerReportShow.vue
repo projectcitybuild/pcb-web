@@ -13,7 +13,7 @@ import MinecraftAvatar from '../../../../Components/MinecraftAvatar.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import SvgIcon, { Icons } from '../../../../Components/SvgIcon.vue'
 import Textarea from '../../../../Components/Textarea.vue'
-import { format } from '../../../../Utilities/DateFormatter'
+import DateTime from '../../../../Components/DateTime.vue'
 
 interface AssignableAccountSearchResult {
     id: number,
@@ -230,7 +230,7 @@ function closeImagePreview(event: MouseEvent): void {
             <section class="space-y-4 lg:col-span-2">
                 <Card variant="success" v-if="isCompleted">
                     <h2 class="text-base font-semibold text-foreground">Case Closed</h2>
-                    <p class="mt-1 text-sm text-muted">Completed {{ format(report.resolved_at) }}</p>
+                    <p class="mt-1 text-sm text-muted">Completed <DateTime :value="report.resolved_at" /></p>
                     <p v-if="report.completion_message" class="mt-3 whitespace-pre-wrap leading-7 text-foreground">
                         {{ report.completion_message }}
                     </p>
@@ -239,7 +239,7 @@ function closeImagePreview(event: MouseEvent): void {
 
                 <Card>
                     <h2 class="text-base font-semibold text-foreground">Report details</h2>
-                    <p class="mt-1 text-sm text-muted">Submitted {{ format(report.created_at) }}</p>
+                    <p class="mt-1 text-sm text-muted">Submitted <DateTime :value="report.created_at" /></p>
                     <dl class="mt-4 grid gap-4 sm:grid-cols-2">
                         <div>
                             <dt class="text-sm text-muted">Reporter</dt>

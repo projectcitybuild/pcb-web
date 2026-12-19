@@ -5,7 +5,9 @@ import Badge from '../../../../Components/Badge.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import Timeline from '../../../../Components/Timeline.vue'
 import TimelineItem from '../../../../Components/TimelineItem.vue'
-import { format } from '../../../../Utilities/DateFormatter'
+import { formatDateTime } from '../../../../Utilities/DateFormatter'
+import DateTime from '../../../../Components/DateTime.vue'
+import RelativeTime from '../../../../Components/RelativeTime.vue'
 
 const props = defineProps<AdminPageProps<'review/SecurityAlerts/SecurityAlertShow'>>()
 
@@ -93,11 +95,11 @@ function prettyEvidence(evidence: Record<string, JsonValue>): string {
                         </div>
                         <div>
                             <dt class="text-xs font-medium text-muted">First seen</dt>
-                            <dd class="mt-1 text-sm text-foreground">{{ format(alert.first_seen_at) }}</dd>
+                            <dd class="mt-1 text-sm text-foreground"><DateTime :value="alert.first_seen_at" /></dd>
                         </div>
                         <div>
                             <dt class="text-xs font-medium text-muted">Last seen</dt>
-                            <dd class="mt-1 text-sm text-foreground">{{ format(alert.last_seen_at) }}</dd>
+                            <dd class="mt-1 text-sm text-foreground"><DateTime :value="alert.last_seen_at" /></dd>
                         </div>
                         <div>
                             <dt class="text-xs font-medium text-muted">Occurrences</dt>
@@ -120,7 +122,7 @@ function prettyEvidence(evidence: Record<string, JsonValue>): string {
                     <ul v-if="relatedAudits.length" class="mt-3 divide-y divide-border">
                         <li v-for="audit in relatedAudits" :key="audit.id" class="flex flex-wrap justify-between gap-2 py-3 text-sm">
                             <span class="text-foreground">{{ audit.event }}</span>
-                            <time class="text-muted">{{ format(audit.created_at) }}</time>
+                            <RelativeTime :value="audit.created_at" class="text-muted" />
                         </li>
                     </ul>
                     <p v-else class="mt-2 text-sm text-muted">No related player audit events are available.</p>
@@ -140,12 +142,12 @@ function prettyEvidence(evidence: Record<string, JsonValue>): string {
                                         <span v-if="activity.actor" class="font-normal text-muted">by {{ activity.actor }}</span>
                                     </span>
                                     <div class="flex items-center gap-2">
-                                        <time class="text-muted">{{ format(activity.created_at) }}</time>
+                                        <RelativeTime :value="activity.created_at" class="text-muted" />
                                         <button
                                             v-if="canUpdate && activity.action === 'note_added' && activity.is_own"
                                             type="button"
                                             class="text-sm font-medium text-danger hover:underline"
-                                            :aria-label="`Delete your internal note from ${format(activity.created_at)}`"
+                                            :aria-label="`Delete your internal note from ${formatDateTime(activity.created_at)}`"
                                             @click="deleteNote(activity.id)"
                                         >
                                             Delete
@@ -264,7 +266,7 @@ function prettyEvidence(evidence: Record<string, JsonValue>): string {
                         </div>
                         <div v-if="alert.closed_at">
                             <dt class="text-xs font-medium text-muted">Closed</dt>
-                            <dd class="mt-1 text-foreground">{{ format(alert.closed_at) }} by {{ alert.closed_by_name ?? 'Unknown staff' }}</dd>
+                            <dd class="mt-1 text-foreground"><DateTime :value="alert.closed_at" /> by {{ alert.closed_by_name ?? 'Unknown staff' }}</dd>
                             <dd class="mt-1 text-muted">{{ alert.resolution_reason }}</dd>
                         </div>
                     </dl>

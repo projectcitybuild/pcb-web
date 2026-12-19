@@ -65,6 +65,7 @@ function submit() {
                                 v-model="form.account_role_ids"
                                 :value="item.id"
                                 :id="'role-' + item.id"
+                                :aria-label="`Select ${item.name}`"
                                 type="checkbox"
                                 @click.stop
                             />

@@ -2,7 +2,7 @@
 import { useForm } from '@inertiajs/vue3'
 import { computed, onMounted, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
-import { format } from '../../../../Utilities/DateFormatter'
+import { formatDateTime } from '../../../../Utilities/DateFormatter'
 import JsonValidity from './Partials/JsonValidity.vue'
 import JsonEditor from './Partials/JsonEditor.vue'
 import ManageFormPage from '../../../../Components/ManageFormPage.vue'
@@ -147,7 +147,7 @@ function formatConfig() {
     <ManageFormPage
         title="Remote Config"
         wide
-        :description="'Review and deploy the Minecraft server configuration. Version ' + config.version + ' - Last edited: ' + format(config.updated_at)"
+        :description="'Review and deploy the Minecraft server configuration. Version ' + config.version + ' - Last edited: ' + formatDateTime(config.updated_at)"
     >
         <template #actions>
             <FilledButton

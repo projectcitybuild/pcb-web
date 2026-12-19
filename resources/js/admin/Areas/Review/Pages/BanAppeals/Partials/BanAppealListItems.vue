@@ -4,7 +4,8 @@ import { BanAppealStatus } from '../../../../../../generated/openapi-enums'
 import { Link } from '@inertiajs/vue3'
 import MinecraftAvatar from '../../../../../Components/MinecraftAvatar.vue'
 import Badge from '../../../../../Components/Badge.vue'
-import { distance, distanceFromNow, format } from '../../../../../Utilities/DateFormatter'
+import { distance } from '../../../../../Utilities/DateFormatter'
+import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
 const statusLabels: Record<App.Domains.BanAppeals.Data.BanAppealStatus, string> = {
     [BanAppealStatus.pending]: 'Awaiting review',
@@ -73,11 +74,11 @@ defineProps<Props>()
                     </div>
 
                     <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted sm:justify-end">
-                        <span>{{ format(appeal.created_at) }}</span>
+                        <span><RelativeTime :value="appeal.created_at" /></span>
                         <span>
                             {{ appeal.decided_at
                                 ? `Reviewed in ${distance(appeal.created_at, appeal.decided_at)}`
-                                : `Waiting ${distanceFromNow(appeal.created_at)}` }}
+                                : `Waiting ${distance(appeal.created_at)}` }}
                         </span>
                     </div>
                 </div>

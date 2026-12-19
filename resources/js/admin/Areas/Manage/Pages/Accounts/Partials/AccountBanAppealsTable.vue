@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
 import InfinitePagination from '../../../../../Components/InfinitePagination.vue'
-import { format } from '../../../../../Utilities/DateFormatter'
 import OutlinedButton from '../../../../../Components/OutlinedButton.vue'
 import { BanAppealStatus } from '../../../../../../generated/openapi-enums'
 import Pill from '../../../../../Components/Pill.vue'
 import DataTable from '../../../../../Components/DataTable.vue'
+import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
 interface Props {
     account_id: number,
@@ -33,7 +33,7 @@ const fields = [
                 <Pill dot v-if="item.status === BanAppealStatus.acceptedUnban" variant="success">Unbanned</Pill>
             </template>
             <template #created_at="{ item }">
-                {{ format(item.created_at) }}
+                <RelativeTime :value="item.created_at" />
             </template>
             <template #actions="{ item }">
                 <a :href="Routes.review.banAppeals.show(item.id)">

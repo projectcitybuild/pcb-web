@@ -2,13 +2,13 @@
 import { Routes } from '../../../../../Navigation/Routes'
 import LinkButton from '../../../../../Components/LinkButton.vue'
 import { Link } from '@inertiajs/vue3'
-import { format as formatDate } from 'date-fns'
 import OutlinedButton from '../../../../../Components/OutlinedButton.vue'
 import SvgIcon from '../../../../../Components/SvgIcon.vue'
 import { Icons } from '../../../../../Components/SvgIcon.vue'
 import { computed } from 'vue'
 import DataTable from '../../../../../Components/DataTable.vue'
 import type { SortableTableProps } from '../../../../../Composables/useTableSorting'
+import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
 interface Props extends SortableTableProps {
     donations: App.Http.Data.AdminDonationData[],
@@ -30,14 +30,6 @@ const formatCurrency = (amount?: number, currency?: string): string => {
     return formatter.format(amount / (10 ** fractionDigits))
 }
 
-const formatDonationDate = (value?: string | null): string | null => {
-    if (!value) {
-        return null
-    }
-
-    return formatDate(new Date(value), 'MMM d, yyyy, h:mm a')
-}
-
 const fields = [
     { key: 'id', label: 'ID' },
     { key: 'account', label: 'Account', sortable: false },
@@ -52,7 +44,6 @@ const rows = computed(
     () => props.donations.map((donation) => ({
         ...donation,
         amount: new Intl.NumberFormat().format(donation.amount),
-        created_at_display: formatDonationDate(donation.created_at),
         total_paid_amount: donation.payment
             ? donation.payment.paid_unit_amount * donation.payment.unit_quantity
             : undefined,
@@ -85,9 +76,7 @@ const rows = computed(
         </template>
 
         <template #created_at="{ item }">
-            <time :datetime="item.created_at ?? undefined">
-                {{ item.created_at_display }}
-            </time>
+            <RelativeTime :value="item.created_at" />
         </template>
 
         <template #actions="{ item }">

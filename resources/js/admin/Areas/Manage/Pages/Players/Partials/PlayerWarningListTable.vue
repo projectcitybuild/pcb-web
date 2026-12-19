@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
 import LinkButton from '../../../../../Components/LinkButton.vue'
-import { format } from '../../../../../Utilities/DateFormatter'
 import { Link } from '@inertiajs/vue3'
 import OutlinedButton from '../../../../../Components/OutlinedButton.vue'
 import SvgIcon from '../../../../../Components/SvgIcon.vue'
 import { Icons } from '../../../../../Components/SvgIcon.vue'
 import DataTable from '../../../../../Components/DataTable.vue'
+import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
 interface Props {
     warnings: App.Http.Data.AdminPlayerWarningData[],
@@ -23,7 +23,7 @@ const fields = [
 <template>
     <DataTable :fields="fields" :rows="warnings">
         <template #created_at="{ item }">
-            {{ format(item.created_at) }}
+            <RelativeTime :value="item.created_at" />
         </template>
         <template #actions="{ item }">
             <LinkButton :href="Routes.manage.warnings.edit(item.id)" variant="outline" size="sm">

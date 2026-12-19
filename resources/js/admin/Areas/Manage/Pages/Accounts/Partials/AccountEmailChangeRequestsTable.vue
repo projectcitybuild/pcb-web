@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { format } from '../../../../../Utilities/DateFormatter'
 import OutlinedButton from '../../../../../Components/OutlinedButton.vue'
 import { ref } from 'vue'
 import ConfirmDialog from '../../../../../Components/ConfirmDialog.vue'
 import { router } from '@inertiajs/vue3'
 import DataTable from '../../../../../Components/DataTable.vue'
+import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
 interface Props {
     requests: App.Http.Data.AdminEmailChangeData[],
@@ -43,10 +43,10 @@ function forceApprove() {
 
         <DataTable :fields="fields" :rows="requests" empty-message="No pending email changes">
             <template #created_at="{ item }">
-                {{ format(item.created_at) }}
+                <RelativeTime :value="item.created_at" />
             </template>
             <template #expires_at="{ item }">
-                {{ format(item.expires_at) }}
+                <RelativeTime :value="item.expires_at" />
             </template>
             <template #actions="{ item }">
                 <OutlinedButton variant="danger" size="sm" @click="showDialog(item.id)">

@@ -2,11 +2,11 @@
 import { Routes } from '../../../../Navigation/Routes'
 import { Head } from '@inertiajs/vue3'
 import Card from '../../../../Components/ManageCard.vue'
-import { format } from '../../../../Utilities/DateFormatter'
 import SvgIcon from '../../../../Components/SvgIcon.vue'
 import { Icons } from '../../../../Components/SvgIcon.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import LinkButton from '../../../../Components/LinkButton.vue'
+import DateTime from '../../../../Components/DateTime.vue'
 
 defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Donations/DonationShow']>()
 </script>
@@ -57,11 +57,11 @@ defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Donations/Donat
                 </div>
                 <div>
                     <dt class="text-xs font-medium text-muted">Created</dt>
-                    <dd class="mt-1 text-sm text-foreground">{{ format(donation.created_at) }}</dd>
+                    <dd class="mt-1 text-sm text-foreground"><DateTime :value="donation.created_at" /></dd>
                 </div>
                 <div>
                     <dt class="text-xs font-medium text-muted">Last updated</dt>
-                    <dd class="mt-1 text-sm text-foreground">{{ format(donation.updated_at) }}</dd>
+                    <dd class="mt-1 text-sm text-foreground"><DateTime :value="donation.updated_at" /></dd>
                 </div>
             </dl>
         </Card>

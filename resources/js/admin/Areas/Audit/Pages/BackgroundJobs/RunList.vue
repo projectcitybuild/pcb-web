@@ -9,7 +9,7 @@ import LinkButton from '../../../../Components/LinkButton.vue'
 import OutlinedButton from '../../../../Components/OutlinedButton.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import { useServerListSorting } from '../../../../Composables/useTableSorting'
-import { format, timeAgo } from '../../../../Utilities/DateFormatter'
+import RelativeTime from '../../../../Components/RelativeTime.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['audit/BackgroundJobs/RunList']>()
 const filters = reactive({ ...props.filters })
@@ -199,10 +199,7 @@ function durationLabel(milliseconds: number | null): string {
                     {{ durationLabel(item.duration_ms) }}
                 </template>
                 <template #queued_at="{ item }">
-                    <time v-if="item.queued_at" :datetime="item.queued_at" :title="format(item.queued_at) ?? undefined">
-                        {{ timeAgo(item.queued_at) }}
-                    </time>
-                    <span v-else class="text-muted">Not available</span>
+                    <RelativeTime :value="item.queued_at" fallback="Not available" />
                 </template>
                 <template #actions="{ item }">
                     <LinkButton :href="item.show_url" variant="outline" size="sm">

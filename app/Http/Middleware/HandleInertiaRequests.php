@@ -85,8 +85,8 @@ class HandleInertiaRequests extends Middleware
                 $pendingReviewCounts->securityAlerts(),
             );
 
-            $sharedProps['account'] = fn () => AdminSharedPagePropsData::serializeProp(
-                'account',
+            $sharedProps['signed_in_account'] = fn () => AdminSharedPagePropsData::serializeProp(
+                'signed_in_account',
                 $account instanceof Account
                     ? new AdminAccountSummaryData(
                         name: $account->username,

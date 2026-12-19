@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
 import { Routes } from '../../../../Navigation/Routes'
-import { format, timeAgo } from '../../../../Utilities/DateFormatter'
 import Badge from '../../../../Components/Badge.vue'
 import Card from '../../../../Components/ManageCard.vue'
 import ListPage from '../../../../Components/ListPage.vue'
@@ -9,6 +8,7 @@ import LinkButton from '../../../../Components/LinkButton.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import Timeline from '../../../../Components/Timeline.vue'
 import TimelineItem from '../../../../Components/TimelineItem.vue'
+import DateTime from '../../../../Components/DateTime.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['audit/OpElevations/OpElevationShow']>()
 
@@ -66,17 +66,13 @@ function outcomeVariant(outcome: string | null): 'success' | 'danger' | 'warning
                 <div>
                     <dt class="text-muted">Granted</dt>
                     <dd class="mt-1 font-medium text-foreground">
-                        <time :datetime="props.elevation.startedAt" :title="timeAgo(props.elevation.startedAt) ?? undefined">
-                            {{ format(props.elevation.startedAt) }}
-                        </time>
+                        <DateTime :value="props.elevation.startedAt" />
                     </dd>
                 </div>
                 <div>
                     <dt class="text-muted">{{ props.elevation.isActive ? 'Expires' : 'Ended' }}</dt>
                     <dd class="mt-1 font-medium text-foreground">
-                        <time :datetime="props.elevation.endedAt" :title="timeAgo(props.elevation.endedAt) ?? undefined">
-                            {{ format(props.elevation.endedAt) }}
-                        </time>
+                        <DateTime :value="props.elevation.endedAt" />
                     </dd>
                 </div>
                 <div>
@@ -107,13 +103,7 @@ function outcomeVariant(outcome: string | null): 'success' | 'danger' | 'warning
                     <article class="space-y-3">
                         <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
                             <code class="font-medium text-foreground">{{ item.commandRoot }}</code>
-                            <time
-                                :datetime="item.createdAt"
-                                :title="timeAgo(item.createdAt) ?? undefined"
-                                class="text-xs text-muted"
-                            >
-                                {{ format(item.createdAt) }}
-                            </time>
+                            <DateTime :value="item.createdAt" class="text-xs text-muted" />
                         </div>
 
                         <div class="rounded-md bg-surface-muted p-3">

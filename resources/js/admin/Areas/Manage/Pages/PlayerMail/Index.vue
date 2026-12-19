@@ -14,6 +14,7 @@ import EmptyState from '../../../../Components/EmptyState.vue'
 import { useServerListSorting } from '../../../../Composables/useTableSorting'
 import ListPage from '../../../../Components/ListPage.vue'
 import OutlinedButton from '../../../../Components/OutlinedButton.vue'
+import RelativeTime from '../../../../Components/RelativeTime.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/PlayerMail/Index']>()
 const search = ref(props.filters.search)
@@ -66,12 +67,6 @@ function broadcastUrl(id: number): string {
     return `${Routes.manage.playerMail.show(id)}?${query.toString()}`
 }
 
-function formatDate(value: string): string {
-    return new Intl.DateTimeFormat(undefined, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-    }).format(new Date(value))
-}
 </script>
 
 <template>
@@ -157,7 +152,7 @@ function formatDate(value: string): string {
                         <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
                             <span>{{ broadcast.sender }}</span>
                             <span>{{ broadcast.recipients_count }} delivered</span>
-                            <time :datetime="broadcast.created_at">{{ formatDate(broadcast.created_at) }}</time>
+                            <RelativeTime :value="broadcast.created_at" />
                         </div>
                     </Link>
                 </div>
@@ -179,7 +174,7 @@ function formatDate(value: string): string {
                             <TableCell class="max-w-xs truncate font-medium">{{ broadcast.subject }}</TableCell>
                             <TableCell class="whitespace-nowrap text-muted">{{ broadcast.sender }}</TableCell>
                             <TableCell class="whitespace-nowrap text-muted">{{ broadcast.recipients_count }}</TableCell>
-                            <TableCell class="whitespace-nowrap text-muted">{{ formatDate(broadcast.created_at) }}</TableCell>
+                            <TableCell class="text-muted"><RelativeTime :value="broadcast.created_at" /></TableCell>
                             <TableCell align="end">
                                 <LinkButton :href="broadcastUrl(broadcast.id)" variant="outline" size="sm">
                                     View details

@@ -4,7 +4,7 @@ import Badge from './Badge.vue'
 import Card from './Card.vue'
 import { DiscordMarkdown } from './DiscordMarkdown'
 import OutlinedButton from './OutlinedButton.vue'
-import { format } from '../Utilities/DateFormatter'
+import RelativeTime from './RelativeTime.vue'
 
 type Discussion = App.Http.Data.AdminReviewDiscussionData
 type Message = App.Http.Data.AdminReviewDiscussionMessageData
@@ -161,9 +161,7 @@ async function loadOlderMessages(): Promise<void> {
                             <div class="flex flex-wrap items-baseline gap-2">
                                 <span class="text-sm font-semibold">{{ message.author_display_name ?? message.author_username }}</span>
                                 <Badge v-if="message.author_is_bot" size="sm">Bot</Badge>
-                                <time :datetime="message.discord_created_at" class="text-xs text-muted">
-                                    {{ format(message.discord_created_at) }}
-                                </time>
+                                <RelativeTime :value="message.discord_created_at" class="text-xs text-muted" />
                                 <span v-if="message.discord_edited_at" class="text-xs text-muted">(edited)</span>
                                 <a
                                     v-if="message.discord_url"
@@ -177,7 +175,7 @@ async function loadOlderMessages(): Promise<void> {
                             </div>
 
                             <p v-if="message.discord_deleted_at" class="mt-1 text-xs italic text-muted">
-                                Deleted on Discord {{ format(message.discord_deleted_at) }}
+                                Deleted on Discord <RelativeTime :value="message.discord_deleted_at" />
                             </p>
 
                             <div

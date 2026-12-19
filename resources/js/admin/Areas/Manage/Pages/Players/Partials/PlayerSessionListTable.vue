@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import DataTable from '../../../../../Components/DataTable.vue'
-import { format, formatDuration } from '../../../../../Utilities/DateFormatter'
+import { formatDuration } from '../../../../../Utilities/DateFormatter'
+import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
 interface Props {
     sessions: App.Http.Data.MinecraftPlayerSessionData[]
@@ -18,11 +19,11 @@ const fields = [
 <template>
     <DataTable :fields="fields" :rows="sessions" show-index>
         <template #starts_at="{ item }">
-            {{ item.starts_at ? format(item.starts_at) : 'Unknown' }}
+            <RelativeTime :value="item.starts_at" fallback="Unknown" />
         </template>
 
         <template #ends_at="{ item }">
-            {{ format(item.ends_at) }}
+            <RelativeTime :value="item.ends_at" />
         </template>
 
         <template #seconds="{ item }">

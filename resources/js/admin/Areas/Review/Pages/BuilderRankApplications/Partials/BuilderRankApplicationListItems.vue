@@ -4,7 +4,8 @@ import { Link } from '@inertiajs/vue3'
 import { ApplicationStatus } from '../../../../../../generated/openapi-enums'
 import MinecraftAvatar from '../../../../../Components/MinecraftAvatar.vue'
 import Badge from '../../../../../Components/Badge.vue'
-import { distance, distanceFromNow, format } from '../../../../../Utilities/DateFormatter'
+import { distance } from '../../../../../Utilities/DateFormatter'
+import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
 const statusLabels: Record<App.Domains.BuilderRankApplications.Data.ApplicationStatus, string> = {
     [ApplicationStatus.pending]: 'Awaiting review',
@@ -69,11 +70,11 @@ defineProps<Props>()
                     </div>
 
                     <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted sm:justify-end">
-                        <span>{{ format(application.created_at) }}</span>
+                        <span><RelativeTime :value="application.created_at" /></span>
                         <span>
                             {{ application.closed_at
                                 ? `Reviewed in ${distance(application.created_at, application.closed_at)}`
-                                : `Waiting ${distanceFromNow(application.created_at)}` }}
+                                : `Waiting ${distance(application.created_at)}` }}
                         </span>
                     </div>
                 </div>

@@ -19,9 +19,9 @@ const menu = ref<HTMLDivElement | null>(null)
 const isOpen = ref(false)
 const avatarFailed = ref(false)
 const menuPosition = ref({ left: '0px', top: '0px' })
-const accountName = computed(() => page.props.account?.name ?? 'Account')
-const avatarUrl = computed(() => page.props.account?.avatarUuid
-    ? `https://minotar.net/helm/${encodeURIComponent(page.props.account.avatarUuid)}`
+const accountName = computed(() => page.props.signed_in_account?.name ?? 'Account')
+const avatarUrl = computed(() => page.props.signed_in_account?.avatarUuid
+    ? `https://minotar.net/helm/${encodeURIComponent(page.props.signed_in_account.avatarUuid)}`
     : null)
 
 watch(avatarUrl, () => {

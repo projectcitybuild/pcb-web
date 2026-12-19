@@ -540,7 +540,7 @@ declare namespace App {
                 updated_at: string | null;
             };
             export type AdminSharedPagePropsData = {
-                account?: App.Http.Data.AdminAccountSummaryData | null;
+                signed_in_account?: App.Http.Data.AdminAccountSummaryData | null;
                 success?: string | null;
                 pending_appeals?: number | null;
                 pending_build_rank_apps?: number | null;
@@ -564,7 +564,6 @@ declare namespace App {
                 event: string;
                 subject: string;
                 createdAt: string;
-                when: string;
             };
             export type MinecraftBuildData = {
                 id: number;

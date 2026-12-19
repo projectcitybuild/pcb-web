@@ -5,7 +5,7 @@ import Badge from '../../../../Components/Badge.vue'
 import MinecraftAvatar from '../../../../Components/MinecraftAvatar.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import StatusFilterLinks from '../../../../Components/StatusFilterLinks.vue'
-import { format } from '../../../../Utilities/DateFormatter'
+import RelativeTime from '../../../../Components/RelativeTime.vue'
 
 defineProps<AdminPageProps<'review/PlayerReports/PlayerReportList'>>()
 
@@ -87,7 +87,7 @@ function paginationLabel(label: string): string {
                             </div>
                         </div>
                         <span v-else>Unassigned</span>
-                        <span>Submitted {{ format(report.created_at) }}</span>
+                        <span>Submitted <RelativeTime :value="report.created_at" /></span>
                     </div>
                 </Link>
             </li>

@@ -2,8 +2,8 @@
 import Badge from '../../../../../Components/Badge.vue'
 import DataTable from '../../../../../Components/DataTable.vue'
 import LinkButton from '../../../../../Components/LinkButton.vue'
-import { format, timeAgo } from '../../../../../Utilities/DateFormatter.js'
 import type { SortableTableProps } from '../../../../../Composables/useTableSorting'
+import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
 interface Props extends SortableTableProps {
     audits: App.Http.Data.AdminAuditListEntryData[],
@@ -47,9 +47,7 @@ function eventVariant(event: string): 'default' | 'success' | 'info' | 'warning'
         </template>
 
         <template #createdAt="{ item }">
-            <time :datetime="item.createdAt" :title="format(item.createdAt) ?? undefined">
-                {{ timeAgo(item.createdAt) }}
-            </time>
+            <RelativeTime :value="item.createdAt" />
         </template>
 
         <template #actions="{ item }">

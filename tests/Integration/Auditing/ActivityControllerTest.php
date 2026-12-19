@@ -159,7 +159,6 @@ it('includes recent audit records in the management overview', function () {
                 'event' => 'created',
                 'subject' => 'Server #'.$server->id,
                 'createdAt' => $audit->created_at->toIso8601String(),
-                'when' => '0s ago',
             ])
             ->where('activityUrl', route(RoutesWebAdmin::AUDITING_INDEX))
         );

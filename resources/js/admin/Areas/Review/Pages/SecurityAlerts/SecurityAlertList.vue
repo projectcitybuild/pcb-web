@@ -3,7 +3,7 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import { Routes } from '../../../../Navigation/Routes'
 import Badge from '../../../../Components/Badge.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
-import { format } from '../../../../Utilities/DateFormatter'
+import RelativeTime from '../../../../Components/RelativeTime.vue'
 
 const props = defineProps<AdminPageProps<'review/SecurityAlerts/SecurityAlertList'>>()
 
@@ -146,8 +146,8 @@ function severityVariant(severity: string): 'danger' | 'warning' | 'primary' | '
                             <span>{{ alert.player_name ?? 'Unknown' }}</span>
                             <span v-if="alert.player_uuid" class="mt-1 block font-mono text-xs text-muted">{{ alert.player_uuid }}</span>
                         </td>
-                        <td class="whitespace-nowrap px-4 py-3 text-muted">{{ format(alert.first_seen_at) }}</td>
-                        <td class="whitespace-nowrap px-4 py-3 text-muted">{{ format(alert.last_seen_at) }}</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-muted"><RelativeTime :value="alert.first_seen_at" /></td>
+                        <td class="whitespace-nowrap px-4 py-3 text-muted"><RelativeTime :value="alert.last_seen_at" /></td>
                         <td class="px-4 py-3 font-semibold text-foreground">{{ alert.occurrence_count }}</td>
                         <td class="px-4 py-3 text-muted">{{ alert.assignee_name ?? 'Unassigned' }}</td>
                     </tr>

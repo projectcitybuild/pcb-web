@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
-import { format } from '../../../../Utilities/DateFormatter'
 import Badge from '../../../../Components/Badge.vue'
 import Card from '../../../../Components/ManageCard.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import LinkButton from '../../../../Components/LinkButton.vue'
 import AuditChange from './Partials/AuditChange.vue'
+import DateTime from '../../../../Components/DateTime.vue'
 
 defineProps<AdminSharedPageProps & AdminInertiaPageProps['audit/Activity/AuditShow']>()
 </script>
@@ -73,7 +73,7 @@ defineProps<AdminSharedPageProps & AdminInertiaPageProps['audit/Activity/AuditSh
                         <div>
                             <dt class="text-muted">Date</dt>
                             <dd class="mt-1 break-words font-medium text-foreground">
-                                <time :datetime="audit.createdAt">{{ format(audit.createdAt) }}</time>
+                                <DateTime :value="audit.createdAt" />
                             </dd>
                         </div>
                     </dl>

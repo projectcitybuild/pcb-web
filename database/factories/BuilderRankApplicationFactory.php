@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
+use App\Models\Account;
 use App\Models\BuilderRankApplication;
 
 class BuilderRankApplicationFactory extends Factory
@@ -22,6 +23,7 @@ class BuilderRankApplicationFactory extends Factory
     public function definition(): array
     {
         return [
+            'account_id' => Account::factory(),
             'minecraft_alias' => $this->faker->name,
             'current_builder_rank' => $this->faker->word,
             'build_location' => $this->faker->sentence,
