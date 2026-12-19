@@ -31,15 +31,17 @@ function didFail(): void {
 
 <template>
     <div
-        class="bg-surface-muted flex justify-center items-center"
+        class="relative bg-surface-muted flex justify-center items-center"
         :style="{width: props.size + 'px', height: props.size + 'px'}"
     >
         <Spinner v-if="loaded == null"/>
 
         <img
-            v-show="loaded?.isOk()"
+            :class="loaded?.isOk() ? 'absolute inset-0 size-full' : 'absolute inset-0 size-full opacity-0'"
             :src="url"
             :width="size"
+            loading="lazy"
+            decoding="async"
             @load="didLoad"
             @error="didFail"
             :alt="props.uuid"

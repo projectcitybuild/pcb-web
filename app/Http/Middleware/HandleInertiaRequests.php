@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Domains\Players\AccountAvatarUuid;
 use App\Domains\ReviewQueue\PendingReviewCounts;
 use App\Http\Data\AdminAccountSummaryData;
 use App\Http\Data\AdminSharedPagePropsData;
@@ -89,7 +90,7 @@ class HandleInertiaRequests extends Middleware
                 $account instanceof Account
                     ? new AdminAccountSummaryData(
                         name: $account->username,
-                        avatarUuid: $account->minecraftAccount()->value('uuid'),
+                        avatarUuid: app(AccountAvatarUuid::class)->forAccount($account),
                     )
                     : null,
             );
