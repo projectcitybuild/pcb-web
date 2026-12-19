@@ -19,7 +19,6 @@ export default defineConfig({
                 'resources/js/front/bans.ts',
                 'resources/js/admin/admin.ts',
                 'resources/css/admin/admin.css',
-                'resources/images/logo-alt.png',
             ],
             assets: ['resources/images/**'],
 
