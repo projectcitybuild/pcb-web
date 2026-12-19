@@ -1009,7 +1009,13 @@ declare namespace App {
                 | "front.account.settings.mfa.disable.confirm"
                 | "front.account.settings.mfa.reset-backup"
                 | "front.account.settings.mfa.reset-backup.confirm"
-                | "front.account.settings.billing";
+                | "front.account.settings.billing"
+                | "front.account.settings.social"
+                | "front.account.settings.social.friend.remove"
+                | "front.account.settings.social.request.accept"
+                | "front.account.settings.social.request.decline"
+                | "front.account.settings.social.request.cancel"
+                | "front.account.settings.social.unblock";
             export type RoutesWebRedirects =
                 | "terms"
                 | "privacy"

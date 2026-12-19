@@ -3344,6 +3344,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description Error overview. */
                         message: string;
                     };
                 };
