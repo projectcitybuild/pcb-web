@@ -26,10 +26,23 @@
             );
         })();
     </script>
+    @php
+        // Each area's page loader map is a separate chunk that admin.ts imports at runtime.
+        // Preloading it here removes a round trip before the first page of that area renders.
+        $areaPagesEntry = match (true) {
+            request()->is('manage*') => 'resources/js/admin/Areas/Manage/pages.ts',
+            request()->is('review*') => 'resources/js/admin/Areas/Review/pages.ts',
+            request()->is('audit*') => 'resources/js/admin/Areas/Audit/pages.ts',
+            default => null,
+        };
+    @endphp
     @vite([
         'resources/js/admin/admin.ts',
         'resources/css/admin/admin.css',
     ])
+    @if ($areaPagesEntry !== null)
+        <link rel="modulepreload" href="{{ Vite::asset($areaPagesEntry) }}" />
+    @endif
     @inertiaHead
 </head>
 <body>
