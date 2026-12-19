@@ -13,6 +13,7 @@ import './menu-toggles'
 import './sticky-navbar'
 import './home-reveal'
 import './server-address-copy'
+import './mfa-code-input'
 
 document.querySelectorAll<HTMLElement>('[data-session-activity-scroll]').forEach(scrollContainer => {
     scrollContainer.scrollLeft = scrollContainer.scrollWidth

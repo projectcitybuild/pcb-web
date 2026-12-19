@@ -22,24 +22,25 @@
             Enter the 6-digit code from your authenticator app to continue
         </div>
 
-        <label for="code" class="sr-only">Authentication code</label>
-        <div class="flex justify-content-between items-center gap-2 mt-12">
-            <input
-                class="
-                    rounded-md bg-gray-100 px-1 py-3 text-2xl border-gray-200 text-center
-                    @error('code') border-red-500 @enderror
-                "
-                id="code"
-                name="code"
-                type="text"
-                inputmode="numeric"
-                pattern="[0-9]*"
-                autocomplete="one-time-code"
-                placeholder="000000"
-                size="6"
-                maxlength="6"
-                autofocus
-            />
+        <label for="code-1" class="sr-only">Authentication code</label>
+        <div class="flex justify-start items-center gap-2 mt-12" data-mfa-code-input>
+            @for ($digitPosition = 1; $digitPosition <= 6; $digitPosition++)
+                <input
+                    class="
+                        h-14 w-11 rounded-md bg-gray-100 text-2xl border-gray-200 text-center
+                        @error('code') border-red-500 @enderror
+                    "
+                    id="code-{{ $digitPosition }}"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    aria-label="Digit {{ $digitPosition }} of 6"
+                    data-mfa-code-digit
+                    @if ($digitPosition === 1) autofocus @endif
+                />
+            @endfor
+            {{-- Submitted as the single `code` value; kept in sync with the digit inputs by mfa-code-input.ts --}}
+            <input type="hidden" name="code" value="" />
         </div>
         @error('code')
             <span class="text-sm text-red-500 mt-2">{{ $message }}</span>
