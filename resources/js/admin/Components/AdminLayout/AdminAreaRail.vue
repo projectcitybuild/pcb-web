@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import logo from '../../../../../../images/logo-alt.png'
 import SvgIcon from '../SvgIcon.vue'
 import { Icons } from '../../Components/SvgIcon.vue'
 import { Link } from '@inertiajs/vue3'
+import { Routes } from '../../Navigation/Routes'
 import { preloadAreaPages } from '../../Navigation/areaPages'
 import AdminAccountMenu from './AdminAccountMenu.vue'
 import useAdminNavigation, { adminAreas } from '../../Navigation/useAdminNavigation'
@@ -17,8 +17,15 @@ const { currentArea } = useAdminNavigation()
 
 <template>
     <aside class="fixed inset-y-0 left-0 z-40 hidden w-14 flex-col items-center border-r border-border bg-surface-muted md:flex" aria-label="Area navigation">
-        <div class="flex h-14 w-full items-center justify-center border-b border-border transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus motion-reduce:transition-none text-xs" aria-label="Project City Build home">
-            PCB
+        <div class="flex h-14 w-full items-center justify-center border-b border-border">
+            <a
+                :href="Routes.home"
+                class="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground shadow-xs transition-[background-color,transform] hover:bg-accent-hover active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface-muted"
+                aria-label="Project City Build website"
+                title="Project City Build website"
+            >
+                <SvgIcon :svg="Icons.cube" class="size-5" aria-hidden="true" />
+            </a>
         </div>
 
         <nav class="flex w-full flex-col items-center gap-2.5 py-5" aria-label="Administrative areas">
@@ -32,13 +39,13 @@ const { currentArea } = useAdminNavigation()
                 @mouseenter="preloadAreaPages(area.id)"
                 @focus="preloadAreaPages(area.id)"
                 :class="[
-                    'group relative flex size-10 items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface-muted motion-reduce:transition-none',
+                    'group relative flex size-10 items-center justify-center rounded-lg transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface-muted',
                     currentArea === area.id ? 'bg-surface text-foreground shadow-xs' : 'text-muted hover:bg-surface-hover hover:text-foreground',
                 ]"
             >
                 <span
-                    v-if="currentArea === area.id"
-                    class="absolute bottom-2 left-0 h-6 w-0.5 rounded-r bg-primary"
+                    class="absolute -left-2 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-accent transition-[opacity,scale] duration-base"
+                    :class="currentArea === area.id ? 'scale-y-100 opacity-100' : 'scale-y-0 opacity-0'"
                     aria-hidden="true"
                 />
                 <SvgIcon

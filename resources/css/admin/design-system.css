@@ -333,3 +333,18 @@ form > .grid {
     background-repeat: no-repeat;
     animation: app-shimmer 1.4s var(--app-ease-in-out) infinite;
 }
+
+/*
+ * Page entrance on navigation. Fill mode is "backwards" so no transform is left on the wrapper
+ * afterwards (a lingering transform would become the containing block for fixed-position children).
+ */
+@keyframes app-page-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+.app-page-enter {
+    animation: app-page-in var(--app-duration-base) var(--app-ease-out) backwards;
+}

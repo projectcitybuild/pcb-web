@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, provide, ref, watch } from 'vue'
+import { usePage } from '@inertiajs/vue3'
 import AdminAreaRail from '../../Components/AdminLayout/AdminAreaRail.vue'
 import AdminHeader from '../../Components/AdminLayout/AdminHeader.vue'
 import AdminSidebar from '../../Components/AdminLayout/AdminSidebar.vue'
@@ -17,6 +18,7 @@ const props = withDefaults(defineProps<{
     navigation: () => [],
 })
 
+const page = usePage()
 const { theme } = useTheme()
 const { activeRoles, isPreviewing, stopPreview } = useRolePermissionPreview()
 const pageTitle = ref('')
@@ -106,18 +108,20 @@ onBeforeUnmount(() => {
             :navigation="props.navigation"
         />
 
-        <button
-            v-if="sidebarOpen"
-            type="button"
-            class="fixed inset-0 z-40 bg-black/50 md:hidden"
-            aria-label="Close navigation menu"
-            @click="closeSidebar"
-        />
+        <Transition name="app-fade">
+            <button
+                v-if="sidebarOpen"
+                type="button"
+                class="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] md:hidden"
+                aria-label="Close navigation menu"
+                @click="closeSidebar"
+            />
+        </Transition>
 
         <AdminSidebar ref="sidebar" :open="sidebarOpen" :collapsed="sidebarCollapsed" :area-badges="props.areaBadges" @close="closeSidebar" />
 
         <main
-            class="min-h-screen min-w-0 px-4 pb-8 pt-20 transition-[margin] duration-200 motion-reduce:transition-none sm:px-6 md:px-6"
+            class="min-h-screen min-w-0 px-4 pb-8 pt-20 transition-[margin] duration-base ease-out sm:px-6 md:px-8"
             :class="sidebarCollapsed ? 'md:ml-14' : 'md:ml-[18.5rem]'"
         >
             <section
@@ -137,7 +141,8 @@ onBeforeUnmount(() => {
                 </FilledButton>
             </section>
 
-            <div :inert="isPreviewing">
+            <!-- Re-keyed per page component, so each new page plays the short entrance once. -->
+            <div :key="page.component" class="app-page-enter" :inert="isPreviewing">
                 <slot />
             </div>
         </main>

@@ -3,7 +3,7 @@ import { Routes } from '../../Navigation/Routes'
 import { computed, inject, ref } from 'vue'
 import type { Ref } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
-import logo from '../../../../../../images/logo-alt.png'
+import logo from '../../../../images/logo-alt.png'
 import SvgIcon from '../SvgIcon.vue'
 import { Icons } from '../../Components/SvgIcon.vue'
 import ThemeToggle from './ThemeToggle.vue'
@@ -38,7 +38,7 @@ const breadcrumbs = computed(
 
 <template>
     <header
-        class="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-border bg-surface px-4 transition-[left] duration-200 motion-reduce:transition-none sm:px-4"
+        class="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-border bg-surface/90 px-4 backdrop-blur-md transition-[left] duration-base ease-out"
         :class="sidebarCollapsed ? 'md:left-14' : 'md:left-[18.5rem]'"
     >
         <div class="flex min-w-0 items-center gap-3">
@@ -54,8 +54,8 @@ const breadcrumbs = computed(
                 <SvgIcon :svg="Icons.menu" class="size-6" aria-hidden="true" />
             </button>
 
-            <a :href="Routes.home" class="hidden shrink-0 items-center sm:flex md:hidden" aria-label="Project City Build home">
-                PCB
+            <a :href="Routes.home" class="hidden shrink-0 items-center sm:flex md:hidden" aria-label="Project City Build website">
+                <img :src="logo" alt="" class="h-6 w-auto dark:invert" />
             </a>
 
             <button

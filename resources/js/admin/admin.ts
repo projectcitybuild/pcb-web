@@ -12,6 +12,13 @@ router.on('finish', (event) => {
 })
 
 createInertiaApp({
+    // Brand accent, matching the active navigation indicator. The short delay keeps prefetched
+    // (instant) visits from flashing the bar.
+    progress: {
+        color: 'var(--app-color-accent)',
+        delay: 150,
+        showSpinner: false,
+    },
     defaults: {
         prefetch: {
             cacheFor: '30s',

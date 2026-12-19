@@ -20,8 +20,8 @@ const active = computed(() => isAdminPathActive(page.url, props.href))
         :href="href"
         :aria-current="active ? 'page' : undefined"
         :class="[
-            'flex min-h-8 items-center gap-3 rounded-lg px-2 text-sm transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface-muted motion-reduce:transition-none',
-            active ? 'bg-surface-muted font-semibold text-foreground' : 'text-muted hover:bg-surface-hover hover:text-foreground',
+            'flex min-h-9 items-center gap-3 rounded-lg px-2 text-sm transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
+            active ? 'font-semibold text-foreground' : 'text-muted hover:bg-surface-muted/60 hover:text-foreground',
         ]"
     >
         <span v-if="$slots.icon" class="flex size-5 shrink-0 items-center justify-center" aria-hidden="true">
