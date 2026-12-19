@@ -27,6 +27,7 @@ class MinecraftConnectionPlayerData extends Data
         array $badges,
         #[LiteralTypeScriptType('Record<string, JsonValue> | null')]
         public ?PlayerOpElevation $elevation,
+        public MinecraftConnectionSocialData $social,
     ) {
         $this->roles = $roles;
         $this->badges = $badges;

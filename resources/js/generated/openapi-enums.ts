@@ -47,6 +47,11 @@ export const EnvironmentLevel = {
     "local": "local",
 } as const
 
+export const FriendRequestOutcome = {
+    "sent": "sent",
+    "accepted": "accepted",
+} as const
+
 export const ItemContentScanStatus = {
     "pending": "pending",
     "clean": "clean",

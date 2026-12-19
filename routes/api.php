@@ -15,6 +15,9 @@ use App\Http\Controllers\Api\v3\Players\Homes\MinecraftPlayerHomeNameController;
 use App\Http\Controllers\Api\v3\Players\Mail\MinecraftPlayerMailController;
 use App\Http\Controllers\Api\v3\Players\MinecraftPlayerBanController;
 use App\Http\Controllers\Api\v3\Players\MinecraftPlayerController;
+use App\Http\Controllers\Api\v3\Players\Social\MinecraftPlayerBlockController;
+use App\Http\Controllers\Api\v3\Players\Social\MinecraftPlayerFriendController;
+use App\Http\Controllers\Api\v3\Players\Social\MinecraftPlayerFriendRequestController;
 use App\Http\Controllers\Api\v3\Server\MinecraftCommandExecutionAuditController;
 use App\Http\Controllers\Api\v3\Server\MinecraftConfigController;
 use App\Http\Controllers\Api\v3\Server\MinecraftConnectionAuthController;
@@ -187,6 +190,20 @@ Route::domain(config('app.api_url'))->group(function () {
                     ->middleware('require-server-token');
                 Route::delete('{home}', [MinecraftPlayerHomeController::class, 'destroy'])
                     ->middleware('require-server-token');
+            });
+
+            Route::middleware('require-server-token')->group(function () {
+                Route::get('blocks', [MinecraftPlayerBlockController::class, 'index']);
+                Route::post('blocks', [MinecraftPlayerBlockController::class, 'store']);
+                Route::delete('blocks/{targetUuid}', [MinecraftPlayerBlockController::class, 'destroy']);
+
+                Route::get('friends', [MinecraftPlayerFriendController::class, 'index']);
+                Route::delete('friends/{targetUuid}', [MinecraftPlayerFriendController::class, 'destroy']);
+
+                Route::get('friend-requests', [MinecraftPlayerFriendRequestController::class, 'index']);
+                Route::post('friend-requests', [MinecraftPlayerFriendRequestController::class, 'store']);
+                Route::post('friend-requests/{targetUuid}/accept', [MinecraftPlayerFriendRequestController::class, 'accept']);
+                Route::delete('friend-requests/{targetUuid}', [MinecraftPlayerFriendRequestController::class, 'destroy']);
             });
         });
     });

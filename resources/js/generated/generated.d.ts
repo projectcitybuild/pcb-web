@@ -147,6 +147,11 @@ declare namespace App {
                     "open" | "investigating" | "closed";
             }
         }
+        export namespace Social {
+            export namespace Data {
+                export type FriendRequestOutcome = "sent" | "accepted";
+            }
+        }
     }
     export namespace Http {
         export namespace Data {
@@ -536,6 +541,13 @@ declare namespace App {
                 is_admin: boolean;
                 permissions: string[] | null;
             };
+            export type FriendRequestResultData = {
+                outcome: App.Domains.Social.Data.FriendRequestOutcome;
+            };
+            export type FriendRequestsData = {
+                incoming: App.Http.Data.SocialAccountData[];
+                outgoing: App.Http.Data.SocialAccountData[];
+            };
             export type ManageHomeRecentActivityData = {
                 id: string;
                 actor: string;
@@ -595,6 +607,7 @@ declare namespace App {
                 account: Record<string, JsonValue> | null;
                 player: Record<string, JsonValue>;
                 elevation: Record<string, JsonValue> | null;
+                social: App.Http.Data.MinecraftConnectionSocialData;
             };
             export type MinecraftConnectionRoleData = {
                 id: number;
@@ -604,6 +617,10 @@ declare namespace App {
                 minecraft_display_name: string | null;
                 role_type: string | null;
                 display_priority: number | null;
+            };
+            export type MinecraftConnectionSocialData = {
+                blocked_uuids: string[];
+                incoming_friend_requests: number;
             };
             export type MinecraftHomeData = {
                 id: number;
@@ -742,6 +759,11 @@ declare namespace App {
                 subject: string;
                 read_at: string | null;
                 received_at: string | null;
+            };
+            export type SocialAccountData = {
+                name: string;
+                uuids: string[];
+                since: string;
             };
         }
         export namespace Routes {

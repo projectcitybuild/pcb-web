@@ -2,6 +2,8 @@
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Models\Account;
+use App\Models\AccountBlock;
+use App\Models\AccountFriendRequest;
 use App\Models\Badge;
 use App\Models\Donation;
 use App\Models\DonationPerk;
@@ -14,6 +16,7 @@ use App\Models\PlayerOpElevation;
 use App\Models\Role;
 use Illuminate\Support\Carbon;
 use Illuminate\Testing\Fluent\AssertableJson;
+use Tests\Support\SocialPlayers;
 
 it('requires server token', function () {
     $this->postJson('http://api.localhost/v3/server/connection/authorize')
@@ -473,4 +476,47 @@ describe('ip tracking', function () {
             ]);
         });
     });
+});
+
+it('returns players in a block relationship in either direction', function () {
+    $player = SocialPlayers::linked();
+    $blockedByPlayer = SocialPlayers::linked();
+    $blockedByPlayerAlt = SocialPlayers::linked($blockedByPlayer->account);
+    $blockedPlayer = SocialPlayers::linked();
+    SocialPlayers::linked(); // unrelated
+    AccountBlock::factory()->create([
+        'blocker_account_id' => $player->account_id,
+        'blocked_account_id' => $blockedByPlayer->account_id,
+    ]);
+    AccountBlock::factory()->create([
+        'blocker_account_id' => $blockedPlayer->account_id,
+        'blocked_account_id' => $player->account_id,
+    ]);
+    AccountFriendRequest::factory()->count(2)->create(['recipient_account_id' => $player->account_id]);
+    AccountFriendRequest::factory()->expired()->create(['recipient_account_id' => $player->account_id]);
+
+    $response = $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/connection/authorize', [
+            'uuid' => $player->uuid,
+        ])
+        ->assertOk();
+
+    $expected = collect([$blockedByPlayer, $blockedByPlayerAlt, $blockedPlayer])
+        ->map(fn ($p) => (new MinecraftUUID($p->uuid))->full())
+        ->sort()->values()->all();
+
+    expect(collect($response->json('player.social.blocked_uuids'))->sort()->values()->all())->toBe($expected)
+        ->and($response->json('player.social.incoming_friend_requests'))->toBe(2);
+});
+
+it('returns empty social data for players without an account', function () {
+    $player = MinecraftPlayer::factory()->create(['account_id' => null]);
+
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/connection/authorize', [
+            'uuid' => $player->uuid,
+        ])
+        ->assertOk()
+        ->assertJsonPath('player.social.blocked_uuids', [])
+        ->assertJsonPath('player.social.incoming_friend_requests', 0);
 });

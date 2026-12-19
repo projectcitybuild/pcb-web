@@ -8,9 +8,13 @@ use App\Domains\Badges\UseCases\GetBadges;
 use App\Domains\Bans\Services\IPBanService;
 use App\Domains\Bans\Services\PlayerBanService;
 use App\Domains\Roles\Services\PlayerRolesAggregator;
+use App\Domains\Social\Services\SocialRelationships;
 use App\Http\Controllers\ApiController;
 use App\Http\Data\MinecraftConnectionAuthData;
+use App\Http\Data\MinecraftConnectionSocialData;
 use App\Http\Data\MinecraftPlayerBanData;
+use App\Models\Account;
+use App\Models\AccountFriendRequest;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerIp;
 use App\Models\PlayerOpElevation;
@@ -26,6 +30,7 @@ final class MinecraftConnectionAuthController extends ApiController
         private readonly PlayerBanService $playerBanService,
         private readonly IPBanService $ipBanService,
         private readonly GetBadges $getBadges,
+        private readonly SocialRelationships $socialRelationships,
     ) {}
 
     #[OpenApiResponse(status: 200, type: MinecraftConnectionAuthData::class)]
@@ -111,6 +116,20 @@ final class MinecraftConnectionAuthController extends ApiController
             'roles' => optional($account, fn ($it) => $this->playerRolesAggregator->get($it)) ?? collect(),
             'badges' => optional($player, fn ($it) => $this->getBadges->execute($it)) ?? collect(),
             'elevation' => $elevation,
+            'social' => $this->getSocialData($account)->toArray(),
         ];
+    }
+
+    private function getSocialData(?Account $account): MinecraftConnectionSocialData
+    {
+        if ($account === null) {
+            return new MinecraftConnectionSocialData(blocked_uuids: [], incoming_friend_requests: 0);
+        }
+        return new MinecraftConnectionSocialData(
+            blocked_uuids: $this->socialRelationships->blockedPlayerUuids($account)->all(),
+            incoming_friend_requests: AccountFriendRequest::pending()
+                ->where('recipient_account_id', $account->id)
+                ->count(),
+        );
     }
 }
