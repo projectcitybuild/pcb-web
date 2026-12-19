@@ -84,6 +84,7 @@ class PublicProfileController
             'activeDayCount' => $activeDates->count(),
             'accountAgeInDays' => $accountAgeCreatedAt?->diffInDays(now()),
             'accountAgeCreatedAt' => $accountAgeCreatedAt,
+            'playTimeSeconds' => (int) $player->play_time,
             'playerStats' => [
                 'sessions' => number_format((int) $player->sessions),
                 'playTime' => number_format(intdiv((int) $player->play_time, 3600)).' hrs',

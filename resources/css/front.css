@@ -1,5 +1,6 @@
 @import "tailwindcss" source(none);
 @import "./front/forms.css";
+@import "./front/profile-playtime.css";
 
 @source "../views/front";
 @source "../views/errors";

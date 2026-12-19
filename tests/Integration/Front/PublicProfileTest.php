@@ -103,7 +103,29 @@ test('public player profile uses the older linked account creation date for age'
 
     $this->get(route(RoutesWebFront::FRONT_PROFILE_SHOW, $player->uuid))
         ->assertOk()
-        ->assertSee('Since January 1, 2010');
+        ->assertSee('January 1, 2010');
+});
+
+test('public player profile features total playtime with its tier and progress', function () {
+    $player = MinecraftPlayer::factory()->create([
+        'play_time' => (120 * 3600) + 1800,
+    ]);
+
+    $this->get(route(RoutesWebFront::FRONT_PROFILE_SHOW, $player->uuid))
+        ->assertOk()
+        ->assertSee('data-tier="adventurer"', false)
+        ->assertSeeInOrder(['Total playtime', '120', 'Adventurer', '80 hrs to Veteran', 'Tier 4 of 10', 'Account age']);
+});
+
+test('public player profile shows the highest playtime tier as complete', function () {
+    $player = MinecraftPlayer::factory()->create([
+        'play_time' => 4000 * 3600,
+    ]);
+
+    $this->get(route(RoutesWebFront::FRONT_PROFILE_SHOW, $player->uuid))
+        ->assertOk()
+        ->assertSee('data-tier="celestial"', false)
+        ->assertSee('Highest tier reached');
 });
 
 test('public player profile returns not found for an unknown UUID', function () {

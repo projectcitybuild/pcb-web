@@ -55,6 +55,8 @@
 
             <div class="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(16rem,0.8fr)_minmax(0,1.8fr)]">
                 <aside class="min-w-0 space-y-6">
+                    <x-front::profile-playtime-card :play-time-seconds="$playTimeSeconds" />
+
                     <x-front::account-age-card
                         :account-age-in-days="$accountAgeInDays"
                         :created-at="$accountAgeCreatedAt"
