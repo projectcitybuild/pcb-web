@@ -12,7 +12,7 @@
     <p class="mt-1 text-sm text-gray-400">
         Add friends and block players in-game with
         <code class="rounded bg-white/5 px-1.5 py-0.5 text-gray-200">/friend add &lt;player&gt;</code> and
-        <code class="rounded bg-white/5 px-1.5 py-0.5 text-gray-200">/block &lt;player&gt;</code>.
+        <code class="rounded bg-white/5 px-1.5 py-0.5 text-gray-200">/block add &lt;player&gt;</code>.
         You can manage them here too.
     </p>
 
