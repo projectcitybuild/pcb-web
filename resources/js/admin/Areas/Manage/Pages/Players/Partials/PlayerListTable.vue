@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
 import { Link } from '@inertiajs/vue3'
-import { format } from '../../../../../Utilities/DateFormatter'
 import MinecraftAvatar from '../../../../../Components/MinecraftAvatar.vue'
-import { computed } from 'vue'
 import DataTable from '../../../../../Components/DataTable.vue'
 import usePermissions from '../../../../../Composables/usePermissions'
 import type { SortableTableProps } from '../../../../../Composables/useTableSorting'
@@ -21,22 +19,14 @@ const fields = [
     { key: 'uuid', label: 'UUID' },
     { key: 'alias', label: 'Last Known Alias' },
     { key: 'linked_account', label: 'Linked Account', sortable: false },
-    { key: 'created_at', label: 'Created At' },
-    { key: 'updated_at', label: 'Updated At' },
-    { key: 'last_seen_at', label: 'Last Seen At' }
+    { key: 'created_at', label: 'Created At', type: 'datetime' as const },
+    { key: 'updated_at', label: 'Updated At', type: 'datetime' as const },
+    { key: 'last_seen_at', label: 'Last Seen At', type: 'datetime' as const }
 ]
-const rows = computed(
-    () => props.players.map((player) => ({
-        ...player,
-        created_at: format(player.created_at),
-        updated_at: format(player.updated_at),
-        last_seen_at: format(player.last_seen_at),
-    }))
-)
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="rows" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.players" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
         <template #skin="{ item }">
             <MinecraftAvatar :uuid="item.uuid" :size="32"/>
         </template>

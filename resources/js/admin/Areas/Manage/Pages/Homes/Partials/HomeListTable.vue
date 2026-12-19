@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
 import { Link } from '@inertiajs/vue3'
-import { format } from '../../../../../Utilities/DateFormatter'
 import MinecraftAvatar from '../../../../../Components/MinecraftAvatar.vue'
 import SvgIcon from '../../../../../Components/SvgIcon.vue'
-import { computed } from 'vue'
 import DataTable from '../../../../../Components/DataTable.vue'
 import usePermissions from '../../../../../Composables/usePermissions'
 import { Icons } from '../../../../../Components/SvgIcon.vue'
@@ -30,20 +28,13 @@ const fields = [
     { key: 'z', label: 'z' },
     { key: 'pitch', label: 'pitch' },
     { key: 'yaw', label: 'yaw' },
-    { key: 'created_at', label: 'Created At' },
-    { key: 'updated_at', label: 'Updated At' },
+    { key: 'created_at', label: 'Created At', type: 'datetime' as const },
+    { key: 'updated_at', label: 'Updated At', type: 'datetime' as const },
 ]
-const rows = computed(
-    () => props.homes.map((home) => ({
-        ...home,
-        created_at: format(home.created_at),
-        updated_at: format(home.updated_at),
-    }))
-)
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="rows" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.homes" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
         <template #player="{ item }">
             <div class="flex flex-row items-center gap-3">
                 <MinecraftAvatar v-if="item.player?.uuid" :uuid="item.player.uuid" :size="32"/>

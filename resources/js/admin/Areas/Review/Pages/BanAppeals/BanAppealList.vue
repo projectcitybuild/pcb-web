@@ -40,6 +40,7 @@ const banAppealsQuery = computed(() => props.filters.status ? { status: props.fi
                 </template>
 
                 <InfinitePagination
+                    skeleton="cards"
                     :key="filters.status || 'all'"
                     :initial="banAppeals"
                     :query="banAppealsQuery"

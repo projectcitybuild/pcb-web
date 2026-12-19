@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
 import { Link } from '@inertiajs/vue3'
-import { format } from '../../../../../Utilities/DateFormatter'
 import BooleanCheck from '../../../../../Components/BooleanCheck.vue'
 import SvgIcon from '../../../../../Components/SvgIcon.vue'
 import { Icons } from '../../../../../Components/SvgIcon.vue'
-import { computed } from 'vue'
 import DataTable from '../../../../../Components/DataTable.vue'
 import usePermissions from '../../../../../Composables/usePermissions'
 import LinkButton from '../../../../../Components/LinkButton.vue'
@@ -24,20 +22,13 @@ const fields = [
     { key: 'unicode_icon', label: 'Unicode Icon' },
     { key: 'accounts_count', label: 'Accounts', sortable: false },
     { key: 'list_hidden', label: 'Hidden in List' },
-    { key: 'created_at', label: 'Created At' },
-    { key: 'updated_at', label: 'Updated At' },
+    { key: 'created_at', label: 'Created At', type: 'datetime' as const },
+    { key: 'updated_at', label: 'Updated At', type: 'datetime' as const },
 ]
-const rows = computed(
-    () => props.badges.map((badge) => ({
-        ...badge,
-        created_at: format(badge.created_at),
-        updated_at: format(badge.updated_at),
-    }))
-)
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="rows" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.badges" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
         <template #accounts_count="{ item }">
             <Link
                 prefetch

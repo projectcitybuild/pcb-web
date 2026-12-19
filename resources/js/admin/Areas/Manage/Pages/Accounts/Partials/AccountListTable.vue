@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
 import { Link } from '@inertiajs/vue3'
-import { format } from '../../../../../Utilities/DateFormatter'
 import BooleanCheck from '../../../../../Components/BooleanCheck.vue'
 import DataTable from '../../../../../Components/DataTable.vue'
-import { computed } from 'vue'
 import type { SortableTableProps } from '../../../../../Composables/useTableSorting'
 import usePermissions from '../../../../../Composables/usePermissions'
 
@@ -20,20 +18,13 @@ const fields = [
     { key: 'email', label: 'Email', sortable: can('web.manage.accounts.view_email') },
     { key: 'activated', label: 'Activated' },
     { key: 'has_player', label: 'Has Player', sortable: false },
-    { key: 'created_at', label: 'Created At' },
-    { key: 'updated_at', label: 'Updated At' },
+    { key: 'created_at', label: 'Created At', type: 'datetime' as const },
+    { key: 'updated_at', label: 'Updated At', type: 'datetime' as const },
 ]
-const rows = computed(
-    () => props.accounts.map((account) => ({
-        ...account,
-        created_at: format(account.created_at),
-        updated_at: format(account.updated_at),
-    }))
-)
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="rows" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.accounts" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
         <template #activated="{ item }">
             <BooleanCheck :value="item.activated" />
         </template>

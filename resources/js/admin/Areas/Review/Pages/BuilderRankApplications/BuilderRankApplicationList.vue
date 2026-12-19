@@ -39,6 +39,7 @@ const applicationsQuery = computed(() => props.filters.status ? { status: props.
                     </template>
 
                     <InfinitePagination
+                        skeleton="cards"
                         :key="filters.status || 'all'"
                         :initial="applications"
                         :query="applicationsQuery"

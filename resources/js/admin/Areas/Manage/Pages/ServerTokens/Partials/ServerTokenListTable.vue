@@ -2,11 +2,9 @@
 import { Routes } from '../../../../../Navigation/Routes'
 import LinkButton from '../../../../../Components/LinkButton.vue'
 import { Link } from '@inertiajs/vue3'
-import { format } from '../../../../../Utilities/DateFormatter'
 import OutlinedButton from '../../../../../Components/OutlinedButton.vue'
 import SvgIcon from '../../../../../Components/SvgIcon.vue'
 import { Icons } from '../../../../../Components/SvgIcon.vue'
-import { computed } from 'vue'
 import DataTable from '../../../../../Components/DataTable.vue'
 import usePermissions from '../../../../../Composables/usePermissions'
 import type { SortableTableProps } from '../../../../../Composables/useTableSorting'
@@ -24,20 +22,13 @@ const fields = [
     { key: 'server', label: 'Server' },
     { key: 'description', label: 'Description' },
     { key: 'allowed_ips', label: 'Allowed IPs', sortable: false },
-    { key: 'created_at', label: 'Created At' },
-    { key: 'updated_at', label: 'Updated At' },
+    { key: 'created_at', label: 'Created At', type: 'datetime' as const },
+    { key: 'updated_at', label: 'Updated At', type: 'datetime' as const },
 ]
-const rows = computed(
-    () => props.tokens.map((token) => ({
-        ...token,
-        created_at: format(token.created_at),
-        updated_at: format(token.updated_at),
-    }))
-)
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="rows" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.tokens" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
         <template #token>
             <span class="font-mono">***</span>
         </template>

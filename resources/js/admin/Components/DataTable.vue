@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="T">
 import { useSlots } from 'vue'
 import type { TableSortDirection } from '../Composables/useTableSorting'
+import RelativeTime from './RelativeTime.vue'
 import Table from './Table.vue'
 import TableCell from './TableCell.vue'
 import TableHead from './TableHead.vue'
@@ -11,6 +12,8 @@ interface Field {
     label: string,
     sortable?: boolean,
     sortKey?: string,
+    /** "datetime" renders an ISO timestamp as relative time with the exact time on hover. */
+    type?: 'text' | 'datetime',
 }
 
 interface Props {
@@ -21,18 +24,46 @@ interface Props {
     sort?: string | null,
     direction?: TableSortDirection | null,
     onSort?: (key: string) => void,
+    emptyMessage?: string,
+    emptyDescription?: string,
 }
-const props = withDefaults(defineProps<Props>(), { showIndex: false })
+const props = withDefaults(defineProps<Props>(), {
+    showIndex: false,
+    emptyMessage: undefined,
+    emptyDescription: undefined,
+})
 
 function getValue(obj: any, path: string) {
     return path.split('.').reduce((acc, part) => acc?.[part], obj)
+}
+
+/** Key rows by their id so Vue keeps row state (focus, checkboxes) attached when rows are re-sorted or prepended. */
+function rowKey(row: T, index: number): PropertyKey {
+    const id = (row as { id?: unknown } | null)?.id
+
+    return typeof id === 'string' || typeof id === 'number' ? id : index
+}
+
+function selectWithKeyboard(event: KeyboardEvent, row: T): void {
+    if (event.target !== event.currentTarget) {
+        return
+    }
+
+    event.preventDefault()
+    props.onSelect?.(row)
 }
 
 const slots = useSlots()
 </script>
 
 <template>
-    <Table density="compact" :empty="props.rows.length === 0" :columns="props.fields.length + (props.showIndex ? 1 : 0) + (slots.actions ? 1 : 0)">
+    <Table
+        density="compact"
+        :empty="props.rows.length === 0"
+        :empty-message="props.emptyMessage"
+        :empty-description="props.emptyDescription"
+        :columns="props.fields.length + (props.showIndex ? 1 : 0) + (slots.actions ? 1 : 0)"
+    >
         <template #header>
             <TableRow :hoverable="false">
                 <TableHead v-if="props.showIndex">#</TableHead>
@@ -49,7 +80,15 @@ const slots = useSlots()
             </TableRow>
         </template>
 
-        <TableRow v-for="(row, index) in props.rows" :key="index" @click="props.onSelect?.(row)">
+        <TableRow
+            v-for="(row, index) in props.rows"
+            :key="rowKey(row, index)"
+            :interactive="props.onSelect !== undefined"
+            :tabindex="props.onSelect ? 0 : undefined"
+            @click="props.onSelect?.(row)"
+            @keydown.enter="props.onSelect && selectWithKeyboard($event, row)"
+            @keydown.space="props.onSelect && selectWithKeyboard($event, row)"
+        >
             <TableCell v-if="props.showIndex" class="text-subtle">
                 #{{ index + 1 }}
             </TableCell>
@@ -58,6 +97,7 @@ const slots = useSlots()
                 <template v-if="slots[field.key]">
                     <slot :name="field.key" :item="row" />
                 </template>
+                <RelativeTime v-else-if="field.type === 'datetime'" :value="getValue(row, field.key)" />
                 <span v-else>
                     {{ getValue(row, field.key) }}
                 </span>

@@ -1,41 +1,47 @@
 <script setup lang="ts">
-import { useAttrs } from 'vue'
-
-type Density = 'default' | 'compact'
+import { provide, toRef, useAttrs } from 'vue'
+import EmptyState from './EmptyState.vue'
+import { tableDensityKey, type TableDensity } from './tableDensity'
 
 interface Props {
-    density?: Density,
+    density?: TableDensity,
     empty?: boolean,
     emptyMessage?: string,
+    emptyDescription?: string,
     columns?: number,
 }
 
 defineOptions({ inheritAttrs: false })
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
     density: 'default',
     empty: false,
     emptyMessage: 'No results found',
+    emptyDescription: undefined,
     columns: 1,
 })
+
+provide(tableDensityKey, toRef(props, 'density'))
 
 const attrs = useAttrs()
 </script>
 
 <template>
-    <div class="table-frame w-full overflow-x-auto rounded-none border border-border-table">
+    <div class="table-frame w-full overflow-x-auto border border-border-table">
         <table
             v-bind="attrs"
-            class="w-full border-collapse border-t-0 text-left text-foreground"
-            :class="density === 'compact' ? 'text-xs' : 'text-sm'"
+            class="w-full border-collapse text-left text-foreground"
+            :class="density === 'compact' ? 'text-[13px]' : 'text-sm'"
         >
-            <thead v-if="$slots.header" class="border-b border-border-table bg-surface-muted text-[11px] font-medium text-subtle">
+            <thead v-if="$slots.header" class="border-b border-border-table bg-surface-muted text-xs font-medium text-muted">
                 <slot name="header" />
             </thead>
             <tbody class="divide-y divide-border-table">
                 <tr v-if="empty">
-                    <td :colspan="columns" class="px-4 py-8 text-center text-sm text-muted">
-                        <slot name="empty">{{ emptyMessage }}</slot>
+                    <td :colspan="columns">
+                        <slot name="empty">
+                            <EmptyState :title="emptyMessage" :description="emptyDescription" size="sm" />
+                        </slot>
                     </td>
                 </tr>
                 <slot v-else />

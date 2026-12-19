@@ -348,3 +348,18 @@ form > .grid {
 .app-page-enter {
     animation: app-page-in var(--app-duration-base) var(--app-ease-out) backwards;
 }
+
+/* Indeterminate progress sweep for background refreshes (filtering, sorting). */
+@keyframes app-indeterminate {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(300%);
+    }
+}
+
+.app-indeterminate {
+    animation: app-indeterminate 1.1s var(--app-ease-in-out) infinite;
+}

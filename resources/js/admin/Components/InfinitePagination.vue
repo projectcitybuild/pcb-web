@@ -3,10 +3,10 @@ import { Paginated } from '../Data/Paginated'
 import { onBeforeMount, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import axios from 'axios'
 import { useIntersectionObserver, watchDebounced } from '@vueuse/core'
-import SpinnerRow from './SpinnerRow.vue'
-import SvgIcon from './SvgIcon.vue'
 import Button from './Button.vue'
-import { Icons } from '../Components/SvgIcon.vue'
+import Spinner from './Spinner.vue'
+import TableSkeleton from './TableSkeleton.vue'
+import CardListSkeleton from './CardListSkeleton.vue'
 import { nextTableSort, type TableSortDirection } from '../Composables/useTableSorting'
 
 type QueryValue = string | number | boolean | null | undefined
@@ -17,8 +17,17 @@ interface Props {
     path?: string,
     sort?: string | null,
     direction?: TableSortDirection | null,
+    /** Placeholder shown while the first page loads with nothing to display yet. */
+    skeleton?: 'table' | 'cards',
 }
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+    initial: undefined,
+    query: undefined,
+    path: undefined,
+    sort: undefined,
+    direction: undefined,
+    skeleton: 'table',
+})
 
 const MAX_AUTOMATIC_PAGES = 5
 
@@ -33,6 +42,8 @@ const forbidden = ref(false)
 const error = ref<string | null>(null)
 const failedPage = ref<number | null>(null)
 const sentinelVisible = ref(false)
+/** True while a new filter or sort loads and the previous results stay on screen until it arrives. */
+const refreshing = ref(false)
 const sort = ref(props.sort ?? null)
 const direction = ref(props.direction ?? null)
 let latestRequestId = 0
@@ -51,7 +62,7 @@ watch(
     () => props.query,
     () => {
         invalidateRequest()
-        resetResults()
+        refreshing.value = items.value.length > 0
         loading.value = true
     },
 )
@@ -98,16 +109,6 @@ function invalidateRequest(): void {
     loading.value = false
 }
 
-function resetResults(): void {
-    currentPage.value = 1
-    reachedEnd.value = false
-    forbidden.value = false
-    error.value = null
-    failedPage.value = null
-    items.value = []
-    itemCount.value = 0
-}
-
 const load = async (page: number): Promise<{ requestId: number, data: Paginated<T> } | null> => {
     const controller = new AbortController()
     const requestId = ++latestRequestId
@@ -148,15 +149,29 @@ const load = async (page: number): Promise<{ requestId: number, data: Paginated<
 
 const loadFirstPage = async (): Promise<void> => {
     invalidateRequest()
-    resetResults()
     automaticPageLoads = 0
+    forbidden.value = false
+    refreshing.value = items.value.length > 0
 
     const result = await load(1)
 
-    if (result === null || result.requestId !== latestRequestId) {
+    if (result === null) {
+        // A failed first page (or a 403) must not leave stale results on screen.
+        // A superseded request is left alone: the newer one settles the state.
+        if (failedPage.value === 1 || forbidden.value) {
+            refreshing.value = false
+            items.value = []
+            itemCount.value = 0
+        }
+
         return
     }
 
+    if (result.requestId !== latestRequestId) {
+        return
+    }
+
+    refreshing.value = false
     currentPage.value = 1
     reachedEnd.value = result.data.next_page_url == null
     items.value = result.data.data ?? []
@@ -243,8 +258,30 @@ onBeforeUnmount(() => invalidateRequest())
 </script>
 
 <template>
-    <div class="infinite-pagination">
-        <slot :data="items" :loading="loading" :sort="sort" :direction="direction" :on-sort="onSort" :forbidden="forbidden" :error="error" :retry="retry" />
+    <div class="infinite-pagination relative">
+        <Transition name="app-fade">
+            <div
+                v-if="refreshing"
+                class="pointer-events-none absolute inset-x-0 top-0 z-10 h-0.5 overflow-hidden"
+                aria-hidden="true"
+            >
+                <div class="app-indeterminate h-full w-1/3 bg-accent" />
+            </div>
+        </Transition>
+
+        <template v-if="loading && items.length === 0 && !forbidden && !error">
+            <CardListSkeleton v-if="skeleton === 'cards'" />
+            <TableSkeleton v-else :rows="5" />
+        </template>
+
+        <div
+            v-else
+            class="transition-opacity duration-base"
+            :class="refreshing ? 'opacity-60' : 'opacity-100'"
+            :aria-busy="refreshing ? 'true' : undefined"
+        >
+            <slot :data="items" :loading="loading" :refreshing="refreshing" :sort="sort" :direction="direction" :on-sort="onSort" :forbidden="forbidden" :error="error" :retry="retry" />
+        </div>
 
         <!-- Invisible element to trigger loading next page -->
         <div ref="lastElement" class="-translate-y-32"></div>
@@ -254,12 +291,21 @@ onBeforeUnmount(() => invalidateRequest())
             <Button variant="outline" size="sm" @click="retry">Retry</Button>
         </div>
 
-        <div v-else-if="reachedEnd && !forbidden" class="pagination-end flex items-center justify-center gap-2 rounded-none border-x border-b border-border-table bg-surface-muted p-3 text-xs text-muted">
-            <SvgIcon :svg="Icons.hand" class="size-4" aria-hidden="true" />
-            Reached the End
+        <div
+            v-else-if="loading && !refreshing && items.length > 0 && !forbidden"
+            class="pagination-spinner flex min-h-11 items-center justify-center gap-2 border-x border-b border-border-table text-xs text-muted"
+        >
+            <Spinner />
+            Loading more
         </div>
 
-        <SpinnerRow v-else-if="loading && !forbidden" class="pagination-spinner rounded-none border-x border-b border-border-table" />
+        <!-- Only worth saying once someone has scrolled through more than one page. -->
+        <div
+            v-else-if="reachedEnd && !forbidden && !refreshing && currentPage > 1"
+            class="pagination-end flex items-center justify-center border-x border-b border-border-table p-3 text-xs text-subtle"
+        >
+            End of results
+        </div>
     </div>
 </template>
 

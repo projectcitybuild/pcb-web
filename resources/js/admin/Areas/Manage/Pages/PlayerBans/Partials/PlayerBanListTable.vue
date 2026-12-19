@@ -3,11 +3,9 @@ import { Routes } from '../../../../../Navigation/Routes'
 import LinkButton from '../../../../../Components/LinkButton.vue'
 import { Link } from '@inertiajs/vue3'
 import MinecraftAvatar from '../../../../../Components/MinecraftAvatar.vue'
-import { format } from '../../../../../Utilities/DateFormatter'
 import PlayerBanStatus from './PlayerBanStatus.vue'
 import SvgIcon from '../../../../../Components/SvgIcon.vue'
 import { Icons } from '../../../../../Components/SvgIcon.vue'
-import { computed } from 'vue'
 import DataTable from '../../../../../Components/DataTable.vue'
 import usePermissions from '../../../../../Composables/usePermissions'
 import type { SortableTableProps } from '../../../../../Composables/useTableSorting'
@@ -22,22 +20,15 @@ const fields = [
     { key: 'status', label: 'Status', sortable: false },
     { key: 'player', label: 'Player', sortable: false },
     { key: 'reason', label: 'Reason' },
-    { key: 'created_at', label: 'Created At' },
-    { key: 'expires_at', label: 'Expires At' },
+    { key: 'created_at', label: 'Created At', type: 'datetime' as const },
+    { key: 'expires_at', label: 'Expires At', type: 'datetime' as const },
 ]
-const rows = computed(
-    () => props.bans.map((ban) => ({
-        ...ban,
-        created_at: format(ban.created_at),
-        expires_at: format(ban.expires_at),
-    }))
-)
 
 const { can } = usePermissions()
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="rows" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.bans" :show-index="true" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
         <template #status="{ item }">
             <PlayerBanStatus :ban="item" />
         </template>

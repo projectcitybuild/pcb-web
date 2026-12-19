@@ -95,7 +95,6 @@ watch(
                         :sort="source.sort"
                         :direction="source.direction"
                         :on-sort="source.onSort"
-                        :class="source.loading ? 'opacity-50' : ''"
                     />
                 </InfinitePagination>
             </Deferred>
