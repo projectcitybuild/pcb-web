@@ -447,7 +447,15 @@ declare namespace App {
                 author_avatar_url: string | null;
                 author_is_bot: boolean;
                 content: string | null;
-                attachments: Array<any> | null;
+                attachments:
+                    | {
+                          id: string;
+                          filename: string;
+                          url: string;
+                          content_type: string | null;
+                          size: number | null;
+                      }[]
+                    | null;
                 discord_created_at: string;
                 discord_edited_at: string | null;
                 discord_deleted_at: string | null;
