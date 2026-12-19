@@ -6,7 +6,9 @@ use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use App\Core\Utilities\Traits\HasStaticTable;
 use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
 use App\Domains\ReviewDiscussions\Concerns\HasReviewDiscussions;
+use App\Domains\ReviewQueue\PendingReviewCountsObserver;
 use App\Http\Routes\RoutesWebAdmin;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,6 +17,7 @@ use Illuminate\Notifications\Notifiable;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
+#[ObservedBy(PendingReviewCountsObserver::class)]
 final class BuilderRankApplication extends Model implements AuditableContract, LinkableAuditModel
 {
     use Auditable;

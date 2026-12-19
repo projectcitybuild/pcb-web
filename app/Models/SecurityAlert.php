@@ -2,16 +2,19 @@
 
 namespace App\Models;
 
+use App\Domains\ReviewQueue\PendingReviewCountsObserver;
 use App\Domains\SecurityAlerts\Data\SecurityAlertResolutionReason;
 use App\Domains\SecurityAlerts\Data\SecurityAlertSeverity;
 use App\Domains\SecurityAlerts\Data\SecurityAlertStatus;
 use Database\Factories\SecurityAlertFactory;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Notifications\Notifiable;
 
+#[ObservedBy(PendingReviewCountsObserver::class)]
 final class SecurityAlert extends Model
 {
     /** @use HasFactory<SecurityAlertFactory> */

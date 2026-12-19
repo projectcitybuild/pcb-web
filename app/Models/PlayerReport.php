@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Domains\PlayerReports\Data\PlayerReportStatus;
 use App\Domains\PlayerReports\Data\PlayerReportVisibility;
+use App\Domains\ReviewQueue\PendingReviewCountsObserver;
 use Database\Factories\PlayerReportFactory;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Notifications\Notifiable;
 
+#[ObservedBy(PendingReviewCountsObserver::class)]
 final class PlayerReport extends Model
 {
     /** @use HasFactory<PlayerReportFactory> */

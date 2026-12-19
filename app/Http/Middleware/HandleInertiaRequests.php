@@ -2,15 +2,10 @@
 
 namespace App\Http\Middleware;
 
-use App\Domains\PlayerReports\Data\PlayerReportVisibility;
-use App\Domains\SecurityAlerts\Data\SecurityAlertStatus;
+use App\Domains\ReviewQueue\PendingReviewCounts;
 use App\Http\Data\AdminAccountSummaryData;
 use App\Http\Data\AdminSharedPagePropsData;
 use App\Models\Account;
-use App\Models\BanAppeal;
-use App\Models\BuilderRankApplication;
-use App\Models\PlayerReport;
-use App\Models\SecurityAlert;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -70,32 +65,23 @@ class HandleInertiaRequests extends Middleware
                 'success',
                 $request->session()->get('success'),
             );
+            $pendingReviewCounts = app(PendingReviewCounts::class);
             $sharedProps['pending_appeals'] = fn () => AdminSharedPagePropsData::serializeProp(
                 'pending_appeals',
-                BanAppeal::pending()->count(),
+                $pendingReviewCounts->banAppeals(),
             );
             $sharedProps['pending_build_rank_apps'] = fn () => AdminSharedPagePropsData::serializeProp(
                 'pending_build_rank_apps',
-                BuilderRankApplication::pending()->count(),
+                $pendingReviewCounts->builderRankApplications(),
             );
             $account = $request->user();
             $sharedProps['pending_player_reports'] = fn () => AdminSharedPagePropsData::serializeProp(
                 'pending_player_reports',
-                PlayerReport::open()
-                    ->when(
-                        ! $account?->isAdmin(),
-                        fn ($query) => $query->where('visibility', PlayerReportVisibility::STANDARD->value),
-                    )
-                    ->count(),
+                $pendingReviewCounts->playerReports(includeAdministratorOnly: (bool) $account?->isAdmin()),
             );
             $sharedProps['pending_security_alerts'] = fn () => AdminSharedPagePropsData::serializeProp(
                 'pending_security_alerts',
-                SecurityAlert::query()
-                    ->whereIn('status', [
-                        SecurityAlertStatus::OPEN->value,
-                        SecurityAlertStatus::INVESTIGATING->value,
-                    ])
-                    ->count(),
+                $pendingReviewCounts->securityAlerts(),
             );
 
             $sharedProps['account'] = fn () => AdminSharedPagePropsData::serializeProp(
