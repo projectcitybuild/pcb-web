@@ -2,9 +2,8 @@
 import { Routes } from '../../../../Navigation/Routes'
 import { Deferred, Head } from '@inertiajs/vue3'
 import PermissionListTable from './Partials/PermissionListTable.vue'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import SvgIcon from '../../../../Components/SvgIcon.vue'
-import SpinnerRow from '../../../../Components/SpinnerRow.vue'
+import TableSkeleton from '../../../../Components/TableSkeleton.vue'
 import usePermissions from '../../../../Composables/usePermissions'
 import { Icons } from '../../../../Components/SvgIcon.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
@@ -36,12 +35,11 @@ const onSort = useServerListSorting(() => ({ sort: props.sort, direction: props.
     </PageHeader>
 
     <section>
-        <SuccessAlert v-if="success" :message="success" class="mb-4"/>
 
         <ListPage :count="props.permissions?.length" count-label="permissions">
             <Deferred data="permissions">
                 <template #fallback>
-                    <SpinnerRow />
+                    <TableSkeleton />
                 </template>
 
                 <PermissionListTable

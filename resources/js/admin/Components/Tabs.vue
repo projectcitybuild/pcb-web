@@ -98,7 +98,7 @@ onBeforeUnmount(() => tabResizeObserver?.disconnect())
             </button>
             <span
                 aria-hidden="true"
-                class="pointer-events-none absolute bottom-0 left-0 h-0.5 bg-primary transition-[width,transform] duration-300 ease-in-out"
+                class="pointer-events-none absolute bottom-0 left-0 h-0.5 bg-primary transition-[width,transform] duration-slow ease-out"
                 :style="tabIndicatorStyle"
             />
         </nav>

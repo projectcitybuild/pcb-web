@@ -4,7 +4,6 @@ import { Head } from '@inertiajs/vue3'
 import Card from '../../../../Components/Card.vue'
 import MinecraftAvatar from '../../../../Components/MinecraftAvatar.vue'
 import { distance, distanceFromNow, format } from '../../../../Utilities/DateFormatter'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import { computed } from 'vue'
 import { ApplicationStatus } from '../../../../../generated/openapi-enums'
 import SvgIcon from '../../../../Components/SvgIcon.vue'
@@ -48,7 +47,6 @@ const alts = computed(() => props.application.account?.minecraft_account?.slice(
     <div>
         <Head :title="'Builder Rank Application: ' + application.id" />
 
-        <SuccessAlert v-if="success" :message="success" class="mb-4"/>
 
         <PageHeader
             :title="`Builder Application #${application.id}`"

@@ -4,16 +4,14 @@ import { Head, Link, router } from '@inertiajs/vue3'
 import Card from '../../../../Components/ManageCard.vue'
 import MinecraftAvatar from '../../../../Components/MinecraftAvatar.vue'
 import { format, formatDuration, timeAgo } from '../../../../Utilities/DateFormatter'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import { computed, ref } from 'vue'
-import Spinner from '../../../../Components/Spinner.vue'
 import OutlinedButton from '../../../../Components/OutlinedButton.vue'
 import Pill from '../../../../Components/Pill.vue'
 import SvgIcon from '../../../../Components/SvgIcon.vue'
-import ErrorAlert from '../../../../Components/ErrorAlert.vue'
 import axios from 'axios'
 import { Icons } from '../../../../Components/SvgIcon.vue'
 import usePermissions from '../../../../Composables/usePermissions'
+import useToast from '../../../../Composables/useToast'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import LinkButton from '../../../../Components/LinkButton.vue'
 import CopyIconButton from '../../../../Components/CopyIconButton.vue'
@@ -27,12 +25,11 @@ import PlayerIPAddressesTab from './Partials/PlayerIPAddressesTab.vue'
 import PlayerAuditingTab from './Partials/PlayerAuditingTab.vue'
 
 const { can } = usePermissions()
+const toast = useToast()
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Players/PlayerShow']>()
-const error = ref<string|null>(null)
 const connectionFlagged = ref(props.player.connection_flagged)
 const isUpdatingConnectionFlag = ref(false)
-const connectionFlagUpdateSuccess = ref(false)
 
 const tabs = [
     { id: 'overview', label: 'Overview' },
@@ -72,13 +69,13 @@ async function refreshAlias() {
             props: (currentProps) => ({
                 ...currentProps,
                 player: player,
-                success: 'Alias successfully refreshed',
             })
         })
+        toast.success('Alias successfully refreshed')
     } catch (e) {
-        error.value = axios.isAxiosError<{ message?: string }>(e)
+        toast.error(axios.isAxiosError<{ message?: string }>(e)
             ? e.response?.data?.message ?? e.message
-            : e instanceof Error ? e.message : 'Unable to refresh the player alias.'
+            : e instanceof Error ? e.message : 'Unable to refresh the player alias.')
     } finally {
         isRefreshingAlias.value = false
     }
@@ -87,8 +84,6 @@ async function refreshAlias() {
 async function updateConnectionFlag(value: boolean) {
     if (isUpdatingConnectionFlag.value) return
 
-    error.value = null
-    connectionFlagUpdateSuccess.value = false
     isUpdatingConnectionFlag.value = true
 
     try {
@@ -97,11 +92,11 @@ async function updateConnectionFlag(value: boolean) {
             { connection_flagged: value },
         )
         connectionFlagged.value = response.data.connection_flagged
-        connectionFlagUpdateSuccess.value = true
+        toast.success('Connection alert flag updated.')
     } catch (e) {
-        error.value = axios.isAxiosError<{ message?: string }>(e)
+        toast.error(axios.isAxiosError<{ message?: string }>(e)
             ? e.response?.data?.message ?? e.message
-            : e instanceof Error ? e.message : 'Unable to update the connection alert flag.'
+            : e instanceof Error ? e.message : 'Unable to update the connection alert flag.')
     } finally {
         isUpdatingConnectionFlag.value = false
     }
@@ -117,27 +112,20 @@ async function updateConnectionFlag(value: boolean) {
             description="Review this player's profile, activity, and server history."
         >
             <template #actions v-if="can('web.manage.players.edit')">
-                <OutlinedButton variant="secondary" @click="refreshAlias">
-                    <Spinner v-if="isRefreshingAlias" />
-                    <span v-else class="flex flex-row items-center justify-center gap-2">
-                        <SvgIcon :svg="Icons.refresh" />
-                        <span v-if="player.alias">Refetch Alias</span>
-                        <span v-else>Fetch Alias</span>
-                    </span>
+                <OutlinedButton variant="secondary" :loading="isRefreshingAlias" @click="refreshAlias">
+                    <SvgIcon :svg="Icons.refresh" />
+                    {{ player.alias ? 'Refetch Alias' : 'Fetch Alias' }}
                 </OutlinedButton>
 
                 <OutlinedButton
                     variant="secondary"
                     :class="connectionFlagged ? 'border-danger bg-danger/10 text-danger hover:bg-danger/20' : ''"
-                    :disabled="isUpdatingConnectionFlag"
+                    :loading="isUpdatingConnectionFlag"
                     :aria-pressed="connectionFlagged"
                     @click="updateConnectionFlag(!connectionFlagged)"
                 >
-                    <Spinner v-if="isUpdatingConnectionFlag" />
-                    <span v-else class="flex flex-row items-center justify-center gap-2">
-                        <SvgIcon :svg="connectionFlagged ? Icons.check : Icons.flag" />
-                        <span>{{ connectionFlagged ? 'Alerting on connect' : 'Alert on connect' }}</span>
-                    </span>
+                    <SvgIcon :svg="connectionFlagged ? Icons.check : Icons.flag" />
+                    {{ connectionFlagged ? 'Alerting on connect' : 'Alert on connect' }}
                 </OutlinedButton>
 
                 <LinkButton :href="Routes.manage.players.edit(player.id)" variant="outline">
@@ -146,13 +134,6 @@ async function updateConnectionFlag(value: boolean) {
                 </LinkButton>
             </template>
         </PageHeader>
-
-        <SuccessAlert v-if="success" :message="success" />
-        <SuccessAlert
-            v-if="connectionFlagUpdateSuccess"
-            message="Connection alert flag updated."
-        />
-        <ErrorAlert v-if="error" :errors="[error]" />
 
         <Card padding="none">
             <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:gap-5 sm:p-6">

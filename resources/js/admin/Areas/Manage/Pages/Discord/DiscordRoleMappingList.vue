@@ -9,7 +9,6 @@ import Input from '../../../../Components/Input.vue'
 import OutlinedButton from '../../../../Components/OutlinedButton.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import Select from '../../../../Components/Select.vue'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import ConfirmDialog from '../../../../Components/ConfirmDialog.vue'
 import usePermissions from '../../../../Composables/usePermissions'
 import { Routes } from '../../../../Navigation/Routes'
@@ -112,7 +111,6 @@ function deleteMapping(): void {
 
         <RoleManagementTabs active-tab="discord-role-mappings" />
 
-        <SuccessAlert v-if="success" :message="success" />
 
         <p v-if="!guild_configured" class="rounded-lg bg-danger-soft p-4 text-sm text-danger" role="alert">
             Configure a valid DISCORD_GUILD_ID before managing role mappings.

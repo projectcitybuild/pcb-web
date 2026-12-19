@@ -81,11 +81,19 @@ const countText = computed(() => {
 
         <div
             v-if="$slots.filters"
-            v-show="filtersExpanded"
             :id="filterRegionId"
-            class="border-b border-border bg-surface-muted p-4"
+            :inert="!filtersExpanded"
+            class="grid transition-[grid-template-rows] duration-base ease-out"
+            :class="filtersExpanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
         >
-            <slot name="filters" />
+            <div class="min-h-0 overflow-hidden">
+                <div
+                    class="border-b border-border bg-surface-muted p-4 transition-opacity duration-base"
+                    :class="filtersExpanded ? 'opacity-100' : 'opacity-0'"
+                >
+                    <slot name="filters" />
+                </div>
+            </div>
         </div>
 
         <slot />

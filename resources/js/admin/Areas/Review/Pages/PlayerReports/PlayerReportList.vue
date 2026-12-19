@@ -5,7 +5,6 @@ import Badge from '../../../../Components/Badge.vue'
 import MinecraftAvatar from '../../../../Components/MinecraftAvatar.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import StatusFilterLinks from '../../../../Components/StatusFilterLinks.vue'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import { format } from '../../../../Utilities/DateFormatter'
 
 defineProps<AdminPageProps<'review/PlayerReports/PlayerReportList'>>()
@@ -24,7 +23,6 @@ function paginationLabel(label: string): string {
             description="Review reports submitted by players and follow up with reporters."
         />
 
-        <SuccessAlert v-if="success" :message="success" />
 
         <StatusFilterLinks
             :href="Routes.review.playerReports.list"

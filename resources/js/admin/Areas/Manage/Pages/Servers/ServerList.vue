@@ -2,7 +2,6 @@
 import { Routes } from '../../../../Navigation/Routes'
 import { Head } from '@inertiajs/vue3'
 import ServerListTable from './Partials/ServerListTable.vue'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import SvgIcon from '../../../../Components/SvgIcon.vue'
 import { Icons } from '../../../../Components/SvgIcon.vue'
 import usePermissions from '../../../../Composables/usePermissions'
@@ -35,7 +34,6 @@ const { can } = usePermissions()
     </PageHeader>
 
     <section>
-        <SuccessAlert v-if="success" :message="success" class="mb-4"/>
         <ListPage :count="props.servers.length" count-label="servers">
             <ServerListTable
                 :servers="props.servers"

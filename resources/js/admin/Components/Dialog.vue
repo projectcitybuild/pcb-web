@@ -1,42 +1,31 @@
 <script setup lang="ts">
-import { onMounted, ref, useId } from 'vue'
-
-defineExpose({
-    open: open,
-    close: close,
-})
+import { ref } from 'vue'
 
 const dialog = ref<HTMLDialogElement>()
-const id = useId()
 
-function open() {
+function open(): void {
     dialog.value?.showModal()
 }
 
-function close() {
+function close(): void {
     dialog.value?.close()
 }
 
-onMounted(() => {
-    const element = document.getElementById(id)
+/** The dialog has no padding, so a click whose target is the dialog element itself landed on the backdrop. */
+function closeOnBackdropClick(event: MouseEvent): void {
+    if (event.target === dialog.value) {
+        close()
+    }
+}
 
-    element!.addEventListener('click', (event) => {
-        const rect = element!.getBoundingClientRect()
-        const isInDialog = rect.top <= event.clientY
-            && event.clientY <= rect.top + rect.height
-            && event.clientX > rect.left
-            && event.clientX <= rect.left + rect.width
-
-        if (!isInDialog) close()
-    })
-})
+defineExpose({ open, close })
 </script>
 
 <template>
     <dialog
-        :id="id"
         ref="dialog"
-        class="m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100%-2rem))] overflow-y-auto rounded-lg border border-border bg-surface p-0 text-foreground shadow-xl backdrop:bg-black/50"
+        class="app-dialog m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100%-2rem))] overflow-y-auto rounded-2xl border border-border bg-surface p-0 text-foreground shadow-xl"
+        @click="closeOnBackdropClick"
     >
         <slot />
     </dialog>

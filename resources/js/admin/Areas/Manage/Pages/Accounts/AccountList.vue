@@ -3,10 +3,9 @@ import { Deferred, Head, useForm } from '@inertiajs/vue3'
 import { Paginated } from '../../../../Data/Paginated'
 import AccountListTable from './Partials/AccountListTable.vue'
 import InfinitePagination from '../../../../Components/InfinitePagination.vue'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import { computed, watch, ref } from 'vue'
 import SvgIcon from '../../../../Components/SvgIcon.vue'
-import SpinnerRow from '../../../../Components/SpinnerRow.vue'
+import TableSkeleton from '../../../../Components/TableSkeleton.vue'
 import { Icons } from '../../../../Components/SvgIcon.vue'
 import usePermissions from '../../../../Composables/usePermissions'
 import PageHeader from '../../../../Components/PageHeader.vue'
@@ -68,7 +67,6 @@ watch(
         </PageHeader>
 
         <section>
-            <SuccessAlert v-if="success" :message="success" class="mb-4"/>
 
             <ListPage
                 :count="accounts ? itemCount : undefined"
@@ -136,7 +134,7 @@ watch(
 
                 <Deferred data="accounts">
                     <template #fallback>
-                        <SpinnerRow />
+                        <TableSkeleton />
                     </template>
 
                     <InfinitePagination

@@ -24,9 +24,10 @@ const iconSizeClasses: Record<ButtonSize, string> = {
 
 export function getButtonClasses(variant: ButtonVariant, size: ButtonSize, iconOnly = false): string[] {
     return [
-        'inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] font-medium transition-colors motion-reduce:transition-none',
+        'relative inline-flex select-none items-center justify-center gap-2 rounded-[var(--radius-md)] font-medium transition-[color,background-color,border-color,box-shadow,transform] motion-reduce:transition-none',
+        variant === 'link' ? '' : 'active:scale-[0.98] disabled:active:scale-100',
         'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
-        'disabled:cursor-not-allowed disabled:border-disabled disabled:bg-disabled disabled:text-disabled-foreground disabled:hover:bg-disabled disabled:active:bg-disabled',
+        'disabled:not-aria-busy:cursor-not-allowed disabled:not-aria-busy:border-disabled disabled:not-aria-busy:bg-disabled disabled:not-aria-busy:text-disabled-foreground aria-busy:cursor-progress',
         iconOnly ? iconSizeClasses[size] : sizeClasses[size],
         variantClasses[variant],
     ]

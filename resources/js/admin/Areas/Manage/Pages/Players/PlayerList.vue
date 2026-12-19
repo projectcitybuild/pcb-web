@@ -3,9 +3,8 @@ import { Routes } from '../../../../Navigation/Routes'
 import { Deferred, Head, useForm } from '@inertiajs/vue3'
 import PlayerListTable from './Partials/PlayerListTable.vue'
 import InfinitePagination from '../../../../Components/InfinitePagination.vue'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import SvgIcon from '../../../../Components/SvgIcon.vue'
-import SpinnerRow from '../../../../Components/SpinnerRow.vue'
+import TableSkeleton from '../../../../Components/TableSkeleton.vue'
 import { computed, ref, watch } from 'vue'
 import { Icons } from '../../../../Components/SvgIcon.vue'
 import usePermissions from '../../../../Composables/usePermissions'
@@ -55,7 +54,6 @@ watch(
         </PageHeader>
 
     <section>
-        <SuccessAlert v-if="success" :message="success" class="mb-4"/>
 
         <ListPage
             :count="players ? itemCount : undefined"
@@ -81,7 +79,7 @@ watch(
 
             <Deferred data="players">
                 <template #fallback>
-                    <SpinnerRow />
+                    <TableSkeleton />
                 </template>
 
                 <InfinitePagination

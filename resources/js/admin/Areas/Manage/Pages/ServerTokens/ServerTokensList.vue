@@ -2,7 +2,6 @@
 import { Routes } from '../../../../Navigation/Routes'
 import { Head } from '@inertiajs/vue3'
 import ServerTokenListTable from './Partials/ServerTokenListTable.vue'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import SvgIcon from '../../../../Components/SvgIcon.vue'
 import { Icons } from '../../../../Components/SvgIcon.vue'
 import usePermissions from '../../../../Composables/usePermissions'
@@ -32,7 +31,6 @@ const { can } = usePermissions()
     </PageHeader>
 
     <section>
-        <SuccessAlert v-if="success" :message="success" class="mb-4"/>
         <div v-if="props.revealed_token" class="mb-4 rounded-lg border border-warning bg-warning-soft p-4 text-sm text-foreground">
             <p class="font-semibold">Copy this token now. It won't be shown again.</p>
             <div class="mt-2 flex items-start gap-2">

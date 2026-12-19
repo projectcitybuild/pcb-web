@@ -11,7 +11,6 @@ import DangerZone from '../../../../Components/Forms/DangerZone.vue'
 import ErrorAlert from '../../../../Components/ErrorAlert.vue'
 import MinecraftAvatar from '../../../../Components/MinecraftAvatar.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import SvgIcon, { Icons } from '../../../../Components/SvgIcon.vue'
 import Textarea from '../../../../Components/Textarea.vue'
 import { format } from '../../../../Utilities/DateFormatter'
@@ -211,7 +210,6 @@ function closeImagePreview(event: MouseEvent): void {
     <Head :title="`Player Report #${report.id}`" />
 
     <div class="space-y-4">
-        <SuccessAlert v-if="success" :message="success" />
         <ErrorAlert v-if="visibilityForm.hasErrors" :errors="visibilityForm.errors" />
 
         <PageHeader

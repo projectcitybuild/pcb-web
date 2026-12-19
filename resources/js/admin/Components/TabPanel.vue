@@ -12,12 +12,14 @@ const isActive = computed(() => props.activeTab === props.tabId)
 </script>
 
 <template>
-    <section
-        v-if="isActive"
-        :id="idPrefix + '-panel-' + tabId"
-        role="tabpanel"
-        :aria-labelledby="idPrefix + '-tab-' + tabId"
-    >
-        <slot />
-    </section>
+    <Transition name="app-panel">
+        <section
+            v-if="isActive"
+            :id="idPrefix + '-panel-' + tabId"
+            role="tabpanel"
+            :aria-labelledby="idPrefix + '-tab-' + tabId"
+        >
+            <slot />
+        </section>
+    </Transition>
 </template>

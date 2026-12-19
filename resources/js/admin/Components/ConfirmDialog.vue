@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref, useId } from 'vue'
+import { ref, useId } from 'vue'
+import Dialog from './Dialog.vue'
 import SvgIcon from './SvgIcon.vue'
 import { Icons } from '../Components/SvgIcon.vue'
 import FilledButton from './FilledButton.vue'
@@ -12,77 +13,62 @@ interface Props {
     confirmTitle?: string,
     confirmVariant?: 'primary' | 'danger',
 }
+
 withDefaults(defineProps<Props>(), {
+    title: 'Are you sure?',
+    confirmTitle: 'Continue',
     confirmVariant: 'danger',
 })
 
-defineExpose({
-    open: open,
-    close: close,
-})
-
-const dialog = ref<HTMLDialogElement>()
+const dialog = ref<InstanceType<typeof Dialog>>()
 const id = useId()
 
-function open() {
-    dialog.value?.showModal()
+function open(): void {
+    dialog.value?.open()
 }
 
-function close() {
+function close(): void {
     dialog.value?.close()
 }
 
-onMounted(() => {
-    const element = document.getElementById(id)
-
-    element!.addEventListener('click', (event) => {
-        const rect = element!.getBoundingClientRect()
-        const isInDialog = rect.top <= event.clientY
-            && event.clientY <= rect.top + rect.height
-            && event.clientX > rect.left
-            && event.clientX <= rect.left + rect.width
-
-        if (!isInDialog) close()
-    })
-})
+defineExpose({ open, close })
 </script>
 
 <template>
-    <dialog
-        :id="id"
+    <Dialog
         ref="dialog"
+        role="alertdialog"
         :aria-labelledby="`${id}-title`"
         :aria-describedby="`${id}-description`"
-        class="m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100%-2rem))] overflow-y-auto rounded-lg border border-border bg-surface p-0 text-foreground shadow-xl backdrop:bg-black/50"
     >
-        <div class="p-8 flex flex-col justify-start">
-            <SvgIcon :svg="Icons.alert" aria-hidden="true" class="size-16 rounded-full bg-surface-muted p-4 text-danger" />
+        <div class="flex gap-4 p-6 sm:p-7">
+            <span
+                class="flex size-11 shrink-0 items-center justify-center rounded-full"
+                :class="confirmVariant === 'danger' ? 'bg-danger-soft text-danger' : 'bg-surface-muted text-foreground'"
+                aria-hidden="true"
+            >
+                <SvgIcon :svg="confirmVariant === 'danger' ? Icons.alert : Icons.info" class="size-5" />
+            </span>
 
-            <h1 :id="`${id}-title`" class="mt-6 text-lg font-semibold">
-                {{ title ?? 'Are You Sure?' }}
-            </h1>
+            <div class="min-w-0 pt-1">
+                <h2 :id="`${id}-title`" class="text-base font-semibold text-foreground">
+                    {{ title }}
+                </h2>
 
-            <div :id="`${id}-description`" class="mt-4 max-w-96 break-words text-sm text-muted">
-                {{ message }}
+                <p :id="`${id}-description`" class="mt-2 break-words text-sm leading-6 text-muted">
+                    {{ message }}
+                </p>
             </div>
         </div>
 
-        <div class="flex flex-col justify-stretch gap-2 bg-surface-muted px-8 py-6 md:flex-row md:justify-stretch">
-            <OutlinedButton
-                variant="secondary"
-                class="grow"
-                @click="close"
-            >
+        <div class="flex flex-col-reverse gap-2 border-t border-border bg-surface-muted px-6 py-4 sm:flex-row sm:justify-end sm:px-7">
+            <OutlinedButton variant="secondary" @click="close">
                 Cancel
             </OutlinedButton>
 
-            <FilledButton
-                :variant="confirmVariant"
-                @click="onConfirm"
-                class="grow"
-            >
-                {{ confirmTitle ?? 'Continue' }}
+            <FilledButton :variant="confirmVariant" @click="onConfirm">
+                {{ confirmTitle }}
             </FilledButton>
         </div>
-    </dialog>
+    </Dialog>
 </template>

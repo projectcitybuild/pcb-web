@@ -5,7 +5,6 @@ import Card from '../../../../Components/Card.vue'
 import ConfirmDialog from '../../../../Components/ConfirmDialog.vue'
 import MinecraftAvatar from '../../../../Components/MinecraftAvatar.vue'
 import { distance, distanceFromNow, format } from '../../../../Utilities/DateFormatter'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import { computed, ref } from 'vue'
 import { BanAppealStatus } from '../../../../../generated/openapi-enums'
 import ErrorAlert from '../../../../Components/ErrorAlert.vue'
@@ -97,7 +96,6 @@ function confirmDecision() {
     <div>
         <Head :title="'Reviewing Ban Appeal: ' + banAppeal.id" />
 
-        <SuccessAlert v-if="success" :message="success" class="mb-4"/>
 
         <PageHeader
             :title="`Ban Appeal #${banAppeal.id}`"

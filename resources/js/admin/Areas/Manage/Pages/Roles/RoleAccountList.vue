@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
 import { Paginated } from '../../../../Data/Paginated'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import Card from '../../../../Components/ManageCard.vue'
 import InfinitePagination from '../../../../Components/InfinitePagination.vue'
 import RoleMemberListTable from './Partials/RoleMemberListTable.vue'
@@ -18,7 +17,6 @@ defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Roles/RoleAccou
     </PageHeader>
 
     <section>
-        <SuccessAlert v-if="success" :message="success" class="mb-4"/>
 
         <Card padding="none" class="mt-4">
             <InfinitePagination

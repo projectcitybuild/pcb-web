@@ -3,7 +3,6 @@ import { Head } from '@inertiajs/vue3'
 import { computed, ref } from 'vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import LinkButton from '../../../../Components/LinkButton.vue'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import ListPage from '../../../../Components/ListPage.vue'
 import SvgIcon from '../../../../Components/SvgIcon.vue'
 import Select from '../../../../Components/Select.vue'
@@ -75,7 +74,6 @@ function clearFilters(): void {
             </template>
         </PageHeader>
 
-        <SuccessAlert v-if="success" :message="success" />
 
         <section
             v-if="created_client_secret"

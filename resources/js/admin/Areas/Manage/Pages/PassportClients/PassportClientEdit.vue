@@ -4,7 +4,6 @@ import PassportClientForm from './Partials/PassportClientForm.vue'
 import type { PassportClientFormData } from './Partials/PassportClientForm.vue'
 import { Routes } from '../../../../Navigation/Routes'
 import type { InertiaForm } from '@inertiajs/vue3'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import CopyIconButton from '../../../../Components/CopyIconButton.vue'
 
 interface PassportClient {
@@ -31,7 +30,6 @@ function submit(form: InertiaForm<PassportClientFormData>): void {
         title="Edit Passport Client"
         description="Update this OAuth client's name and redirect URIs."
     >
-        <SuccessAlert v-if="success" :message="success" />
         <section
             v-if="regenerated_client_secret"
             class="rounded-lg border border-danger bg-surface p-5 sm:p-6"

@@ -3,7 +3,6 @@ import { Routes } from '../../../../Navigation/Routes'
 import { Head, router, usePage } from '@inertiajs/vue3'
 import Card from '../../../../Components/ManageCard.vue'
 import { format, timeAgo } from '../../../../Utilities/DateFormatter'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import Pill from '../../../../Components/Pill.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import SvgIcon from '../../../../Components/SvgIcon.vue'
@@ -68,7 +67,6 @@ const initials = computed(() => props.account.username
             </template>
         </PageHeader>
 
-        <SuccessAlert v-if="success" :message="success" class="my-4"/>
 
         <Card padding="none">
             <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between">

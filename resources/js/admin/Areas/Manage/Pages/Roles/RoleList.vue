@@ -3,9 +3,8 @@ import { computed, ref } from 'vue'
 import { Routes } from '../../../../Navigation/Routes'
 import { Deferred, Head } from '@inertiajs/vue3'
 import RoleListTable from './Partials/RoleListTable.vue'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import SvgIcon from '../../../../Components/SvgIcon.vue'
-import SpinnerRow from '../../../../Components/SpinnerRow.vue'
+import TableSkeleton from '../../../../Components/TableSkeleton.vue'
 import usePermissions from '../../../../Composables/usePermissions'
 import { Icons } from '../../../../Components/SvgIcon.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
@@ -83,12 +82,11 @@ function applyRolePreview(): void {
     <RoleManagementTabs active-tab="roles" />
 
     <section>
-        <SuccessAlert v-if="success" :message="success" class="mb-4"/>
 
         <ListPage :count="props.roles?.length" count-label="roles">
             <Deferred data="roles">
                 <template #fallback>
-                    <SpinnerRow />
+                    <TableSkeleton />
                 </template>
 
                 <RoleListTable

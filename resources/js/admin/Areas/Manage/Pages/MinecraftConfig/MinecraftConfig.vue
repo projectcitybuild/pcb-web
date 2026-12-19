@@ -3,7 +3,6 @@ import { useForm } from '@inertiajs/vue3'
 import { computed, onMounted, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import { format } from '../../../../Utilities/DateFormatter'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import JsonValidity from './Partials/JsonValidity.vue'
 import JsonEditor from './Partials/JsonEditor.vue'
 import ManageFormPage from '../../../../Components/ManageFormPage.vue'
@@ -16,6 +15,7 @@ import ConfirmDialog from '../../../../Components/ConfirmDialog.vue'
 import FormErrorSummary from '../../../../Components/Forms/FormErrorSummary.vue'
 import FormNotice from '../../../../Components/Forms/FormNotice.vue'
 import { useUnsavedChangesWarning } from '../../../../Components/Forms/useUnsavedChangesWarning'
+import useToast from '../../../../Composables/useToast'
 
 interface MessageEntry {
     key: string,
@@ -24,6 +24,7 @@ interface MessageEntry {
 }
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/MinecraftConfig/MinecraftConfig']>()
+const toast = useToast()
 const form = useForm({
     config: JSON.stringify(props.config.config, null, 2),
 })
@@ -124,7 +125,13 @@ function submit(): void {
     form.transform((data) => ({
         ...data,
         config: JSON.stringify(JSON.parse(data.config)),
-    })).post('/manage/minecraft/config')
+    })).post('/manage/minecraft/config', {
+        onSuccess: (page) => {
+            if (!page.props.success) {
+                toast.success('Configuration saved and deployed successfully.')
+            }
+        },
+    })
 }
 
 function formatConfig() {
@@ -154,8 +161,6 @@ function formatConfig() {
             </FilledButton>
         </template>
 
-        <SuccessAlert v-if="success" :message="success" />
-        <SuccessAlert v-else-if="form.recentlySuccessful" message="Configuration saved and deployed successfully." />
         <FormErrorSummary :errors="form.errors" />
         <FormNotice v-if="isWaiting" type="info" title="Checking JSON">
             Validation will update when you pause editing.

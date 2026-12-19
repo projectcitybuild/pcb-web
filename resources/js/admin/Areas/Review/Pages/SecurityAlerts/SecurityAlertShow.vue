@@ -3,7 +3,6 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import { Routes } from '../../../../Navigation/Routes'
 import Badge from '../../../../Components/Badge.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import Timeline from '../../../../Components/Timeline.vue'
 import TimelineItem from '../../../../Components/TimelineItem.vue'
 import { format } from '../../../../Utilities/DateFormatter'
@@ -63,7 +62,6 @@ function prettyEvidence(evidence: Record<string, JsonValue>): string {
     <Head :title="`Security Alert · ${alert.type}`" />
 
     <div class="space-y-4">
-        <SuccessAlert v-if="success" :message="success" />
 
         <PageHeader :title="alert.title" :description="alert.type">
             <template #actions>

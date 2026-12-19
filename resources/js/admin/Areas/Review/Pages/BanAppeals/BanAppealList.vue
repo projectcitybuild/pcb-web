@@ -4,8 +4,7 @@ import { computed } from 'vue'
 import { Paginated } from '../../../../Data/Paginated'
 import BanAppealListItems from './Partials/BanAppealListItems.vue'
 import InfinitePagination from '../../../../Components/InfinitePagination.vue'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
-import SpinnerRow from '../../../../Components/SpinnerRow.vue'
+import CardListSkeleton from '../../../../Components/CardListSkeleton.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import StatusFilterLinks from '../../../../Components/StatusFilterLinks.vue'
 import { Routes } from '../../../../Navigation/Routes'
@@ -26,7 +25,6 @@ const banAppealsQuery = computed(() => props.filters.status ? { status: props.fi
             description="Review player requests and follow up on their ban."
         />
 
-        <SuccessAlert v-if="success" :message="success" />
 
         <StatusFilterLinks
             :href="Routes.review.banAppeals.list"
@@ -38,7 +36,7 @@ const banAppealsQuery = computed(() => props.filters.status ? { status: props.fi
         <section aria-label="Ban appeal review queue">
             <Deferred data="banAppeals">
                 <template #fallback>
-                    <SpinnerRow />
+                    <CardListSkeleton />
                 </template>
 
                 <InfinitePagination

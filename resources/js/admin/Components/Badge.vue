@@ -9,6 +9,8 @@ interface Props {
     variant?: Variant,
     size?: Size,
     tone?: Tone,
+    /** Show a small status dot before the label, e.g. for live states such as "Open" or "Awaiting review". */
+    dot?: boolean,
 }
 
 defineOptions({ inheritAttrs: false })
@@ -17,6 +19,7 @@ const props = withDefaults(defineProps<Props>(), {
     variant: 'default',
     size: 'md',
     tone: 'subtle',
+    dot: false,
 })
 
 const attrs = useAttrs()
@@ -58,6 +61,7 @@ const badgeClasses = computed(() => [
 
 <template>
     <span v-bind="attrs" :class="badgeClasses">
+        <span v-if="dot && !slots.icon" class="size-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
         <span v-if="slots.icon" class="inline-flex shrink-0" aria-hidden="true">
             <slot name="icon" />
         </span>

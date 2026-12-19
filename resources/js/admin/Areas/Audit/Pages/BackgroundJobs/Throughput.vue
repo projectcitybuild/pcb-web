@@ -305,10 +305,6 @@ onBeforeUnmount(() => {
             The latest refresh could not be loaded. Existing metrics are still shown.
         </div>
 
-        <div v-if="props.success" class="rounded-lg border border-success/30 bg-success-soft px-4 py-3 text-sm text-success" role="status">
-            {{ props.success }}
-        </div>
-
         <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Job summary">
             <Card>
                 <p class="text-sm text-muted">Completed jobs</p>

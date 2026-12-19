@@ -39,16 +39,21 @@ const buttonClasses = computed(() => getButtonClasses(props.variant, props.size,
         :class="buttonClasses"
     >
         <span
-            v-if="loading"
-            class="size-4 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"
-            aria-hidden="true"
-        />
-        <span v-else-if="$slots.leading" class="inline-flex shrink-0" aria-hidden="true">
-            <slot name="leading" />
+            class="inline-flex items-center justify-center gap-2 transition-opacity duration-fast"
+            :class="loading ? 'opacity-0' : 'opacity-100'"
+        >
+            <span v-if="$slots.leading" class="inline-flex shrink-0" aria-hidden="true">
+                <slot name="leading" />
+            </span>
+            <slot />
+            <span v-if="$slots.trailing" class="inline-flex shrink-0" aria-hidden="true">
+                <slot name="trailing" />
+            </span>
         </span>
-        <slot />
-        <span v-if="$slots.trailing" class="inline-flex shrink-0" aria-hidden="true">
-            <slot name="trailing" />
-        </span>
+        <Transition name="app-fade">
+            <span v-if="loading" class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                <span class="size-4 animate-spin rounded-full border-2 border-current border-r-transparent" />
+            </span>
+        </Transition>
     </button>
 </template>

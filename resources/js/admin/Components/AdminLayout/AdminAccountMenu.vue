@@ -30,11 +30,13 @@ watch(avatarUrl, () => {
 
 function updateMenuPosition(): void {
     const triggerBounds = trigger.value?.getBoundingClientRect()
-    const menuBounds = menu.value?.getBoundingClientRect()
 
-    if (!triggerBounds || !menuBounds) {
+    if (!triggerBounds || !menu.value) {
         return
     }
+
+    // offsetWidth/offsetHeight ignore the scale applied while the menu animates in.
+    const menuBounds = { width: menu.value.offsetWidth, height: menu.value.offsetHeight }
 
     const gap = 8
     const preferredLeft = props.collapsed
@@ -220,48 +222,51 @@ onBeforeUnmount(() => {
         </button>
 
         <Teleport to="body">
-            <div
-                v-if="isOpen"
-                :id="menuId"
-                ref="menu"
-                role="menu"
-                aria-label="Account menu"
-                class="fixed z-50 max-h-[calc(100vh-1rem)] w-56 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-lg border border-border bg-surface py-1 text-foreground shadow-xl"
-                :style="menuPosition"
-                @keydown="onMenuKeydown"
-                @focusout="onMenuFocusOut"
-            >
-                <div class="border-b border-border px-3 py-2">
-                    <p class="truncate text-sm font-semibold">{{ accountName }}</p>
+            <Transition name="app-pop">
+                <div
+                    v-if="isOpen"
+                    :id="menuId"
+                    ref="menu"
+                    role="menu"
+                    aria-label="Account menu"
+                    :class="props.collapsed ? 'origin-bottom-left' : 'origin-bottom-right'"
+                    class="fixed z-50 max-h-[calc(100vh-1rem)] w-56 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-border bg-surface py-1 text-foreground shadow-xl"
+                    :style="menuPosition"
+                    @keydown="onMenuKeydown"
+                    @focusout="onMenuFocusOut"
+                >
+                    <div class="border-b border-border px-3 py-2">
+                        <p class="truncate text-sm font-semibold">{{ accountName }}</p>
+                    </div>
+                    <a
+                        :href="Routes.home"
+                        role="menuitem"
+                        tabindex="-1"
+                        class="flex min-h-10 items-center px-3 text-sm text-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:bg-surface-hover focus-visible:outline-hidden"
+                        @click="closeMenu()"
+                    >
+                        Back to main website
+                    </a>
+                    <a
+                        :href="Routes.accountSettings"
+                        role="menuitem"
+                        tabindex="-1"
+                        class="flex min-h-10 items-center px-3 text-sm text-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:bg-surface-hover focus-visible:outline-hidden"
+                        @click="closeMenu()"
+                    >
+                        Settings
+                    </a>
+                    <a
+                        :href="Routes.logout"
+                        role="menuitem"
+                        tabindex="-1"
+                        class="flex min-h-10 items-center px-3 border-t border-border text-sm text-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:bg-surface-hover focus-visible:outline-hidden"
+                        @click="closeMenu()"
+                    >
+                        Sign Out
+                    </a>
                 </div>
-                <a
-                    :href="Routes.home"
-                    role="menuitem"
-                    tabindex="-1"
-                    class="flex min-h-10 items-center px-3 text-sm text-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:bg-surface-hover focus-visible:outline-hidden"
-                    @click="closeMenu()"
-                >
-                    Back to main website
-                </a>
-                <a
-                    :href="Routes.accountSettings"
-                    role="menuitem"
-                    tabindex="-1"
-                    class="flex min-h-10 items-center px-3 text-sm text-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:bg-surface-hover focus-visible:outline-hidden"
-                    @click="closeMenu()"
-                >
-                    Settings
-                </a>
-                <a
-                    :href="Routes.logout"
-                    role="menuitem"
-                    tabindex="-1"
-                    class="flex min-h-10 items-center px-3 border-t border-border text-sm text-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:bg-surface-hover focus-visible:outline-hidden"
-                    @click="closeMenu()"
-                >
-                    Sign Out
-                </a>
-            </div>
+            </Transition>
         </Teleport>
     </div>
 </template>

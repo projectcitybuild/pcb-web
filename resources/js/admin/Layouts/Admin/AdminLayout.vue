@@ -4,6 +4,7 @@ import AdminAreaRail from '../../Components/AdminLayout/AdminAreaRail.vue'
 import AdminHeader from '../../Components/AdminLayout/AdminHeader.vue'
 import AdminSidebar from '../../Components/AdminLayout/AdminSidebar.vue'
 import FilledButton from '../../Components/FilledButton.vue'
+import Toaster from '../../Components/Toaster.vue'
 import useTheme from '../../Composables/useTheme'
 import useRolePermissionPreview from '../../Composables/useRolePermissionPreview'
 import type { AdminNavigationEntry } from '../../Navigation/useAdminNavigation'
@@ -140,5 +141,7 @@ onBeforeUnmount(() => {
                 <slot />
             </div>
         </main>
+
+        <Toaster />
     </div>
 </template>

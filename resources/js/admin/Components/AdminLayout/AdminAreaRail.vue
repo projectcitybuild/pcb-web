@@ -59,7 +59,7 @@ const { currentArea } = useAdminNavigation()
                     {{ props.areaBadges[area.id] }}
                 </span>
 
-                <span class="pointer-events-none invisible absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md bg-foreground px-2.5 py-1.5 text-xs font-medium text-background opacity-0 shadow-md transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100 motion-reduce:transition-none">
+                <span class="pointer-events-none invisible absolute left-full top-1/2 z-50 ml-3 -translate-x-1 -translate-y-1/2 whitespace-nowrap rounded-md bg-foreground px-2.5 py-1.5 text-xs font-medium text-background opacity-0 shadow-md transition-[opacity,translate,visibility] group-hover:visible group-hover:translate-x-0 group-hover:opacity-100 group-hover:delay-150 group-focus-visible:visible group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
                     {{ area.label }}
                 </span>
             </Link>

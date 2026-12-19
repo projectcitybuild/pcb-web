@@ -2,9 +2,8 @@
 import { Deferred, Head } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import InfinitePagination from '../../../../Components/InfinitePagination.vue'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import BuilderRankApplicationListItems from './Partials/BuilderRankApplicationListItems.vue'
-import SpinnerRow from '../../../../Components/SpinnerRow.vue'
+import CardListSkeleton from '../../../../Components/CardListSkeleton.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import StatusFilterLinks from '../../../../Components/StatusFilterLinks.vue'
 import { Routes } from '../../../../Navigation/Routes'
@@ -25,7 +24,6 @@ const applicationsQuery = computed(() => props.filters.status ? { status: props.
             description="Review builder applications and the applicant's submitted work."
         />
 
-        <SuccessAlert v-if="success" :message="success" />
 
         <StatusFilterLinks
             :href="Routes.review.builderRanks.list"
@@ -37,7 +35,7 @@ const applicationsQuery = computed(() => props.filters.status ? { status: props.
         <section aria-label="Builder application review queue">
                 <Deferred data="applications">
                     <template #fallback>
-                        <SpinnerRow />
+                        <CardListSkeleton />
                     </template>
 
                     <InfinitePagination

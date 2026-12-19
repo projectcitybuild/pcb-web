@@ -3,9 +3,8 @@ import { Routes } from '../../../../Navigation/Routes'
 import { Deferred, Head } from '@inertiajs/vue3'
 import IPBanListTable from './Partials/IPBanListTable.vue'
 import InfinitePagination from '../../../../Components/InfinitePagination.vue'
-import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import SvgIcon from '../../../../Components/SvgIcon.vue'
-import SpinnerRow from '../../../../Components/SpinnerRow.vue'
+import TableSkeleton from '../../../../Components/TableSkeleton.vue'
 import { ref } from 'vue'
 import { Icons } from '../../../../Components/SvgIcon.vue'
 import usePermissions from '../../../../Composables/usePermissions'
@@ -34,7 +33,6 @@ const { can } = usePermissions()
     </PageHeader>
 
     <section>
-        <SuccessAlert v-if="success" :message="success" class="mb-4"/>
         <ListPage
             :count="bans ? itemCount : undefined"
             :total="bans?.total"
@@ -42,7 +40,7 @@ const { can } = usePermissions()
         >
             <Deferred data="bans">
                 <template #fallback>
-                    <SpinnerRow />
+                    <TableSkeleton />
                 </template>
 
                 <InfinitePagination
