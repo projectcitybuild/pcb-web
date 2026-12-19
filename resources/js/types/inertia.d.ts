@@ -379,6 +379,9 @@ declare global {
                 path: string
                 next_page_url: string | null
             }
+            filters: {
+                status: string
+            }
         }
             'review/BuilderRankApplications/BuilderRankApplicationShow': {
             application: App.Http.Data.AdminBuilderRankApplicationData
@@ -445,6 +448,9 @@ declare global {
                 total: number
                 path: string
                 next_page_url: string | null
+            }
+            filters: {
+                status: string
             }
         }
         'review/PlayerReports/PlayerReportList': {

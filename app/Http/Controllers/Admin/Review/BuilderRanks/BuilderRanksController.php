@@ -19,6 +19,7 @@ use App\Models\Account;
 use App\Models\BuilderRankApplication;
 use App\Models\ReviewDiscussion;
 use App\Models\Role;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -32,8 +33,13 @@ class BuilderRanksController extends WebController
     {
         $this->requires(WebReviewPermission::BUILD_RANK_APPS_VIEW);
 
-        $applications = function () {
-            return BuilderRankApplication::orderbyRaw('FIELD(status, ?) DESC', [ApplicationStatus::PENDING->value])
+        $statusFilter = $request->string('status')->toString();
+
+        $applications = function () use ($statusFilter) {
+            return BuilderRankApplication::query()
+                ->when($statusFilter === 'open', fn (Builder $query) => $query->where('status', ApplicationStatus::PENDING->value))
+                ->when($statusFilter === 'completed', fn (Builder $query) => $query->where('status', '!=', ApplicationStatus::PENDING->value))
+                ->orderbyRaw('FIELD(status, ?) DESC', [ApplicationStatus::PENDING->value])
                 ->with('account.minecraftAccount')
                 ->orderBy('created_at', 'desc')
                 ->paginate(50);
@@ -47,6 +53,7 @@ class BuilderRanksController extends WebController
             'applications' => Inertia::defer(fn () => $applications()->through(
                 fn (BuilderRankApplication $application): array => AdminBuilderRankApplicationData::fromModel($application)->toArray(),
             )),
+            'filters' => ['status' => $statusFilter],
         ]);
     }
 

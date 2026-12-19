@@ -5,6 +5,8 @@ import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import BuilderRankApplicationListItems from './Partials/BuilderRankApplicationListItems.vue'
 import SpinnerRow from '../../../../Components/SpinnerRow.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
+import StatusFilterLinks from '../../../../Components/StatusFilterLinks.vue'
+import { Routes } from '../../../../Navigation/Routes'
 
 defineProps<AdminSharedPageProps & AdminInertiaPageProps['review/BuilderRankApplications/BuilderRankApplicationList']>()
 </script>
@@ -20,6 +22,13 @@ defineProps<AdminSharedPageProps & AdminInertiaPageProps['review/BuilderRankAppl
 
         <SuccessAlert v-if="success" :message="success" />
 
+        <StatusFilterLinks
+            :href="Routes.review.builderRanks.list"
+            :status="filters.status"
+            ariaLabel="Filter builder applications"
+            all-label="All applications"
+        />
+
         <section aria-label="Builder application review queue">
                 <Deferred data="applications">
                     <template #fallback>
@@ -27,7 +36,9 @@ defineProps<AdminSharedPageProps & AdminInertiaPageProps['review/BuilderRankAppl
                     </template>
 
                     <InfinitePagination
+                        :key="filters.status || 'all'"
                         :initial="applications"
+                        :query="filters.status ? { status: filters.status } : undefined"
                         v-slot="source"
                     >
                         <BuilderRankApplicationListItems :applications="source.data"/>

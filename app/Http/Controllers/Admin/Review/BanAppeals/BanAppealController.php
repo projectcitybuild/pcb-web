@@ -17,6 +17,7 @@ use App\Http\Data\AdminBanAppealData;
 use App\Http\Requests\BanAppealUpdateRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\BanAppeal;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -30,10 +31,15 @@ class BanAppealController
     {
         $this->requires(WebReviewPermission::BAN_APPEALS_VIEW);
 
+        $statusFilter = $request->string('status')->toString();
+
         // Get ban appeals paginated in the order:
         // Pending appeal (newest first), then all other appeals (newest first)
-        $banAppeals = function () {
-            return BanAppeal::orderByRaw('FIELD(status, ?) DESC', [BanAppealStatus::PENDING->value])
+        $banAppeals = function () use ($statusFilter) {
+            return BanAppeal::query()
+                ->when($statusFilter === 'open', fn (Builder $query) => $query->where('status', BanAppealStatus::PENDING->value))
+                ->when($statusFilter === 'completed', fn (Builder $query) => $query->where('status', '!=', BanAppealStatus::PENDING->value))
+                ->orderByRaw('FIELD(status, ?) DESC', [BanAppealStatus::PENDING->value])
                 ->with('gamePlayerBan.bannedPlayer')
                 ->orderBy('created_at', 'desc')
                 ->paginate(50);
@@ -49,6 +55,7 @@ class BanAppealController
             'banAppeals' => Inertia::defer(fn () => $banAppeals()->through(
                 fn (BanAppeal $appeal): array => AdminBanAppealData::fromModel($appeal, $canViewEmail)->toArray(),
             )),
+            'filters' => ['status' => $statusFilter],
         ]);
     }
 

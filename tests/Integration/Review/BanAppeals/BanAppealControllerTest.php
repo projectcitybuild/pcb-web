@@ -106,3 +106,32 @@ it('resolves deferred ban appeal data through the page DTO', function () {
         ->assertJsonPath('props.banAppeals.data.0.unban_reason', 'I have appealed this ban.')
         ->assertJsonPath('props.banAppeals.data.0.game_player_ban.banned_player.alias', 'ContractPlayer');
 });
+
+it('filters ban appeals to open or completed appeals', function () {
+    $reviewer = Account::factory()->hasFinishedTotp()->create();
+    $role = Role::factory()->staff()->create();
+    $role->permissions()->attach(Permission::create([
+        'name' => WebReviewPermission::BAN_APPEALS_VIEW->value,
+    ])->id);
+    $reviewer->roles()->attach($role->id);
+
+    $pendingAppeal = BanAppeal::factory()->create();
+    $deniedAppeal = BanAppeal::factory()->denied()->create();
+
+    $this->actingAs($reviewer)
+        ->getJson(route(RoutesWebAdmin::REVIEW_BAN_APPEALS_INDEX, ['status' => 'open']))
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $pendingAppeal->id);
+
+    $this->actingAs($reviewer)
+        ->getJson(route(RoutesWebAdmin::REVIEW_BAN_APPEALS_INDEX, ['status' => 'completed']))
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $deniedAppeal->id);
+
+    $this->actingAs($reviewer)
+        ->getJson(route(RoutesWebAdmin::REVIEW_BAN_APPEALS_INDEX))
+        ->assertOk()
+        ->assertJsonCount(2, 'data');
+});

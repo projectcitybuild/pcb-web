@@ -4,16 +4,11 @@ import { Routes } from '../../../../Navigation/Routes'
 import Badge from '../../../../Components/Badge.vue'
 import MinecraftAvatar from '../../../../Components/MinecraftAvatar.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
+import StatusFilterLinks from '../../../../Components/StatusFilterLinks.vue'
 import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import { format } from '../../../../Utilities/DateFormatter'
 
-const props = defineProps<AdminPageProps<'review/PlayerReports/PlayerReportList'>>()
-
-const statusLinks = [
-    { label: 'All reports', href: Routes.review.playerReports.list },
-    { label: 'Open', href: `${Routes.review.playerReports.list}?status=open` },
-    { label: 'Completed', href: `${Routes.review.playerReports.list}?status=completed` },
-]
+defineProps<AdminPageProps<'review/PlayerReports/PlayerReportList'>>()
 
 function paginationLabel(label: string): string {
     return label.replace(/&laquo;|&raquo;/g, '').trim()
@@ -31,21 +26,12 @@ function paginationLabel(label: string): string {
 
         <SuccessAlert v-if="success" :message="success" />
 
-        <nav aria-label="Filter reports" class="flex flex-wrap gap-2">
-            <Link
-                v-for="item in statusLinks"
-                :key="item.label"
-                :href="item.href"
-                class="rounded-md border px-3 py-2 text-sm font-medium"
-                :class="(item.label === 'All reports' && !filters.status)
-                    || (item.label === 'Open' && filters.status === 'open')
-                    || (item.label === 'Completed' && filters.status === 'completed')
-                    ? 'border-primary bg-primary-soft text-primary-active'
-                    : 'border-border bg-surface text-foreground hover:bg-surface-hover'"
-            >
-                {{ item.label }}
-            </Link>
-        </nav>
+        <StatusFilterLinks
+            :href="Routes.review.playerReports.list"
+            :status="filters.status"
+            ariaLabel="Filter reports"
+            all-label="All reports"
+        />
 
         <ul v-if="reports.data.length" class="space-y-3">
             <li v-for="report in reports.data" :key="report.id">
