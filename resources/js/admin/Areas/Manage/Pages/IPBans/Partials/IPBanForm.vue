@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
-import { InertiaForm, useForm } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import DateTimePicker from '../../../../../Components/DateTimePicker.vue'
 import PlayerPicker from '../../../../../Components/PlayerPicker.vue'
@@ -16,7 +16,8 @@ import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUns
 
 interface Props {
     ban?: App.Http.Data.AdminGameIPBanData,
-    submit: (form: InertiaForm<IPBanFormData>) => void,
+    method: 'post' | 'put',
+    url: string,
 }
 
 interface IPBanFormData {
@@ -29,7 +30,7 @@ interface IPBanFormData {
 
 const props = defineProps<Props>()
 
-const form = useForm<IPBanFormData>('IPBanForm', {
+const form = useForm<IPBanFormData>(() => props.method, () => props.url, {
     ip_address: props.ban?.ip_address ?? '',
     reason: props.ban?.reason ?? '',
     banner_uuid: props.ban?.banner_player?.uuid ?? null,
@@ -43,7 +44,7 @@ const isEdit = computed(() => props.ban != null)
 useUnsavedChangesWarning(form)
 
 function submit(): void {
-    props.submit(form)
+    form.submit()
 }
 
 function destroy(): void {
@@ -69,7 +70,7 @@ function destroy(): void {
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.ip_address" placeholder="192.168.0.1" />
+                    <Input v-bind="field" v-model="form.ip_address" @change="form.validate('ip_address')" placeholder="192.168.0.1" />
                 </FormField>
                 <FormField
                     id="created_at"

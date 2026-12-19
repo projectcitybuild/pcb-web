@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
-import { InertiaForm, useForm } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import DangerZone from '../../../../../Components/Forms/DangerZone.vue'
 import FormActions from '../../../../../Components/Forms/FormActions.vue'
@@ -15,7 +15,8 @@ import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUns
 interface Props {
     token?: App.Http.Data.AdminServerTokenData,
     servers: { id: number, name: string }[],
-    submit: (form: InertiaForm<ServerTokenFormData>) => void,
+    method: 'post' | 'put',
+    url: string,
 }
 
 interface ServerTokenFormData {
@@ -27,7 +28,7 @@ interface ServerTokenFormData {
 
 const props = defineProps<Props>()
 
-const form = useForm<ServerTokenFormData>({
+const form = useForm<ServerTokenFormData>(() => props.method, () => props.url, {
     description: props.token?.description ?? '',
     token: props.token ? '' : generate(),
     allowed_ips: props.token?.allowed_ips?.split(',').join('\n') ?? '',
@@ -50,7 +51,7 @@ function generate(): string {
 }
 
 function submit(): void {
-    props.submit(form)
+    form.submit()
 }
 
 function destroy(): void {
@@ -77,7 +78,7 @@ function destroy(): void {
                     required
                     v-slot="field"
                 >
-                    <Select v-bind="field" v-model.number="form.server_id">
+                    <Select v-bind="field" v-model.number="form.server_id" @change="form.validate('server_id')">
                         <option :value="null" disabled>Select a server</option>
                         <option v-for="server in props.servers" :key="server.id" :value="server.id">
                             {{ server.name }}
@@ -92,7 +93,7 @@ function destroy(): void {
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.description" placeholder="For PCBridge" />
+                    <Input v-bind="field" v-model="form.description" @change="form.validate('description')" placeholder="For PCBridge" />
                 </FormField>
                 <p v-if="isEdit" class="text-sm text-gray-600 dark:text-gray-400">
                     The access token is hidden after creation. To use a new token, delete this one and create a new token.
@@ -105,7 +106,7 @@ function destroy(): void {
                     class="sm:col-span-2"
                     v-slot="field"
                 >
-                    <Textarea v-bind="field" v-model="form.allowed_ips" rows="4" />
+                    <Textarea v-bind="field" v-model="form.allowed_ips" @change="form.validate('allowed_ips')" rows="4" />
                 </FormField>
             </div>
         </FormSection>

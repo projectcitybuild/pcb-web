@@ -8,12 +8,12 @@ use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminRoleData;
+use App\Http\Requests\Admin\Manage\RoleRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\Role;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class RoleController extends WebController
@@ -76,20 +76,9 @@ class RoleController extends WebController
         return $this->inertiaRender('Roles/RoleCreate');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(RoleRequest $request): RedirectResponse
     {
-        $this->requires(WebManagePermission::ROLES_EDIT);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', Rule::unique(Role::tableName())],
-            'alias' => [],
-            'minecraft_name' => [Rule::unique(Role::tableName(), 'minecraft_name')],
-            'minecraft_display_name' => [],
-            'minecraft_hover_text' => [],
-            'additional_homes' => ['required', 'int', 'gte:0'],
-            'role_type' => [],
-            'display_priority' => 'int',
-        ]);
+        $validated = $request->validated();
 
         if ($validated['additional_homes'] === 0) {
             $validated['additional_homes'] = null;
@@ -110,20 +99,9 @@ class RoleController extends WebController
         ]);
     }
 
-    public function update(Request $request, Role $role): RedirectResponse
+    public function update(RoleRequest $request, Role $role): RedirectResponse
     {
-        $this->requires(WebManagePermission::ROLES_EDIT);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', Rule::unique(Role::tableName())->ignore($role)],
-            'alias' => [],
-            'minecraft_name' => ['string', Rule::unique(Role::tableName(), 'minecraft_name')->ignore($role)],
-            'minecraft_display_name' => [],
-            'minecraft_hover_text' => [],
-            'additional_homes' => ['required', 'int', 'gte:0'],
-            'role_type' => [],
-            'display_priority' => ['nullable', 'int'],
-        ]);
+        $validated = $request->validated();
 
         if ($validated['additional_homes'] === 0) {
             $validated['additional_homes'] = null;

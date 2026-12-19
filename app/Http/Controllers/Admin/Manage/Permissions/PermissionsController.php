@@ -8,11 +8,11 @@ use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminPermissionData;
+use App\Http\Requests\Admin\Manage\PermissionRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Permission;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class PermissionsController extends WebController
 {
@@ -48,13 +48,9 @@ class PermissionsController extends WebController
         return $this->inertiaRender('Permissions/PermissionCreate');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(PermissionRequest $request): RedirectResponse
     {
-        $this->requires(WebManagePermission::PERMISSIONS_EDIT);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', Rule::unique(Permission::tableName())],
-        ]);
+        $validated = $request->validated();
 
         Permission::create($validated);
 
@@ -71,13 +67,9 @@ class PermissionsController extends WebController
         ]);
     }
 
-    public function update(Request $request, Permission $permission): RedirectResponse
+    public function update(PermissionRequest $request, Permission $permission): RedirectResponse
     {
-        $this->requires(WebManagePermission::PERMISSIONS_EDIT);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', Rule::unique(Permission::tableName())->ignore($permission)],
-        ]);
+        $validated = $request->validated();
 
         $permission->update($validated);
 

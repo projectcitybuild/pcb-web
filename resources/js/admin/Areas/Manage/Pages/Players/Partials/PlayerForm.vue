@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
-import { InertiaForm, useForm, usePage } from '@inertiajs/vue3'
+import { useForm, usePage } from '@inertiajs/vue3'
 import { computed, ref } from 'vue'
 import PlayerPicker from '../../../../../Components/PlayerPicker.vue'
 import ChoiceCard from '../../../../../Components/Forms/ChoiceCard.vue'
@@ -14,7 +14,8 @@ import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUns
 
 interface Props {
     player?: App.Http.Data.MinecraftPlayerData,
-    submit: (form: InertiaForm<PlayerFormData>) => void,
+    method: 'post' | 'put',
+    url: string,
 }
 
 interface PlayerFormData {
@@ -27,7 +28,7 @@ interface PlayerFormData {
 
 const props = defineProps<Props>()
 
-const form = useForm<PlayerFormData>({
+const form = useForm<PlayerFormData>(() => props.method, () => props.url, {
     uuid: props.player?.uuid ?? null,
     alias: props.player?.alias ?? null,
     nickname: props.player?.nickname ?? null,
@@ -44,7 +45,7 @@ useUnsavedChangesWarning(form)
 
 function submit(): void {
     if (!form.processing) {
-        props.submit(form)
+        form.submit()
     }
 }
 </script>
@@ -100,7 +101,7 @@ function submit(): void {
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.uuid" autocomplete="off" />
+                    <Input v-bind="field" v-model="form.uuid" @change="form.validate('uuid')" autocomplete="off" />
                 </FormField>
                 <FormField
                     id="alias"
@@ -110,7 +111,7 @@ function submit(): void {
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.alias" autocomplete="off" />
+                    <Input v-bind="field" v-model="form.alias" @change="form.validate('alias')" autocomplete="off" />
                 </FormField>
             </div>
             <p
@@ -134,7 +135,7 @@ function submit(): void {
                     :error="form.errors.nickname"
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.nickname" />
+                    <Input v-bind="field" v-model="form.nickname" @change="form.validate('nickname')" />
                 </FormField>
                 <FormField
                     id="account_id"
@@ -143,7 +144,7 @@ function submit(): void {
                     :error="form.errors.account_id"
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.account_id" type="number" min="1" step="1" />
+                    <Input v-bind="field" v-model="form.account_id" @change="form.validate('account_id')" type="number" min="1" step="1" />
                 </FormField>
             </div>
         </FormSection>

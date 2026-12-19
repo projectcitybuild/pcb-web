@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
-import { InertiaForm, useForm } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import { UnbanType } from '../../../../../../generated/openapi-enums'
 import DateTimePicker from '../../../../../Components/DateTimePicker.vue'
@@ -17,7 +17,8 @@ import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUns
 
 interface Props {
     ban?: App.Http.Data.AdminGamePlayerBanData,
-    submit: (form: InertiaForm<PlayerBanFormData>) => void,
+    method: 'post' | 'put',
+    url: string,
 }
 
 interface PlayerBanFormData {
@@ -39,7 +40,7 @@ const props = defineProps<Props>()
 
 const uuidParam = new URLSearchParams(window.location.search).get('uuid') ?? undefined
 
-const form = useForm<PlayerBanFormData>({
+const form = useForm<PlayerBanFormData>(() => props.method, () => props.url, {
     banned_uuid: props.ban?.banned_player.uuid ?? null,
     banned_alias: props.ban?.banned_player.alias ?? null,
     banner_uuid: props.ban?.banner_player?.uuid ?? null,
@@ -64,7 +65,7 @@ const isEdit = computed(() => props.ban != null)
 useUnsavedChangesWarning(form)
 
 function submit(): void {
-    props.submit(form)
+    form.submit()
 }
 
 function destroy(): void {
@@ -202,7 +203,7 @@ function destroy(): void {
                     :error="form.errors.unban_type"
                     v-slot="field"
                 >
-                    <Select v-bind="field" v-model="form.unban_type">
+                    <Select v-bind="field" v-model="form.unban_type" @change="form.validate('unban_type')">
                         <option :value="null">Select</option>
                         <option :value="UnbanType.expired">Expired</option>
                         <option :value="UnbanType.manual">Manual</option>

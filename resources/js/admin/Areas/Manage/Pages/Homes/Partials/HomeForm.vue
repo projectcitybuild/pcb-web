@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
-import { InertiaForm, useForm } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import PlayerPicker from '../../../../../Components/PlayerPicker.vue'
 import CoordinateFields from '../../../../../Components/Forms/CoordinateFields.vue'
@@ -14,7 +14,8 @@ import Input from '../../../../../Components/Input.vue'
 
 interface Props {
     home?: App.Http.Data.MinecraftHomeData,
-    submit: (form: InertiaForm<HomeFormData>) => void,
+    method: 'post' | 'put',
+    url: string,
 }
 
 interface HomeFormData {
@@ -32,7 +33,7 @@ interface HomeFormData {
 
 const props = defineProps<Props>()
 
-const form = useForm<HomeFormData>({
+const form = useForm<HomeFormData>(() => props.method, () => props.url, {
     player_uuid: props.home?.player?.uuid ?? null,
     player_alias: props.home?.player?.alias ?? null,
     name: props.home?.name ?? '',
@@ -51,7 +52,7 @@ const isEdit = computed(() => props.home != null)
 useUnsavedChangesWarning(form)
 
 function submit(): void {
-    props.submit(form)
+    form.submit()
 }
 
 function destroy(): void {
@@ -106,7 +107,7 @@ function updateOrientation(values: Partial<Record<Axis, number | string>>): void
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.name" />
+                    <Input v-bind="field" v-model="form.name" @change="form.validate('name')" />
                 </FormField>
                 <FormField
                     id="world"
@@ -116,7 +117,7 @@ function updateOrientation(values: Partial<Record<Axis, number | string>>): void
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.world" />
+                    <Input v-bind="field" v-model="form.world" @change="form.validate('world')" />
                 </FormField>
             </div>
         </FormSection>

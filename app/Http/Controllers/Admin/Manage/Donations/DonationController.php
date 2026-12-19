@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminDonationData;
+use App\Http\Requests\Admin\Manage\DonationRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Donation;
 use Illuminate\Http\Request;
@@ -69,15 +70,9 @@ class DonationController extends WebController
         return $this->inertiaRender('Donations/DonationCreate');
     }
 
-    public function store(Request $request)
+    public function store(DonationRequest $request)
     {
-        $this->requires(WebManagePermission::DONATIONS_EDIT);
-
-        $validated = $request->validate([
-            'amount' => ['required', 'numeric', 'gt:0'],
-            'account_id' => ['nullable', 'numeric', 'exists:accounts,account_id'],
-            'created_at' => ['required', 'date'],
-        ]);
+        $validated = $request->validated();
 
         Donation::create($validated);
 
@@ -97,15 +92,9 @@ class DonationController extends WebController
         );
     }
 
-    public function update(Request $request, Donation $donation)
+    public function update(DonationRequest $request, Donation $donation)
     {
-        $this->requires(WebManagePermission::DONATIONS_EDIT);
-
-        $validated = $request->validate([
-            'amount' => ['required', 'numeric', 'gt:0'],
-            'account_id' => ['nullable', 'numeric', 'exists:accounts,account_id'],
-            'created_at' => ['required', 'date'],
-        ]);
+        $validated = $request->validated();
 
         $donation->update($validated);
 

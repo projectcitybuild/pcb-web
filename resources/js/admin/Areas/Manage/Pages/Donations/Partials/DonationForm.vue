@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
-import { InertiaForm, useForm } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import DateTimePicker from '../../../../../Components/DateTimePicker.vue'
 import DangerZone from '../../../../../Components/Forms/DangerZone.vue'
@@ -13,7 +13,8 @@ import Input from '../../../../../Components/Input.vue'
 
 interface Props {
     donation?: App.Http.Data.AdminDonationData,
-    submit: (form: InertiaForm<DonationFormData>) => void,
+    method: 'post' | 'put',
+    url: string,
 }
 
 interface DonationFormData {
@@ -23,7 +24,7 @@ interface DonationFormData {
 
 const props = defineProps<Props>()
 
-const form = useForm<DonationFormData>({
+const form = useForm<DonationFormData>(() => props.method, () => props.url, {
     amount: props.donation?.amount ?? 1,
     created_at: props.donation?.created_at
         ? new Date(props.donation.created_at)
@@ -34,7 +35,7 @@ const isEdit = computed(() => props.donation != null)
 useUnsavedChangesWarning(form)
 
 function submit(): void {
-    props.submit(form)
+    form.submit()
 }
 
 function destroy(): void {
@@ -60,7 +61,7 @@ function destroy(): void {
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.amount" type="number" />
+                    <Input v-bind="field" v-model="form.amount" @change="form.validate('amount')" type="number" />
                 </FormField>
                 <FormField
                     id="created_at"

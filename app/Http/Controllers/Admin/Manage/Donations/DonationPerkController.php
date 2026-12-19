@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminDonationPerkData;
+use App\Http\Requests\Admin\Manage\DonationPerkRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\DonationPerk;
 use App\Models\DonationTier;
@@ -95,11 +96,9 @@ class DonationPerkController extends WebController
         ]);
     }
 
-    public function store(Request $request)
+    public function store(DonationPerkRequest $request)
     {
-        $this->requires(WebManagePermission::DONATIONS_EDIT);
-
-        DonationPerk::create($this->validatedPerk($request));
+        DonationPerk::create($request->validated());
 
         return to_route(RoutesWebAdmin::MANAGE_DONATION_PERKS_INDEX)
             ->with(['success' => 'Donation perk created successfully.']);
@@ -120,11 +119,9 @@ class DonationPerkController extends WebController
         ]);
     }
 
-    public function update(Request $request, DonationPerk $donationPerk)
+    public function update(DonationPerkRequest $request, DonationPerk $donationPerk)
     {
-        $this->requires(WebManagePermission::DONATIONS_EDIT);
-
-        $donationPerk->update($this->validatedPerk($request));
+        $donationPerk->update($request->validated());
 
         return to_route(RoutesWebAdmin::MANAGE_DONATION_PERKS_EDIT, $donationPerk)
             ->with(['success' => 'Donation perk updated successfully.']);
@@ -138,20 +135,6 @@ class DonationPerkController extends WebController
 
         return to_route(RoutesWebAdmin::MANAGE_DONATION_PERKS_INDEX)
             ->with(['success' => 'Donation perk deleted successfully.']);
-    }
-
-    /**
-     * @return array{account_id: int, donation_id: int, donation_tier_id: ?int, is_active: bool, expires_at: ?string}
-     */
-    private function validatedPerk(Request $request): array
-    {
-        return $request->validate([
-            'account_id' => ['required', 'integer', 'exists:accounts,id'],
-            'donation_id' => ['required', 'integer', 'exists:donations,id'],
-            'donation_tier_id' => ['nullable', 'integer', 'exists:donation_tiers,id'],
-            'is_active' => ['required', 'boolean'],
-            'expires_at' => ['nullable', 'date'],
-        ]);
     }
 
     /**

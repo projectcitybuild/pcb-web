@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
-import { InertiaForm, useForm } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import DateTimeInput from '../../../../../Components/Forms/DateTimeInput.vue'
 import FormActions from '../../../../../Components/Forms/FormActions.vue'
@@ -13,7 +13,8 @@ import Input from '../../../../../Components/Input.vue'
 
 interface Props {
     account?: App.Http.Data.AdminAccountData,
-    submit: (form: InertiaForm<AccountFormData>) => void,
+    method: 'post' | 'put',
+    url: string,
 }
 
 interface AccountFormData {
@@ -25,7 +26,7 @@ interface AccountFormData {
 
 const props = defineProps<Props>()
 
-const form = useForm<AccountFormData>({
+const form = useForm<AccountFormData>(() => props.method, () => props.url, {
     username: props.account?.username ?? '',
     email: props.account?.email ?? '',
     password: null,
@@ -39,7 +40,7 @@ useUnsavedChangesWarning(form)
 
 function submit(): void {
     if (!form.processing) {
-        props.submit(form)
+        form.submit()
     }
 }
 </script>
@@ -60,7 +61,7 @@ function submit(): void {
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.username" autocomplete="username" />
+                    <Input v-bind="field" v-model="form.username" @change="form.validate('username')" autocomplete="username" />
                 </FormField>
                 <FormField
                     id="email"
@@ -69,7 +70,7 @@ function submit(): void {
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.email" type="email" autocomplete="email" />
+                    <Input v-bind="field" v-model="form.email" @change="form.validate('email')" type="email" autocomplete="email" />
                 </FormField>
             </div>
         </FormSection>

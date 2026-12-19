@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminServerData;
+use App\Http\Requests\Admin\Manage\ServerRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Server;
 use Illuminate\Http\RedirectResponse;
@@ -47,16 +48,9 @@ class ServerController extends WebController
         return $this->inertiaRender('Servers/ServerCreate');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(ServerRequest $request): RedirectResponse
     {
-        $this->requires(WebManagePermission::SERVERS_EDIT);
-
-        $validated = $request->validate([
-            'name' => ['required'],
-            'ip' => ['required'],
-            'port' => ['required', 'int'],
-            'web_port' => ['nullable', 'int'],
-        ]);
+        $validated = $request->validated();
 
         Server::create($validated);
 
@@ -73,16 +67,9 @@ class ServerController extends WebController
         ]);
     }
 
-    public function update(Request $request, Server $server)
+    public function update(ServerRequest $request, Server $server)
     {
-        $this->requires(WebManagePermission::SERVERS_EDIT);
-
-        $validated = $request->validate([
-            'name' => ['required'],
-            'ip' => ['required'],
-            'port' => ['required', 'int'],
-            'web_port' => ['nullable', 'int'],
-        ]);
+        $validated = $request->validated();
 
         $server->update($validated);
 

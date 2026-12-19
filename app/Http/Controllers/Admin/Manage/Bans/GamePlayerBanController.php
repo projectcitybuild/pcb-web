@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin\Manage\Bans;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
 use App\Domains\Bans\Data\CreatePlayerBan;
 use App\Domains\Bans\Data\UnbanType;
 use App\Domains\Bans\Data\UpdatePlayerBan;
@@ -20,12 +19,12 @@ use App\Http\Filters\DateFilter;
 use App\Http\Filters\LikeFilter;
 use App\Http\Filters\PlayerBanHasExpiryFilter;
 use App\Http\Filters\PlayerBanStatusFilter;
+use App\Http\Requests\Admin\Manage\PlayerBanRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\GamePlayerBan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Pipeline;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class GamePlayerBanController extends WebController
@@ -96,20 +95,9 @@ class GamePlayerBanController extends WebController
         ]);
     }
 
-    public function store(Request $request)
+    public function store(PlayerBanRequest $request)
     {
-        $this->requires(WebManagePermission::UUID_BANS_EDIT);
-
-        $validated = collect($request->validate([
-            'banned_uuid' => ['required', new MinecraftUUIDRule],
-            'banned_alias' => ['required', 'string'],
-            'banner_uuid' => ['nullable', new MinecraftUUIDRule],
-            'banner_alias' => ['nullable', 'string'],
-            'reason' => 'required',
-            'additional_info' => 'nullable',
-            'expires_at' => ['nullable', 'date'],
-            'created_at' => ['required', 'date'],
-        ]));
+        $validated = collect($request->validated());
 
         $this->playerBanService->store(
             new CreatePlayerBan(
@@ -142,24 +130,9 @@ class GamePlayerBanController extends WebController
         ]);
     }
 
-    public function update(Request $request, GamePlayerBan $playerBan)
+    public function update(PlayerBanRequest $request, GamePlayerBan $playerBan)
     {
-        $this->requires(WebManagePermission::UUID_BANS_EDIT);
-
-        $validated = collect($request->validate([
-            'banned_uuid' => ['required', new MinecraftUUIDRule],
-            'banned_alias' => ['required', 'string'],
-            'banner_uuid' => ['nullable', new MinecraftUUIDRule],
-            'banner_alias' => ['nullable', 'string'],
-            'reason' => 'required',
-            'additional_info' => 'nullable',
-            'expires_at' => ['nullable', 'date'],
-            'created_at' => ['required', 'date'],
-            'unbanned_at' => ['nullable', 'date'],
-            'unbanner_uuid' => ['nullable', new MinecraftUUIDRule],
-            'unbanner_alias' => ['nullable', 'string'],
-            'unban_type' => ['nullable', Rule::in(UnbanType::values())],
-        ]));
+        $validated = collect($request->validated());
 
         $this->playerBanService->update(
             new UpdatePlayerBan(

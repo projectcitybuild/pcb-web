@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
-import { InertiaForm, useForm } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import DateTimePicker from '../../../../../Components/DateTimePicker.vue'
 import DangerZone from '../../../../../Components/Forms/DangerZone.vue'
@@ -15,7 +15,8 @@ import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUns
 interface Props {
     perk?: App.Http.Data.AdminDonationPerkData,
     tiers: { id: number, name: string }[],
-    submit: (form: InertiaForm<DonationPerkFormData>) => void,
+    method: 'post' | 'put',
+    url: string,
 }
 
 interface DonationPerkFormData {
@@ -28,7 +29,7 @@ interface DonationPerkFormData {
 
 const props = defineProps<Props>()
 
-const form = useForm<DonationPerkFormData>({
+const form = useForm<DonationPerkFormData>(() => props.method, () => props.url, {
     account_id: props.perk?.account_id ?? '',
     donation_id: props.perk?.donation_id ?? '',
     donation_tier_id: props.perk?.donation_tier_id ?? null,
@@ -40,7 +41,7 @@ const isEdit = computed(() => props.perk != null)
 useUnsavedChangesWarning(form)
 
 function submit(): void {
-    props.submit(form)
+    form.submit()
 }
 
 function destroy(): void {
@@ -67,7 +68,7 @@ function destroy(): void {
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model.number="form.account_id" type="number" min="1" />
+                    <Input v-bind="field" v-model.number="form.account_id" @change="form.validate('account_id')" type="number" min="1" />
                 </FormField>
                 <FormField
                     id="donation_id"
@@ -77,7 +78,7 @@ function destroy(): void {
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model.number="form.donation_id" type="number" min="1" />
+                    <Input v-bind="field" v-model.number="form.donation_id" @change="form.validate('donation_id')" type="number" min="1" />
                 </FormField>
                 <FormField
                     id="donation_tier_id"
@@ -85,7 +86,7 @@ function destroy(): void {
                     :error="form.errors.donation_tier_id"
                     v-slot="field"
                 >
-                    <Select v-bind="field" v-model.number="form.donation_tier_id">
+                    <Select v-bind="field" v-model.number="form.donation_tier_id" @change="form.validate('donation_tier_id')">
                         <option value="">No tier</option>
                         <option v-for="tier in props.tiers" :key="tier.id" :value="tier.id">
                             {{ tier.name }}

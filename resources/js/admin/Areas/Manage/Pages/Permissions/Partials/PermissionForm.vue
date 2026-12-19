@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
-import { InertiaForm, useForm } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import DangerZone from '../../../../../Components/Forms/DangerZone.vue'
 import FormActions from '../../../../../Components/Forms/FormActions.vue'
@@ -12,7 +12,8 @@ import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUns
 
 interface Props {
     permission?: App.Http.Data.AdminPermissionData,
-    submit: (form: InertiaForm<PermissionFormData>) => void,
+    method: 'post' | 'put',
+    url: string,
 }
 
 interface PermissionFormData {
@@ -21,7 +22,7 @@ interface PermissionFormData {
 
 const props = defineProps<Props>()
 
-const form = useForm<PermissionFormData>({
+const form = useForm<PermissionFormData>(() => props.method, () => props.url, {
     name: props.permission?.name ?? '',
 })
 
@@ -29,7 +30,7 @@ const isEdit = computed(() => props.permission != null)
 useUnsavedChangesWarning(form)
 
 function submit(): void {
-    props.submit(form)
+    form.submit()
 }
 
 function destroy(): void {
@@ -54,7 +55,7 @@ function destroy(): void {
                 required
                 v-slot="field"
             >
-                <Input v-bind="field" v-model="form.name" />
+                <Input v-bind="field" v-model="form.name" @change="form.validate('name')" />
             </FormField>
         </FormSection>
 

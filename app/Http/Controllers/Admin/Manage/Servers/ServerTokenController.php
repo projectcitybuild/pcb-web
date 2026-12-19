@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminServerTokenData;
+use App\Http\Requests\Admin\Manage\ServerTokenRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Server;
 use App\Models\ServerToken;
@@ -54,16 +55,9 @@ class ServerTokenController extends WebController
         ]);
     }
 
-    public function store(Request $request)
+    public function store(ServerTokenRequest $request)
     {
-        $this->requires(WebManagePermission::SERVER_TOKENS_EDIT);
-
-        $validated = $request->validate([
-            'token' => ['required', 'string'],
-            'description' => ['required', 'string'],
-            'allowed_ips' => 'nullable',
-            'server_id' => ['required', 'integer', 'exists:servers,id'],
-        ]);
+        $validated = $request->validated();
 
         $allowedIps = $validated['allowed_ips'] ?? '';
         if (! empty($allowedIps)) {
@@ -92,15 +86,9 @@ class ServerTokenController extends WebController
         ]);
     }
 
-    public function update(Request $request, ServerToken $serverToken)
+    public function update(ServerTokenRequest $request, ServerToken $serverToken)
     {
-        $this->requires(WebManagePermission::SERVER_TOKENS_EDIT);
-
-        $validated = $request->validate([
-            'description' => ['required', 'string'],
-            'allowed_ips' => 'nullable',
-            'server_id' => ['required', 'integer', 'exists:servers,id'],
-        ]);
+        $validated = $request->validated();
 
         $allowedIps = $validated['allowed_ips'];
         if (! empty($allowedIps)) {

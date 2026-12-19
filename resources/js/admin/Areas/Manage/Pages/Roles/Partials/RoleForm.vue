@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
-import { InertiaForm, useForm } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import FormActions from '../../../../../Components/Forms/FormActions.vue'
 import FormErrorSummary from '../../../../../Components/Forms/FormErrorSummary.vue'
@@ -14,7 +14,8 @@ import Select from '../../../../../Components/Select.vue'
 
 interface Props {
     role?: App.Http.Data.AdminRoleData,
-    submit: (form: InertiaForm<RoleFormData>) => void,
+    method: 'post' | 'put',
+    url: string,
 }
 
 interface RoleFormData {
@@ -33,7 +34,7 @@ interface RoleFormData {
 
 const props = defineProps<Props>()
 
-const form = useForm<RoleFormData>({
+const form = useForm<RoleFormData>(() => props.method, () => props.url, {
     name: props.role?.name ?? '',
     alias: props.role?.alias ?? '',
     minecraft_name: props.role?.minecraft_name ?? '',
@@ -52,7 +53,7 @@ useUnsavedChangesWarning(form)
 
 function submit(): void {
     if (!form.processing) {
-        props.submit(form)
+        form.submit()
     }
 }
 
@@ -80,7 +81,7 @@ function destroy(): void {
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.name" />
+                    <Input v-bind="field" v-model="form.name" @change="form.validate('name')" />
                 </FormField>
                 <FormField
                     id="alias"
@@ -89,7 +90,7 @@ function destroy(): void {
                     :error="form.errors.alias"
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.alias" />
+                    <Input v-bind="field" v-model="form.alias" @change="form.validate('alias')" />
                 </FormField>
                 <FormField
                     id="role_type"
@@ -98,7 +99,7 @@ function destroy(): void {
                     required
                     v-slot="field"
                 >
-                    <Select v-bind="field" v-model="form.role_type">
+                    <Select v-bind="field" v-model="form.role_type" @change="form.validate('role_type')">
                         <option value="build">Build</option>
                         <option value="trust">Trust</option>
                         <option value="donor">Donor</option>
@@ -119,7 +120,7 @@ function destroy(): void {
                 :error="form.errors.minecraft_name"
                 v-slot="field"
             >
-                <Input v-bind="field" v-model="form.minecraft_name" />
+                <Input v-bind="field" v-model="form.minecraft_name" @change="form.validate('minecraft_name')" />
             </FormField>
             <MiniMessageInput
                 id="minecraft_display_name"
@@ -151,7 +152,7 @@ function destroy(): void {
                 :error="form.errors.additional_homes"
                 v-slot="field"
             >
-                <Input v-bind="field" v-model="form.additional_homes" type="number" min="0" step="1" />
+                <Input v-bind="field" v-model="form.additional_homes" @change="form.validate('additional_homes')" type="number" min="0" step="1" />
             </FormField>
         </FormSection>
 
@@ -166,7 +167,7 @@ function destroy(): void {
                 :error="form.errors.display_priority"
                 v-slot="field"
             >
-                <Input v-bind="field" v-model="form.display_priority" type="number" step="1" />
+                <Input v-bind="field" v-model="form.display_priority" @change="form.validate('display_priority')" type="number" step="1" />
             </FormField>
         </FormSection>
 

@@ -9,11 +9,11 @@ use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\MinecraftWarpData;
+use App\Http\Requests\Admin\Manage\WarpRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftWarp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class MinecraftWarpController extends WebController
@@ -66,14 +66,9 @@ class MinecraftWarpController extends WebController
         return $this->inertiaRender('Warps/WarpCreate');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(WarpRequest $request): RedirectResponse
     {
-        $this->requires(WebManagePermission::WARPS_EDIT);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'alpha_dash', Rule::unique('minecraft_warps')],
-            ...$this->coordinateRules,
-        ]);
+        $validated = $request->validated();
 
         MinecraftWarp::create($validated);
 
@@ -90,14 +85,9 @@ class MinecraftWarpController extends WebController
         ]);
     }
 
-    public function update(Request $request, MinecraftWarp $warp)
+    public function update(WarpRequest $request, MinecraftWarp $warp)
     {
-        $this->requires(WebManagePermission::WARPS_EDIT);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'alpha_dash', Rule::unique('minecraft_warps')->ignore($warp)],
-            ...$this->coordinateRules,
-        ]);
+        $validated = $request->validated();
 
         $warp->update($validated);
 

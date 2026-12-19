@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Admin\Manage\Warnings;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminPlayerWarningData;
+use App\Http\Requests\Admin\Manage\WarningRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerWarning;
@@ -58,25 +58,9 @@ class PlayerWarningController extends WebController
         return $this->inertiaRender('Warnings/WarningCreate');
     }
 
-    public function store(Request $request)
+    public function store(WarningRequest $request)
     {
-        $this->requires(WebManagePermission::WARNINGS_EDIT);
-
-        $request->merge([
-            'weight' => 1,
-            'is_acknowledged' => false,
-        ]);
-
-        $validated = $request->validate([
-            'warned_uuid' => ['required', new MinecraftUUIDRule],
-            'warned_alias' => ['required', 'string'],
-            'warner_uuid' => ['required', new MinecraftUUIDRule],
-            'warner_alias' => ['required', 'string'],
-            'weight' => ['required', 'numeric'],
-            'reason' => ['required', 'string'],
-            'additional_info' => ['nullable', 'string'],
-            'created_at' => ['required', 'date'],
-        ]);
+        $validated = $request->validated();
 
         $warnedUuid = MinecraftUUID::tryParse($validated['warned_uuid']);
         $warnedPlayer = MinecraftPlayer::firstOrCreate($warnedUuid, alias: $validated['warned_alias']);
@@ -103,19 +87,9 @@ class PlayerWarningController extends WebController
         ]);
     }
 
-    public function update(Request $request, PlayerWarning $warning)
+    public function update(WarningRequest $request, PlayerWarning $warning)
     {
-        $this->requires(WebManagePermission::WARNINGS_EDIT);
-
-        $validated = $request->validate([
-            'warned_uuid' => ['required', new MinecraftUUIDRule],
-            'warned_alias' => ['required', 'string'],
-            'warner_uuid' => ['required', new MinecraftUUIDRule],
-            'warner_alias' => ['required', 'string'],
-            'reason' => ['required', 'string'],
-            'additional_info' => ['nullable', 'string'],
-            'created_at' => ['required', 'date'],
-        ]);
+        $validated = $request->validated();
 
         $warnedUuid = MinecraftUUID::tryParse($validated['warned_uuid']);
         $warnedPlayer = MinecraftPlayer::firstOrCreate($warnedUuid, alias: $validated['warned_alias']);

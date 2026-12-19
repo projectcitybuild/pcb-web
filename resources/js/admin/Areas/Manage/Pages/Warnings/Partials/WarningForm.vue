@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
-import { InertiaForm, useForm } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import DateTimePicker from '../../../../../Components/DateTimePicker.vue'
 import PlayerPicker from '../../../../../Components/PlayerPicker.vue'
@@ -14,7 +14,8 @@ import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUns
 
 interface Props {
     warning?: App.Http.Data.AdminPlayerWarningData,
-    submit: (form: InertiaForm<PlayerWarningFormData>) => void,
+    method: 'post' | 'put',
+    url: string,
 }
 
 interface PlayerWarningFormData {
@@ -31,7 +32,7 @@ const props = defineProps<Props>()
 
 const uuidParam = new URLSearchParams(window.location.search).get('uuid') ?? undefined
 
-const form = useForm<PlayerWarningFormData>({
+const form = useForm<PlayerWarningFormData>(() => props.method, () => props.url, {
     warned_uuid: props.warning?.warned_player.uuid ?? null,
     warned_alias: props.warning?.warned_player.alias ?? null,
     warner_uuid: props.warning?.warner_player.uuid ?? null,
@@ -47,7 +48,7 @@ const isEdit = computed(() => props.warning != null)
 useUnsavedChangesWarning(form)
 
 function submit(): void {
-    props.submit(form)
+    form.submit()
 }
 
 function destroy(): void {
@@ -115,7 +116,7 @@ function destroy(): void {
                     class="sm:col-span-2"
                     v-slot="field"
                 >
-                    <Textarea v-bind="field" v-model="form.reason" rows="3" />
+                    <Textarea v-bind="field" v-model="form.reason" @change="form.validate('reason')" rows="3" />
                 </FormField>
                 <FormField
                     id="additional_info"
@@ -124,7 +125,7 @@ function destroy(): void {
                     class="sm:col-span-2"
                     v-slot="field"
                 >
-                    <Textarea v-bind="field" v-model="form.additional_info" rows="8" />
+                    <Textarea v-bind="field" v-model="form.additional_info" @change="form.validate('additional_info')" rows="8" />
                 </FormField>
             </div>
         </FormSection>

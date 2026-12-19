@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin\Manage\Homes;
 use App\Core\Domains\MinecraftCoordinate\MinecraftCoordinate;
 use App\Core\Domains\MinecraftCoordinate\ValidatesCoordinates;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
 use App\Domains\Homes\Exceptions\HomeLimitReachedException;
 use App\Domains\Homes\Services\HomeService;
 use App\Domains\Permissions\AuthorizesPermissions;
@@ -14,12 +13,12 @@ use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\MinecraftHomeData;
+use App\Http\Requests\Admin\Manage\HomeRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -77,16 +76,9 @@ class HomeController extends WebController
         return $this->inertiaRender('Homes/HomeCreate');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(HomeRequest $request): RedirectResponse
     {
-        $this->requires(WebManagePermission::HOMES_EDIT);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'alpha_dash', Rule::unique(MinecraftHome::tableName())],
-            'player_uuid' => ['required', new MinecraftUUIDRule],
-            'player_alias' => ['required'],
-            ...$this->coordinateRules,
-        ]);
+        $validated = $request->validated();
 
         $player = MinecraftPlayer::firstOrCreate(
             uuid: new MinecraftUUID($validated['player_uuid']),
@@ -120,16 +112,9 @@ class HomeController extends WebController
         ]);
     }
 
-    public function update(Request $request, MinecraftHome $home)
+    public function update(HomeRequest $request, MinecraftHome $home)
     {
-        $this->requires(WebManagePermission::HOMES_EDIT);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'alpha_dash', Rule::unique(MinecraftHome::tableName())->ignore($home)],
-            'player_uuid' => ['required', new MinecraftUUIDRule],
-            'player_alias' => ['required'],
-            ...$this->coordinateRules,
-        ]);
+        $validated = $request->validated();
 
         $player = MinecraftPlayer::firstOrCreate(
             uuid: new MinecraftUUID($validated['player_uuid']),

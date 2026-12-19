@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
-import { InertiaForm, useForm } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import CoordinateFields from '../../../../../Components/Forms/CoordinateFields.vue'
 import DangerZone from '../../../../../Components/Forms/DangerZone.vue'
@@ -13,7 +13,8 @@ import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUns
 
 interface Props {
     warp?: App.Http.Data.MinecraftWarpData,
-    submit: (form: InertiaForm<WarpFormData>) => void,
+    method: 'post' | 'put',
+    url: string,
 }
 
 interface WarpFormData {
@@ -29,7 +30,7 @@ interface WarpFormData {
 
 const props = defineProps<Props>()
 
-const form = useForm<WarpFormData>({
+const form = useForm<WarpFormData>(() => props.method, () => props.url, {
     name: props.warp?.name ?? '',
     world: props.warp?.world ?? '',
     x: props.warp?.x ?? 0,
@@ -47,7 +48,7 @@ useUnsavedChangesWarning(form)
 
 function submit(): void {
     if (!form.processing) {
-        props.submit(form)
+        form.submit()
     }
 }
 
@@ -85,7 +86,7 @@ function updateOrientation(values: Partial<Record<Axis, number | string>>): void
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.name" />
+                    <Input v-bind="field" v-model="form.name" @change="form.validate('name')" />
                 </FormField>
                 <FormField
                     id="world"
@@ -95,7 +96,7 @@ function updateOrientation(values: Partial<Record<Axis, number | string>>): void
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.world" />
+                    <Input v-bind="field" v-model="form.world" @change="form.validate('world')" />
                 </FormField>
             </div>
         </FormSection>

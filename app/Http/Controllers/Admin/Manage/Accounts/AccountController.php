@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin\Manage\Accounts;
 
-use App\Core\Rules\DiscourseUsernameRule;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Registration\UseCases\CreateUnactivatedAccount;
@@ -12,13 +11,12 @@ use App\Http\Controllers\WebController;
 use App\Http\Data\AdminAccountData;
 use App\Http\Filters\EqualFilter;
 use App\Http\Filters\LikeFilter;
+use App\Http\Requests\Admin\Manage\AccountRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Pipeline;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 
 class AccountController extends WebController
@@ -125,24 +123,9 @@ class AccountController extends WebController
         return $this->inertiaRender('Accounts/AccountCreate');
     }
 
-    public function store(Request $request, CreateUnactivatedAccount $createUnactivatedAccount)
+    public function store(AccountRequest $request, CreateUnactivatedAccount $createUnactivatedAccount)
     {
-        $this->requires(WebManagePermission::ACCOUNTS_EDIT);
-
-        $validated = $request->validate([
-            'email' => [
-                'required',
-                'email',
-                Rule::unique(Account::tableName(), 'email'),
-            ],
-            'username' => [
-                'required',
-                new DiscourseUsernameRule,
-                Rule::unique(Account::tableName(), 'username'),
-            ],
-            'password' => [Password::defaults()],
-            'created_at' => ['required', 'date'],
-        ]);
+        $validated = $request->validated();
 
         $account = $createUnactivatedAccount->execute(
             email: $validated['email'],
@@ -166,26 +149,9 @@ class AccountController extends WebController
         ]);
     }
 
-    public function update(Request $request, Account $account)
+    public function update(AccountRequest $request, Account $account)
     {
-        $this->requires(WebManagePermission::ACCOUNTS_EDIT);
-
-        $validated = $request->validate([
-            'email' => [
-                'required',
-                'email',
-                Rule::unique(Account::tableName(), 'email')
-                    ->ignore($account),
-            ],
-            'username' => [
-                'required',
-                new DiscourseUsernameRule,
-                Rule::unique(Account::tableName(), 'username')
-                    ->ignore($account),
-            ],
-            'password' => ['nullable', Password::defaults()],
-            'created_at' => ['required', 'date'],
-        ]);
+        $validated = $request->validated();
 
         if (isset($validated['password'])) {
             $validated['password'] = Hash::make($validated['password']);

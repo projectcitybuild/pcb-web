@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Routes } from '../../../../../Navigation/Routes'
-import { InertiaForm, useForm } from '@inertiajs/vue3'
+import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import DangerZone from '../../../../../Components/Forms/DangerZone.vue'
 import FormActions from '../../../../../Components/Forms/FormActions.vue'
@@ -12,7 +12,8 @@ import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUns
 
 interface Props {
     server?: App.Http.Data.AdminServerData,
-    submit: (form: InertiaForm<ServerFormData>) => void,
+    method: 'post' | 'put',
+    url: string,
 }
 
 interface ServerFormData {
@@ -24,7 +25,7 @@ interface ServerFormData {
 
 const props = defineProps<Props>()
 
-const form = useForm<ServerFormData>({
+const form = useForm<ServerFormData>(() => props.method, () => props.url, {
     name: props.server?.name ?? '',
     ip: props.server?.ip ?? '',
     port: props.server?.port ?? '',
@@ -35,7 +36,7 @@ const isEdit = computed(() => props.server != null)
 useUnsavedChangesWarning(form)
 
 function submit(): void {
-    props.submit(form)
+    form.submit()
 }
 
 function destroy(): void {
@@ -61,7 +62,7 @@ function destroy(): void {
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.name" />
+                    <Input v-bind="field" v-model="form.name" @change="form.validate('name')" />
                 </FormField>
                 <FormField
                     id="ip"
@@ -70,7 +71,7 @@ function destroy(): void {
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.ip" placeholder="192.168.0.1" />
+                    <Input v-bind="field" v-model="form.ip" @change="form.validate('ip')" placeholder="192.168.0.1" />
                 </FormField>
                 <FormField
                     id="port"
@@ -80,7 +81,7 @@ function destroy(): void {
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.port" placeholder="25565" />
+                    <Input v-bind="field" v-model="form.port" @change="form.validate('port')" placeholder="25565" />
                 </FormField>
                 <FormField
                     id="web_port"
@@ -89,7 +90,7 @@ function destroy(): void {
                     :error="form.errors.web_port"
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.web_port" placeholder="8080" />
+                    <Input v-bind="field" v-model="form.web_port" @change="form.validate('web_port')" placeholder="8080" />
                 </FormField>
             </div>
         </FormSection>

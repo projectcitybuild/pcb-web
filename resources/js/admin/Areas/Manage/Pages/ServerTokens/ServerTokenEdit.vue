@@ -3,14 +3,10 @@ import ManageFormPage from '../../../../Components/ManageFormPage.vue'
 import ServerTokenForm from './Partials/ServerTokenForm.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/ServerTokens/ServerTokenEdit']>()
-
-function submit(form: Parameters<InstanceType<typeof ServerTokenForm>['$props']['submit']>[0]) {
-    form.put('/manage/server-tokens/' + props.token.id)
-}
 </script>
 
 <template>
     <ManageFormPage title="Edit Server Token" description="Update this API credential's name and access settings.">
-        <ServerTokenForm :token="props.token" :servers="props.servers" :submit="submit" />
+        <ServerTokenForm :token="props.token" :servers="props.servers" method="put" :url="`/manage/server-tokens/${props.token.id}`" />
     </ManageFormPage>
 </template>

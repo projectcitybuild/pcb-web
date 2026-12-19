@@ -2,18 +2,14 @@
 
 namespace App\Http\Requests\Admin\Manage;
 
-use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 
-class BadgeRequest extends FormRequest
+class BadgeRequest extends ManageFormRequest
 {
-    use AuthorizesPermissions;
-
-    public function authorize(): bool
+    protected function permission(): WebManagePermission
     {
-        return $this->can(WebManagePermission::BADGES_EDIT);
+        return WebManagePermission::BADGES_EDIT;
     }
 
     protected function prepareForValidation(): void

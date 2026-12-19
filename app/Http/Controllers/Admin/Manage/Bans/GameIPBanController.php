@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin\Manage\Bans;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
 use App\Domains\MinecraftEventBus\Events\IpAddressBanned;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
@@ -11,6 +10,7 @@ use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminGameIPBanData;
+use App\Http\Requests\Admin\Manage\IPBanRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\GameIPBan;
 use App\Models\MinecraftPlayer;
@@ -60,17 +60,9 @@ class GameIPBanController extends WebController
         return $this->inertiaRender('IPBans/IPBanCreate');
     }
 
-    public function store(Request $request)
+    public function store(IPBanRequest $request)
     {
-        $this->requires(WebManagePermission::IP_BANS_EDIT);
-
-        $validated = $request->validate([
-            'banner_uuid' => ['required', new MinecraftUUIDRule],
-            'banner_alias' => ['required'],
-            'ip_address' => 'required',
-            'reason' => 'required',
-            'created_at' => ['required', 'date'],
-        ]);
+        $validated = $request->validated();
 
         $bannerUuid = MinecraftUUID::tryParse($validated['banner_uuid']);
         $bannerPlayer = MinecraftPlayer::firstOrCreate($bannerUuid, alias: $validated['banner_alias']);
@@ -95,17 +87,9 @@ class GameIPBanController extends WebController
         ]);
     }
 
-    public function update(Request $request, GameIPBan $ipBan)
+    public function update(IPBanRequest $request, GameIPBan $ipBan)
     {
-        $this->requires(WebManagePermission::IP_BANS_EDIT);
-
-        $validated = $request->validate([
-            'banner_uuid' => ['required', new MinecraftUUIDRule],
-            'banner_alias' => ['required'],
-            'ip_address' => 'required',
-            'reason' => 'required',
-            'created_at' => ['required', 'date'],
-        ]);
+        $validated = $request->validated();
 
         $ipBan->update($validated);
 

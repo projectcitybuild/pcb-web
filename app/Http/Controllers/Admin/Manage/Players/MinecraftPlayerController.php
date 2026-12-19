@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin\Manage\Players;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
 use App\Core\Domains\MinecraftUUID\UseCases\LookupMinecraftUUID;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
@@ -12,6 +11,7 @@ use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\MinecraftPlayerData;
 use App\Http\Filters\LikeFilter;
+use App\Http\Requests\Admin\Manage\PlayerRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftPlayer;
 use Illuminate\Http\JsonResponse;
@@ -84,24 +84,11 @@ class MinecraftPlayerController extends WebController
         return $this->inertiaRender('Players/PlayerCreate');
     }
 
-    public function store(Request $request, LookupMinecraftUUID $lookupMinecraftUUID)
+    public function store(PlayerRequest $request, LookupMinecraftUUID $lookupMinecraftUUID)
     {
-        $this->requires(WebManagePermission::PLAYERS_EDIT);
-
-        $validated = $request->validate([
-            'uuid' => ['required', new MinecraftUUIDRule],
-            'alias' => ['required', 'string'],
-            'nickname' => 'nullable',
-            'account_id' => ['nullable', 'exists:accounts,id'],
-        ]);
+        $validated = $request->validated();
 
         $uuid = MinecraftUUID::tryParse($validated['uuid']);
-
-        if (MinecraftPlayer::whereUuid($uuid)->exists()) {
-            throw ValidationException::withMessages([
-                'uuid' => 'A player already exists with this UUID',
-            ]);
-        }
 
         $lookup = $lookupMinecraftUUID->fetch($uuid);
         if ($lookup === null) {
@@ -132,27 +119,9 @@ class MinecraftPlayerController extends WebController
         ]);
     }
 
-    public function update(Request $request, MinecraftPlayer $player)
+    public function update(PlayerRequest $request, MinecraftPlayer $player)
     {
-        $this->requires(WebManagePermission::PLAYERS_EDIT);
-
-        $validated = $request->validate([
-            'uuid' => ['required', new MinecraftUUIDRule],
-            'alias' => ['required', 'string'],
-            'nickname' => 'nullable',
-            'account_id' => ['nullable', 'exists:accounts,id'],
-        ]);
-
-        $uuid = MinecraftUUID::tryParse($validated['uuid']);
-        $exists = MinecraftPlayer::whereUuid($uuid)
-            ->whereNot(MinecraftPlayer::primaryKey(), $player->id)
-            ->exists();
-
-        if ($exists) {
-            throw ValidationException::withMessages([
-                'uuid' => 'A player already exists with this UUID',
-            ]);
-        }
+        $validated = $request->validated();
 
         $player->update($validated);
 
