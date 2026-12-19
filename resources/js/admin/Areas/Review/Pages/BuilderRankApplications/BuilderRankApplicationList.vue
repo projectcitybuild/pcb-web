@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Deferred, Head } from '@inertiajs/vue3'
+import { computed } from 'vue'
 import InfinitePagination from '../../../../Components/InfinitePagination.vue'
 import SuccessAlert from '../../../../Components/SuccessAlert.vue'
 import BuilderRankApplicationListItems from './Partials/BuilderRankApplicationListItems.vue'
@@ -8,7 +9,11 @@ import PageHeader from '../../../../Components/PageHeader.vue'
 import StatusFilterLinks from '../../../../Components/StatusFilterLinks.vue'
 import { Routes } from '../../../../Navigation/Routes'
 
-defineProps<AdminSharedPageProps & AdminInertiaPageProps['review/BuilderRankApplications/BuilderRankApplicationList']>()
+const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['review/BuilderRankApplications/BuilderRankApplicationList']>()
+
+// Kept as a computed so the query keeps the same reference across re-renders;
+// InfinitePagination resets its list whenever the query reference changes.
+const applicationsQuery = computed(() => props.filters.status ? { status: props.filters.status } : undefined)
 </script>
 
 <template>
@@ -38,7 +43,7 @@ defineProps<AdminSharedPageProps & AdminInertiaPageProps['review/BuilderRankAppl
                     <InfinitePagination
                         :key="filters.status || 'all'"
                         :initial="applications"
-                        :query="filters.status ? { status: filters.status } : undefined"
+                        :query="applicationsQuery"
                         v-slot="source"
                     >
                         <BuilderRankApplicationListItems :applications="source.data"/>
