@@ -1,86 +1,116 @@
 @extends('front.layouts.root-layout')
 
+@use('App\Http\Routes\RoutesWebFront')
+
+@php
+    $account = Auth::user();
+    $primaryMinecraftUuid = $account->minecraftAccount->first()?->uuid;
+    $isSettingsPage = request()->routeIs(RoutesWebFront::FRONT_ACCOUNT_SETTINGS->value.'*');
+    $settingsGroups = [
+        'Profile' => [
+            ['route' => RoutesWebFront::FRONT_ACCOUNT_SETTINGS_USERNAME, 'icon' => 'user', 'label' => 'Username'],
+        ],
+        'Security' => [
+            ['route' => RoutesWebFront::FRONT_ACCOUNT_SETTINGS_EMAIL, 'icon' => 'mail', 'label' => 'Email address'],
+            ['route' => RoutesWebFront::FRONT_ACCOUNT_SETTINGS_PASSWORD, 'icon' => 'lock', 'label' => 'Password'],
+            ['route' => RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA, 'icon' => 'shield', 'label' => 'Two-factor auth', 'badge' => true],
+        ],
+        'Connections' => [
+            ['route' => RoutesWebFront::FRONT_ACCOUNT_SETTINGS_DISCORD, 'icon' => 'discord', 'label' => 'Discord'],
+            ['route' => RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL, 'icon' => 'users', 'label' => 'Friends & blocks'],
+        ],
+        'Billing' => [
+            ['route' => RoutesWebFront::FRONT_ACCOUNT_SETTINGS_BILLING, 'icon' => 'credit-card', 'label' => 'Payment methods', 'external' => true],
+        ],
+    ];
+@endphp
+
 @section('body')
     <x-front::navbar />
 
-    <main class="relative isolate overflow-hidden bg-gray-950 py-10 sm:py-14">
-        <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem] bg-gradient-to-b from-amber-400/5 via-cyan-500/[0.03] to-transparent"></div>
-        <div aria-hidden="true" class="pointer-events-none absolute -right-32 top-12 -z-10 size-96 rounded-full bg-amber-500/5 blur-3xl"></div>
+    <main class="relative isolate overflow-hidden bg-gray-950 pb-16 pt-10 sm:pt-12">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-80 bg-gradient-to-b from-amber-400/[0.06] via-amber-400/[0.02] to-transparent"></div>
 
-        <div class="mx-auto max-w-screen-2xl space-y-8 px-4 sm:px-8">
-            <header class="flex flex-col gap-5 border-b border-white/10 pb-8">
-                <div class="space-y-3">
-                    <h1 class="font-display text-5xl leading-none text-white sm:text-6xl">
-                        @yield('account_heading')
-                    </h1>
-                    @if('account_description')
-                        <p class="max-w-2xl text-sm leading-6 text-gray-300 sm:text-base">
-                            @yield('account_description')
-                        </p>
-                    @endif
+        <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <header class="flex items-center gap-4 sm:gap-5">
+                @if ($primaryMinecraftUuid)
+                    <img
+                        src="https://minotar.net/helm/{{ $primaryMinecraftUuid }}/128"
+                        alt=""
+                        class="size-14 shrink-0 rounded-xl bg-gray-800 ring-1 ring-white/10 sm:size-16"
+                        style="image-rendering: pixelated"
+                    >
+                @else
+                    <span aria-hidden="true" class="flex size-14 shrink-0 items-center justify-center rounded-xl bg-gray-800 font-display text-3xl text-amber-300 ring-1 ring-white/10 sm:size-16 sm:text-4xl">
+                        {{ mb_strtoupper(mb_substr($account->username, 0, 1)) }}
+                    </span>
+                @endif
+
+                <div class="min-w-0">
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-gray-500">Your account</p>
+                    <h1 class="truncate font-display text-4xl leading-none tracking-wide text-white sm:text-5xl">{{ $account->username }}</h1>
+                    <p class="mt-1 truncate text-sm text-gray-400">
+                        {{ $account->email }}
+                        @if ($account->created_at)
+                            <span class="hidden sm:inline">
+                                <span aria-hidden="true" class="px-1.5 text-gray-600">&middot;</span>
+                                Member since <time datetime="{{ $account->created_at->toIso8601String() }}">{{ $account->created_at->format('F Y') }}</time>
+                            </span>
+                        @endif
+                    </p>
                 </div>
             </header>
 
-            <nav aria-label="Account sections" class="flex gap-1 overflow-x-auto border-b border-white/10">
-                <x-front::account-tab href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_PROFILE) }}" :active="request()->routeIs(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_PROFILE->value)">Overview</x-front::account-tab>
-                <x-front::account-tab href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_DONATIONS) }}" :active="request()->routeIs(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_DONATIONS->value)">Donations</x-front::account-tab>
-                <x-front::account-tab href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_RECORDS) }}" :active="request()->routeIs(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_RECORDS->value)">Records</x-front::account-tab>
-                <x-front::account-tab href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS) }}" :active="request()->routeIs(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS->value.'*')">Settings</x-front::account-tab>
+            <nav aria-label="Account sections" class="mt-8 flex gap-1 overflow-x-auto border-b border-white/10">
+                <x-front::account-tab href="{{ route(RoutesWebFront::FRONT_ACCOUNT_PROFILE) }}" :active="request()->routeIs(RoutesWebFront::FRONT_ACCOUNT_PROFILE->value)">Overview</x-front::account-tab>
+                <x-front::account-tab href="{{ route(RoutesWebFront::FRONT_ACCOUNT_DONATIONS) }}" :active="request()->routeIs(RoutesWebFront::FRONT_ACCOUNT_DONATIONS->value)">Donations</x-front::account-tab>
+                <x-front::account-tab href="{{ route(RoutesWebFront::FRONT_ACCOUNT_RECORDS) }}" :active="request()->routeIs(RoutesWebFront::FRONT_ACCOUNT_RECORDS->value)">Records</x-front::account-tab>
+                <x-front::account-tab href="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS) }}" :active="$isSettingsPage">Settings</x-front::account-tab>
             </nav>
 
             <div @class([
-                'grid gap-6 lg:items-start',
-                'lg:grid-cols-[15rem_minmax(0,1fr)]' => request()->routeIs(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS->value.'*'),
+                'mt-8 grid gap-6 lg:items-start',
+                'lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8' => $isSettingsPage,
             ])>
-                @if (request()->routeIs(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS->value.'*'))
-                    <aside>
-                        <nav aria-label="Account settings" class="space-y-4 rounded-2xl border border-white/10 bg-gray-900/60 p-3 shadow-xl shadow-black/10 backdrop-blur">
-                            <div>
-                                <p class="px-3 pb-1 pt-1 text-[11px] font-bold uppercase tracking-[0.18em] text-gray-500">Profile</p>
-                                <x-front::account-nav-link href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_USERNAME) }}" :active="request()->routeIs(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_USERNAME->value.'*')">Username</x-front::account-nav-link>
-                            </div>
-                            <div>
-                                <p class="px-3 pb-1 pt-1 text-[11px] font-bold uppercase tracking-[0.18em] text-gray-500">In-game</p>
-                                <x-front::account-nav-link href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL) }}" :active="request()->routeIs(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL->value.'*')">Friends &amp; blocks</x-front::account-nav-link>
-                            </div>
-                            <div>
-                                <p class="px-3 pb-1 pt-1 text-[11px] font-bold uppercase tracking-[0.18em] text-gray-500">Security</p>
-                                <div class="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
-                                    <x-front::account-nav-link href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_EMAIL) }}" :active="request()->routeIs(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_EMAIL->value.'*')">Email address</x-front::account-nav-link>
-                                    <x-front::account-nav-link href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_PASSWORD) }}" :active="request()->routeIs(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_PASSWORD->value.'*')">Password</x-front::account-nav-link>
-                                    <x-front::account-nav-link href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA) }}" :active="request()->routeIs(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA->value.'*')">
-                                        <span class="flex min-w-0 items-center justify-between gap-2">
-                                            <span>Two-factor auth</span>
-                                            <span @class([
-                                                'shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide',
-                                                'bg-emerald-400/10 text-emerald-300' => Auth::user()->is_totp_enabled,
-                                                'bg-white/5 text-gray-500' => ! Auth::user()->is_totp_enabled,
-                                            ])>{{ Auth::user()->is_totp_enabled ? 'On' : 'Off' }}</span>
-                                        </span>
-                                    </x-front::account-nav-link>
-                                </div>
-                            </div>
-                            <div>
-                                <p class="px-3 pb-1 pt-1 text-[11px] font-bold uppercase tracking-[0.18em] text-gray-500">Integrations</p>
-                                <x-front::account-nav-link href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_DISCORD) }}" :active="request()->routeIs(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_DISCORD->value.'*')">Discord</x-front::account-nav-link>
-                            </div>
-                            <div>
-                                <p class="px-3 pb-1 pt-1 text-[11px] font-bold uppercase tracking-[0.18em] text-gray-500">Billing</p>
-                                <x-front::account-nav-link href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_BILLING) }}" :active="request()->routeIs(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS_BILLING->value)">
-                                    Payment methods
-                                    <svg class="size-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                        <path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" />
-                                        <path d="M11 13l9 -9" />
-                                        <path d="M15 4h5v5" />
-                                    </svg>
-                                </x-front::account-nav-link>
+                @if ($isSettingsPage)
+                    <aside class="-mx-4 min-w-0 sm:-mx-6 lg:sticky lg:top-6 lg:mx-0">
+                        <nav aria-label="Account settings" class="overflow-x-auto px-4 sm:px-6 lg:overflow-visible lg:px-0">
+                            <div class="flex gap-1 lg:flex-col lg:gap-5">
+                                @foreach ($settingsGroups as $groupLabel => $links)
+                                    <div class="flex gap-1 lg:flex-col">
+                                        <p class="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-500 lg:block">{{ $groupLabel }}</p>
+                                        @foreach ($links as $link)
+                                            <x-front::account-nav-link
+                                                href="{{ route($link['route']) }}"
+                                                :icon="$link['icon']"
+                                                :external="$link['external'] ?? false"
+                                                :active="request()->routeIs($link['route']->value.'*')"
+                                            >
+                                                {{ $link['label'] }}
+                                                @if ($link['badge'] ?? false)
+                                                    <x-front::account-badge :tone="$account->is_totp_enabled ? 'success' : 'neutral'" class="px-2 text-[10px] uppercase tracking-wide">
+                                                        {{ $account->is_totp_enabled ? 'On' : 'Off' }}
+                                                    </x-front::account-badge>
+                                                @endif
+                                            </x-front::account-nav-link>
+                                        @endforeach
+                                    </div>
+                                @endforeach
                             </div>
                         </nav>
+                        <script>
+                            (() => {
+                                const settingsNav = document.currentScript.previousElementSibling;
+                                const activeLink = settingsNav.querySelector('[aria-current="page"]');
+                                if (activeLink && settingsNav.scrollWidth > settingsNav.clientWidth) {
+                                    settingsNav.scrollLeft = activeLink.offsetLeft - (settingsNav.clientWidth - activeLink.offsetWidth) / 2;
+                                }
+                            })();
+                        </script>
                     </aside>
                 @endif
 
-                <div class="min-w-0 rounded-3xl border border-white/10 bg-gray-900/55 p-5 shadow-2xl shadow-black/20 backdrop-blur-xl sm:p-8">
+                <div class="min-w-0 rounded-2xl border border-white/10 bg-gray-900/60 p-5 shadow-xl shadow-black/20 sm:p-8">
                     @yield('content')
                 </div>
             </div>

@@ -2,108 +2,109 @@
 
 @section('title', 'Friends & Blocks')
 @section('meta_description', 'View the friends, friend requests and blocked players on your Project City Build account.')
-@section('account_heading', 'Account Settings')
-@section('account_description', 'See who you are friends with and who you have blocked in-game.')
 
 @use('App\Http\Routes\RoutesWebFront')
 
+@php
+    $listClass = 'divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10';
+    $sectionHeadingClass = 'flex items-center gap-2 font-semibold text-white';
+@endphp
+
 @section('content')
-    <h2 class="text-2xl font-bold text-white">Friends &amp; blocks</h2>
-    <p class="mt-1 text-sm text-gray-400">
-        Add friends and block players in-game with
-        <code class="rounded bg-white/5 px-1.5 py-0.5 text-gray-200">/friend add &lt;player&gt;</code> and
-        <code class="rounded bg-white/5 px-1.5 py-0.5 text-gray-200">/block add &lt;player&gt;</code>.
-        You can manage them here too.
-    </p>
+    <x-front::account-page-header title="Friends & blocks">
+        <x-slot:description>
+            Add friends and block players in-game with <x-front::command>/friend add &lt;player&gt;</x-front::command>
+            and <x-front::command>/block add &lt;player&gt;</x-front::command>. You can manage them here too.
+        </x-slot:description>
+    </x-front::account-page-header>
 
-    <hr class="my-6 border-white/10" />
+    <x-front::account-flash />
 
-    @if(session()->has('success'))
-        <x-success-alert>{{ session()->get('success') }}</x-success-alert>
-    @endif
+    <div class="space-y-10">
+        @if ($incomingRequests->isNotEmpty())
+            <section aria-labelledby="incoming-requests-heading">
+                <h3 id="incoming-requests-heading" class="{{ $sectionHeadingClass }}">
+                    Friend requests
+                    <x-front::account-badge tone="warning">{{ $incomingRequests->count() }}</x-front::account-badge>
+                </h3>
+                <ul class="mt-3 {{ $listClass }}">
+                    @foreach ($incomingRequests as $entry)
+                        <x-front::social-account-row :player="$entry['data']" caption="Sent">
+                            <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_REQUEST_ACCEPT, $entry['id']) }}">
+                                @csrf
+                                <x-front::form-button type="submit" size="small">Accept</x-front::form-button>
+                            </form>
+                            <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_REQUEST_DECLINE, $entry['id']) }}">
+                                @csrf
+                                @method('DELETE')
+                                <x-front::form-button type="submit" variant="secondary" size="small">Decline</x-front::form-button>
+                            </form>
+                        </x-front::social-account-row>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
 
-    @if(session()->has('error'))
-        <p class="mb-4 rounded-xl border border-red-300/20 bg-red-400/5 p-4 text-sm text-red-200" role="alert">{{ session()->get('error') }}</p>
-    @endif
-
-    @if($incomingRequests->isNotEmpty())
-        <section class="mb-8" aria-labelledby="incoming-requests-heading">
-            <h3 id="incoming-requests-heading" class="text-lg font-semibold text-white">
-                Friend requests
-                <span class="ml-1 rounded-full bg-amber-400/10 px-2 py-0.5 text-xs font-bold text-amber-200">{{ $incomingRequests->count() }}</span>
+        <section aria-labelledby="friends-heading">
+            <h3 id="friends-heading" class="{{ $sectionHeadingClass }}">
+                Friends
+                @if ($friends->isNotEmpty())
+                    <x-front::account-badge>{{ $friends->count() }}</x-front::account-badge>
+                @endif
             </h3>
-            <ul class="mt-3 space-y-2">
-                @foreach($incomingRequests as $entry)
-                    <x-front::social-account-row :player="$entry['data']" caption="Sent">
-                        <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_REQUEST_ACCEPT, $entry['id']) }}">
-                            @csrf
-                            <x-front::button type="submit" scheme="primary" size="md">Accept</x-front::button>
-                        </form>
-                        <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_REQUEST_DECLINE, $entry['id']) }}">
-                            @csrf
-                            @method('DELETE')
-                            <x-front::button type="submit" variant="outlined" size="md">Decline</x-front::button>
-                        </form>
-                    </x-front::social-account-row>
-                @endforeach
-            </ul>
+            @if ($friends->isEmpty())
+                <x-front::empty-state icon="users" title="No friends yet" description="Send a friend request in-game with /friend add <player>." class="mb-0! mt-3!" />
+            @else
+                <ul class="mt-3 {{ $listClass }}">
+                    @foreach ($friends as $entry)
+                        <x-front::social-account-row :player="$entry['data']" caption="Friends since">
+                            <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_FRIEND_REMOVE, $entry['id']) }}">
+                                @csrf
+                                @method('DELETE')
+                                <x-front::form-button type="submit" variant="danger" size="small">Remove</x-front::form-button>
+                            </form>
+                        </x-front::social-account-row>
+                    @endforeach
+                </ul>
+            @endif
         </section>
-    @endif
 
-    <section class="mb-8" aria-labelledby="friends-heading">
-        <h3 id="friends-heading" class="text-lg font-semibold text-white">Friends</h3>
-        @if($friends->isEmpty())
-            <x-front::empty-state icon="document" title="No friends yet" description="Send a friend request in-game with /friend add <player>." />
-        @else
-            <ul class="mt-3 space-y-2">
-                @foreach($friends as $entry)
-                    <x-front::social-account-row :player="$entry['data']" caption="Added">
-                        <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_FRIEND_REMOVE, $entry['id']) }}">
-                            @csrf
-                            @method('DELETE')
-                            <x-front::button type="submit" variant="outlined" scheme="danger" size="md">Remove</x-front::button>
-                        </form>
-                    </x-front::social-account-row>
-                @endforeach
-            </ul>
+        @if ($outgoingRequests->isNotEmpty())
+            <section aria-labelledby="outgoing-requests-heading">
+                <h3 id="outgoing-requests-heading" class="{{ $sectionHeadingClass }}">Sent requests</h3>
+                <p class="mt-1 text-sm text-gray-400">Requests expire after {{ \App\Models\AccountFriendRequest::EXPIRY_DAYS }} days.</p>
+                <ul class="mt-3 {{ $listClass }}">
+                    @foreach ($outgoingRequests as $entry)
+                        <x-front::social-account-row :player="$entry['data']" caption="Sent">
+                            <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_REQUEST_CANCEL, $entry['id']) }}">
+                                @csrf
+                                @method('DELETE')
+                                <x-front::form-button type="submit" variant="secondary" size="small">Cancel request</x-front::form-button>
+                            </form>
+                        </x-front::social-account-row>
+                    @endforeach
+                </ul>
+            </section>
         @endif
-    </section>
 
-    @if($outgoingRequests->isNotEmpty())
-        <section class="mb-8" aria-labelledby="outgoing-requests-heading">
-            <h3 id="outgoing-requests-heading" class="text-lg font-semibold text-white">Sent requests</h3>
-            <p class="mt-1 text-sm text-gray-400">Requests expire after {{ \App\Models\AccountFriendRequest::EXPIRY_DAYS }} days.</p>
-            <ul class="mt-3 space-y-2">
-                @foreach($outgoingRequests as $entry)
-                    <x-front::social-account-row :player="$entry['data']" caption="Sent">
-                        <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_REQUEST_CANCEL, $entry['id']) }}">
-                            @csrf
-                            @method('DELETE')
-                            <x-front::button type="submit" variant="outlined" size="md">Cancel</x-front::button>
-                        </form>
-                    </x-front::social-account-row>
-                @endforeach
-            </ul>
+        <section aria-labelledby="blocks-heading">
+            <h3 id="blocks-heading" class="{{ $sectionHeadingClass }}">Blocked players</h3>
+            <p class="mt-1 text-sm text-gray-400">You won't see each other's chat, join or leave messages, private messages or teleport requests.</p>
+            @if ($blocks->isEmpty())
+                <x-front::empty-state icon="no-symbol" title="You haven't blocked anyone" class="mb-0! mt-3!" />
+            @else
+                <ul class="mt-3 {{ $listClass }}">
+                    @foreach ($blocks as $entry)
+                        <x-front::social-account-row :player="$entry['data']" caption="Blocked">
+                            <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_UNBLOCK, $entry['id']) }}">
+                                @csrf
+                                @method('DELETE')
+                                <x-front::form-button type="submit" variant="secondary" size="small">Unblock</x-front::form-button>
+                            </form>
+                        </x-front::social-account-row>
+                    @endforeach
+                </ul>
+            @endif
         </section>
-    @endif
-
-    <section aria-labelledby="blocks-heading">
-        <h3 id="blocks-heading" class="text-lg font-semibold text-white">Blocked players</h3>
-        <p class="mt-1 text-sm text-gray-400">You won't see each other's chat, join or leave messages, private messages or teleport requests.</p>
-        @if($blocks->isEmpty())
-            <x-front::empty-state icon="document" title="You haven't blocked anyone" />
-        @else
-            <ul class="mt-3 space-y-2">
-                @foreach($blocks as $entry)
-                    <x-front::social-account-row :player="$entry['data']" caption="Blocked">
-                        <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_UNBLOCK, $entry['id']) }}">
-                            @csrf
-                            @method('DELETE')
-                            <x-front::button type="submit" variant="outlined" size="md">Unblock</x-front::button>
-                        </form>
-                    </x-front::social-account-row>
-                @endforeach
-            </ul>
-        @endif
-    </section>
+    </div>
 @endsection

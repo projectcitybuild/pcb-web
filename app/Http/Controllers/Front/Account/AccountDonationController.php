@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Front\Account;
 
 use App\Http\Controllers\WebController;
+use App\Models\DonationPerk;
 use Illuminate\Http\Request;
 
 final class AccountDonationController extends WebController
@@ -18,8 +19,8 @@ final class AccountDonationController extends WebController
             'donationPerks.donationTier',
         ]);
 
-        $donationPerks = $user->donationPerks;
-        $donations = $user->donations->sortBy('created_at');
+        $donationPerks = $user->donationPerks->sortByDesc(fn (DonationPerk $perk) => [$perk->isActive(), $perk->donation?->created_at]);
+        $donations = $user->donations->sortByDesc('created_at');
 
         return view('front.pages.account.account-donations')
             ->with(compact('donations', 'donationPerks'));

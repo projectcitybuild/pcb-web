@@ -1,52 +1,72 @@
 @extends('front.layouts.account-layout')
 
+@use('App\Http\Routes\RoutesWebFront')
+@use('App\Domains\BuilderRankApplications\Data\ApplicationStatus')
+@use('App\Domains\BanAppeals\Data\BanAppealStatus')
+
 @section('title', 'Records')
 @section('meta_description', 'Review records associated with your Project City Build account.')
-@section('account_heading', 'Your records')
-@section('account_description', 'Follow the progress of your applications and requests.')
 
 @section('content')
     <section aria-labelledby="builder-applications-heading">
-        <div class="flex flex-col gap-3 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-[0.18em] text-amber-400">Build rank</p>
-                <h2 id="builder-applications-heading" class="mt-1 text-2xl font-bold text-white">Builder rank applications</h2>
-            </div>
-            <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_RANK_UP) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-gray-950 transition-colors hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400">
-                Create application
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4" aria-hidden="true">
-                    <path fill-rule="evenodd" d="M2 10a.75.75 0 0 1 .75-.75h12.59l-2.1-1.95a.75.75 0 1 1 1.02-1.1l3.5 3.25a.75.75 0 0 1 0 1.1l-3.5 3.25a.75.75 0 1 1-1.02-1.1l2.1-1.95H2.75A.75.75 0 0 1 2 10Z" clip-rule="evenodd" />
-                </svg>
-            </a>
-        </div>
+        <x-front::account-page-header
+            heading-id="builder-applications-heading"
+            eyebrow="Build rank"
+            title="Builder rank applications"
+        >
+            <x-slot:actions>
+                <a href="{{ route(RoutesWebFront::FRONT_RANK_UP) }}" class="form-button form-button--small">
+                    New application
+                    <x-front::account-icon name="arrow-right" class="size-4" />
+                </a>
+            </x-slot:actions>
+        </x-front::account-page-header>
 
-        @if ($builderRankApplications->count() == 0)
+        @if ($builderRankApplications->isEmpty())
             <x-front::empty-state
                 title="No applications yet"
                 description="Your builder rank applications will be listed here."
+                class="mt-0!"
             />
         @else
-            <div class="mt-6 overflow-x-auto rounded-2xl border border-white/10">
-                <table class="w-full text-left text-sm">
-                    <thead class="bg-white/[0.04] text-xs uppercase tracking-wide text-gray-400">
+            <div class="data-table-wrap">
+                <table class="data-table">
+                    <thead class="data-table__head">
                         <tr>
-                            <th scope="col" class="px-4 py-3 font-semibold">Date</th>
-                            <th scope="col" class="px-4 py-3 font-semibold">Status</th>
-                            <th scope="col" class="px-4 py-3 font-semibold">Minecraft alias</th>
-                            <th scope="col" class="px-4 py-3 font-semibold">Build location</th>
+                            <th scope="col" class="data-table__cell py-3">Submitted</th>
+                            <th scope="col" class="data-table__cell py-3">Status</th>
+                            <th scope="col" class="data-table__cell py-3">Minecraft alias</th>
+                            <th scope="col" class="data-table__cell py-3">Build location</th>
+                            <th scope="col" class="data-table__cell py-3"><span class="sr-only">Actions</span></th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-white/10">
-                    @foreach ($builderRankApplications as $app)
-                        <tr class="transition-colors hover:bg-white/[0.03]">
-                            <td class="whitespace-nowrap px-4 py-4">
-                                <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_RANK_UP_STATUS, $app) }}" class="font-medium text-amber-200 hover:text-amber-100">
-                                    {{ $app->created_at?->utc() ?? "Unknown" }}
+                    <tbody>
+                    @foreach ($builderRankApplications as $application)
+                        <tr class="data-table__row">
+                            <td class="data-table__cell data-table__muted whitespace-nowrap">
+                                @if ($application->created_at)
+                                    <time datetime="{{ $application->created_at->toIso8601String() }}" title="{{ $application->created_at->format('j M Y, g:i A T') }}">{{ $application->created_at->format('j M Y') }}</time>
+                                @else
+                                    Unknown
+                                @endif
+                            </td>
+                            <td class="data-table__cell">
+                                @php
+                                    $statusTone = match ($application->status) {
+                                        ApplicationStatus::APPROVED => 'success',
+                                        ApplicationStatus::DENIED => 'danger',
+                                        default => 'warning',
+                                    };
+                                @endphp
+                                <x-front::account-badge :tone="$statusTone">{{ $application->status->humanReadable() }}</x-front::account-badge>
+                            </td>
+                            <td class="data-table__cell whitespace-nowrap text-gray-200">{{ $application->minecraft_alias }}</td>
+                            <td class="data-table__cell data-table__muted max-w-xs truncate" title="{{ $application->build_location }}">{{ $application->build_location }}</td>
+                            <td class="data-table__cell text-right">
+                                <a href="{{ route(RoutesWebFront::FRONT_RANK_UP_STATUS, $application) }}" class="whitespace-nowrap font-medium text-amber-300 hover:text-amber-200">
+                                    View<span class="sr-only"> application from {{ $application->created_at?->format('j M Y') }}</span>
                                 </a>
                             </td>
-                            <td class="whitespace-nowrap px-4 py-4 text-gray-300">{{ $app->status->humanReadable() }}</td>
-                            <td class="whitespace-nowrap px-4 py-4 text-gray-300">{{ $app->minecraft_alias }}</td>
-                            <td class="px-4 py-4 text-gray-300">{{ $app->build_location }}</td>
                         </tr>
                     @endforeach
                     </tbody>
@@ -55,45 +75,63 @@
         @endif
     </section>
 
-    <section class="mt-8 border-t border-white/10 pt-8" aria-labelledby="ban-appeals-heading">
-        <div class="flex flex-col gap-3 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-[0.18em] text-amber-400">Account support</p>
-                <h2 id="ban-appeals-heading" class="mt-1 text-2xl font-bold text-white">Ban appeals</h2>
-            </div>
-            <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_APPEAL) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-gray-200 transition-colors hover:border-amber-400/40 hover:bg-amber-400/5 hover:text-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400">
-                Create appeal
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4" aria-hidden="true">
-                    <path fill-rule="evenodd" d="M2 10a.75.75 0 0 1 .75-.75h12.59l-2.1-1.95a.75.75 0 1 1 1.02-1.1l3.5 3.25a.75.75 0 0 1 0 1.1l-3.5 3.25a.75.75 0 1 1-1.02-1.1l2.1-1.95H2.75A.75.75 0 0 1 2 10Z" clip-rule="evenodd" />
-                </svg>
-            </a>
-        </div>
+    <section aria-labelledby="ban-appeals-heading" class="mt-10">
+        <x-front::account-page-header
+            heading-id="ban-appeals-heading"
+            eyebrow="Account support"
+            title="Ban appeals"
+        >
+            <x-slot:actions>
+                <a href="{{ route(RoutesWebFront::FRONT_APPEAL) }}" class="form-button form-button--secondary form-button--small">
+                    New appeal
+                    <x-front::account-icon name="arrow-right" class="size-4" />
+                </a>
+            </x-slot:actions>
+        </x-front::account-page-header>
 
-        @if ($banAppeals->count() == 0)
+        @if ($banAppeals->isEmpty())
             <x-front::empty-state
                 title="No appeals yet"
                 description="Any ban appeals you submit will appear here."
+                class="mt-0!"
             />
         @else
-            <div class="mt-6 overflow-x-auto rounded-2xl border border-white/10">
-                <table class="w-full text-left text-sm">
-                    <thead class="bg-white/[0.04] text-xs uppercase tracking-wide text-gray-400">
+            <div class="data-table-wrap">
+                <table class="data-table">
+                    <thead class="data-table__head">
                         <tr>
-                            <th scope="col" class="px-4 py-3 font-semibold">Date</th>
-                            <th scope="col" class="px-4 py-3 font-semibold">Status</th>
-                            <th scope="col" class="px-4 py-3 font-semibold">Minecraft UUID</th>
+                            <th scope="col" class="data-table__cell py-3">Submitted</th>
+                            <th scope="col" class="data-table__cell py-3">Status</th>
+                            <th scope="col" class="data-table__cell py-3">Minecraft UUID</th>
+                            <th scope="col" class="data-table__cell py-3"><span class="sr-only">Actions</span></th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-white/10">
+                    <tbody>
                     @foreach ($banAppeals as $banAppeal)
-                        <tr class="transition-colors hover:bg-white/[0.03]">
-                            <td class="whitespace-nowrap px-4 py-4">
-                                <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_APPEAL_SHOW, $banAppeal) }}" class="font-medium text-amber-200 hover:text-amber-100">
-                                    {{ $banAppeal->created_at?->utc() ?? "Unknown" }}
+                        <tr class="data-table__row">
+                            <td class="data-table__cell data-table__muted whitespace-nowrap">
+                                @if ($banAppeal->created_at)
+                                    <time datetime="{{ $banAppeal->created_at->toIso8601String() }}" title="{{ $banAppeal->created_at->format('j M Y, g:i A T') }}">{{ $banAppeal->created_at->format('j M Y') }}</time>
+                                @else
+                                    Unknown
+                                @endif
+                            </td>
+                            <td class="data-table__cell">
+                                @php
+                                    $statusTone = match ($banAppeal->status) {
+                                        BanAppealStatus::ACCEPTED_UNBAN, BanAppealStatus::ACCEPTED_TEMPBAN => 'success',
+                                        BanAppealStatus::DENIED => 'danger',
+                                        default => 'warning',
+                                    };
+                                @endphp
+                                <x-front::account-badge :tone="$statusTone">{{ $banAppeal->status->humanReadable() }}</x-front::account-badge>
+                            </td>
+                            <td class="data-table__cell whitespace-nowrap font-mono text-xs text-gray-400">{{ $banAppeal->minecraft_uuid }}</td>
+                            <td class="data-table__cell text-right">
+                                <a href="{{ route(RoutesWebFront::FRONT_APPEAL_SHOW, $banAppeal) }}" class="whitespace-nowrap font-medium text-amber-300 hover:text-amber-200">
+                                    View<span class="sr-only"> appeal from {{ $banAppeal->created_at?->format('j M Y') }}</span>
                                 </a>
                             </td>
-                            <td class="whitespace-nowrap px-4 py-4 text-gray-300">{{ $banAppeal->status->humanReadable() }}</td>
-                            <td class="whitespace-nowrap px-4 py-4 font-mono text-xs text-gray-400">{{ $banAppeal->minecraft_uuid }}</td>
                         </tr>
                     @endforeach
                     </tbody>

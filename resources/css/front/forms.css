@@ -162,6 +162,18 @@
         @apply border border-white/20 bg-transparent font-semibold text-gray-100 hover:bg-white/10;
     }
 
+    .form-button--danger {
+        @apply border border-red-400/40 bg-transparent font-semibold text-red-200 hover:border-red-300/70 hover:bg-red-400/10 focus-visible:outline-red-300;
+    }
+
+    .form-button--danger-solid {
+        @apply bg-red-500 text-white hover:bg-red-400 focus-visible:outline-red-400;
+    }
+
+    .form-button--small {
+        @apply px-3.5 py-2 text-sm;
+    }
+
     .form-record {
         @apply flex flex-col gap-4 rounded-xl border border-white/10 bg-white/5 p-4 sm:flex-row sm:items-center sm:gap-6;
     }

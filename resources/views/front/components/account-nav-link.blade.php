@@ -1,21 +1,28 @@
 @props([
     'href',
+    'icon',
     'active' => false,
+    'external' => false,
 ])
 
 <a
     href="{{ $href }}"
     @if ($active) aria-current="page" @endif
     @class([
-        'group flex min-h-10 items-center gap-2 rounded-xl px-3 py-2',
+        'group flex min-h-10 shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400',
         'bg-amber-400/10 text-amber-200' => $active,
         'text-gray-300 hover:bg-white/5 hover:text-white' => ! $active,
     ])
 >
-    <span @class([
-        'size-1.5 shrink-0 rounded-full transition-colors',
-        'bg-amber-300' => $active,
-        'bg-gray-700 group-hover:bg-gray-500' => ! $active,
-    ]) aria-hidden="true"></span>
-    <span class="min-w-0 flex items-center gap-2">{{ $slot }}</span>
+    <x-front::account-icon :name="$icon" @class([
+        'size-[1.125rem]',
+        'text-amber-300' => $active,
+        'text-gray-500 group-hover:text-gray-300' => ! $active,
+    ]) />
+    <span class="flex min-w-0 grow items-center justify-between gap-2 whitespace-nowrap">{{ $slot }}</span>
+    @if ($external)
+        <x-front::account-icon name="external-link" class="size-3.5 text-gray-500" />
+        <span class="sr-only">(external site)</span>
+    @endif
 </a>
