@@ -76,7 +76,7 @@ const slots = useSlots()
                     :sort-direction="props.sort === (field.sortKey ?? field.key) ? props.direction : null"
                     @sort="props.onSort?.(field.sortKey ?? field.key)"
                 >
-                    {{ field.label }}
+                    <slot :name="`header-${field.key}`">{{ field.label }}</slot>
                 </TableHead>
                 <TableHead v-if="slots.actions" align="end">Actions</TableHead>
             </TableRow>

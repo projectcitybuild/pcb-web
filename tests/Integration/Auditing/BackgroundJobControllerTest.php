@@ -600,6 +600,134 @@ it('forbids staff from requeueing failed jobs', function () {
     $this->assertDatabaseCount('jobs', 0);
 });
 
+it('filters the run list to a single job by its exact class name', function () {
+    $account = $this->adminAccount();
+    $matchingRun = BackgroundJobRun::factory()->create(['job_name' => 'App\\Jobs\\SyncDiscordRole']);
+    BackgroundJobRun::factory()->create(['job_name' => 'App\\Jobs\\SyncDiscordRoleBatch']);
+
+    $this->actingAs($account)
+        ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_RUNS, ['job' => 'App\\Jobs\\SyncDiscordRole']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.job', 'App\\Jobs\\SyncDiscordRole')
+            ->has('runs.data', 1)
+            ->where('runs.data.0.id', $matchingRun->id)
+        );
+});
+
+it('filters the run list by the day runs were dispatched', function (array $range, array $expectedRunNames) {
+    $account = $this->adminAccount();
+    $this->travelTo('2026-11-23 12:00:00');
+    BackgroundJobRun::factory()->create(['job_name' => 'Monday', 'created_at' => '2026-11-23 00:00:00']);
+    BackgroundJobRun::factory()->create(['job_name' => 'Sunday', 'created_at' => '2026-11-22 23:59:59']);
+    BackgroundJobRun::factory()->create(['job_name' => 'Saturday', 'created_at' => '2026-11-21 08:00:00']);
+
+    $this->actingAs($account)
+        ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_RUNS, [...$range, 'sort' => 'job_name', 'direction' => 'asc']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('runs.data', fn (Collection $runs): bool => $runs->pluck('job_name')->all() === $expectedRunNames)
+        );
+})->with([
+    'from a day' => [['from' => '2026-11-22'], ['Monday', 'Sunday']],
+    'up to a day' => [['to' => '2026-11-22'], ['Saturday', 'Sunday']],
+    'a single day' => [['from' => '2026-11-22', 'to' => '2026-11-22'], ['Sunday']],
+]);
+
+it('rejects a dispatch range that ends before it starts', function () {
+    $this->actingAs($this->adminAccount())
+        ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_RUNS, ['from' => '2026-11-22', 'to' => '2026-11-21']))
+        ->assertSessionHasErrors('to');
+});
+
+it('finds runs by their exception class and marks which ones can be retried', function () {
+    $account = $this->adminAccount();
+    $retryableRun = createFailedRunWithFailedJobRecord();
+    $retryableRun->update(['exception_class' => 'GuzzleHttp\\Exception\\ConnectException']);
+    $flushedRun = BackgroundJobRun::factory()->create([
+        'status' => BackgroundJobRunStatus::FAILED,
+        'failed_job_uuid' => (string) Str::uuid(),
+        'exception_class' => 'GuzzleHttp\\Exception\\ConnectException',
+    ]);
+    BackgroundJobRun::factory()->create([
+        'status' => BackgroundJobRunStatus::FAILED,
+        'exception_class' => 'RuntimeException',
+    ]);
+
+    $this->actingAs($account)
+        ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_RUNS, ['search' => 'ConnectException']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('runs.data', 2)
+            ->where('runs.data', fn (Collection $runs): bool => $runs->pluck('can_retry', 'id')->sortKeys()->all() === collect([
+                $retryableRun->id => true,
+                $flushedRun->id => false,
+            ])->sortKeys()->all())
+            ->where('runs.data.0.exception_class', 'GuzzleHttp\\Exception\\ConnectException')
+        );
+});
+
+it('requeues the selected failed runs that can still be retried and skips the rest', function () {
+    $account = $this->adminAccount();
+    $firstRun = createFailedRunWithFailedJobRecord();
+    $secondRun = createFailedRunWithFailedJobRecord();
+    $flushedRun = BackgroundJobRun::factory()->create([
+        'status' => BackgroundJobRunStatus::FAILED,
+        'failed_job_uuid' => (string) Str::uuid(),
+    ]);
+
+    $this->actingAs($account)
+        ->post(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_RETRY_MANY), [
+            'ids' => [$firstRun->id, $secondRun->id, $flushedRun->id],
+        ])
+        ->assertRedirect()
+        ->assertSessionHas('success', '2 failed runs queued for retry; 1 could no longer be retried.');
+
+    $this->assertDatabaseCount('failed_jobs', 0);
+    $this->assertDatabaseHas('background_job_runs', ['id' => $firstRun->id, 'status' => BackgroundJobRunStatus::QUEUED->value]);
+    $this->assertDatabaseHas('background_job_runs', ['id' => $secondRun->id, 'status' => BackgroundJobRunStatus::QUEUED->value]);
+    $this->assertDatabaseHas('background_job_runs', ['id' => $flushedRun->id, 'status' => BackgroundJobRunStatus::FAILED->value]);
+});
+
+it('reports an error when none of the selected runs can be retried', function () {
+    $account = $this->adminAccount();
+    $succeededRun = BackgroundJobRun::factory()->create(['status' => BackgroundJobRunStatus::SUCCEEDED]);
+
+    $this->actingAs($account)
+        ->post(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_RETRY_MANY), ['ids' => [$succeededRun->id]])
+        ->assertSessionHasErrors(['ids' => 'None of the selected runs can be retried any more.']);
+});
+
+it('rejects a bulk retry without valid run identifiers', function (array $payload) {
+    $this->actingAs($this->adminAccount())
+        ->post(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_RETRY_MANY), $payload)
+        ->assertSessionHasErrors();
+})->with([
+    'no identifiers' => [['ids' => []]],
+    'not identifiers' => [['ids' => ['not-a-uuid']]],
+]);
+
+it('forbids staff from retrying runs in bulk', function () {
+    $run = createFailedRunWithFailedJobRecord();
+
+    $this->actingAs($this->staffAccount())
+        ->post(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_RETRY_MANY), ['ids' => [$run->id]])
+        ->assertForbidden();
+
+    $this->assertDatabaseCount('failed_jobs', 1);
+});
+
+it('lists other recent runs of the same job on a run', function () {
+    $account = $this->adminAccount();
+    $run = BackgroundJobRun::factory()->create(['job_name' => 'App\\Jobs\\SendMail']);
+    $siblingRun = BackgroundJobRun::factory()->create(['job_name' => 'App\\Jobs\\SendMail']);
+    BackgroundJobRun::factory()->create(['job_name' => 'App\\Jobs\\SendDiscordMessage']);
+
+    $this->actingAs($account)
+        ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_SHOW, $run))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('recent_runs', 1)
+            ->where('recent_runs.0.id', $siblingRun->id)
+        );
+});
+
 function createFailedRunWithFailedJobRecord(): BackgroundJobRun
 {
     $failedJobUuid = (string) Str::uuid();

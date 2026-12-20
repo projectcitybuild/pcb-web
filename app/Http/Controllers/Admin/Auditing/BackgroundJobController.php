@@ -15,7 +15,10 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Models\BackgroundJobRun;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Response;
 
@@ -30,6 +33,8 @@ final class BackgroundJobController extends WebController
     private const STATUS_FILTER_STUCK = 'stuck';
 
     private const STATUS_FILTER_RETRYABLE = 'retryable';
+    private const MAX_BULK_RETRY = 100;
+    private const RECENT_RUNS_OF_JOB_LIMIT = 10;
 
     public function index(Request $request, BackgroundJobDashboard $dashboard): Response
     {
@@ -98,6 +103,9 @@ final class BackgroundJobController extends WebController
                 self::STATUS_FILTER_RETRYABLE,
             ])],
             'queue' => ['nullable', 'string', 'max:255'],
+            'job' => ['nullable', 'string', 'max:255'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', Rule::when($request->filled('from'), 'after_or_equal:from')],
         ]);
         $sortableColumns = [
             'job_name' => 'job_name',
@@ -108,66 +116,137 @@ final class BackgroundJobController extends WebController
             'queued_at' => 'queued_at',
         ];
         $sortState = $this->adminListSortState($request, $sortableColumns);
+        $timezone = (string) config('app.timezone');
         $query = BackgroundJobRun::query()
             ->when($filters['search'] ?? null, fn ($query, string $search) => $query->where(
                 fn ($query) => $query
                     ->where('job_name', 'like', '%'.$search.'%')
                     ->orWhere('queue', 'like', '%'.$search.'%')
+                    ->orWhere('exception_class', 'like', '%'.$search.'%')
             ))
             ->when($filters['status'] ?? null, fn ($query, string $status) => match ($status) {
                 self::STATUS_FILTER_STUCK => $query->stuck(),
                 self::STATUS_FILTER_RETRYABLE => $query->retryable(),
                 default => $query->active(BackgroundJobRunStatus::from($status)),
             })
-            ->when($filters['queue'] ?? null, fn ($query, string $queue) => $query->where('queue', $queue));
+            ->when($filters['queue'] ?? null, fn ($query, string $queue) => $query->where('queue', $queue))
+            ->when($filters['job'] ?? null, fn ($query, string $job) => $query->where('job_name', $job))
+            ->when($filters['from'] ?? null, fn ($query, string $from) => $query->where(
+                'created_at',
+                '>=',
+                Carbon::createFromFormat('Y-m-d', $from, $timezone)->startOfDay()->utc(),
+            ))
+            ->when($filters['to'] ?? null, fn ($query, string $to) => $query->where(
+                'created_at',
+                '<',
+                Carbon::createFromFormat('Y-m-d', $to, $timezone)->addDay()->startOfDay()->utc(),
+            ));
 
         $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
 
-        $runs = $query->paginate(50, pageName: 'run_page')
-            ->withQueryString()
-            ->through(fn (BackgroundJobRun $run): array => [
+        $runs = $query->paginate(50, pageName: 'run_page')->withQueryString();
+        $retryableRunIds = BackgroundJobRun::query()
+            ->retryable()
+            ->whereKey($runs->getCollection()->modelKeys())
+            ->pluck('id')
+            ->flip();
+
+        return $this->inertiaRender('BackgroundJobs/RunList', [
+            'runs' => $runs->through(fn (BackgroundJobRun $run): array => [
                 'id' => $run->getKey(),
                 'job_name' => $run->job_name,
                 'status' => $run->status->value,
                 'is_stuck' => $run->isStuck(),
+                'can_retry' => $retryableRunIds->has($run->getKey()),
                 'queue' => $run->queue,
                 'queue_label' => JobQueue::labelFor($run->queue),
                 'attempts' => $run->attempts,
                 'max_attempts' => $run->max_attempts,
                 'duration_ms' => $run->duration_ms,
+                'exception_class' => $run->exception_class,
                 'queued_at' => $run->queued_at?->toISOString(),
                 'completed_at' => $run->completed_at?->toISOString(),
                 'created_at' => $run->created_at->toISOString(),
                 'show_url' => route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_SHOW, $run),
-            ]);
-
-        return $this->inertiaRender('BackgroundJobs/RunList', [
-            'runs' => $runs,
-            'queueOptions' => collect(JobQueue::cases())
-                ->map(fn (JobQueue $queue): array => [
-                    'value' => $queue->value,
-                    'label' => $queue->label(),
-                ])
-                ->concat(BackgroundJobRun::query()
-                    ->whereNotNull('queue')
-                    ->distinct()
-                    ->orderBy('queue')
-                    ->pluck('queue')
-                    ->map(fn (string $queue): array => [
-                        'value' => $queue,
-                        'label' => JobQueue::labelFor($queue),
-                    ]))
-                ->unique('value')
-                ->values()
-                ->all(),
+            ]),
+            'queueOptions' => $this->queueOptions(),
             'filters' => [
                 'search' => $filters['search'] ?? '',
                 'status' => $filters['status'] ?? '',
                 'queue' => $filters['queue'] ?? '',
+                'job' => $filters['job'] ?? '',
+                'from' => $filters['from'] ?? '',
+                'to' => $filters['to'] ?? '',
             ],
             'indexUrl' => route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_RUNS),
             ...$sortState,
         ]);
+    }
+
+    /**
+     * Requeue every selected run that can still be retried, skipping the rest.
+     */
+    public function retryMany(Request $request): RedirectResponse
+    {
+        if (! $request->user()->isAdmin()) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:'.self::MAX_BULK_RETRY],
+            'ids.*' => ['required', 'uuid'],
+        ]);
+        $requestedIds = array_values(array_unique($validated['ids']));
+        $failedJobUuids = BackgroundJobRun::query()
+            ->retryable()
+            ->whereKey($requestedIds)
+            ->pluck('failed_job_uuid')
+            ->all();
+
+        if ($failedJobUuids === []) {
+            return back()->withErrors([
+                'ids' => 'None of the selected runs can be retried any more.',
+            ]);
+        }
+
+        Artisan::call('queue:retry', ['id' => $failedJobUuids]);
+
+        $retriedCount = count($failedJobUuids);
+        $skippedCount = count($requestedIds) - $retriedCount;
+        $message = $retriedCount.' failed '.Str::plural('run', $retriedCount).' queued for retry';
+
+        if ($skippedCount > 0) {
+            $message .= '; '.$skippedCount.' could no longer be retried';
+        }
+
+        return back()->with('success', $message.'.');
+    }
+
+    /**
+     * Every known queue, plus any other queue a run has used. Cached briefly, since the list
+     * only grows when a new queue name appears.
+     *
+     * @return list<array{value: string, label: string}>
+     */
+    private function queueOptions(): array
+    {
+        return Cache::remember('background-jobs:queue-options', now()->addMinutes(5), fn (): array => collect(JobQueue::cases())
+            ->map(fn (JobQueue $queue): array => [
+                'value' => $queue->value,
+                'label' => $queue->label(),
+            ])
+            ->concat(BackgroundJobRun::query()
+                ->whereNotNull('queue')
+                ->distinct()
+                ->orderBy('queue')
+                ->pluck('queue')
+                ->map(fn (string $queue): array => [
+                    'value' => $queue,
+                    'label' => JobQueue::labelFor($queue),
+                ]))
+            ->unique('value')
+            ->values()
+            ->all());
     }
 
     public function show(Request $request, BackgroundJobRun $run): Response
@@ -183,6 +262,21 @@ final class BackgroundJobController extends WebController
         return $this->inertiaRender('BackgroundJobs/Show', [
             'can_retry' => $canRetry,
             'back_link' => $this->runBackLink($request),
+            'recent_runs' => BackgroundJobRun::query()
+                ->where('job_name', $run->job_name)
+                ->whereKeyNot($run->getKey())
+                ->latest('created_at')
+                ->limit(self::RECENT_RUNS_OF_JOB_LIMIT)
+                ->get()
+                ->map(fn (BackgroundJobRun $recentRun): array => [
+                    'id' => $recentRun->getKey(),
+                    'status' => $recentRun->status->value,
+                    'is_stuck' => $recentRun->isStuck(),
+                    'duration_ms' => $recentRun->duration_ms,
+                    'queued_at' => $recentRun->queued_at?->toISOString(),
+                    'created_at' => $recentRun->created_at->toISOString(),
+                ])
+                ->all(),
             'run' => [
                 'id' => $run->getKey(),
                 'job_name' => $run->job_name,

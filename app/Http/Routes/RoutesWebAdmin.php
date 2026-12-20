@@ -52,6 +52,7 @@ enum RoutesWebAdmin: string
     case AUDITING_BACKGROUND_JOBS_OVERVIEW = 'auditing.background-jobs.overview';
     case AUDITING_BACKGROUND_JOBS_SCHEDULED_TASKS = 'auditing.background-jobs.scheduled-tasks';
     case AUDITING_BACKGROUND_JOBS_RETRY = 'auditing.background-jobs.retry';
+    case AUDITING_BACKGROUND_JOBS_RETRY_MANY = 'auditing.background-jobs.retry-many';
     case AUDITING_BACKGROUND_JOBS_SCHEDULED_TASKS_QUEUE = 'auditing.background-jobs.scheduled-tasks.queue';
     case AUDITING_ITEM_CONTENT_AUDITS_INDEX = 'auditing.item-content-audits.index';
     case AUDITING_OP_ELEVATIONS_INDEX = 'auditing.op-elevations.index';

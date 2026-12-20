@@ -38,6 +38,9 @@ declare global {
 
     type BackgroundJobRunListEntry = BackgroundJobRunSummary & {
         show_url: string
+        /** Failed, and its failed queue record still exists. */
+        can_retry: boolean
+        exception_class: string | null
     }
 
     interface AdminInertiaPageProps {
@@ -102,6 +105,10 @@ declare global {
                 search: string
                 status: BackgroundJobRunSummary['status'] | 'stuck' | 'retryable' | ''
                 queue: string
+                job: string
+                /** Dispatch date range, as Y-m-d. */
+                from: string
+                to: string
             }
             runs: {
                 data: BackgroundJobRunListEntry[]
@@ -129,6 +136,7 @@ declare global {
         'audit/BackgroundJobs/Show': {
             can_retry: boolean
             back_link: { url: string; label: string }
+            recent_runs: Array<Pick<BackgroundJobRunSummary, 'id' | 'status' | 'is_stuck' | 'duration_ms' | 'queued_at' | 'created_at'>>
             run: BackgroundJobRunSummary & {
                 max_attempts: number | null
                 started_at: string | null

@@ -857,6 +857,7 @@ declare namespace App {
                 | "auditing.background-jobs.overview"
                 | "auditing.background-jobs.scheduled-tasks"
                 | "auditing.background-jobs.retry"
+                | "auditing.background-jobs.retry-many"
                 | "auditing.background-jobs.scheduled-tasks.queue"
                 | "auditing.item-content-audits.index"
                 | "auditing.op-elevations.index"
