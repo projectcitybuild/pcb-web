@@ -24,11 +24,15 @@ final class BackgroundJobController extends WebController
     use RendersAdminApp;
     use SortsAdminLists;
 
-    public function index(
-        Request $request,
-        BackgroundJobDashboard $dashboard,
-        ScheduledTaskRegistry $scheduledTasks,
-    ): Response {
+    /**
+     * Run list status filters beyond the stored lifecycle statuses.
+     */
+    private const STATUS_FILTER_STUCK = 'stuck';
+
+    private const STATUS_FILTER_RETRYABLE = 'retryable';
+
+    public function index(Request $request, BackgroundJobDashboard $dashboard): Response
+    {
         if (! $request->user()->isAdmin()) {
             abort(403);
         }
@@ -41,9 +45,20 @@ final class BackgroundJobController extends WebController
         ]);
         $range = BackgroundJobRange::from($validated['range'] ?? BackgroundJobRange::LAST_DAY->value);
 
-        return $this->inertiaRender('BackgroundJobs/Throughput', [
+        return $this->inertiaRender('BackgroundJobs/Overview', [
             'range' => $range->value,
             'dashboard' => $dashboard->forRange($range),
+        ]);
+    }
+
+    public function scheduledTasks(Request $request, ScheduledTaskRegistry $scheduledTasks): Response
+    {
+        if (! $request->user()->isAdmin()) {
+            abort(403);
+        }
+
+        return $this->inertiaRender('BackgroundJobs/ScheduledTasks', [
+            'generatedAt' => now('UTC')->toISOString(),
             'scheduledTasks' => $scheduledTasks->all(),
         ]);
     }
@@ -64,22 +79,6 @@ final class BackgroundJobController extends WebController
         return back()->with('success', 'Scheduled task queued: '.$taskName);
     }
 
-    public function runTask(Request $request, string $taskId, ScheduledTaskRegistry $scheduledTasks): RedirectResponse
-    {
-        if (! $request->user()->isAdmin()) {
-            abort(403);
-        }
-
-        $task = $scheduledTasks->find($taskId);
-        abort_if($task === null, 404);
-
-        $scheduledTasks->run($taskId);
-
-        $taskName = (string) ($task->attributes['admin_title'] ?? $task->getSummaryForDisplay());
-
-        return back()->with('success', 'Scheduled task run: '.$taskName);
-    }
-
     public function runs(Request $request): Response
     {
         if (! $request->user()->isAdmin()) {
@@ -88,10 +87,14 @@ final class BackgroundJobController extends WebController
 
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
-            'status' => ['nullable', 'string', Rule::in(array_map(
-                fn (BackgroundJobRunStatus $status): string => $status->value,
-                BackgroundJobRunStatus::cases(),
-            ))],
+            'status' => ['nullable', 'string', Rule::in([
+                ...array_map(
+                    fn (BackgroundJobRunStatus $status): string => $status->value,
+                    BackgroundJobRunStatus::cases(),
+                ),
+                self::STATUS_FILTER_STUCK,
+                self::STATUS_FILTER_RETRYABLE,
+            ])],
             'queue' => ['nullable', 'string', 'max:255'],
         ]);
         $sortableColumns = [
@@ -109,7 +112,11 @@ final class BackgroundJobController extends WebController
                     ->where('job_name', 'like', '%'.$search.'%')
                     ->orWhere('queue', 'like', '%'.$search.'%')
             ))
-            ->when($filters['status'] ?? null, fn ($query, string $status) => $query->where('status', $status))
+            ->when($filters['status'] ?? null, fn ($query, string $status) => match ($status) {
+                self::STATUS_FILTER_STUCK => $query->stuck(),
+                self::STATUS_FILTER_RETRYABLE => $query->retryable(),
+                default => $query->active(BackgroundJobRunStatus::from($status)),
+            })
             ->when($filters['queue'] ?? null, fn ($query, string $queue) => $query->where('queue', $queue));
 
         $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
@@ -120,6 +127,7 @@ final class BackgroundJobController extends WebController
                 'id' => $run->getKey(),
                 'job_name' => $run->job_name,
                 'status' => $run->status->value,
+                'is_stuck' => $run->isStuck(),
                 'queue' => $run->queue,
                 'queue_label' => JobQueue::labelFor($run->queue),
                 'attempts' => $run->attempts,
@@ -172,10 +180,12 @@ final class BackgroundJobController extends WebController
 
         return $this->inertiaRender('BackgroundJobs/Show', [
             'can_retry' => $canRetry,
+            'back_link' => $this->runBackLink($request),
             'run' => [
                 'id' => $run->getKey(),
                 'job_name' => $run->job_name,
                 'status' => $run->status->value,
+                'is_stuck' => $run->isStuck(),
                 'queue' => $run->queue,
                 'queue_label' => JobQueue::labelFor($run->queue),
                 'attempts' => $run->attempts,
@@ -205,5 +215,45 @@ final class BackgroundJobController extends WebController
         Artisan::call('queue:retry', ['id' => $failedJobUuid]);
 
         return back()->with('success', 'Failed job queued for retry: '.$run->job_name);
+    }
+
+    /**
+     * Send the reader back to the page that led them to this run, keeping its filters,
+     * or to the run list when they arrived from anywhere else.
+     *
+     * @return array{url: string, label: string}
+     */
+    private function runBackLink(Request $request): array
+    {
+        $runsLink = [
+            'url' => route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_RUNS),
+            'label' => 'Back to runs',
+        ];
+        $referer = $request->headers->get('referer');
+
+        if (! is_string($referer) || parse_url($referer, PHP_URL_HOST) !== $request->getHost()) {
+            return $runsLink;
+        }
+
+        $refererPath = parse_url($referer, PHP_URL_PATH);
+        $refererQuery = parse_url($referer, PHP_URL_QUERY);
+        $returnableLinks = [
+            $runsLink,
+            [
+                'url' => route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_OVERVIEW),
+                'label' => 'Back to overview',
+            ],
+        ];
+
+        foreach ($returnableLinks as $link) {
+            if ($refererPath === parse_url($link['url'], PHP_URL_PATH)) {
+                return [
+                    'url' => $link['url'].(is_string($refererQuery) && $refererQuery !== '' ? '?'.$refererQuery : ''),
+                    'label' => $link['label'],
+                ];
+            }
+        }
+
+        return $runsLink;
     }
 }

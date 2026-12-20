@@ -18,8 +18,8 @@ class BackgroundJobDashboard
      *     buckets: list<array{timestamp: string, succeeded: int, failed: int}>,
      *     queueBuckets: list<array{queue: string, buckets: list<array{succeeded: int, failed: int}>}>,
      *     queueBreakdown: list<array{queue: string, label: string, count: int}>,
-     *     recentRuns: list<array{id: string, job_name: string, status: string, queue: string|null, queue_label: string, attempts: int, max_attempts: int|null, duration_ms: int|null, queued_at: string|null, completed_at: string|null, created_at: string}>,
-     *     queueHealth: array{pending: int, running: int, oldestPendingAt: string|null, failed: int, driver: string}
+     *     recentRuns: list<array{id: string, job_name: string, status: string, is_stuck: bool, queue: string|null, queue_label: string, attempts: int, max_attempts: int|null, duration_ms: int|null, queued_at: string|null, completed_at: string|null, created_at: string}>,
+     *     queueHealth: array{pending: int, running: int, stuck: int, stuckRunningAfterMinutes: int, stuckQueuedAfterMinutes: int, oldestPendingAt: string|null, failed: int, driver: string}
      * }
      */
     public function forRange(BackgroundJobRange $range): array
@@ -146,33 +146,12 @@ class BackgroundJobDashboard
         $succeeded = (int) ($duration?->succeeded_count ?? 0);
         $failed = (int) ($duration?->failed_count ?? 0);
         $terminalCount = $succeeded + $failed;
-        $health = BackgroundJobRun::query()
-            ->whereIn('status', [
-                BackgroundJobRunStatus::QUEUED->value,
-                BackgroundJobRunStatus::RUNNING->value,
-                BackgroundJobRunStatus::FAILED->value,
-            ])
-            ->selectRaw(
-                'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS pending_count',
-                [BackgroundJobRunStatus::QUEUED->value],
-            )
-            ->selectRaw(
-                'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS running_count',
-                [BackgroundJobRunStatus::RUNNING->value],
-            )
-            ->selectRaw(
-                'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS failed_count',
-                [BackgroundJobRunStatus::FAILED->value],
-            )
-            ->selectRaw(
-                'MIN(CASE WHEN status = ? THEN queued_at END) AS oldest_pending_at',
-                [BackgroundJobRunStatus::QUEUED->value],
-            )
-            ->first();
-
-        $oldestPendingAt = $health?->oldest_pending_at === null
+        $oldestPendingQueuedAt = BackgroundJobRun::query()
+            ->active(BackgroundJobRunStatus::QUEUED)
+            ->min('queued_at');
+        $oldestPendingAt = $oldestPendingQueuedAt === null
             ? null
-            : Carbon::parse($health->oldest_pending_at, 'UTC')->toISOString();
+            : Carbon::parse($oldestPendingQueuedAt, 'UTC')->toISOString();
         $recentRuns = BackgroundJobRun::query()
             ->latest('created_at')
             ->limit(8)
@@ -185,6 +164,7 @@ class BackgroundJobDashboard
                 'max_attempts',
                 'duration_ms',
                 'queued_at',
+                'started_at',
                 'completed_at',
                 'created_at',
             ])
@@ -192,6 +172,7 @@ class BackgroundJobDashboard
                 'id' => $run->getKey(),
                 'job_name' => $run->job_name,
                 'status' => $run->status->value,
+                'is_stuck' => $run->isStuck(),
                 'queue' => $run->queue,
                 'queue_label' => JobQueue::labelFor($run->queue),
                 'attempts' => $run->attempts,
@@ -245,10 +226,13 @@ class BackgroundJobDashboard
             ],
             'recentRuns' => $recentRuns,
             'queueHealth' => [
-                'pending' => (int) ($health?->pending_count ?? 0),
-                'running' => (int) ($health?->running_count ?? 0),
+                'pending' => BackgroundJobRun::query()->active(BackgroundJobRunStatus::QUEUED)->count(),
+                'running' => BackgroundJobRun::query()->active(BackgroundJobRunStatus::RUNNING)->count(),
+                'stuck' => BackgroundJobRun::query()->stuck()->count(),
+                'stuckRunningAfterMinutes' => BackgroundJobRun::STUCK_RUNNING_AFTER_MINUTES,
+                'stuckQueuedAfterMinutes' => BackgroundJobRun::STUCK_QUEUED_AFTER_MINUTES,
                 'oldestPendingAt' => $oldestPendingAt,
-                'failed' => (int) ($health?->failed_count ?? 0),
+                'failed' => BackgroundJobRun::query()->retryable()->count(),
                 'driver' => (string) config('queue.connections.'.config('queue.default').'.driver', 'unknown'),
             ],
         ];

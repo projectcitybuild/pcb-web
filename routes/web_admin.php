@@ -353,23 +353,25 @@ Route::prefix('audit')
             ->whereNumber('elevation')
             ->name(RoutesWebAdmin::AUDITING_OP_ELEVATIONS_SHOW);
 
-        Route::get('background-jobs', [BackgroundJobController::class, 'index'])
-            ->name(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_INDEX);
+        Route::redirect('background-jobs', '/audit/background-jobs/overview');
+
+        Route::get('background-jobs/overview', [BackgroundJobController::class, 'index'])
+            ->name(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_OVERVIEW);
 
         Route::get('background-jobs/runs', [BackgroundJobController::class, 'runs'])
             ->name(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_RUNS);
 
-        Route::post('background-jobs/scheduled-tasks/{taskId}/queue', [BackgroundJobController::class, 'queueTask'])
-            ->name(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_SCHEDULED_TASKS_QUEUE);
+        Route::get('background-jobs/runs/{run}', [BackgroundJobController::class, 'show'])
+            ->name(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_SHOW);
 
-        Route::post('background-jobs/scheduled-tasks/{taskId}/run', [BackgroundJobController::class, 'runTask'])
-            ->name(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_SCHEDULED_TASKS_RUN);
-
-        Route::post('background-jobs/{run}/retry', [BackgroundJobController::class, 'retry'])
+        Route::post('background-jobs/runs/{run}/retry', [BackgroundJobController::class, 'retry'])
             ->name(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_RETRY);
 
-        Route::get('background-jobs/{run}', [BackgroundJobController::class, 'show'])
-            ->name(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_SHOW);
+        Route::get('background-jobs/scheduled-tasks', [BackgroundJobController::class, 'scheduledTasks'])
+            ->name(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_SCHEDULED_TASKS);
+
+        Route::post('background-jobs/scheduled-tasks/{taskId}/queue', [BackgroundJobController::class, 'queueTask'])
+            ->name(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_SCHEDULED_TASKS_QUEUE);
 
         Route::get('item-content-audits', [ItemContentAuditController::class, 'index'])
             ->name(RoutesWebAdmin::AUDITING_ITEM_CONTENT_AUDITS_INDEX);

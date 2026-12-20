@@ -2,11 +2,11 @@
 import { Head, Link, router } from '@inertiajs/vue3'
 import { ref } from 'vue'
 import { Routes } from '../../../../Navigation/Routes'
-import Badge from '../../../../Components/Badge.vue'
 import Card from '../../../../Components/Card.vue'
 import OutlinedButton from '../../../../Components/OutlinedButton.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import DateTime from '../../../../Components/DateTime.vue'
+import RunStatusBadge from './Partials/RunStatusBadge.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['audit/BackgroundJobs/Show']>()
 const isRetrying = ref(false)
@@ -23,23 +23,6 @@ function retryFailedJob(): void {
             isRetrying.value = false
         },
     })
-}
-
-function statusVariant(status: BackgroundJobRunSummary['status']): 'success' | 'danger' | 'warning' | 'info' {
-    switch (status) {
-        case 'succeeded':
-            return 'success'
-        case 'failed':
-            return 'danger'
-        case 'running':
-            return 'warning'
-        case 'queued':
-            return 'info'
-    }
-}
-
-function statusLabel(status: BackgroundJobRunSummary['status']): string {
-    return status === 'succeeded' ? 'Successful' : status.charAt(0).toUpperCase() + status.slice(1)
 }
 
 function durationLabel(milliseconds: number | null): string {
@@ -70,10 +53,10 @@ function durationLabel(milliseconds: number | null): string {
                     </OutlinedButton>
                     <Link
                         prefetch
-                        :href="Routes.audit.backgroundJobs.throughput"
+                        :href="back_link.url"
                         class="inline-flex min-h-10 items-center rounded-md border border-border-strong px-3 text-sm font-medium text-foreground hover:bg-surface-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
                     >
-                        Back to throughput
+                        {{ back_link.label }}
                     </Link>
                 </div>
             </template>
@@ -85,7 +68,7 @@ function durationLabel(milliseconds: number | null): string {
                     <p class="text-sm text-muted">Tracking ID</p>
                     <p class="mt-1 break-all font-mono text-sm text-foreground">{{ run.id }}</p>
                 </div>
-                <Badge dot :variant="statusVariant(run.status)">{{ statusLabel(run.status) }}</Badge>
+                <RunStatusBadge :status="run.status" :is-stuck="run.is_stuck" size="md" />
             </header>
 
             <dl class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

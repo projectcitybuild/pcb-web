@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3'
 import { computed, reactive, watch } from 'vue'
-import { Routes } from '../../../../Navigation/Routes'
-import Badge from '../../../../Components/Badge.vue'
 import DataTable from '../../../../Components/DataTable.vue'
 import ListPage from '../../../../Components/ListPage.vue'
 import LinkButton from '../../../../Components/LinkButton.vue'
@@ -10,6 +8,7 @@ import OutlinedButton from '../../../../Components/OutlinedButton.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import { useServerListSorting } from '../../../../Composables/useTableSorting'
 import RelativeTime from '../../../../Components/RelativeTime.vue'
+import RunStatusBadge from './Partials/RunStatusBadge.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['audit/BackgroundJobs/RunList']>()
 const filters = reactive({ ...props.filters })
@@ -39,8 +38,10 @@ const fields = [
 const statuses = [
     { value: 'queued', label: 'Queued' },
     { value: 'running', label: 'Running' },
+    { value: 'stuck', label: 'Stuck' },
     { value: 'succeeded', label: 'Successful' },
     { value: 'failed', label: 'Failed' },
+    { value: 'retryable', label: 'Failed, awaiting retry' },
 ] as const
 
 function visitFilteredResults(): void {
@@ -70,19 +71,6 @@ function paginationLabel(label: string): string {
     return label.replace(/&laquo;|&raquo;/g, '').trim()
 }
 
-function statusVariant(status: BackgroundJobRunSummary['status']): 'success' | 'danger' | 'warning' | 'info' {
-    switch (status) {
-        case 'succeeded':
-            return 'success'
-        case 'failed':
-            return 'danger'
-        case 'running':
-            return 'warning'
-        case 'queued':
-            return 'info'
-    }
-}
-
 function jobName(name: string): string {
     return name.split('\\').pop() ?? name
 }
@@ -99,20 +87,10 @@ function durationLabel(milliseconds: number | null): string {
 </script>
 
 <template>
-    <Head title="Background Jobs" />
+    <Head title="Background Job Runs" />
 
     <div class="space-y-6">
-        <PageHeader title="Background Jobs" description="Browse tracked background job runs.">
-            <template #actions>
-                <Link
-                    prefetch
-                    :href="Routes.audit.backgroundJobs.throughput"
-                    class="inline-flex min-h-10 items-center rounded-md border border-border-strong px-3 text-sm font-medium text-foreground hover:bg-surface-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
-                >
-                    Throughput
-                </Link>
-            </template>
-        </PageHeader>
+        <PageHeader title="Runs" description="Every tracked background job run from the last month." />
 
         <ListPage
             :from="runs.from"
@@ -188,9 +166,7 @@ function durationLabel(milliseconds: number | null): string {
                     <span class="font-medium text-foreground">{{ jobName(item.job_name) }}</span>
                 </template>
                 <template #status="{ item }">
-                    <Badge dot :variant="statusVariant(item.status)" size="sm">
-                        {{ item.status === 'succeeded' ? 'Successful' : item.status.charAt(0).toUpperCase() + item.status.slice(1) }}
-                    </Badge>
+                    <RunStatusBadge :status="item.status" :is-stuck="item.is_stuck" />
                 </template>
                 <template #queue="{ item }">
                     {{ item.queue_label }}

@@ -159,12 +159,12 @@ export const Routes = {
             show: (id: RouteParameter) => audit(`op-elevations/${id}`),
         },
         backgroundJobs: {
-            throughput: audit('background-jobs'),
+            overview: audit('background-jobs/overview'),
             runs: audit('background-jobs/runs'),
-            show: (id: RouteParameter) => audit(`background-jobs/${id}`),
-            retry: (id: RouteParameter) => audit(`background-jobs/${id}/retry`),
+            show: (id: RouteParameter) => audit(`background-jobs/runs/${id}`),
+            retry: (id: RouteParameter) => audit(`background-jobs/runs/${id}/retry`),
+            scheduledTasks: audit('background-jobs/scheduled-tasks'),
             queueTask: (id: string) => audit(`background-jobs/scheduled-tasks/${id}/queue`),
-            runTask: (id: string) => audit(`background-jobs/scheduled-tasks/${id}/run`),
         },
     },
 } as const

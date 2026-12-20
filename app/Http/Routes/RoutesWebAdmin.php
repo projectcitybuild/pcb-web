@@ -49,10 +49,10 @@ enum RoutesWebAdmin: string
     case REVIEW_PLAYER_REPORTS_INDEX = 'review.player-reports.index';
     case REVIEW_PLAYER_REPORTS_SHOW = 'review.player-reports.show';
     case REVIEW_SECURITY_ALERTS_SHOW = 'review.security-alerts.show';
-    case AUDITING_BACKGROUND_JOBS_INDEX = 'auditing.background-jobs.index';
+    case AUDITING_BACKGROUND_JOBS_OVERVIEW = 'auditing.background-jobs.overview';
+    case AUDITING_BACKGROUND_JOBS_SCHEDULED_TASKS = 'auditing.background-jobs.scheduled-tasks';
     case AUDITING_BACKGROUND_JOBS_RETRY = 'auditing.background-jobs.retry';
     case AUDITING_BACKGROUND_JOBS_SCHEDULED_TASKS_QUEUE = 'auditing.background-jobs.scheduled-tasks.queue';
-    case AUDITING_BACKGROUND_JOBS_SCHEDULED_TASKS_RUN = 'auditing.background-jobs.scheduled-tasks.run';
     case AUDITING_ITEM_CONTENT_AUDITS_INDEX = 'auditing.item-content-audits.index';
     case AUDITING_OP_ELEVATIONS_INDEX = 'auditing.op-elevations.index';
     case AUDITING_OP_ELEVATIONS_SHOW = 'auditing.op-elevations.show';

@@ -32,23 +32,38 @@ function toggleSeries(seriesKey: string): void {
         : [...hiddenSeries.value, seriesKey]
 }
 
-const visibleMaximum = computed(() => {
+const maximumTickCount = 4
+
+/**
+ * Round a step up to 1, 2 or 5 times a power of ten, never below 1, since the graph plots counts.
+ */
+function niceStep(rawStep: number): number {
+    if (rawStep <= 1) {
+        return 1
+    }
+
+    const magnitude = 10 ** Math.floor(Math.log10(rawStep))
+    const fraction = rawStep / magnitude
+    const niceFraction = fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10
+
+    return niceFraction * magnitude
+}
+
+const axis = computed(() => {
     const values = props.series
         .filter(isVisible)
         .flatMap((series) => series.values.map((point) => point.value))
+    const visibleMaximum = Math.max(1, ...values)
+    const step = niceStep(visibleMaximum / maximumTickCount)
+    const tickCount = Math.ceil(visibleMaximum / step)
 
-    return Math.max(1, ...values)
+    return { step, tickCount, maximum: step * tickCount }
 })
 
-const gridLines = computed(() => Array.from({ length: 5 }, (_, index) => {
-    const fraction = index / 4
-    const value = Math.round(visibleMaximum.value * (1 - fraction))
-
-    return {
-        y: plot.top + (plot.bottom - plot.top) * fraction,
-        value,
-    }
-}))
+const gridLines = computed(() => Array.from({ length: axis.value.tickCount + 1 }, (_, index) => ({
+    y: plot.top + (plot.bottom - plot.top) * (index / axis.value.tickCount),
+    value: axis.value.step * (axis.value.tickCount - index),
+})))
 
 function pointsFor(series: GraphSeries): Point[] {
     const width = plot.right - plot.left
@@ -56,7 +71,7 @@ function pointsFor(series: GraphSeries): Point[] {
 
     return series.values.map((point, index) => ({
         x: plot.left + (series.values.length <= 1 ? 0 : (index / (series.values.length - 1)) * width),
-        y: plot.bottom - (point.value / visibleMaximum.value) * height,
+        y: plot.bottom - (point.value / axis.value.maximum) * height,
         value: point.value,
         timestamp: point.timestamp,
     }))

@@ -28,12 +28,22 @@ export const sidebarMenu: SidebarSection[] = [
         ]
     },
     {
-        'title': 'Queues',
+        'title': 'Background Jobs',
         children: [
             {
-                title: 'Background Jobs',
-                route: Routes.audit.backgroundJobs.throughput,
+                title: 'Overview',
+                route: Routes.audit.backgroundJobs.overview,
+                icon: 'dashboard',
+            },
+            {
+                title: 'Runs',
+                route: Routes.audit.backgroundJobs.runs,
                 icon: 'clockSearch',
+            },
+            {
+                title: 'Scheduled Tasks',
+                route: Routes.audit.backgroundJobs.scheduledTasks,
+                icon: 'clock',
             },
         ]
     },

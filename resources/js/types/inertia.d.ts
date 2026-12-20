@@ -16,6 +16,8 @@ declare global {
         id: string
         job_name: string
         status: 'queued' | 'running' | 'succeeded' | 'failed'
+        /** Queued or running, but no longer making progress. */
+        is_stuck: boolean
         queue: string | null
         queue_label: string
         attempts: number
@@ -31,18 +33,8 @@ declare global {
     }
 
     interface AdminInertiaPageProps {
-        'audit/BackgroundJobs/Throughput': {
+        'audit/BackgroundJobs/Overview': {
             range: '1h' | '24h' | '7d' | '30d'
-            scheduledTasks: Array<{
-                id: string
-                name: string
-                subtitle: string
-                expression: string
-                frequency: string
-                timezone: string
-                nextRunAt: string
-                secondsUntilNextRun: number
-            }>
             dashboard: {
                 generatedAt: string
                 summary: {
@@ -71,6 +63,9 @@ declare global {
                 queueHealth: {
                     pending: number
                     running: number
+                    stuck: number
+                    stuckRunningAfterMinutes: number
+                    stuckQueuedAfterMinutes: number
                     oldestPendingAt: string | null
                     failed: number
                     driver: string
@@ -85,7 +80,7 @@ declare global {
             queueOptions: Array<{ value: string; label: string }>
             filters: {
                 search: string
-                status: BackgroundJobRunSummary['status'] | ''
+                status: BackgroundJobRunSummary['status'] | 'stuck' | 'retryable' | ''
                 queue: string
             }
             runs: {
@@ -98,8 +93,22 @@ declare global {
                 links: Array<{ url: string | null; label: string; active: boolean }>
             }
         }
+        'audit/BackgroundJobs/ScheduledTasks': {
+            generatedAt: string
+            scheduledTasks: Array<{
+                id: string
+                name: string
+                subtitle: string
+                expression: string
+                frequency: string
+                timezone: string
+                nextRunAt: string
+                secondsUntilNextRun: number
+            }>
+        }
         'audit/BackgroundJobs/Show': {
             can_retry: boolean
+            back_link: { url: string; label: string }
             run: BackgroundJobRunSummary & {
                 max_attempts: number | null
                 started_at: string | null
