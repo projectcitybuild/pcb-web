@@ -6138,7 +6138,8 @@
                     "discussable_type": {
                         "type": "string",
                         "enum": [
-                            "builder_rank_application"
+                            "builder_rank_application",
+                            "staff_application"
                         ]
                     },
                     "discussable_id": {

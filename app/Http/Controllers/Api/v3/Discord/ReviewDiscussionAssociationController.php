@@ -6,6 +6,7 @@ use App\Domains\ReviewDiscussions\Services\ReviewDiscussionService;
 use App\Http\Controllers\ApiController;
 use App\Http\Requests\Api\v3\Discord\StoreReviewDiscussionAssociationRequest;
 use App\Models\BuilderRankApplication;
+use App\Models\StaffApplication;
 use Illuminate\Http\JsonResponse;
 
 final class ReviewDiscussionAssociationController extends ApiController
@@ -17,6 +18,7 @@ final class ReviewDiscussionAssociationController extends ApiController
     {
         $subject = match ($request->validated('discussable_type')) {
             (new BuilderRankApplication)->getMorphClass() => BuilderRankApplication::findOrFail($request->validated('discussable_id')),
+            (new StaffApplication)->getMorphClass() => StaffApplication::findOrFail($request->validated('discussable_id')),
         };
 
         $discussion = $reviewDiscussionService->associateExistingThread(

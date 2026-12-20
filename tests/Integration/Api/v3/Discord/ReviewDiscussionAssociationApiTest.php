@@ -4,6 +4,7 @@ use App\Domains\ReviewDiscussions\Data\ReviewDiscussionStatus;
 use App\Models\Account;
 use App\Models\BuilderRankApplication;
 use App\Models\ReviewDiscussion;
+use App\Models\StaffApplication;
 use Tests\Support\DiscordIntegrationPassport;
 
 uses(DiscordIntegrationPassport::class);
@@ -97,4 +98,25 @@ it('rejects unsupported subject types and invalid identifiers', function () {
         ->postJson(ASSOCIATION_URL, associationPayload($application, ['thread_id' => 'not-a-snowflake']))
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['thread_id']);
+});
+
+it('links an existing Discord thread to a staff application', function () {
+    $application = StaffApplication::factory()->create();
+
+    $this->withToken($this->token)
+        ->postJson(ASSOCIATION_URL, [
+            'discussable_type' => 'staff_application',
+            'discussable_id' => $application->id,
+            'purpose' => 'review',
+            'guild_id' => ASSOCIATION_GUILD,
+            'parent_channel_id' => ASSOCIATION_FORUM,
+            'thread_id' => ASSOCIATION_THREAD,
+            'starter_message_id' => ASSOCIATION_STARTER,
+        ])
+        ->assertOk()
+        ->assertJson(['status' => 'active']);
+
+    expect($application->reviewDiscussions()->sole())
+        ->status->toBe(ReviewDiscussionStatus::ACTIVE)
+        ->external_thread_id->toBe(ASSOCIATION_THREAD);
 });

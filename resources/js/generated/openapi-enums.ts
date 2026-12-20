@@ -214,6 +214,7 @@ export const StoreMinecraftStatsRequestEvent_type = {
 
 export const StoreReviewDiscussionAssociationRequestDiscussable_type = {
     "builderRankApplication": "builder_rank_application",
+    "staffApplication": "staff_application",
 } as const
 
 export const StoreReviewDiscussionAssociationRequestPurpose = {

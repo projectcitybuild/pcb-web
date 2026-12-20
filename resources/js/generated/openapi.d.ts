@@ -1239,7 +1239,7 @@ export interface components {
         /** StoreReviewDiscussionAssociationRequest */
         StoreReviewDiscussionAssociationRequest: {
             /** @enum {string} */
-            discussable_type: "builder_rank_application";
+            discussable_type: "builder_rank_application" | "staff_application";
             discussable_id: number;
             /** @enum {string} */
             purpose: "review";
