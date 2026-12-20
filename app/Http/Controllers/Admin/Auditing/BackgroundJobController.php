@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin\Auditing;
 use App\Core\Data\JobQueue;
 use App\Core\Domains\Scheduling\Jobs\RunScheduledTask;
 use App\Domains\BackgroundJobs\BackgroundJobDashboard;
+use App\Domains\BackgroundJobs\BackgroundJobStatistics;
 use App\Domains\BackgroundJobs\Data\BackgroundJobRange;
 use App\Domains\BackgroundJobs\Data\BackgroundJobRunStatus;
+use App\Domains\BackgroundJobs\ScheduledTaskHistory;
 use App\Domains\BackgroundJobs\ScheduledTaskRegistry;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
@@ -58,7 +60,7 @@ final class BackgroundJobController extends WebController
         ]);
     }
 
-    public function scheduledTasks(Request $request, ScheduledTaskRegistry $scheduledTasks): Response
+    public function scheduledTasks(Request $request, ScheduledTaskHistory $history): Response
     {
         if (! $request->user()->isAdmin()) {
             abort(403);
@@ -66,7 +68,27 @@ final class BackgroundJobController extends WebController
 
         return $this->inertiaRender('BackgroundJobs/ScheduledTasks', [
             'generatedAt' => now('UTC')->toISOString(),
-            'scheduledTasks' => $scheduledTasks->all(),
+            'scheduledTasks' => $history->tasks(),
+        ]);
+    }
+
+    public function jobs(Request $request, BackgroundJobStatistics $statistics): Response
+    {
+        if (! $request->user()->isAdmin()) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'range' => ['nullable', 'string', Rule::in(array_map(
+                fn (BackgroundJobRange $range): string => $range->value,
+                BackgroundJobRange::cases(),
+            ))],
+        ]);
+        $range = BackgroundJobRange::from($validated['range'] ?? BackgroundJobRange::LAST_WEEK->value);
+
+        return $this->inertiaRender('BackgroundJobs/Jobs', [
+            'range' => $range->value,
+            'jobs' => $statistics->forRange($range),
         ]);
     }
 

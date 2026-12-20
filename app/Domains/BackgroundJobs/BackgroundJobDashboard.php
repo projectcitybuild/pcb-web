@@ -5,7 +5,9 @@ namespace App\Domains\BackgroundJobs;
 use App\Core\Data\JobQueue;
 use App\Domains\BackgroundJobs\Data\BackgroundJobRange;
 use App\Domains\BackgroundJobs\Data\BackgroundJobRunStatus;
+use App\Domains\BackgroundJobs\Data\ScheduledTaskRunStatus;
 use App\Models\BackgroundJobRun;
+use App\Models\ScheduledTaskRun;
 use Illuminate\Contracts\Queue\Factory as QueueFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -22,14 +24,17 @@ class BackgroundJobDashboard
 
     private const RECENT_FAILURE_LIMIT = 6;
 
-    public function __construct(private QueueFactory $queues) {}
+    public function __construct(
+        private QueueFactory $queues,
+        private ScheduledTaskHistory $scheduledTaskHistory,
+    ) {}
 
     /**
      * @return array{
      *     generatedAt: string,
      *     health: array{
      *         status: 'healthy'|'warning'|'critical',
-     *         issues: list<array{severity: 'warning'|'critical', message: string, filters: array<string, string>}>,
+     *         issues: list<array{severity: 'warning'|'critical', message: string, page: 'runs'|'scheduled-tasks'|null, filters: array<string, string>}>,
      *         waiting: int|null,
      *         running: int|null
      *     },
@@ -247,7 +252,7 @@ class BackgroundJobDashboard
      * @param  list<array{queue: string, label: string, processed: int, failed: int, failureRate: float|null, waiting: int|null, delayed: int|null, running: int|null, oldestWaitingAt: string|null}>  $queues
      * @return array{
      *     status: 'healthy'|'warning'|'critical',
-     *     issues: list<array{severity: 'warning'|'critical', message: string, filters: array<string, string>}>,
+     *     issues: list<array{severity: 'warning'|'critical', message: string, page: 'runs'|'scheduled-tasks'|null, filters: array<string, string>}>,
      *     waiting: int|null,
      *     running: int|null
      * }
@@ -262,6 +267,7 @@ class BackgroundJobDashboard
             $issues[] = [
                 'severity' => 'critical',
                 'message' => $stuck.' '.Str::plural('run', $stuck).' stopped making progress',
+                'page' => 'runs',
                 'filters' => ['status' => 'stuck'],
             ];
         }
@@ -275,6 +281,7 @@ class BackgroundJobDashboard
             $issues[] = [
                 'severity' => 'critical',
                 'message' => $failedInLastHour.' '.Str::plural('run', $failedInLastHour).' failed in the last hour',
+                'page' => 'runs',
                 'filters' => ['status' => 'failed'],
             ];
         }
@@ -285,6 +292,7 @@ class BackgroundJobDashboard
             $issues[] = [
                 'severity' => 'warning',
                 'message' => $retryable.' failed '.Str::plural('run', $retryable).' awaiting retry',
+                'page' => 'runs',
                 'filters' => ['status' => 'retryable'],
             ];
         }
@@ -303,7 +311,33 @@ class BackgroundJobDashboard
                     'severity' => 'warning',
                     'message' => 'Jobs on the '.$queue['label'].' queue have waited '
                         .$oldestWaitingAt->diffForHumans($now, ['syntax' => Carbon::DIFF_ABSOLUTE]),
+                    'page' => 'runs',
                     'filters' => ['status' => BackgroundJobRunStatus::QUEUED->value, 'queue' => $queue['queue']],
+                ];
+            }
+        }
+
+        $failedScheduledRuns = ScheduledTaskRun::query()
+            ->where('status', ScheduledTaskRunStatus::FAILED)
+            ->where('finished_at', '>=', $now->copy()->subHour())
+            ->count();
+
+        if ($failedScheduledRuns > 0) {
+            $issues[] = [
+                'severity' => 'critical',
+                'message' => $failedScheduledRuns.' scheduled task '.Str::plural('run', $failedScheduledRuns).' failed in the last hour',
+                'page' => 'scheduled-tasks',
+                'filters' => [],
+            ];
+        }
+
+        foreach ($this->scheduledTaskHistory->tasks() as $task) {
+            if ($task['missed']) {
+                $issues[] = [
+                    'severity' => 'warning',
+                    'message' => 'Scheduled task "'.$task['name'].'" did not run when it was last due',
+                    'page' => 'scheduled-tasks',
+                    'filters' => [],
                 ];
             }
         }
@@ -312,6 +346,7 @@ class BackgroundJobDashboard
             $issues[] = [
                 'severity' => 'warning',
                 'message' => 'Live queue sizes could not be read from the queue backend',
+                'page' => null,
                 'filters' => [],
             ];
         }

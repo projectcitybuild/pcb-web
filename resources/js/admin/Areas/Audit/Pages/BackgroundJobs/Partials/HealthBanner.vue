@@ -39,8 +39,15 @@ const workload = computed(() => {
     return `${props.health.waiting.toLocaleString()} waiting · ${props.health.running.toLocaleString()} running across all queues`
 })
 
-function runsUrl(filters: Record<string, string>): string {
-    return `${Routes.audit.backgroundJobs.runs}?${new URLSearchParams(filters)}`
+function issueUrl(issue: Health['issues'][number]): string | null {
+    switch (issue.page) {
+        case 'runs':
+            return `${Routes.audit.backgroundJobs.runs}?${new URLSearchParams(issue.filters)}`
+        case 'scheduled-tasks':
+            return Routes.audit.backgroundJobs.scheduledTasks
+        default:
+            return null
+    }
 }
 </script>
 
@@ -59,9 +66,9 @@ function runsUrl(filters: Record<string, string>): string {
                     />
                     <span class="sr-only">{{ issue.severity === 'critical' ? 'Critical:' : 'Warning:' }}</span>
                     <Link
-                        v-if="Object.keys(issue.filters).length > 0"
+                        v-if="issueUrl(issue)"
                         prefetch
-                        :href="runsUrl(issue.filters)"
+                        :href="issueUrl(issue)!"
                         class="font-medium text-foreground underline decoration-border-strong underline-offset-2 hover:decoration-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
                     >
                         {{ issue.message }}

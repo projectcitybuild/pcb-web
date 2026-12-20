@@ -41,6 +41,11 @@ export const sidebarMenu: SidebarSection[] = [
                 icon: 'clockSearch',
             },
             {
+                title: 'Jobs',
+                route: Routes.audit.backgroundJobs.jobs,
+                icon: 'cube',
+            },
+            {
                 title: 'Scheduled Tasks',
                 route: Routes.audit.backgroundJobs.scheduledTasks,
                 icon: 'clock',

@@ -2,18 +2,32 @@
 
 namespace App\Domains\BackgroundJobs;
 
+use Cron\CronExpression;
 use DateTimeZone;
+use Illuminate\Console\Events\ScheduledTaskFailed;
+use Illuminate\Console\Events\ScheduledTaskFinished;
+use Illuminate\Console\Events\ScheduledTaskStarting;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Carbon;
 use RuntimeException;
+use Throwable;
 
 final class ScheduledTaskRegistry
 {
+    /**
+     * How long after its due time a task may start before it counts as missed. Tasks in one scheduler
+     * tick run one after another, so a slow task delays those after it.
+     */
+    public const MISSED_AFTER_MINUTES = 5;
+
     public function __construct(
         private Schedule $schedule,
         private Container $container,
+        private Dispatcher $events,
     ) {}
 
     /**
@@ -25,14 +39,17 @@ final class ScheduledTaskRegistry
      *     frequency: string,
      *     timezone: string,
      *     nextRunAt: string,
-     *     secondsUntilNextRun: int
+     *     secondsUntilNextRun: int,
+     *     lastDueAt: string,
+     *     expectedToRun: bool
      * }>
      */
     public function all(): array
     {
         $now = now();
+        $app = $this->container->make(Application::class);
 
-        return array_map(function (array $identifiedEvent) use ($now): array {
+        return array_map(function (array $identifiedEvent) use ($now, $app): array {
             $event = $identifiedEvent['event'];
             $nextRun = $this->nextRunDate($event, $now);
 
@@ -45,6 +62,9 @@ final class ScheduledTaskRegistry
                 'timezone' => $this->timezone($event),
                 'nextRunAt' => $nextRun->toISOString(),
                 'secondsUntilNextRun' => max(0, $nextRun->getTimestamp() - $now->getTimestamp()),
+                'lastDueAt' => $this->lastDueDate($event, $now->copy()->subMinutes(self::MISSED_AFTER_MINUTES))->toISOString(),
+                'expectedToRun' => $event->runsInEnvironment($app->environment())
+                    && ($event->runsInMaintenanceMode() || ! $app->isDownForMaintenance()),
             ];
         }, $this->identifiedEvents());
     }
@@ -60,6 +80,26 @@ final class ScheduledTaskRegistry
         return null;
     }
 
+    /**
+     * The registry identifier of a scheduled event, so its runs can be attributed to it.
+     */
+    public function idFor(Event $event): string
+    {
+        foreach ($this->identifiedEvents() as $identifiedEvent) {
+            if ($identifiedEvent['event'] === $event) {
+                return $identifiedEvent['id'];
+            }
+        }
+
+        // A different instance of the same definition, e.g. from a freshly booted schedule.
+        $fingerprint = $this->fingerprint($event);
+
+        return hash('sha256', $fingerprint."\0".'1');
+    }
+
+    /**
+     * Run a task now, outside the scheduler, raising the same events the scheduler does so the run is recorded.
+     */
     public function run(string $id): void
     {
         $event = $this->find($id);
@@ -69,7 +109,22 @@ final class ScheduledTaskRegistry
         }
 
         $event->runInBackground = false;
-        $event->run($this->container);
+        $this->events->dispatch(new ScheduledTaskStarting($event));
+        $start = microtime(true);
+
+        try {
+            $event->run($this->container);
+
+            $this->events->dispatch(new ScheduledTaskFinished($event, round(microtime(true) - $start, 2)));
+
+            if ($event->exitCode != 0) {
+                throw new RuntimeException('Scheduled task ['.$event->getSummaryForDisplay().'] failed with exit code ['.$event->exitCode.'].');
+            }
+        } catch (Throwable $exception) {
+            $this->events->dispatch(new ScheduledTaskFailed($event, $exception, round(microtime(true) - $start, 2)));
+
+            throw $exception;
+        }
     }
 
     /**
@@ -81,14 +136,7 @@ final class ScheduledTaskRegistry
         $identifiedEvents = [];
 
         foreach ($this->schedule->events() as $event) {
-            $fingerprint = hash('sha256', implode("\0", [
-                $event::class,
-                $event->command ?? '',
-                $event->getSummaryForDisplay(),
-                $event->expression,
-                $this->timezone($event),
-                $event->description ?? '',
-            ]));
+            $fingerprint = $this->fingerprint($event);
             $occurrences[$fingerprint] = ($occurrences[$fingerprint] ?? 0) + 1;
 
             $identifiedEvents[] = [
@@ -98,6 +146,28 @@ final class ScheduledTaskRegistry
         }
 
         return $identifiedEvents;
+    }
+
+    private function fingerprint(Event $event): string
+    {
+        return hash('sha256', implode("\0", [
+            $event::class,
+            $event->command ?? '',
+            $event->getSummaryForDisplay(),
+            $event->expression,
+            $this->timezone($event),
+            $event->description ?? '',
+        ]));
+    }
+
+    /**
+     * The most recent time at or before the given moment that the task was due.
+     */
+    private function lastDueDate(Event $event, Carbon $at): Carbon
+    {
+        return Carbon::instance(
+            (new CronExpression($event->getExpression()))->getPreviousRunDate($at, 0, true, $this->timezone($event)),
+        )->utc();
     }
 
     private function nextRunDate(Event $event, Carbon $now): Carbon

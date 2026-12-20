@@ -26,6 +26,8 @@ declare namespace App {
                 export type BackgroundJobRange = "1h" | "24h" | "7d" | "30d";
                 export type BackgroundJobRunStatus =
                     "queued" | "running" | "succeeded" | "failed";
+                export type ScheduledTaskRunStatus =
+                    "running" | "succeeded" | "failed";
             }
         }
         export namespace BanAppeals {
@@ -856,6 +858,7 @@ declare namespace App {
                 | "review.security-alerts.show"
                 | "auditing.background-jobs.overview"
                 | "auditing.background-jobs.scheduled-tasks"
+                | "auditing.background-jobs.jobs"
                 | "auditing.background-jobs.retry"
                 | "auditing.background-jobs.retry-many"
                 | "auditing.background-jobs.scheduled-tasks.queue"

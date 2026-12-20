@@ -3,15 +3,20 @@
 use App\Core\Data\JobQueue;
 use App\Core\Domains\Scheduling\Jobs\RunScheduledTask;
 use App\Domains\BackgroundJobs\Data\BackgroundJobRunStatus;
+use App\Domains\BackgroundJobs\ScheduledTaskHistory;
 use App\Domains\BackgroundJobs\ScheduledTaskRegistry;
+use App\Domains\BackgroundJobs\ScheduledTaskRunRecorder;
 use App\Domains\HealthCheck\Jobs\QueueWorkerHeartbeatJob;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\BackgroundJobRun;
+use App\Models\ScheduledTaskRun;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Queue\Factory as QueueFactory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -246,6 +251,7 @@ it('reports runs that stopped making progress as a critical health issue', funct
             ->where('dashboard.health.issues', [[
                 'severity' => 'critical',
                 'message' => '2 runs stopped making progress',
+                'page' => 'runs',
                 'filters' => ['status' => 'stuck'],
             ]])
         );
@@ -271,6 +277,7 @@ it('reports failures from the last hour as a critical health issue', function ()
             ->where('dashboard.health.issues', [[
                 'severity' => 'critical',
                 'message' => '1 run failed in the last hour',
+                'page' => 'runs',
                 'filters' => ['status' => 'failed'],
             ]])
         );
@@ -290,6 +297,7 @@ it('warns when jobs have waited on a queue longer than the threshold', function 
             ->where('dashboard.health.issues', [[
                 'severity' => 'warning',
                 'message' => 'Jobs on the Bulk queue have waited 10 minutes',
+                'page' => 'runs',
                 'filters' => ['status' => 'queued', 'queue' => JobQueue::BULK->value],
             ]])
             ->where('dashboard.health.waiting', 1)
@@ -377,6 +385,7 @@ it('counts only failures still held in the failed jobs table as awaiting retry',
             ->where('dashboard.health.issues', [[
                 'severity' => 'warning',
                 'message' => '1 failed run awaiting retry',
+                'page' => 'runs',
                 'filters' => ['status' => 'retryable'],
             ]])
         );
@@ -447,6 +456,9 @@ it('forbids staff from viewing background job audits', function () {
         ->assertForbidden();
 
     $this->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_SCHEDULED_TASKS))
+        ->assertForbidden();
+
+    $this->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_JOBS))
         ->assertForbidden();
 });
 
@@ -727,6 +739,165 @@ it('lists other recent runs of the same job on a run', function () {
             ->where('recent_runs.0.id', $siblingRun->id)
         );
 });
+
+it('summarises each job class with its failures, run times and latest outcomes', function () {
+    $account = $this->adminAccount();
+    $this->travelTo('2026-11-23 12:00:00');
+    $mailer = 'App\\Jobs\\SendMail';
+    $syncer = 'App\\Jobs\\SyncRoles';
+
+    foreach ([100, 200, 300, 400] as $index => $durationMs) {
+        BackgroundJobRun::factory()->create([
+            'job_name' => $mailer,
+            'status' => BackgroundJobRunStatus::SUCCEEDED,
+            'completed_at' => now()->subHours($index + 1),
+            'duration_ms' => $durationMs,
+        ]);
+    }
+    BackgroundJobRun::factory()->create([
+        'job_name' => $mailer,
+        'status' => BackgroundJobRunStatus::FAILED,
+        'completed_at' => now()->subMinutes(10),
+        'failed_at' => now()->subMinutes(10),
+        'duration_ms' => 5000,
+    ]);
+    BackgroundJobRun::factory()->create([
+        'job_name' => $syncer,
+        'status' => BackgroundJobRunStatus::SUCCEEDED,
+        'completed_at' => now()->subDays(10),
+        'duration_ms' => 50,
+    ]);
+
+    $this->actingAs($account)
+        ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_JOBS, ['range' => '7d']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('BackgroundJobs/Jobs')
+            ->where('range', '7d')
+            ->where('jobs', [
+                [
+                    'jobName' => $mailer,
+                    'processed' => 5,
+                    'failed' => 1,
+                    'failureRate' => 20,
+                    'medianDurationMs' => 300,
+                    'p95DurationMs' => 5000,
+                    'lastSucceededAt' => now()->subHour()->toISOString(),
+                    'lastFailedAt' => now()->subMinutes(10)->toISOString(),
+                ],
+                [
+                    'jobName' => $syncer,
+                    'processed' => 0,
+                    'failed' => 0,
+                    'failureRate' => null,
+                    'medianDurationMs' => null,
+                    'p95DurationMs' => null,
+                    'lastSucceededAt' => now()->subDays(10)->toISOString(),
+                    'lastFailedAt' => null,
+                ],
+            ])
+        );
+});
+
+it('reports whether a scheduled task missed its last due time', function (?string $lastStartedAt, ?string $lastSkippedAt, bool $missed) {
+    $account = $this->adminAccount();
+    $this->travelTo('2026-11-23 12:12:00');
+    $task = registerTestScheduledTask('background-jobs-missed-test');
+    ScheduledTaskRun::factory()->forTask(str_repeat('a', 64))->create(['started_at' => '2026-11-23 11:00:00']);
+
+    if ($lastStartedAt !== null) {
+        ScheduledTaskRun::factory()->forTask($task['id'])->create(['started_at' => $lastStartedAt]);
+    }
+
+    if ($lastSkippedAt !== null) {
+        Cache::put(ScheduledTaskRunRecorder::lastSkippedCacheKey($task['id']), Carbon::parse($lastSkippedAt)->toISOString());
+    }
+
+    $this->actingAs($account)
+        ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_SCHEDULED_TASKS))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('BackgroundJobs/ScheduledTasks')
+            ->where('scheduledTasks', fn (Collection $tasks): bool => $tasks->firstWhere('id', $task['id'])['missed'] === $missed
+                && $tasks->firstWhere('id', $task['id'])['lastDueAt'] === '2026-11-23T12:05:00.000000Z')
+        );
+})->with([
+    'ran when due' => ['2026-11-23 12:05:02', null, false],
+    'skipped when due' => ['2026-11-23 12:00:01', '2026-11-23 12:05:01', false],
+    'last ran before it was due' => ['2026-11-23 12:00:01', null, true],
+    'never ran' => [null, null, true],
+]);
+
+it('does not report tasks as missed before scheduled task history covers their due time', function () {
+    $account = $this->adminAccount();
+    $this->travelTo('2026-11-23 12:12:00');
+    $task = registerTestScheduledTask('background-jobs-history-start-test');
+    ScheduledTaskRun::factory()->forTask(str_repeat('a', 64))->create(['started_at' => '2026-11-23 12:06:00']);
+
+    $this->actingAs($account)
+        ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_SCHEDULED_TASKS))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('scheduledTasks', fn (Collection $tasks): bool => $tasks->firstWhere('id', $task['id'])['missed'] === false)
+        );
+});
+
+it('lists the most recent runs of each scheduled task, oldest first', function () {
+    $account = $this->adminAccount();
+    $this->travelTo('2026-11-23 12:12:00');
+    $task = registerTestScheduledTask('background-jobs-recent-runs-test');
+
+    foreach (range(12, 1) as $minutesAgo) {
+        ScheduledTaskRun::factory()->forTask($task['id'])->create(['started_at' => now()->subMinutes($minutesAgo)]);
+    }
+    ScheduledTaskRun::factory()->forTask($task['id'])->failed()->create(['started_at' => now()]);
+
+    $this->actingAs($account)
+        ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_SCHEDULED_TASKS))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('scheduledTasks', function (Collection $tasks) use ($task): bool {
+                $recentRuns = collect($tasks->firstWhere('id', $task['id'])['recentRuns']);
+
+                return $recentRuns->count() === ScheduledTaskHistory::RECENT_RUN_LIMIT
+                    && $recentRuns->first()['startedAt'] === now()->subMinutes(9)->toISOString()
+                    && $recentRuns->last()['status'] === 'failed';
+            })
+        );
+});
+
+it('raises missed and failing scheduled tasks as overview health issues', function () {
+    $account = $this->adminAccount();
+    $this->travelTo('2026-11-23 12:12:00');
+    $task = registerTestScheduledTask('background-jobs-health-test');
+    ScheduledTaskRun::factory()->forTask(str_repeat('a', 64))->failed()->create([
+        'started_at' => now()->subMinutes(30),
+        'finished_at' => now()->subMinutes(29),
+    ]);
+
+    $this->actingAs($account)
+        ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_OVERVIEW))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('dashboard.health.status', 'critical')
+            ->where('dashboard.health.issues', fn (Collection $issues): bool => $issues->contains([
+                'severity' => 'critical',
+                'message' => '1 scheduled task run failed in the last hour',
+                'page' => 'scheduled-tasks',
+                'filters' => [],
+            ]) && $issues->contains([
+                'severity' => 'warning',
+                'message' => 'Scheduled task "'.$task['name'].'" did not run when it was last due',
+                'page' => 'scheduled-tasks',
+                'filters' => [],
+            ]))
+        );
+});
+
+/**
+ * @return array{id: string, name: string}
+ */
+function registerTestScheduledTask(string $name): array
+{
+    app(Schedule::class)->call(fn () => null)->name($name)->everyFiveMinutes();
+
+    return collect(app(ScheduledTaskRegistry::class)->all())->firstWhere('name', $name);
+}
 
 function createFailedRunWithFailedJobRecord(): BackgroundJobRun
 {

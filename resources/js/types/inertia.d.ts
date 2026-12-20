@@ -54,7 +54,9 @@ declare global {
                     issues: Array<{
                         severity: 'warning' | 'critical'
                         message: string
-                        /** Run list filters that show the runs behind this issue. */
+                        /** The page that shows what is behind this issue, if any. */
+                        page: 'runs' | 'scheduled-tasks' | null
+                        /** Run list filters, when the page is the run list. */
                         filters: Record<string, string>
                     }>
                     waiting: number | null
@@ -131,6 +133,35 @@ declare global {
                 timezone: string
                 nextRunAt: string
                 secondsUntilNextRun: number
+                lastDueAt: string
+                /** False when the task is limited to other environments or paused for maintenance. */
+                expectedToRun: boolean
+                /** Oldest first. */
+                recentRuns: Array<{
+                    id: string
+                    status: 'running' | 'succeeded' | 'failed'
+                    startedAt: string
+                    finishedAt: string | null
+                    durationMs: number | null
+                    exitCode: number | null
+                    exceptionClass: string | null
+                }>
+                lastSkippedAt: string | null
+                /** Did not run, and was not deliberately skipped, when it was last due. */
+                missed: boolean
+            }>
+        }
+        'audit/BackgroundJobs/Jobs': {
+            range: '1h' | '24h' | '7d' | '30d'
+            jobs: Array<{
+                jobName: string
+                processed: number
+                failed: number
+                failureRate: number | null
+                medianDurationMs: number | null
+                p95DurationMs: number | null
+                lastSucceededAt: string | null
+                lastFailedAt: string | null
             }>
         }
         'audit/BackgroundJobs/Show': {

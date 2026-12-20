@@ -164,6 +164,7 @@ export const Routes = {
             show: (id: RouteParameter) => audit(`background-jobs/runs/${id}`),
             retry: (id: RouteParameter) => audit(`background-jobs/runs/${id}/retry`),
             retryMany: audit('background-jobs/runs/retry'),
+            jobs: audit('background-jobs/jobs'),
             scheduledTasks: audit('background-jobs/scheduled-tasks'),
             queueTask: (id: string) => audit(`background-jobs/scheduled-tasks/${id}/queue`),
         },

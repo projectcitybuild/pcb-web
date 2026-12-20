@@ -370,6 +370,9 @@ Route::prefix('audit')
         Route::post('background-jobs/runs/{run}/retry', [BackgroundJobController::class, 'retry'])
             ->name(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_RETRY);
 
+        Route::get('background-jobs/jobs', [BackgroundJobController::class, 'jobs'])
+            ->name(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_JOBS);
+
         Route::get('background-jobs/scheduled-tasks', [BackgroundJobController::class, 'scheduledTasks'])
             ->name(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_SCHEDULED_TASKS);
 
