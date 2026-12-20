@@ -64,6 +64,16 @@ declare namespace App {
                 export type ItemContentType = "sign" | "book" | "item_rename";
             }
         }
+        export namespace MinecraftStats {
+            export namespace Data {
+                export type LeaderboardPeriod = "all" | "year" | "30d" | "7d";
+                export type LeaderboardStat =
+                    | "playtime"
+                    | "blocks_placed"
+                    | "blocks_destroyed"
+                    | "blocks_travelled";
+            }
+        }
         export namespace Permissions {
             export type WebManagePermission =
                 | "web.manage.roles.view"
@@ -956,6 +966,7 @@ declare namespace App {
                 | "front.connect"
                 | "front.maps"
                 | "front.vote"
+                | "front.leaderboards"
                 | "front.profile.show"
                 | "report"
                 | "report.submit"

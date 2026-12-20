@@ -1,0 +1,203 @@
+/*
+ * The first-place row of the leaderboard table.
+ *
+ * leaderboard-champion            the row: gold wash, gold hairlines and a pulsing edge
+ * leaderboard-champion__badge     rank badge with a spinning halo behind it
+ * leaderboard-champion__avatar    avatar with a breathing glow
+ * leaderboard-champion__value     gold stat value
+ * leaderboard-champion__embers    gold embers rising through the player cell
+ */
+
+.leaderboard-champion {
+    --lc-gold: #fbbf24;
+    --lc-gold-light: #fde68a;
+    --lc-gold-deep: #d97706;
+
+    animation: leaderboard-champion-edge 3s ease-in-out infinite;
+    background-image: linear-gradient(
+        90deg,
+        rgb(251 191 36 / 0.26),
+        rgb(251 191 36 / 0.08) 55%,
+        rgb(251 191 36 / 0.03)
+    );
+}
+
+.leaderboard-champion > td {
+    position: relative;
+}
+
+/* A warm spotlight that breathes behind the rank badge. */
+.leaderboard-champion > td:first-child::before {
+    animation: leaderboard-champion-spotlight 4s ease-in-out infinite;
+    background: radial-gradient(
+        circle at 40% 50%,
+        rgb(251 191 36 / 0.35),
+        transparent 70%
+    );
+    content: "";
+    inset: -50% -40%;
+    pointer-events: none;
+    position: absolute;
+}
+
+.leaderboard-champion__badge {
+    isolation: isolate;
+    position: relative;
+}
+
+.leaderboard-champion__badge::before {
+    animation: leaderboard-champion-spin 6s linear infinite;
+    background: conic-gradient(
+        from 0deg,
+        transparent,
+        var(--lc-gold-light),
+        transparent 30%,
+        var(--lc-gold),
+        transparent 65%,
+        var(--lc-gold-light),
+        transparent
+    );
+    border-radius: 9999px;
+    content: "";
+    filter: blur(3px);
+    inset: -5px;
+    position: absolute;
+    z-index: -1;
+}
+
+.leaderboard-champion__avatar {
+    animation: leaderboard-champion-glow 3s ease-in-out infinite;
+}
+
+.leaderboard-champion__value {
+    background: linear-gradient(
+        180deg,
+        #ffffff,
+        var(--lc-gold-light) 40%,
+        var(--lc-gold) 75%,
+        var(--lc-gold-deep)
+    );
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 8px rgb(251 191 36 / 0.35));
+}
+
+.leaderboard-champion__embers {
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    position: absolute;
+}
+
+.leaderboard-champion__embers > span {
+    animation: leaderboard-champion-rise var(--ember-duration, 4s) ease-in
+        var(--ember-delay, 0s) infinite;
+    background: var(--lc-gold-light);
+    border-radius: 9999px;
+    bottom: -6px;
+    box-shadow:
+        0 0 4px 1px var(--lc-gold),
+        0 0 10px 2px rgb(217 119 6 / 0.5);
+    height: var(--ember-size, 3px);
+    left: var(--ember-x, 50%);
+    opacity: 0;
+    position: absolute;
+    width: var(--ember-size, 3px);
+}
+
+@keyframes leaderboard-champion-edge {
+    0%,
+    100% {
+        box-shadow:
+            inset 4px 0 0 var(--lc-gold),
+            inset 12px 0 16px -12px rgb(251 191 36 / 0.4),
+            inset 0 1px 0 rgb(251 191 36 / 0.35),
+            inset 0 -1px 0 rgb(251 191 36 / 0.35);
+    }
+
+    50% {
+        box-shadow:
+            inset 4px 0 0 var(--lc-gold-light),
+            inset 24px 0 24px -16px rgb(251 191 36 / 0.7),
+            inset 0 1px 0 rgb(253 230 138 / 0.6),
+            inset 0 -1px 0 rgb(253 230 138 / 0.6);
+    }
+}
+
+@keyframes leaderboard-champion-spotlight {
+    0%,
+    100% {
+        opacity: 0.5;
+        scale: 0.9;
+    }
+
+    50% {
+        opacity: 1;
+        scale: 1.1;
+    }
+}
+
+@keyframes leaderboard-champion-spin {
+    to {
+        rotate: 1turn;
+    }
+}
+
+@keyframes leaderboard-champion-glow {
+    0%,
+    100% {
+        box-shadow:
+            0 0 0 2px var(--lc-gold),
+            0 0 8px 1px rgb(251 191 36 / 0.45);
+    }
+
+    50% {
+        box-shadow:
+            0 0 0 2px var(--lc-gold-light),
+            0 0 18px 4px rgb(251 191 36 / 0.7);
+    }
+}
+
+@keyframes leaderboard-champion-rise {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(1);
+    }
+
+    15% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(var(--ember-drift, 8px), -72px) scale(0.3);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .leaderboard-champion,
+    .leaderboard-champion *,
+    .leaderboard-champion *::before,
+    .leaderboard-champion *::after,
+    .leaderboard-champion > td::before {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .leaderboard-champion {
+        box-shadow:
+            inset 4px 0 0 var(--lc-gold),
+            inset 0 1px 0 rgb(251 191 36 / 0.35),
+            inset 0 -1px 0 rgb(251 191 36 / 0.35);
+    }
+
+    .leaderboard-champion__avatar {
+        box-shadow:
+            0 0 0 2px var(--lc-gold),
+            0 0 12px 2px rgb(251 191 36 / 0.55);
+    }
+
+    .leaderboard-champion__embers {
+        display: none;
+    }
+}

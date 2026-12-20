@@ -46,6 +46,11 @@
                 </a>
               </li>
               <li>
+                <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_LEADERBOARDS) }}" class="text-gray-400 hover:text-amber-400">
+                    Leaderboards
+                </a>
+              </li>
+              <li>
                 <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_DONATE) }}" class="text-gray-400 hover:text-amber-400">
                     Donate
                 </a>

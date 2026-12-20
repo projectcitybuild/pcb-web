@@ -9,6 +9,7 @@ enum RoutesWebFront: string
     case FRONT_CONNECT = 'front.connect';
     case FRONT_MAPS = 'front.maps';
     case FRONT_VOTE = 'front.vote';
+    case FRONT_LEADERBOARDS = 'front.leaderboards';
     case FRONT_PROFILE_SHOW = 'front.profile.show';
     case REPORT = 'report';
     case REPORT_SUBMIT = 'report.submit';

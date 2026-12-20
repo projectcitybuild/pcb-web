@@ -3,6 +3,7 @@
 @import "./front/profile-playtime.css";
 @import "./front/vote-podium.css";
 @import "./front/vote-clock.css";
+@import "./front/leaderboard.css";
 
 @source "../views/front";
 @source "../views/errors";
