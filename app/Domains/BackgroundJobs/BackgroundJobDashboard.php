@@ -6,113 +6,112 @@ use App\Core\Data\JobQueue;
 use App\Domains\BackgroundJobs\Data\BackgroundJobRange;
 use App\Domains\BackgroundJobs\Data\BackgroundJobRunStatus;
 use App\Models\BackgroundJobRun;
+use Illuminate\Contracts\Queue\Factory as QueueFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use RuntimeException;
+use Throwable;
 
 class BackgroundJobDashboard
 {
     /**
+     * A job left waiting longer than this means workers are not keeping up with its queue.
+     */
+    public const OLDEST_WAITING_WARNING_MINUTES = 5;
+
+    private const RECENT_FAILURE_LIMIT = 6;
+
+    public function __construct(private QueueFactory $queues) {}
+
+    /**
      * @return array{
      *     generatedAt: string,
-     *     summary: array{succeeded: int, failed: int, successRate: float|null, averageDurationMs: int|null},
+     *     health: array{
+     *         status: 'healthy'|'warning'|'critical',
+     *         issues: list<array{severity: 'warning'|'critical', message: string, filters: array<string, string>}>,
+     *         waiting: int|null,
+     *         running: int|null
+     *     },
+     *     summary: array{current: array{processed: int, failed: int, failureRate: float|null, p95DurationMs: int|null, p95WaitMs: int|null}, previous: array{processed: int, failed: int, failureRate: float|null, p95DurationMs: int|null, p95WaitMs: int|null}},
      *     buckets: list<array{timestamp: string, succeeded: int, failed: int}>,
      *     queueBuckets: list<array{queue: string, buckets: list<array{succeeded: int, failed: int}>}>,
-     *     queueBreakdown: list<array{queue: string, label: string, count: int}>,
-     *     recentRuns: list<array{id: string, job_name: string, status: string, is_stuck: bool, queue: string|null, queue_label: string, attempts: int, max_attempts: int|null, duration_ms: int|null, queued_at: string|null, completed_at: string|null, created_at: string}>,
-     *     queueHealth: array{pending: int, running: int, stuck: int, stuckRunningAfterMinutes: int, stuckQueuedAfterMinutes: int, oldestPendingAt: string|null, failed: int, driver: string}
+     *     queues: list<array{queue: string, label: string, processed: int, failed: int, failureRate: float|null, waiting: int|null, delayed: int|null, running: int|null, oldestWaitingAt: string|null}>,
+     *     recentFailures: list<array{id: string, job_name: string, exception_class: string|null, queue_label: string, failed_at: string|null}>,
+     *     driver: string,
+     *     liveSizesAvailable: bool
      * }
      */
     public function forRange(BackgroundJobRange $range): array
     {
         $now = now('UTC');
         $from = $now->copy()->subSeconds($range->seconds());
+        $previousFrom = $from->copy()->subSeconds($range->seconds());
+
+        [$buckets, $queueBuckets] = $this->buckets($range, $from, $now);
+        $liveSizes = $this->liveQueueSizes();
+        $queues = $this->queues($from, $now, $liveSizes);
+
+        return [
+            'generatedAt' => $now->toISOString(),
+            'health' => $this->health($now, $queues, $liveSizes !== null),
+            'summary' => [
+                'current' => $this->periodSummary($from, $now),
+                'previous' => $this->periodSummary($previousFrom, $from),
+            ],
+            'buckets' => $buckets,
+            'queueBuckets' => $queueBuckets,
+            'queues' => $queues,
+            'recentFailures' => $this->recentFailures(),
+            'driver' => (string) config('queue.connections.'.config('queue.default').'.driver', 'unknown'),
+            'liveSizesAvailable' => $liveSizes !== null,
+        ];
+    }
+
+    /**
+     * @return array{
+     *     0: list<array{timestamp: string, succeeded: int, failed: int}>,
+     *     1: list<array{queue: string, buckets: list<array{succeeded: int, failed: int}>}>
+     * }
+     */
+    private function buckets(BackgroundJobRange $range, Carbon $from, Carbon $now): array
+    {
         $bucketSeconds = $range->bucketSeconds();
         $startTimestamp = $from->timestamp;
         $bucketExpression = $this->bucketExpression();
-        $statuses = [
-            BackgroundJobRunStatus::SUCCEEDED->value,
-            BackgroundJobRunStatus::FAILED->value,
-        ];
+        $bucketBindings = [$startTimestamp, $bucketSeconds, $bucketSeconds, $startTimestamp];
+        $bucketCount = intdiv($range->seconds(), $bucketSeconds);
 
-        $bucketRows = BackgroundJobRun::query()
-            ->whereIn('status', $statuses)
-            ->whereBetween('completed_at', [$from, $now])
-            ->selectRaw(
-                $bucketExpression.' AS bucket, '
-                    .'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS succeeded, '
-                    .'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS failed',
-                [$startTimestamp, $bucketSeconds, $bucketSeconds, $startTimestamp, ...$statuses],
-            )
-            ->groupBy('bucket')
-            ->orderBy('bucket')
-            ->get();
-
-        $queueRows = BackgroundJobRun::query()
-            ->whereIn('status', $statuses)
-            ->whereBetween('completed_at', [$from, $now])
-            ->selectRaw('COALESCE(queue, ?) AS normalized_queue, COUNT(*) AS run_count', [JobQueue::DEFAULT->value])
-            ->groupBy('normalized_queue')
-            ->orderBy('normalized_queue')
-            ->get();
-
-        $queueBucketRows = BackgroundJobRun::query()
-            ->whereIn('status', $statuses)
-            ->whereBetween('completed_at', [$from, $now])
+        $queueBucketRows = $this->terminalRunsBetween($from, $now)
             ->selectRaw(
                 $bucketExpression.' AS bucket, COALESCE(queue, ?) AS normalized_queue, '
                     .'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS succeeded, '
                     .'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS failed',
-                [$startTimestamp, $bucketSeconds, $bucketSeconds, $startTimestamp, JobQueue::DEFAULT->value, ...$statuses],
+                [
+                    ...$bucketBindings,
+                    JobQueue::DEFAULT->value,
+                    BackgroundJobRunStatus::SUCCEEDED->value,
+                    BackgroundJobRunStatus::FAILED->value,
+                ],
             )
             ->groupBy('bucket', 'normalized_queue')
             ->orderBy('bucket')
             ->get();
 
-        $duration = BackgroundJobRun::query()
-            ->whereIn('status', $statuses)
-            ->whereBetween('completed_at', [$from, $now])
-            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS succeeded_count', [BackgroundJobRunStatus::SUCCEEDED->value])
-            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS failed_count', [BackgroundJobRunStatus::FAILED->value])
-            ->selectRaw('AVG(duration_ms) AS average_duration_ms')
-            ->first();
-
+        $emptyBucket = ['succeeded' => 0, 'failed' => 0];
         $buckets = [];
-        $queueBucketCounts = array_fill_keys(
-            array_map(fn (JobQueue $queue): string => $queue->value, JobQueue::cases()),
-            [],
-        );
-        $queueTotals = array_fill_keys(
-            array_map(fn (JobQueue $queue): string => $queue->value, JobQueue::cases()),
-            0,
-        );
-        $customQueueTotals = [];
 
-        for ($index = 0; $index < intdiv($range->seconds(), $bucketSeconds); $index++) {
+        for ($index = 0; $index < $bucketCount; $index++) {
             $buckets[$index] = [
                 'timestamp' => $from->copy()->addSeconds($index * $bucketSeconds)->toISOString(),
-                'succeeded' => 0,
-                'failed' => 0,
+                ...$emptyBucket,
             ];
-
-            foreach (array_keys($queueBucketCounts) as $queue) {
-                $queueBucketCounts[$queue][$index] = [
-                    'succeeded' => 0,
-                    'failed' => 0,
-                ];
-            }
         }
 
-        foreach ($bucketRows as $row) {
-            $bucketIndex = intdiv(((int) $row->bucket) - $startTimestamp, $bucketSeconds);
-
-            if (! array_key_exists($bucketIndex, $buckets)) {
-                continue;
-            }
-
-            $buckets[$bucketIndex]['succeeded'] = (int) $row->succeeded;
-            $buckets[$bucketIndex]['failed'] = (int) $row->failed;
-
-        }
+        $queueBucketCounts = array_fill_keys(
+            array_map(fn (JobQueue $queue): string => $queue->value, JobQueue::cases()),
+            array_fill(0, $bucketCount, $emptyBucket),
+        );
 
         foreach ($queueBucketRows as $row) {
             $bucketIndex = intdiv(((int) $row->bucket) - $startTimestamp, $bucketSeconds);
@@ -122,82 +121,16 @@ class BackgroundJobDashboard
             }
 
             $queue = JobQueue::normalize((string) $row->normalized_queue);
-            $queueBucketCounts[$queue] ??= array_fill(0, count($buckets), [
-                'succeeded' => 0,
-                'failed' => 0,
-            ]);
-            $queueBucketCounts[$queue][$bucketIndex] = [
-                'succeeded' => (int) $row->succeeded,
-                'failed' => (int) $row->failed,
-            ];
+            $queueBucketCounts[$queue] ??= array_fill(0, $bucketCount, $emptyBucket);
+            $queueBucketCounts[$queue][$bucketIndex]['succeeded'] += (int) $row->succeeded;
+            $queueBucketCounts[$queue][$bucketIndex]['failed'] += (int) $row->failed;
+            $buckets[$bucketIndex]['succeeded'] += (int) $row->succeeded;
+            $buckets[$bucketIndex]['failed'] += (int) $row->failed;
         }
-
-        foreach ($queueRows as $row) {
-            $queue = JobQueue::normalize((string) $row->normalized_queue);
-            $count = (int) $row->run_count;
-
-            if (array_key_exists($queue, $queueTotals)) {
-                $queueTotals[$queue] += $count;
-            } else {
-                $customQueueTotals[$queue] = ($customQueueTotals[$queue] ?? 0) + $count;
-            }
-        }
-
-        $succeeded = (int) ($duration?->succeeded_count ?? 0);
-        $failed = (int) ($duration?->failed_count ?? 0);
-        $terminalCount = $succeeded + $failed;
-        $oldestPendingQueuedAt = BackgroundJobRun::query()
-            ->active(BackgroundJobRunStatus::QUEUED)
-            ->min('queued_at');
-        $oldestPendingAt = $oldestPendingQueuedAt === null
-            ? null
-            : Carbon::parse($oldestPendingQueuedAt, 'UTC')->toISOString();
-        $recentRuns = BackgroundJobRun::query()
-            ->latest('created_at')
-            ->limit(8)
-            ->get([
-                'id',
-                'job_name',
-                'status',
-                'queue',
-                'attempts',
-                'max_attempts',
-                'duration_ms',
-                'queued_at',
-                'started_at',
-                'completed_at',
-                'created_at',
-            ])
-            ->map(fn (BackgroundJobRun $run): array => [
-                'id' => $run->getKey(),
-                'job_name' => $run->job_name,
-                'status' => $run->status->value,
-                'is_stuck' => $run->isStuck(),
-                'queue' => $run->queue,
-                'queue_label' => JobQueue::labelFor($run->queue),
-                'attempts' => $run->attempts,
-                'max_attempts' => $run->max_attempts,
-                'duration_ms' => $run->duration_ms,
-                'queued_at' => $run->queued_at?->toISOString(),
-                'completed_at' => $run->completed_at?->toISOString(),
-                'created_at' => $run->created_at->toISOString(),
-            ])
-            ->all();
 
         return [
-            'generatedAt' => $now->toISOString(),
-            'summary' => [
-                'succeeded' => $succeeded,
-                'failed' => $failed,
-                'successRate' => $terminalCount === 0
-                    ? null
-                    : round(($succeeded / $terminalCount) * 100, 1),
-                'averageDurationMs' => $duration?->average_duration_ms === null
-                    ? null
-                    : (int) round((float) $duration->average_duration_ms),
-            ],
-            'buckets' => array_values($buckets),
-            'queueBuckets' => array_map(
+            array_values($buckets),
+            array_map(
                 fn (string $queue, array $queueBuckets): array => [
                     'queue' => $queue,
                     'buckets' => array_values($queueBuckets),
@@ -205,47 +138,317 @@ class BackgroundJobDashboard
                 array_keys($queueBucketCounts),
                 array_values($queueBucketCounts),
             ),
-            'queueBreakdown' => [
-                ...array_map(
-                    fn (JobQueue $queue): array => [
-                        'queue' => $queue->value,
-                        'label' => $queue->label(),
-                        'count' => $queueTotals[$queue->value],
-                    ],
-                    JobQueue::cases(),
-                ),
-                ...array_map(
-                    fn (string $queue, int $count): array => [
-                        'queue' => $queue,
-                        'label' => JobQueue::labelFor($queue),
-                        'count' => $count,
-                    ],
-                    array_keys($customQueueTotals),
-                    array_values($customQueueTotals),
-                ),
-            ],
-            'recentRuns' => $recentRuns,
-            'queueHealth' => [
-                'pending' => BackgroundJobRun::query()->active(BackgroundJobRunStatus::QUEUED)->count(),
-                'running' => BackgroundJobRun::query()->active(BackgroundJobRunStatus::RUNNING)->count(),
-                'stuck' => BackgroundJobRun::query()->stuck()->count(),
-                'stuckRunningAfterMinutes' => BackgroundJobRun::STUCK_RUNNING_AFTER_MINUTES,
-                'stuckQueuedAfterMinutes' => BackgroundJobRun::STUCK_QUEUED_AFTER_MINUTES,
-                'oldestPendingAt' => $oldestPendingAt,
-                'failed' => BackgroundJobRun::query()->retryable()->count(),
-                'driver' => (string) config('queue.connections.'.config('queue.default').'.driver', 'unknown'),
-            ],
         ];
+    }
+
+    /**
+     * Every known queue, plus any other queue with activity, merged with what the queue backend reports.
+     * Queues with neither completed runs in the range nor jobs on the backend are left out.
+     *
+     * @param  array<string, array{waiting: int, delayed: int, running: int, oldestWaitingAt: string|null}>|null  $liveSizes
+     * @return list<array{queue: string, label: string, processed: int, failed: int, failureRate: float|null, waiting: int|null, delayed: int|null, running: int|null, oldestWaitingAt: string|null}>
+     */
+    private function queues(Carbon $from, Carbon $now, ?array $liveSizes): array
+    {
+        $totals = [];
+
+        $queueRows = $this->terminalRunsBetween($from, $now)
+            ->selectRaw(
+                'COALESCE(queue, ?) AS normalized_queue, COUNT(*) AS processed, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS failed',
+                [JobQueue::DEFAULT->value, BackgroundJobRunStatus::FAILED->value],
+            )
+            ->groupBy('normalized_queue')
+            ->get();
+
+        foreach ($queueRows as $row) {
+            $queue = JobQueue::normalize((string) $row->normalized_queue);
+            $totals[$queue] ??= ['processed' => 0, 'failed' => 0];
+            $totals[$queue]['processed'] += (int) $row->processed;
+            $totals[$queue]['failed'] += (int) $row->failed;
+        }
+
+        $queueNames = array_values(array_unique([
+            ...array_map(fn (JobQueue $queue): string => $queue->value, JobQueue::cases()),
+            ...array_keys($totals),
+        ]));
+
+        $queues = array_map(function (string $queue) use ($totals, $liveSizes): array {
+            $processed = $totals[$queue]['processed'] ?? 0;
+            $failed = $totals[$queue]['failed'] ?? 0;
+            $live = $liveSizes[$queue] ?? null;
+
+            return [
+                'queue' => $queue,
+                'label' => JobQueue::labelFor($queue),
+                'processed' => $processed,
+                'failed' => $failed,
+                'failureRate' => $processed === 0 ? null : round(($failed / $processed) * 100, 1),
+                'waiting' => $live['waiting'] ?? null,
+                'delayed' => $live['delayed'] ?? null,
+                'running' => $live['running'] ?? null,
+                'oldestWaitingAt' => $live['oldestWaitingAt'] ?? null,
+            ];
+        }, $queueNames);
+
+        return array_values(array_filter(
+            $queues,
+            fn (array $queue): bool => $queue['processed'] > 0
+                || ($queue['waiting'] ?? 0) > 0
+                || ($queue['delayed'] ?? 0) > 0
+                || ($queue['running'] ?? 0) > 0,
+        ));
+    }
+
+    /**
+     * Ask the queue backend itself what each known queue holds, rather than relying on tracked lifecycle state.
+     * Returns null when the backend cannot be read, so the page can say so instead of showing zeros.
+     *
+     * @return array<string, array{waiting: int, delayed: int, running: int, oldestWaitingAt: string|null}>|null
+     */
+    private function liveQueueSizes(): ?array
+    {
+        $queueNames = array_values(array_unique([
+            ...array_map(fn (JobQueue $queue): string => $queue->value, JobQueue::cases()),
+            ...BackgroundJobRun::query()
+                ->whereNotNull('queue')
+                ->whereIn('status', [BackgroundJobRunStatus::QUEUED, BackgroundJobRunStatus::RUNNING])
+                ->distinct()
+                ->pluck('queue')
+                ->map(fn (string $queue): string => JobQueue::normalize($queue))
+                ->all(),
+        ]));
+
+        try {
+            $connection = $this->queues->connection();
+            $sizes = [];
+
+            foreach ($queueNames as $queue) {
+                $oldestCreatedAt = $connection->creationTimeOfOldestPendingJob($queue);
+
+                $sizes[$queue] = [
+                    'waiting' => (int) $connection->pendingSize($queue),
+                    'delayed' => (int) $connection->delayedSize($queue),
+                    'running' => (int) $connection->reservedSize($queue),
+                    'oldestWaitingAt' => is_numeric($oldestCreatedAt)
+                        ? Carbon::createFromTimestamp((int) $oldestCreatedAt, 'UTC')->toISOString()
+                        : null,
+                ];
+            }
+
+            return $sizes;
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * What needs attention right now, regardless of the selected range.
+     *
+     * @param  list<array{queue: string, label: string, processed: int, failed: int, failureRate: float|null, waiting: int|null, delayed: int|null, running: int|null, oldestWaitingAt: string|null}>  $queues
+     * @return array{
+     *     status: 'healthy'|'warning'|'critical',
+     *     issues: list<array{severity: 'warning'|'critical', message: string, filters: array<string, string>}>,
+     *     waiting: int|null,
+     *     running: int|null
+     * }
+     */
+    private function health(Carbon $now, array $queues, bool $liveSizesAvailable): array
+    {
+        $issues = [];
+
+        $stuck = BackgroundJobRun::query()->stuck()->count();
+
+        if ($stuck > 0) {
+            $issues[] = [
+                'severity' => 'critical',
+                'message' => $stuck.' '.Str::plural('run', $stuck).' stopped making progress',
+                'filters' => ['status' => 'stuck'],
+            ];
+        }
+
+        $failedInLastHour = BackgroundJobRun::query()
+            ->where('status', BackgroundJobRunStatus::FAILED)
+            ->where('failed_at', '>=', $now->copy()->subHour())
+            ->count();
+
+        if ($failedInLastHour > 0) {
+            $issues[] = [
+                'severity' => 'critical',
+                'message' => $failedInLastHour.' '.Str::plural('run', $failedInLastHour).' failed in the last hour',
+                'filters' => ['status' => 'failed'],
+            ];
+        }
+
+        $retryable = BackgroundJobRun::query()->retryable()->count();
+
+        if ($retryable > 0) {
+            $issues[] = [
+                'severity' => 'warning',
+                'message' => $retryable.' failed '.Str::plural('run', $retryable).' awaiting retry',
+                'filters' => ['status' => 'retryable'],
+            ];
+        }
+
+        $waitingWarningCutoff = $now->copy()->subMinutes(self::OLDEST_WAITING_WARNING_MINUTES);
+
+        foreach ($queues as $queue) {
+            if ($queue['oldestWaitingAt'] === null) {
+                continue;
+            }
+
+            $oldestWaitingAt = Carbon::parse($queue['oldestWaitingAt']);
+
+            if ($oldestWaitingAt->lt($waitingWarningCutoff)) {
+                $issues[] = [
+                    'severity' => 'warning',
+                    'message' => 'Jobs on the '.$queue['label'].' queue have waited '
+                        .$oldestWaitingAt->diffForHumans($now, ['syntax' => Carbon::DIFF_ABSOLUTE]),
+                    'filters' => ['status' => BackgroundJobRunStatus::QUEUED->value, 'queue' => $queue['queue']],
+                ];
+            }
+        }
+
+        if (! $liveSizesAvailable) {
+            $issues[] = [
+                'severity' => 'warning',
+                'message' => 'Live queue sizes could not be read from the queue backend',
+                'filters' => [],
+            ];
+        }
+
+        $severities = array_column($issues, 'severity');
+
+        return [
+            'status' => match (true) {
+                in_array('critical', $severities, true) => 'critical',
+                $severities !== [] => 'warning',
+                default => 'healthy',
+            },
+            'issues' => $issues,
+            'waiting' => $liveSizesAvailable ? array_sum(array_map(fn (array $queue): int => $queue['waiting'] ?? 0, $queues)) : null,
+            'running' => $liveSizesAvailable ? array_sum(array_map(fn (array $queue): int => $queue['running'] ?? 0, $queues)) : null,
+        ];
+    }
+
+    /**
+     * @return array{processed: int, failed: int, failureRate: float|null, p95DurationMs: int|null, p95WaitMs: int|null}
+     */
+    private function periodSummary(Carbon $from, Carbon $to): array
+    {
+        $counts = $this->terminalRunsBetween($from, $to)
+            ->selectRaw('COUNT(*) AS processed, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS failed', [
+                BackgroundJobRunStatus::FAILED->value,
+            ])
+            ->first();
+        $processed = (int) ($counts?->processed ?? 0);
+        $failed = (int) ($counts?->failed ?? 0);
+
+        return [
+            'processed' => $processed,
+            'failed' => $failed,
+            'failureRate' => $processed === 0 ? null : round(($failed / $processed) * 100, 1),
+            'p95DurationMs' => $this->percentile(
+                $this->terminalRunsBetween($from, $to)->whereNotNull('duration_ms'),
+                'duration_ms',
+                0.95,
+            ),
+            // Only first attempts: a retry's wait includes its backoff, which is not queue latency.
+            'p95WaitMs' => $this->percentile(
+                $this->terminalRunsBetween($from, $to)
+                    ->where('attempts', 1)
+                    ->whereNotNull('queued_at')
+                    ->whereNotNull('started_at'),
+                $this->waitExpression(),
+                0.95,
+            ),
+        ];
+    }
+
+    /**
+     * Nearest-rank percentile, portable across the supported databases.
+     *
+     * @param  Builder<BackgroundJobRun>  $query
+     */
+    private function percentile(Builder $query, string $expression, float $percentile): ?int
+    {
+        $count = (clone $query)->count();
+
+        if ($count === 0) {
+            return null;
+        }
+
+        $value = (clone $query)
+            ->selectRaw($expression.' AS percentile_value')
+            ->orderByRaw($expression)
+            ->offset(max(0, (int) ceil($percentile * $count) - 1))
+            ->limit(1)
+            ->value('percentile_value');
+
+        return $value === null ? null : max(0, (int) round((float) $value));
+    }
+
+    /**
+     * @return list<array{id: string, job_name: string, exception_class: string|null, queue_label: string, failed_at: string|null}>
+     */
+    private function recentFailures(): array
+    {
+        return BackgroundJobRun::query()
+            ->where('status', BackgroundJobRunStatus::FAILED)
+            ->latest('failed_at')
+            ->limit(self::RECENT_FAILURE_LIMIT)
+            ->get(['id', 'job_name', 'exception_class', 'queue', 'failed_at'])
+            ->map(fn (BackgroundJobRun $run): array => [
+                'id' => $run->getKey(),
+                'job_name' => $run->job_name,
+                'exception_class' => $run->exception_class,
+                'queue_label' => JobQueue::labelFor($run->queue),
+                'failed_at' => $run->failed_at?->toISOString(),
+            ])
+            ->all();
+    }
+
+    /**
+     * Runs that finished, successfully or not, within [from, to).
+     *
+     * @return Builder<BackgroundJobRun>
+     */
+    private function terminalRunsBetween(Carbon $from, Carbon $to): Builder
+    {
+        return BackgroundJobRun::query()
+            ->whereIn('status', [BackgroundJobRunStatus::SUCCEEDED, BackgroundJobRunStatus::FAILED])
+            ->where('completed_at', '>=', $from)
+            ->where('completed_at', '<', $to);
     }
 
     private function bucketExpression(): string
     {
-        $timestampExpression = match (app('db')->connection()->getDriverName()) {
+        $timestampExpression = match ($this->databaseDriver()) {
             'mysql', 'mariadb' => 'UNIX_TIMESTAMP(completed_at)',
             'sqlite' => "CAST(strftime('%s', completed_at) AS INTEGER)",
-            default => throw new RuntimeException('Background job throughput is not supported by this database driver.'),
         };
 
         return 'FLOOR(('.$timestampExpression.' - ?) / ?) * ? + ?';
+    }
+
+    private function waitExpression(): string
+    {
+        return match ($this->databaseDriver()) {
+            'mysql', 'mariadb' => 'TIMESTAMPDIFF(MICROSECOND, queued_at, started_at) / 1000',
+            'sqlite' => '(julianday(started_at) - julianday(queued_at)) * 86400000',
+        };
+    }
+
+    /**
+     * @return 'mysql'|'mariadb'|'sqlite'
+     */
+    private function databaseDriver(): string
+    {
+        $driver = app('db')->connection()->getDriverName();
+
+        if (! in_array($driver, ['mysql', 'mariadb', 'sqlite'], true)) {
+            throw new RuntimeException('Background job metrics are not supported by this database driver.');
+        }
+
+        return $driver;
     }
 }

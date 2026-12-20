@@ -42,12 +42,14 @@ final class BackgroundJobController extends WebController
                 fn (BackgroundJobRange $range): string => $range->value,
                 BackgroundJobRange::cases(),
             ))],
+            'queue' => ['nullable', 'string', 'max:255'],
         ]);
         $range = BackgroundJobRange::from($validated['range'] ?? BackgroundJobRange::LAST_DAY->value);
 
         return $this->inertiaRender('BackgroundJobs/Overview', [
             'range' => $range->value,
-            'dashboard' => $dashboard->forRange($range),
+            'queue' => $validated['queue'] ?? null,
+            'dashboard' => fn (): array => $dashboard->forRange($range),
         ]);
     }
 

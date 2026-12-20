@@ -3,98 +3,152 @@ import { Head, Link, router } from '@inertiajs/vue3'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Routes } from '../../../../Navigation/Routes'
 import Card from '../../../../Components/Card.vue'
-import LineGraph from '../../../../Components/LineGraph.vue'
-import PageHeader from '../../../../Components/PageHeader.vue'
-import { formatRelative } from '../../../../Utilities/DateFormatter'
 import DateTime from '../../../../Components/DateTime.vue'
+import PageHeader from '../../../../Components/PageHeader.vue'
 import RelativeTime from '../../../../Components/RelativeTime.vue'
-import RunStatusBadge from './Partials/RunStatusBadge.vue'
+import StackedColumnGraph from '../../../../Components/StackedColumnGraph.vue'
+import Table from '../../../../Components/Table.vue'
+import TableCell from '../../../../Components/TableCell.vue'
+import TableHead from '../../../../Components/TableHead.vue'
+import TableRow from '../../../../Components/TableRow.vue'
+import HealthBanner from './Partials/HealthBanner.vue'
+import StatTile from './Partials/StatTile.vue'
 
-type ChartSeries = {
-    key: string
-    label: string
-    color: 'success' | 'danger'
-    values: Array<{ timestamp: string; value: number }>
-    hideWhenEmpty?: boolean
-}
+type Comparison = { change: string | null; direction: 'up' | 'down' | 'flat' }
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['audit/BackgroundJobs/Overview']>()
 
 const selectedRange = ref(props.range)
-const selectedQueue = ref('all')
+const selectedQueue = ref(props.queue ?? 'all')
 const isRefreshing = ref(false)
 const refreshError = ref(false)
 let refreshTimer: number | undefined
 
 const rangeOptions = [
-    { value: '1h', label: 'Last hour' },
-    { value: '24h', label: 'Last 24 hours' },
-    { value: '7d', label: 'Last 7 days' },
-    { value: '30d', label: 'Last 30 days' },
+    { value: '1h', label: 'Last hour', comparison: 'vs previous hour' },
+    { value: '24h', label: 'Last 24 hours', comparison: 'vs previous 24 hours' },
+    { value: '7d', label: 'Last 7 days', comparison: 'vs previous 7 days' },
+    { value: '30d', label: 'Last 30 days', comparison: 'vs previous 30 days' },
 ] as const
+const trendPointCount = 12
 
-const chartBuckets = computed(() => {
-    if (selectedQueue.value === 'all') {
-        return props.dashboard.buckets
-    }
+const comparisonLabel = computed(() => rangeOptions.find(option => option.value === props.range)?.comparison ?? '')
+const current = computed(() => props.dashboard.summary.current)
+const previous = computed(() => props.dashboard.summary.previous)
 
-    const queueBuckets = props.dashboard.queueBuckets.find((item) => item.queue === selectedQueue.value)?.buckets
+const chartSeries = [
+    { key: 'succeeded', label: 'Successful', fillClass: 'fill-chart-context', keyClass: 'bg-chart-context' },
+    { key: 'failed', label: 'Failed', fillClass: 'fill-chart-critical', keyClass: 'bg-chart-critical' },
+]
+const chartColumns = computed(() => {
+    const queueBuckets = selectedQueue.value === 'all'
+        ? null
+        : props.dashboard.queueBuckets.find(item => item.queue === selectedQueue.value)?.buckets ?? []
 
     return props.dashboard.buckets.map((bucket, index) => ({
         timestamp: bucket.timestamp,
-        succeeded: queueBuckets?.[index]?.succeeded ?? 0,
-        failed: queueBuckets?.[index]?.failed ?? 0,
+        values: queueBuckets === null
+            ? { succeeded: bucket.succeeded, failed: bucket.failed }
+            : { succeeded: queueBuckets[index]?.succeeded ?? 0, failed: queueBuckets[index]?.failed ?? 0 },
     }))
 })
-const chartQueueLabel = computed(() => selectedQueue.value === 'all'
-    ? 'All queues'
-    : props.dashboard.queueBreakdown.find((item) => item.queue === selectedQueue.value)?.label ?? selectedQueue.value)
-const chartSeries = computed<ChartSeries[]>(() => [
-    {
-        key: 'succeeded',
-        label: 'Successful',
-        color: 'success',
-        values: chartBuckets.value.map((bucket) => ({ timestamp: bucket.timestamp, value: bucket.succeeded })),
-    },
-    {
-        key: 'failed',
-        label: 'Failed',
-        color: 'danger',
-        values: chartBuckets.value.map((bucket) => ({ timestamp: bucket.timestamp, value: bucket.failed })),
-        hideWhenEmpty: true,
-    },
-])
-const maximumQueueCount = computed(() => Math.max(1, ...props.dashboard.queueBreakdown.map(item => item.count)))
-const stuckRunsUrl = computed(() => `${Routes.audit.backgroundJobs.runs}?status=stuck`)
-const retryableRunsUrl = computed(() => `${Routes.audit.backgroundJobs.runs}?status=retryable`)
+const queueOptions = computed(() => {
+    const options = props.dashboard.queues.map(queue => ({ value: queue.queue, label: queue.label }))
 
-function jobName(name: string): string {
+    return options.some(option => option.value === selectedQueue.value) || selectedQueue.value === 'all'
+        ? options
+        : [...options, { value: selectedQueue.value, label: selectedQueue.value }]
+})
+const chartQueueLabel = computed(() => selectedQueue.value === 'all'
+    ? 'all queues'
+    : `the ${queueOptions.value.find(option => option.value === selectedQueue.value)?.label ?? selectedQueue.value} queue`)
+
+/** The range's buckets folded into a short series for the stat tile sparklines. */
+const trendGroups = computed(() => {
+    const buckets = props.dashboard.buckets
+    const groupSize = Math.max(1, Math.ceil(buckets.length / trendPointCount))
+    const groups: Array<{ succeeded: number; failed: number }> = []
+
+    for (let index = 0; index < buckets.length; index += groupSize) {
+        groups.push(buckets.slice(index, index + groupSize).reduce(
+            (total, bucket) => ({ succeeded: total.succeeded + bucket.succeeded, failed: total.failed + bucket.failed }),
+            { succeeded: 0, failed: 0 },
+        ))
+    }
+
+    return groups
+})
+const processedTrend = computed(() => trendGroups.value.map(group => group.succeeded + group.failed))
+const failureRateTrend = computed(() => trendGroups.value.map(group => {
+    const processed = group.succeeded + group.failed
+
+    return processed === 0 ? 0 : (group.failed / processed) * 100
+}))
+
+function direction(difference: number): Comparison['direction'] {
+    return difference > 0 ? 'up' : difference < 0 ? 'down' : 'flat'
+}
+
+function percentChange(currentValue: number | null, previousValue: number | null): Comparison {
+    if (currentValue === null || previousValue === null || previousValue === 0) {
+        return { change: null, direction: 'flat' }
+    }
+
+    const percent = Math.round(((currentValue - previousValue) / previousValue) * 100)
+
+    return { change: `${percent > 0 ? '+' : ''}${percent}%`, direction: direction(percent) }
+}
+
+function pointChange(currentValue: number | null, previousValue: number | null): Comparison {
+    if (currentValue === null || previousValue === null) {
+        return { change: null, direction: 'flat' }
+    }
+
+    const points = Math.round((currentValue - previousValue) * 10) / 10
+
+    return { change: `${points > 0 ? '+' : ''}${points} pts`, direction: direction(points) }
+}
+
+function durationLabel(milliseconds: number | null): string | null {
+    if (milliseconds === null) {
+        return null
+    }
+
+    if (milliseconds < 1000) {
+        return `${milliseconds} ms`
+    }
+
+    return milliseconds < 60_000
+        ? `${(milliseconds / 1000).toFixed(1)} s`
+        : `${(milliseconds / 60_000).toFixed(1)} min`
+}
+
+const processedComparison = computed(() => percentChange(current.value.processed, previous.value.processed))
+const failureRateComparison = computed(() => pointChange(current.value.failureRate, previous.value.failureRate))
+const durationComparison = computed(() => percentChange(current.value.p95DurationMs, previous.value.p95DurationMs))
+const waitComparison = computed(() => percentChange(current.value.p95WaitMs, previous.value.p95WaitMs))
+
+function runsUrl(filters: Record<string, string>): string {
+    return `${Routes.audit.backgroundJobs.runs}?${new URLSearchParams(filters)}`
+}
+
+function shortClassName(name: string): string {
     return name.split('\\').pop() ?? name
 }
 
-function durationLabel(milliseconds: number | null): string {
-    if (milliseconds === null) {
-        return '—'
-    }
-
-    return milliseconds < 1000
-        ? `${milliseconds} ms`
-        : `${(milliseconds / 1000).toFixed(1)} s`
+function liveCount(value: number | null): string {
+    return value === null ? '—' : value.toLocaleString()
 }
 
-function pendingAge(timestamp: string | null): string {
-    if (!timestamp) {
-        return 'None'
-    }
-
-    return formatRelative(timestamp) ?? 'Unknown'
-}
-
-function changeRange(): void {
-    router.get(Routes.audit.backgroundJobs.overview, { range: selectedRange.value }, {
+function visitOverview(only?: string[]): void {
+    router.get(Routes.audit.backgroundJobs.overview, {
+        range: selectedRange.value,
+        queue: selectedQueue.value === 'all' ? undefined : selectedQueue.value,
+    }, {
         preserveState: true,
         preserveScroll: true,
         replace: true,
+        only,
     })
 }
 
@@ -151,7 +205,7 @@ onBeforeUnmount(() => {
                         v-model="selectedRange"
                         aria-label="Time range"
                         class="min-h-10 rounded-md border border-border-strong bg-surface px-3 text-sm text-foreground focus:border-primary focus:ring-focus"
-                        @change="changeRange"
+                        @change="visitOverview()"
                     >
                         <option v-for="option in rangeOptions" :key="option.value" :value="option.value">
                             {{ option.label }}
@@ -161,192 +215,182 @@ onBeforeUnmount(() => {
             </template>
         </PageHeader>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted" role="status" aria-live="polite">
-            <span v-if="refreshError" class="text-danger">Refresh failed. Showing the last successful update.</span>
-            <span v-else>{{ isRefreshing ? 'Refreshing metrics…' : 'Updates every 15 seconds while this page is visible.' }}</span>
-            <span>Last updated <DateTime :value="dashboard.generatedAt" /></span>
-        </div>
+        <p class="-mt-3 text-xs text-muted" role="status" aria-live="polite">
+            <span v-if="refreshError" class="text-danger">Refresh failed; showing the last successful update.</span>
+            <template v-else>
+                Updates every 15 seconds{{ isRefreshing ? ' · refreshing…' : '' }} · last updated <DateTime :value="dashboard.generatedAt" />
+            </template>
+        </p>
 
-        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Job summary">
-            <Card>
-                <p class="text-sm text-muted">Completed jobs</p>
-                <p class="mt-2 text-2xl font-semibold text-foreground">{{ dashboard.summary.succeeded.toLocaleString() }}</p>
-                <p class="mt-1 text-xs text-muted">Successful runs in this range</p>
-            </Card>
-            <Card>
-                <p class="text-sm text-muted">Success rate</p>
-                <p class="mt-2 text-2xl font-semibold text-foreground">
-                    {{ dashboard.summary.successRate === null ? '—' : `${dashboard.summary.successRate}%` }}
-                </p>
-                <p class="mt-1 text-xs text-muted">Of completed and failed runs</p>
-            </Card>
-            <Card>
-                <p class="text-sm text-muted">Failed jobs</p>
-                <p class="mt-2 text-2xl font-semibold text-foreground">{{ dashboard.summary.failed.toLocaleString() }}</p>
-                <p class="mt-1 text-xs text-muted">Runs that ended unsuccessfully</p>
-            </Card>
-            <Card>
-                <p class="text-sm text-muted">Average processing duration</p>
-                <p class="mt-2 text-2xl font-semibold text-foreground">{{ durationLabel(dashboard.summary.averageDurationMs) }}</p>
-                <p class="mt-1 text-xs text-muted">Across terminal runs in this range</p>
-            </Card>
+        <HealthBanner :health="dashboard.health" />
+
+        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Summary for the selected range">
+            <StatTile
+                label="Runs processed"
+                :value="current.processed.toLocaleString()"
+                :change="processedComparison.change"
+                :direction="processedComparison.direction"
+                up-is="neutral"
+                :comparison-label="comparisonLabel"
+                :trend="processedTrend"
+            />
+            <StatTile
+                label="Failure rate"
+                :value="current.failureRate === null ? null : `${current.failureRate}%`"
+                :change="failureRateComparison.change"
+                :direction="failureRateComparison.direction"
+                up-is="bad"
+                :comparison-label="comparisonLabel"
+                :trend="failureRateTrend"
+            />
+            <StatTile
+                label="Run time (p95)"
+                :value="durationLabel(current.p95DurationMs)"
+                :change="durationComparison.change"
+                :direction="durationComparison.direction"
+                up-is="bad"
+                :comparison-label="comparisonLabel"
+            />
+            <StatTile
+                label="Queue wait (p95)"
+                :value="durationLabel(current.p95WaitMs)"
+                :change="waitComparison.change"
+                :direction="waitComparison.direction"
+                up-is="bad"
+                :comparison-label="comparisonLabel"
+            />
         </section>
 
         <Card class="space-y-4">
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                    <h2 class="text-base font-semibold text-foreground">Job throughput</h2>
-                    <p class="mt-1 text-sm text-muted">Jobs completed per time bucket.</p>
+                    <h2 class="text-base font-semibold text-foreground">Throughput</h2>
+                    <p class="mt-1 text-sm text-muted">Runs finished per period, split by outcome.</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <label class="flex items-center gap-2 text-sm font-medium text-foreground">
-                        <span>Queue</span>
-                        <select
-                            v-model="selectedQueue"
-                            aria-label="Filter graph by queue"
-                            class="min-h-10 rounded-md border border-border-strong bg-surface px-3 text-sm text-foreground focus:border-primary focus:ring-focus"
-                        >
-                            <option value="all">All queues</option>
-                            <option v-for="queue in dashboard.queueBreakdown" :key="queue.queue" :value="queue.queue">
-                                {{ queue.label }}
-                            </option>
-                        </select>
-                    </label>
-                </div>
+                <label class="flex items-center gap-2 text-sm font-medium text-foreground">
+                    <span>Queue</span>
+                    <select
+                        v-model="selectedQueue"
+                        class="min-h-10 rounded-md border border-border-strong bg-surface px-3 text-sm text-foreground focus:border-primary focus:ring-focus"
+                        @change="visitOverview(['queue'])"
+                    >
+                        <option value="all">All queues</option>
+                        <option v-for="option in queueOptions" :key="option.value" :value="option.value">
+                            {{ option.label }}
+                        </option>
+                    </select>
+                </label>
             </div>
 
-            <div v-if="isRefreshing" class="h-1 overflow-hidden rounded bg-surface-muted" aria-hidden="true">
-                <div class="h-full w-1/3 animate-pulse rounded bg-primary" />
-            </div>
-
-            <LineGraph
+            <StackedColumnGraph
                 :series="chartSeries"
-                :label="`Line chart of successful and failed jobs over time for ${chartQueueLabel}`"
+                :columns="chartColumns"
+                :label="`Successful and failed runs over time for ${chartQueueLabel}`"
+                empty-title="No finished runs in this range"
+                empty-description="Throughput appears here once tracked jobs finish."
             />
         </Card>
 
-        <div class="grid gap-4 xl:grid-cols-2">
-            <Card class="space-y-4">
+        <div class="grid gap-4 xl:grid-cols-3">
+            <Card class="space-y-4 xl:col-span-2">
                 <div>
-                    <h2 class="text-base font-semibold text-foreground">Completed jobs by queue</h2>
-                    <p class="mt-1 text-sm text-muted">Successful and failed runs in the selected range.</p>
+                    <h2 class="text-base font-semibold text-foreground">Queues</h2>
+                    <p class="mt-1 text-sm text-muted">
+                        Runs finished in the selected range, beside what the {{ dashboard.driver }} queue holds right now.
+                    </p>
                 </div>
-                <ul class="space-y-4">
-                    <li v-for="item in dashboard.queueBreakdown" :key="item.queue" class="space-y-1.5">
-                        <div class="flex items-center justify-between gap-4 text-sm">
-                            <span class="text-foreground">{{ item.label }}</span>
-                            <span class="font-medium tabular-nums text-foreground">{{ item.count.toLocaleString() }}</span>
-                        </div>
-                        <div class="h-2 overflow-hidden rounded-full bg-surface-muted">
-                            <div
-                                class="h-full rounded-full bg-primary transition-[width]"
-                                :style="{ width: `${(item.count / maximumQueueCount) * 100}%` }"
-                            />
-                        </div>
-                    </li>
-                </ul>
+
+                <Table
+                    density="compact"
+                    :empty="dashboard.queues.length === 0"
+                    empty-message="No queue activity in this range"
+                    :columns="7"
+                >
+                    <template #header>
+                        <tr>
+                            <TableHead>Queue</TableHead>
+                            <TableHead align="end">Processed</TableHead>
+                            <TableHead align="end">Failure rate</TableHead>
+                            <TableHead align="end">Waiting</TableHead>
+                            <TableHead align="end">Delayed</TableHead>
+                            <TableHead align="end">Running</TableHead>
+                            <TableHead align="end">Oldest waiting</TableHead>
+                        </tr>
+                    </template>
+
+                    <TableRow v-for="queue in dashboard.queues" :key="queue.queue">
+                        <TableCell>
+                            <Link
+                                prefetch
+                                :href="runsUrl({ queue: queue.queue })"
+                                class="font-medium text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
+                            >
+                                {{ queue.label }}
+                            </Link>
+                        </TableCell>
+                        <TableCell align="end" class="tabular-nums">{{ queue.processed.toLocaleString() }}</TableCell>
+                        <TableCell align="end" class="tabular-nums">
+                            <template v-if="queue.failureRate === null">—</template>
+                            <Link
+                                v-else-if="queue.failed > 0"
+                                prefetch
+                                :href="runsUrl({ queue: queue.queue, status: 'failed' })"
+                                class="font-medium text-danger hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
+                                :title="`${queue.failed.toLocaleString()} failed`"
+                            >
+                                {{ queue.failureRate }}%
+                            </Link>
+                            <template v-else>0%</template>
+                        </TableCell>
+                        <TableCell align="end" class="tabular-nums">{{ liveCount(queue.waiting) }}</TableCell>
+                        <TableCell align="end" class="tabular-nums">{{ liveCount(queue.delayed) }}</TableCell>
+                        <TableCell align="end" class="tabular-nums">{{ liveCount(queue.running) }}</TableCell>
+                        <TableCell align="end">
+                            <RelativeTime :value="queue.oldestWaitingAt" fallback="—" />
+                        </TableCell>
+                    </TableRow>
+                </Table>
+
+                <p v-if="!dashboard.liveSizesAvailable" class="text-xs text-muted">
+                    Waiting, delayed and running counts are unavailable because the queue backend could not be read.
+                </p>
             </Card>
 
             <Card class="space-y-4">
-                <div>
-                    <h2 class="text-base font-semibold text-foreground">Queue health</h2>
-                    <p class="mt-1 text-sm text-muted">Lifecycle-tracked counts using the {{ dashboard.queueHealth.driver }} queue driver.</p>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="text-base font-semibold text-foreground">Recent failures</h2>
+                    <Link
+                        prefetch
+                        :href="runsUrl({ status: 'failed' })"
+                        class="text-sm font-medium text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
+                    >
+                        View all
+                    </Link>
                 </div>
-                <dl class="grid gap-4 sm:grid-cols-2">
-                    <div class="rounded-lg bg-surface-muted p-3">
-                        <dt class="text-sm text-muted">Pending</dt>
-                        <dd class="mt-1 text-xl font-semibold tabular-nums text-foreground">{{ dashboard.queueHealth.pending.toLocaleString() }}</dd>
-                    </div>
-                    <div class="rounded-lg bg-surface-muted p-3">
-                        <dt class="text-sm text-muted">Running</dt>
-                        <dd class="mt-1 text-xl font-semibold tabular-nums text-foreground">{{ dashboard.queueHealth.running.toLocaleString() }}</dd>
-                    </div>
-                    <div
-                        class="relative rounded-lg p-3 focus-within:ring-2 focus-within:ring-focus hover:bg-surface-hover"
-                        :class="dashboard.queueHealth.stuck > 0 ? 'bg-danger-soft' : 'bg-surface-muted'"
-                    >
-                        <dt class="text-sm text-muted">Stuck</dt>
-                        <dd
-                            class="mt-1 text-xl font-semibold tabular-nums"
-                            :class="dashboard.queueHealth.stuck > 0 ? 'text-danger' : 'text-foreground'"
+
+                <ul v-if="dashboard.recentFailures.length > 0" class="-mx-2 divide-y divide-border">
+                    <li v-for="failure in dashboard.recentFailures" :key="failure.id">
+                        <Link
+                            prefetch
+                            :href="Routes.audit.backgroundJobs.show(failure.id)"
+                            class="block rounded-md px-2 py-2.5 hover:bg-surface-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
                         >
-                            <Link
-                                prefetch
-                                :href="stuckRunsUrl"
-                                class="after:absolute after:inset-0 focus-visible:outline-hidden"
-                            >
-                                {{ dashboard.queueHealth.stuck.toLocaleString() }}
-                            </Link>
-                        </dd>
-                    </div>
-                    <div
-                        class="relative rounded-lg p-3 focus-within:ring-2 focus-within:ring-focus hover:bg-surface-hover"
-                        :class="dashboard.queueHealth.failed > 0 ? 'bg-danger-soft' : 'bg-surface-muted'"
-                    >
-                        <dt class="text-sm text-muted">Failed, awaiting retry</dt>
-                        <dd
-                            class="mt-1 text-xl font-semibold tabular-nums"
-                            :class="dashboard.queueHealth.failed > 0 ? 'text-danger' : 'text-foreground'"
-                        >
-                            <Link
-                                prefetch
-                                :href="retryableRunsUrl"
-                                class="after:absolute after:inset-0 focus-visible:outline-hidden"
-                            >
-                                {{ dashboard.queueHealth.failed.toLocaleString() }}
-                            </Link>
-                        </dd>
-                    </div>
-                    <div class="rounded-lg bg-surface-muted p-3 sm:col-span-2">
-                        <dt class="text-sm text-muted">Oldest pending job queued</dt>
-                        <dd class="mt-1 text-sm font-semibold text-foreground">{{ pendingAge(dashboard.queueHealth.oldestPendingAt) }}</dd>
-                    </div>
-                </dl>
-                <p class="text-xs text-muted">
-                    Figures reflect recorded lifecycle state, not an independent backend queue inspection.
-                    Runs count as stuck after {{ dashboard.queueHealth.stuckRunningAfterMinutes }} minutes running
-                    or {{ dashboard.queueHealth.stuckQueuedAfterMinutes }} minutes waiting without progress.
+                            <span class="flex items-baseline justify-between gap-3">
+                                <span class="truncate text-sm font-medium text-foreground" :title="failure.job_name">
+                                    {{ shortClassName(failure.job_name) }}
+                                </span>
+                                <RelativeTime :value="failure.failed_at" class="shrink-0 text-xs text-muted" />
+                            </span>
+                            <span class="mt-0.5 block truncate text-xs text-muted">
+                                {{ failure.exception_class ? shortClassName(failure.exception_class) : 'Unknown error' }} · {{ failure.queue_label }}
+                            </span>
+                        </Link>
+                    </li>
+                </ul>
+                <p v-else class="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted">
+                    No failures recorded in the last month.
                 </p>
             </Card>
         </div>
-
-        <Card class="space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-base font-semibold text-foreground">Recent activity</h2>
-                    <p class="mt-1 text-sm text-muted">Latest tracked job runs.</p>
-                </div>
-                <Link
-                    prefetch
-                    :href="Routes.audit.backgroundJobs.runs"
-                    class="text-sm font-medium text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
-                >
-                    View all runs
-                </Link>
-            </div>
-
-            <ul v-if="dashboard.recentRuns.length > 0" class="divide-y divide-border">
-                <li v-for="run in dashboard.recentRuns" :key="run.id">
-                    <Link
-                        prefetch
-                        :href="Routes.audit.backgroundJobs.show(run.id)"
-                        class="flex flex-wrap items-center justify-between gap-3 py-3 hover:bg-surface-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
-                    >
-                        <span class="min-w-0 flex-1">
-                            <span class="block truncate text-sm font-medium text-foreground">{{ jobName(run.job_name) }}</span>
-                            <span class="mt-1 block text-xs text-muted">{{ run.queue_label }}</span>
-                        </span>
-                        <span class="flex items-center gap-3">
-                            <RunStatusBadge :status="run.status" :is-stuck="run.is_stuck" />
-                            <span class="text-xs tabular-nums text-muted">{{ durationLabel(run.duration_ms) }}</span>
-                            <RelativeTime :value="run.queued_at ?? run.created_at" class="min-w-24 text-right text-xs text-muted" />
-                        </span>
-                    </Link>
-                </li>
-            </ul>
-            <p v-else class="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted">
-                No tracked jobs have been queued yet.
-            </p>
-        </Card>
     </div>
 </template>

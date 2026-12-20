@@ -28,6 +28,14 @@ declare global {
         created_at: string
     }
 
+    type BackgroundJobPeriodSummary = {
+        processed: number
+        failed: number
+        failureRate: number | null
+        p95DurationMs: number | null
+        p95WaitMs: number | null
+    }
+
     type BackgroundJobRunListEntry = BackgroundJobRunSummary & {
         show_url: string
     }
@@ -35,14 +43,21 @@ declare global {
     interface AdminInertiaPageProps {
         'audit/BackgroundJobs/Overview': {
             range: '1h' | '24h' | '7d' | '30d'
+            queue: string | null
             dashboard: {
                 generatedAt: string
-                summary: {
-                    succeeded: number
-                    failed: number
-                    successRate: number | null
-                    averageDurationMs: number | null
+                health: {
+                    status: 'healthy' | 'warning' | 'critical'
+                    issues: Array<{
+                        severity: 'warning' | 'critical'
+                        message: string
+                        /** Run list filters that show the runs behind this issue. */
+                        filters: Record<string, string>
+                    }>
+                    waiting: number | null
+                    running: number | null
                 }
+                summary: Record<'current' | 'previous', BackgroundJobPeriodSummary>
                 buckets: Array<{
                     timestamp: string
                     succeeded: number
@@ -55,22 +70,27 @@ declare global {
                         failed: number
                     }>
                 }>
-                queueBreakdown: Array<{
+                queues: Array<{
                     queue: string
                     label: string
-                    count: number
-                }>
-                queueHealth: {
-                    pending: number
-                    running: number
-                    stuck: number
-                    stuckRunningAfterMinutes: number
-                    stuckQueuedAfterMinutes: number
-                    oldestPendingAt: string | null
+                    processed: number
                     failed: number
-                    driver: string
-                }
-                recentRuns: BackgroundJobRunSummary[]
+                    failureRate: number | null
+                    /** Live from the queue backend; null when it could not be read. */
+                    waiting: number | null
+                    delayed: number | null
+                    running: number | null
+                    oldestWaitingAt: string | null
+                }>
+                recentFailures: Array<{
+                    id: string
+                    job_name: string
+                    exception_class: string | null
+                    queue_label: string
+                    failed_at: string | null
+                }>
+                driver: string
+                liveSizesAvailable: boolean
             }
         }
         'audit/BackgroundJobs/RunList': {

@@ -41,6 +41,8 @@
     --color-info-foreground: var(--app-color-info-foreground);
     --color-info-soft: var(--app-color-info-soft);
     --color-focus: var(--app-color-focus-ring);
+    --color-chart-context: var(--app-color-chart-context);
+    --color-chart-critical: var(--app-color-chart-critical);
     --color-accent: var(--app-color-accent);
     --color-accent-hover: var(--app-color-accent-hover);
     --color-accent-strong: var(--app-color-accent-strong);

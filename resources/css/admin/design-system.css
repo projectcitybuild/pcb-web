@@ -33,6 +33,10 @@
     --app-color-info-foreground: #ffffff;
     --app-color-focus-ring: #2563eb;
 
+    /* Chart marks only, never text. Context gray beside a critical red: the pair stays apart under colour blindness, which green beside red does not. */
+    --app-color-chart-context: #858c94;
+    --app-color-chart-critical: #b91c1c;
+
     /* Brand amber, shared with the public site. Use it for indicators and fills (active nav, progress, selection), not body text. */
     --app-color-accent: #f59e0b;
     --app-color-accent-hover: #d97706;
@@ -101,6 +105,8 @@
     --app-color-info-soft: #172f49;
     --app-color-info-foreground: #1e3a8a;
     --app-color-focus-ring: #60a5fa;
+    --app-color-chart-context: #848c95;
+    --app-color-chart-critical: #ef5350;
     --app-color-accent: #fbbf24;
     --app-color-accent-hover: #fcd34d;
     --app-color-accent-strong: #fcd34d;

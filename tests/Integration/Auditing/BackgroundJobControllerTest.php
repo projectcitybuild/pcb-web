@@ -8,6 +8,7 @@ use App\Domains\HealthCheck\Jobs\QueueWorkerHeartbeatJob;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\BackgroundJobRun;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Queue\Factory as QueueFactory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Collection;
@@ -19,24 +20,24 @@ beforeEach(function () {
     config(['inertia.ssr.enabled' => false]);
 });
 
-it('aggregates completed jobs into throughput buckets and queue totals', function () {
+it('aggregates finished runs into throughput buckets, queue totals and a period summary', function () {
     $account = $this->adminAccount();
     $this->travelTo('2026-11-23 12:00:00');
 
     BackgroundJobRun::factory()->create([
-        'job_name' => 'App\\Jobs\\SendMail',
         'queue' => JobQueue::INTERACTIVE->value,
         'status' => BackgroundJobRunStatus::SUCCEEDED,
+        'attempts' => 1,
         'queued_at' => now()->subMinutes(21),
         'started_at' => now()->subMinutes(20),
         'completed_at' => now()->subMinutes(20),
         'duration_ms' => 100,
     ]);
     BackgroundJobRun::factory()->create([
-        'job_name' => 'App\\Jobs\\SendDiscordMessage',
         'queue' => JobQueue::DEFAULT->value,
         'status' => BackgroundJobRunStatus::FAILED,
-        'queued_at' => now()->subMinutes(26),
+        'attempts' => 1,
+        'queued_at' => now()->subMinutes(27),
         'started_at' => now()->subMinutes(25),
         'completed_at' => now()->subMinutes(25),
         'failed_at' => now()->subMinutes(25),
@@ -44,16 +45,12 @@ it('aggregates completed jobs into throughput buckets and queue totals', functio
     ]);
     BackgroundJobRun::factory()->create([
         'status' => BackgroundJobRunStatus::SUCCEEDED,
-        'completed_at' => now()->subDays(2),
+        'completed_at' => now()->subHours(30),
+        'duration_ms' => 1000,
     ]);
     BackgroundJobRun::factory()->create([
-        'status' => BackgroundJobRunStatus::QUEUED,
-        'queued_at' => now()->subMinutes(3),
-    ]);
-    BackgroundJobRun::factory()->create([
-        'status' => BackgroundJobRunStatus::RUNNING,
-        'queued_at' => now()->subMinute(),
-        'started_at' => now()->subSeconds(30),
+        'status' => BackgroundJobRunStatus::SUCCEEDED,
+        'completed_at' => now()->subDays(3),
     ]);
 
     $this->actingAs($account)
@@ -61,41 +58,56 @@ it('aggregates completed jobs into throughput buckets and queue totals', functio
         ->assertInertia(fn (Assert $page) => $page
             ->component('BackgroundJobs/Overview')
             ->where('range', '24h')
-            ->where('dashboard.summary.succeeded', 1)
-            ->where('dashboard.summary.failed', 1)
-            ->where('dashboard.summary.successRate', 50)
-            ->where('dashboard.summary.averageDurationMs', 200)
+            ->where('dashboard.summary.current', [
+                'processed' => 2,
+                'failed' => 1,
+                'failureRate' => 50,
+                'p95DurationMs' => 300,
+                'p95WaitMs' => 120000,
+            ])
+            ->where('dashboard.summary.previous', [
+                'processed' => 1,
+                'failed' => 0,
+                'failureRate' => 0,
+                'p95DurationMs' => 1000,
+                'p95WaitMs' => null,
+            ])
             ->where('dashboard.buckets.94.succeeded', 1)
             ->where('dashboard.buckets.94.failed', 1)
             ->where('dashboard.queueBuckets.1.queue', JobQueue::INTERACTIVE->value)
             ->where('dashboard.queueBuckets.1.buckets.94.succeeded', 1)
-            ->where('dashboard.queueBuckets.1.buckets.94.failed', 0)
             ->where('dashboard.queueBuckets.2.queue', JobQueue::DEFAULT->value)
-            ->where('dashboard.queueBuckets.2.buckets.94.succeeded', 0)
             ->where('dashboard.queueBuckets.2.buckets.94.failed', 1)
-            ->where('dashboard.queueBreakdown.1.queue', JobQueue::INTERACTIVE->value)
-            ->where('dashboard.queueBreakdown.1.count', 1)
-            ->where('dashboard.queueBreakdown.2.queue', JobQueue::DEFAULT->value)
-            ->where('dashboard.queueBreakdown.2.count', 1)
-            ->where('dashboard.queueHealth.pending', 1)
-            ->where('dashboard.queueHealth.running', 1)
-            ->where('dashboard.queueHealth.oldestPendingAt', now()->subMinutes(3)->toISOString())
+            ->has('dashboard.queues', 2)
+            ->where('dashboard.queues.0.queue', JobQueue::INTERACTIVE->value)
+            ->where('dashboard.queues.0.processed', 1)
+            ->where('dashboard.queues.0.failureRate', 0)
+            ->where('dashboard.queues.0.waiting', 0)
+            ->where('dashboard.queues.1.queue', JobQueue::DEFAULT->value)
+            ->where('dashboard.queues.1.failed', 1)
+            ->where('dashboard.queues.1.failureRate', 100)
+            ->where('dashboard.liveSizesAvailable', true)
         );
 });
 
-it('returns empty metrics for a valid range with no completed jobs', function () {
+it('returns empty metrics and a healthy status for a range with no activity', function () {
     $account = $this->adminAccount();
 
     $this->actingAs($account)
         ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_OVERVIEW, ['range' => '1h']))
         ->assertInertia(fn (Assert $page) => $page
             ->component('BackgroundJobs/Overview')
-            ->where('dashboard.summary.succeeded', 0)
-            ->where('dashboard.summary.failed', 0)
-            ->where('dashboard.summary.successRate', null)
-            ->where('dashboard.summary.averageDurationMs', null)
+            ->where('dashboard.summary.current', [
+                'processed' => 0,
+                'failed' => 0,
+                'failureRate' => null,
+                'p95DurationMs' => null,
+                'p95WaitMs' => null,
+            ])
             ->has('dashboard.buckets', 60)
-            ->where('dashboard.queueBreakdown.0.count', 0)
+            ->has('dashboard.queues', 0)
+            ->where('dashboard.health.status', 'healthy')
+            ->where('dashboard.health.issues', [])
         );
 });
 
@@ -116,15 +128,21 @@ it('groups queue key prefixes under their logical queues', function () {
     $this->actingAs($account)
         ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_OVERVIEW, ['range' => '24h']))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('dashboard.queueBreakdown.2.queue', JobQueue::DEFAULT->value)
-            ->where('dashboard.queueBreakdown.2.label', 'Default')
-            ->where('dashboard.queueBreakdown.2.count', 1)
+            ->where('dashboard.queues.0.queue', JobQueue::DEFAULT->value)
+            ->where('dashboard.queues.0.label', 'Default')
+            ->where('dashboard.queues.0.processed', 1)
             ->where('dashboard.queueBuckets.2.buckets.95.succeeded', 1)
-            ->where('dashboard.queueBreakdown.3.queue', JobQueue::BULK->value)
-            ->where('dashboard.queueBreakdown.3.label', 'Bulk')
-            ->where('dashboard.queueBreakdown.3.count', 1)
+            ->where('dashboard.queues.1.queue', JobQueue::BULK->value)
+            ->where('dashboard.queues.1.label', 'Bulk')
+            ->where('dashboard.queues.1.processed', 1)
             ->where('dashboard.queueBuckets.3.buckets.95.succeeded', 1)
         );
+});
+
+it('keeps the chart queue filter in the overview address', function () {
+    $this->actingAs($this->adminAccount())
+        ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_OVERVIEW, ['queue' => JobQueue::BULK->value]))
+        ->assertInertia(fn (Assert $page) => $page->where('queue', JobQueue::BULK->value));
 });
 
 it('lists scheduled tasks with their frequency and next run countdown', function () {
@@ -199,41 +217,101 @@ it('forbids staff from queueing scheduled tasks', function () {
     Queue::assertNothingPushed();
 });
 
-it('counts runs that stopped making progress as stuck instead of pending or running', function () {
+it('reports runs that stopped making progress as a critical health issue', function () {
     $account = $this->adminAccount();
     $this->travelTo('2026-11-23 12:00:00');
 
     BackgroundJobRun::factory()->create([
         'status' => BackgroundJobRunStatus::RUNNING,
-        'queued_at' => now()->subMinutes(17),
         'started_at' => now()->subMinutes(16),
-    ]);
-    BackgroundJobRun::factory()->create([
-        'status' => BackgroundJobRunStatus::RUNNING,
-        'queued_at' => now()->subMinutes(15),
-        'started_at' => now()->subMinutes(14),
     ]);
     BackgroundJobRun::factory()->create([
         'status' => BackgroundJobRunStatus::QUEUED,
         'queued_at' => now()->subMinutes(31),
     ]);
     BackgroundJobRun::factory()->create([
-        'status' => BackgroundJobRunStatus::QUEUED,
-        'queued_at' => now()->subMinutes(40),
-        'started_at' => now()->subMinutes(5),
+        'status' => BackgroundJobRunStatus::RUNNING,
+        'started_at' => now()->subMinutes(14),
     ]);
     BackgroundJobRun::factory()->create([
         'status' => BackgroundJobRunStatus::QUEUED,
-        'queued_at' => now()->subMinutes(10),
+        'queued_at' => now()->subMinutes(40),
+        'started_at' => now()->subMinutes(5),
     ]);
 
     $this->actingAs($account)
         ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_OVERVIEW))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('dashboard.queueHealth.pending', 2)
-            ->where('dashboard.queueHealth.running', 1)
-            ->where('dashboard.queueHealth.stuck', 2)
-            ->where('dashboard.queueHealth.oldestPendingAt', now()->subMinutes(40)->toISOString())
+            ->where('dashboard.health.status', 'critical')
+            ->where('dashboard.health.issues', [[
+                'severity' => 'critical',
+                'message' => '2 runs stopped making progress',
+                'filters' => ['status' => 'stuck'],
+            ]])
+        );
+});
+
+it('reports failures from the last hour as a critical health issue', function () {
+    $account = $this->adminAccount();
+    $this->travelTo('2026-11-23 12:00:00');
+
+    BackgroundJobRun::factory()->create([
+        'status' => BackgroundJobRunStatus::FAILED,
+        'failed_at' => now()->subMinutes(30),
+    ]);
+    BackgroundJobRun::factory()->create([
+        'status' => BackgroundJobRunStatus::FAILED,
+        'failed_at' => now()->subMinutes(61),
+    ]);
+
+    $this->actingAs($account)
+        ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_OVERVIEW))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('dashboard.health.status', 'critical')
+            ->where('dashboard.health.issues', [[
+                'severity' => 'critical',
+                'message' => '1 run failed in the last hour',
+                'filters' => ['status' => 'failed'],
+            ]])
+        );
+});
+
+it('warns when jobs have waited on a queue longer than the threshold', function () {
+    $account = $this->adminAccount();
+    config(['queue.default' => 'database']);
+    $this->travelTo('2026-11-23 12:00:00');
+    Queue::connection('database')->pushRaw(json_encode(['uuid' => (string) Str::uuid()], JSON_THROW_ON_ERROR), JobQueue::BULK->value);
+    $this->travelTo('2026-11-23 12:10:00');
+
+    $this->actingAs($account)
+        ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_OVERVIEW))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('dashboard.health.status', 'warning')
+            ->where('dashboard.health.issues', [[
+                'severity' => 'warning',
+                'message' => 'Jobs on the Bulk queue have waited 10 minutes',
+                'filters' => ['status' => 'queued', 'queue' => JobQueue::BULK->value],
+            ]])
+            ->where('dashboard.health.waiting', 1)
+            ->where('dashboard.queues.0.queue', JobQueue::BULK->value)
+            ->where('dashboard.queues.0.waiting', 1)
+            ->where('dashboard.queues.0.oldestWaitingAt', '2026-11-23T12:00:00.000000Z')
+        );
+});
+
+it('reports unreadable queue sizes instead of showing zeros', function () {
+    $account = $this->adminAccount();
+    $this->mock(QueueFactory::class)
+        ->shouldReceive('connection')
+        ->andThrow(new RuntimeException('Connection refused'));
+
+    $this->actingAs($account)
+        ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_OVERVIEW))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('dashboard.liveSizesAvailable', false)
+            ->where('dashboard.health.status', 'warning')
+            ->where('dashboard.health.waiting', null)
+            ->where('dashboard.health.issues.0.message', 'Live queue sizes could not be read from the queue backend')
         );
 });
 
@@ -296,7 +374,11 @@ it('counts only failures still held in the failed jobs table as awaiting retry',
     $this->actingAs($account)
         ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_OVERVIEW))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('dashboard.queueHealth.failed', 1)
+            ->where('dashboard.health.issues', [[
+                'severity' => 'warning',
+                'message' => '1 failed run awaiting retry',
+                'filters' => ['status' => 'retryable'],
+            ]])
         );
 
     $this->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_RUNS, ['status' => 'retryable']))
