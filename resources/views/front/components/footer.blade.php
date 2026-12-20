@@ -118,7 +118,7 @@
     </div>
 
     <div class="py-6 md:py-8">
-      <div class="gap-4 space-y-5 xl:flex xl:items-center xl:justify-between xl:space-y-0">
+      <div class="gap-4 space-y-5 md:flex md:items-center md:justify-between md:space-y-0">
         <ul class="flex flex-wrap items-center gap-4 text-sm text-white xl:justify-center">
           <li><a href="{{ route(\App\Http\Routes\RoutesWebRedirects::TERMS) }}" title="" class="font-medium hover:text-amber-400 hover:underline">Terms of Use</a></li>
           <li><a href="{{ route(\App\Http\Routes\RoutesWebRedirects::PRIVACY) }}" title="" class="font-medium hover:text-amber-400 hover:underline">Privacy Policy</a></li>
