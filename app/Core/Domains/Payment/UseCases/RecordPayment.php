@@ -12,6 +12,8 @@ final class RecordPayment
     /**
      * Returns the existing payment if one was already recorded for the Stripe reference, including when a
      * concurrent event wins the race to insert it.
+     *
+     * @param  array<string, string>  $metadata  Metadata set on the Stripe checkout session or subscription
      */
     public function save(
         string $stripeReference,
@@ -21,6 +23,7 @@ final class RecordPayment
         Money $paidUnitAmount,
         Money $originalUnitAmount,
         int $unitQuantity,
+        array $metadata = [],
     ): Payment {
         abort_if(
             $paidUnitAmount->isZero() || $paidUnitAmount->isNegative(),
@@ -56,6 +59,7 @@ final class RecordPayment
                 'original_currency' => $originalUnitAmount->getCurrency(),
                 'original_unit_amount' => $originalUnitAmount->getAmount(),
                 'unit_quantity' => $unitQuantity,
+                'metadata' => $metadata === [] ? null : $metadata,
             ]);
         } catch (UniqueConstraintViolationException $exception) {
             if (! str_contains($exception->getMessage(), 'stripe_reference')) {

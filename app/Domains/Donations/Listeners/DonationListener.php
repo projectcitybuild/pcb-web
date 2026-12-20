@@ -5,6 +5,7 @@ namespace App\Domains\Donations\Listeners;
 use App\Core\Data\JobQueue;
 use App\Core\Domains\Payment\Events\PaymentCreated;
 use App\Core\Domains\Payment\Services\PaymentFulfilmentOutbox;
+use App\Domains\Donations\UseCases\BeginDonationCheckout;
 use App\Domains\Donations\UseCases\ProcessDonation;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Log;
@@ -36,6 +37,7 @@ class DonationListener implements ShouldQueue
             paymentId: $payment->id,
             unitAmount: $payment->original_unit_amount,
             unitQuantity: $payment->unit_quantity,
+            isPublic: ($payment->metadata[BeginDonationCheckout::METADATA_IS_PUBLIC] ?? null) === 'true',
         );
 
         $this->paymentFulfilmentOutbox->markFulfilled($payment->id);

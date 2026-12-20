@@ -28,11 +28,12 @@ class ProcessDonation
         int $paymentId,
         int $unitAmount,
         int $unitQuantity,
+        bool $isPublic = false,
     ) {
         abort_if($unitAmount <= 0, code: 400, message: 'Amount paid was zero');
         abort_if($unitQuantity <= 0, code: 400, message: 'Quantity purchased was zero');
 
-        DB::transaction(function () use ($account, $productId, $priceId, $paymentId, $unitAmount, $unitQuantity) {
+        DB::transaction(function () use ($account, $productId, $priceId, $paymentId, $unitAmount, $unitQuantity, $isPublic) {
             // Locks the payment so concurrent deliveries of the same payment are serialised
             Payment::whereKey($paymentId)->lockForUpdate()->firstOrFail();
 
@@ -52,6 +53,7 @@ class ProcessDonation
                 'account_id' => $account?->id,
                 'amount' => $unitAmount * $unitQuantity,
                 'payment_id' => $paymentId,
+                'is_public' => $isPublic,
             ]);
 
             $product = StripeProduct::where('product_id', $productId)

@@ -36,6 +36,7 @@ it('calls ProcessDonation on PaymentCreated event', function () {
             $payment->id,
             $payment->original_unit_amount,
             $payment->unit_quantity,
+            false,
         )
         ->once()
         ->andReturnNull(),
@@ -79,3 +80,19 @@ it('reopens the outbox row for redispatch when the listener fails permanently', 
         'last_error' => 'RuntimeException: donation failed',
     ]);
 });
+
+it('passes the public preference from the payment metadata to ProcessDonation', function (?array $metadata, bool $isPublic) {
+    $payment = Payment::factory()->for(Account::factory())->create(['metadata' => $metadata]);
+
+    $processDonation = mock(ProcessDonation::class, fn (MockInterface $mock) => $mock->shouldReceive('execute')
+        ->withArgs(fn (...$args) => $args[6] === $isPublic)
+        ->once()
+        ->andReturnNull(),
+    );
+    $listener = new DonationListener($processDonation, app(PaymentFulfilmentOutbox::class));
+    $listener->handle(new PaymentCreated($payment));
+})->with([
+    'opted in' => [['donation_is_public' => 'true'], true],
+    'opted out' => [['donation_is_public' => 'false'], false],
+    'no metadata' => [null, false],
+]);

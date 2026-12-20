@@ -28,6 +28,7 @@ final class Donation extends Model implements AuditableContract, LinkableAuditMo
     protected $auditInclude = [
         'account_id',
         'amount',
+        'is_public',
         'created_at',
     ];
     protected $auditTimestamps = true;
@@ -35,8 +36,12 @@ final class Donation extends Model implements AuditableContract, LinkableAuditMo
         'account_id',
         'amount',
         'payment_id',
+        'is_public',
         'created_at',
         'updated_at',
+    ];
+    protected $casts = [
+        'is_public' => 'boolean',
     ];
 
     public function account(): BelongsTo
@@ -63,6 +68,14 @@ final class Donation extends Model implements AuditableContract, LinkableAuditMo
         );
     }
 
+    /**
+     * Whether the donor can be shown alongside this donation, rather than as anonymous.
+     */
+    public function isDonorShownPublicly(): bool
+    {
+        return $this->is_public && $this->account !== null;
+    }
+
     public function formattedPaidAmount(): string
     {
         $payment = $this->payment;
@@ -72,6 +85,24 @@ final class Donation extends Model implements AuditableContract, LinkableAuditMo
             // Legacy
             $money = Money::USD($this->amount);
         }
+        return $this->formatMoney($money);
+    }
+
+    /**
+     * The amount paid across every unit (e.g. every month bought in a one-time donation).
+     */
+    public function formattedTotalPaidAmount(): string
+    {
+        $payment = $this->payment;
+        if ($payment === null) {
+            return $this->formattedPaidAmount();
+        }
+        $money = new Money($payment->paid_unit_amount, new Currency($payment->paid_currency));
+        return $this->formatMoney($money->multiply($payment->unit_quantity));
+    }
+
+    private function formatMoney(Money $money): string
+    {
         $numberFormatter = new NumberFormatter('en_US', NumberFormatter::CURRENCY);
         $moneyFormatter = new IntlMoneyFormatter($numberFormatter, new ISOCurrencies);
         return $moneyFormatter->format($money);
@@ -91,6 +122,6 @@ final class Donation extends Model implements AuditableContract, LinkableAuditMo
     {
         return AuditAttributes::build()
             ->addRelationship('account_id', Account::class)
-            ->add('amount', 'created_at');
+            ->add('amount', 'is_public', 'created_at');
     }
 }

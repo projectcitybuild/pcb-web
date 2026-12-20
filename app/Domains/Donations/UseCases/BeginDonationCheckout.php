@@ -12,6 +12,11 @@ use Stripe\StripeClient;
 
 final class BeginDonationCheckout
 {
+    /**
+     * Stripe metadata key that carries whether the donor wants their donation shown publicly.
+     */
+    public const METADATA_IS_PUBLIC = 'donation_is_public';
+
     public function __construct(
         private readonly StripeClient $stripeClient,
         private readonly Checkout $checkout,
@@ -21,6 +26,7 @@ final class BeginDonationCheckout
         Account $account,
         string $priceId,
         ?int $numberOfMonthsToBuy,
+        bool $isPublic = false,
     ): CashierCheckout {
         $price = StripePrice::fromPrice(
             $this->stripeClient->prices->retrieve($priceId),
@@ -35,6 +41,7 @@ final class BeginDonationCheckout
 
         $successUrl = route(RoutesWebFront::FRONT_DONATE_SUCCESS);
         $cancelUrl = route(RoutesWebFront::FRONT_DONATE);
+        $metadata = [self::METADATA_IS_PUBLIC => $isPublic ? 'true' : 'false'];
 
         if ($price->paymentType->isSubscription()) {
             return $this->checkout->subscription(
@@ -43,6 +50,7 @@ final class BeginDonationCheckout
                 priceId: $price->id,
                 successRoute: $successUrl,
                 cancelRoute: $cancelUrl,
+                metadata: $metadata,
             );
         } else {
             return $this->checkout->oneTime(
@@ -51,6 +59,7 @@ final class BeginDonationCheckout
                 successRoute: $successUrl,
                 cancelRoute: $cancelUrl,
                 quantity: $numberOfMonthsToBuy,
+                metadata: $metadata,
             );
         }
     }

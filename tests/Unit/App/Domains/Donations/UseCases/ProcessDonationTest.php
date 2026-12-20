@@ -51,6 +51,24 @@ it('creates Donation', function () {
         'account_id' => $this->account->id,
         'amount' => 1000,
         'payment_id' => $this->payment->id,
+        'is_public' => false,
+    ]);
+});
+
+it('creates a public Donation when the donor opted in', function () {
+    app(ProcessDonation::class)->execute(
+        account: $this->account,
+        productId: $this->payment->stripe_product,
+        priceId: $this->payment->stripe_price,
+        paymentId: $this->payment->id,
+        unitAmount: 500,
+        unitQuantity: 1,
+        isPublic: true,
+    );
+
+    $this->assertDatabaseHas(Donation::tableName(), [
+        'payment_id' => $this->payment->id,
+        'is_public' => true,
     ]);
 });
 

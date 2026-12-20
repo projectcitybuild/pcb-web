@@ -105,6 +105,7 @@ class StripeEventListener implements ShouldQueue
             customerId: $session->customer,
             lineItem: $lineItem,
             originalPrice: $originalPrice,
+            metadata: isset($session->metadata) ? $session->metadata->toArray() : [],
         );
     }
 
@@ -137,7 +138,26 @@ class StripeEventListener implements ShouldQueue
             customerId: $invoice->customer,
             lineItem: $lineItem,
             originalPrice: $originalPrice,
+            metadata: $this->subscriptionMetadata($invoice, $lineItem),
         );
+    }
+
+    /**
+     * Stripe copies the subscription's metadata onto its invoice line. Newer API versions also expose it on the
+     * invoice's parent, which is used if the line has none.
+     *
+     * @return array<string, string>
+     */
+    private function subscriptionMetadata(Invoice $invoice, object $lineItem): array
+    {
+        $lineMetadata = isset($lineItem->metadata) ? $lineItem->metadata->toArray() : [];
+        if ($lineMetadata !== []) {
+            return $lineMetadata;
+        }
+        if (! isset($invoice->parent->subscription_details->metadata)) {
+            return [];
+        }
+        return $invoice->parent->subscription_details->metadata->toArray();
     }
 
     /**
@@ -148,6 +168,7 @@ class StripeEventListener implements ShouldQueue
      * If the post-commit dispatch fails, the pending row remains and PaymentFulfilmentOutbox retries it.
      *
      * @param  array<string, mixed>  $payload
+     * @param  array<string, string>  $metadata  Metadata set on the Stripe checkout session or subscription
      */
     private function recordPaymentOnce(
         array $payload,
@@ -155,6 +176,7 @@ class StripeEventListener implements ShouldQueue
         string $customerId,
         object $lineItem,
         object $originalPrice,
+        array $metadata,
     ): void {
         $this->eventIdempotency->execute(
             provider: 'stripe',
@@ -162,7 +184,7 @@ class StripeEventListener implements ShouldQueue
             eventType: $payload['type'],
             eventId: $payload['id'],
             payload: $payload,
-            operation: function () use ($stripeReference, $customerId, $lineItem, $originalPrice): EventOutcome {
+            operation: function () use ($stripeReference, $customerId, $lineItem, $originalPrice, $metadata): EventOutcome {
                 $payment = $this->recordPayment->save(
                     stripeReference: $stripeReference,
                     customerId: $customerId,
@@ -171,6 +193,7 @@ class StripeEventListener implements ShouldQueue
                     paidUnitAmount: new Money($lineItem->price->unit_amount, new Currency($lineItem->price->currency)),
                     originalUnitAmount: new Money($originalPrice->unit_amount, new Currency($originalPrice->currency)),
                     unitQuantity: $lineItem->quantity,
+                    metadata: $metadata,
                 );
 
                 $this->paymentFulfilmentOutbox->enqueue($payment);

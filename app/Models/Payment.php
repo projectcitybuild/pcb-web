@@ -23,8 +23,12 @@ final class Payment extends Model
         'original_currency',
         'original_unit_amount',
         'unit_quantity',
+        'metadata',
         'created_at',
         'updated_at',
+    ];
+    protected $casts = [
+        'metadata' => 'array',
     ];
 
     public function account(): BelongsTo

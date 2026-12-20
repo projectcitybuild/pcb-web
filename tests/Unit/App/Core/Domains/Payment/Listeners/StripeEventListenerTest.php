@@ -42,6 +42,15 @@ describe('one time payment', function () {
 
         Event::assertDispatched(PaymentCreated::class);
     });
+
+    it('stores the checkout session metadata on the Payment', function () {
+        Account::factory()->create(['stripe_id' => 'cus_JyjQ8xLdu1UmFs']);
+        $json = JsonFixture::loadFromStorage('stripe/webhook-checkout-session-completed.json');
+        $json['data']['object']['metadata'] = ['donation_is_public' => 'true'];
+        $this->app->make(StripeEventListener::class)->handle(new WebhookReceived($json));
+
+        expect(Payment::firstOrFail()->metadata)->toBe(['donation_is_public' => 'true']);
+    });
 });
 
 describe('subscription payment', function () {
@@ -70,6 +79,28 @@ describe('subscription payment', function () {
         $listener->handle(new WebhookReceived($json));
 
         Event::assertDispatched(PaymentCreated::class);
+    });
+
+    it('stores the subscription metadata from the invoice line on the Payment', function () {
+        Account::factory()->create(['stripe_id' => 'cus_JyjQ8xLdu1UmFs']);
+        $json = JsonFixture::loadFromStorage('stripe/webhook-invoice-paid.json');
+        $json['data']['object']['lines']['data'][0]['metadata'] = ['donation_is_public' => 'true'];
+        $this->app->make(StripeEventListener::class)->handle(new WebhookReceived($json));
+
+        expect(Payment::firstOrFail()->metadata)->toBe(['donation_is_public' => 'true']);
+    });
+
+    it('stores the subscription metadata from the invoice parent when the line has none', function () {
+        Account::factory()->create(['stripe_id' => 'cus_JyjQ8xLdu1UmFs']);
+        $json = JsonFixture::loadFromStorage('stripe/webhook-invoice-paid.json');
+        $json['data']['object']['lines']['data'][0]['metadata'] = [];
+        $json['data']['object']['parent'] = [
+            'type' => 'subscription_details',
+            'subscription_details' => ['metadata' => ['donation_is_public' => 'true']],
+        ];
+        $this->app->make(StripeEventListener::class)->handle(new WebhookReceived($json));
+
+        expect(Payment::firstOrFail()->metadata)->toBe(['donation_is_public' => 'true']);
     });
 });
 

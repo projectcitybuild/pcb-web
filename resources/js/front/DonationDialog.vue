@@ -24,6 +24,7 @@ const subscriptionPriceId = ref('')
 const oneTimePriceId = ref('')
 const paymentType = ref<PaymentType>('subscription')
 const months = ref(1)
+const isPublic = ref(true)
 const isSubmitting = ref(false)
 
 let openButton: HTMLButtonElement | null = null
@@ -97,6 +98,7 @@ function openDonationDialog(event: MouseEvent): void {
     oneTimePriceId.value = button.dataset.oneTimePriceId ?? ''
     paymentType.value = 'subscription'
     months.value = 1
+    isPublic.value = true
     isSubmitting.value = false
     openButton = button
     dialogElement.showModal()
@@ -306,6 +308,21 @@ onBeforeUnmount(() => {
                     </template>
                 </p>
             </div>
+
+            <label class="group mt-6 flex cursor-pointer items-start gap-3 rounded-xl border border-gray-700 bg-gray-950/40 p-4 transition hover:border-gray-500 has-checked:border-amber-500 has-checked:bg-amber-500/5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-amber-300">
+                <input v-model="isPublic" type="checkbox" name="is_public" value="1" class="sr-only">
+                <span aria-hidden="true" class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border-2 border-gray-600 transition group-has-checked:border-amber-400 group-has-checked:bg-amber-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-3.5 scale-0 text-gray-950 transition group-has-checked:scale-100">
+                        <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" />
+                    </svg>
+                </span>
+                <span class="flex-1">
+                    <span class="font-semibold text-white">Show my donation publicly</span>
+                    <span class="mt-1 block text-sm leading-6 text-gray-400">
+                        Your username will appear next to your donation in the supporters list on this page. Otherwise it's listed as Anonymous.
+                    </span>
+                </span>
+            </label>
 
             <button
                 type="submit"

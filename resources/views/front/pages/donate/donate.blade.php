@@ -176,6 +176,66 @@
                 </div>
             </section>
 
+            @if ($recent_donations->isNotEmpty())
+                <section class="border-t border-gray-800 bg-gray-900" aria-labelledby="supporters-heading">
+                    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+                        <div class="max-w-2xl">
+                            <p class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">Thank you</p>
+                            <h2 id="supporters-heading" class="mt-3 font-display text-5xl leading-none sm:text-6xl">Recent Supporters</h2>
+                            <p class="mt-4 leading-7 text-gray-300">
+                                Every donation helps keep PCB online. Thank you to everyone who has chipped in.
+                            </p>
+                        </div>
+
+                        <div class="data-table-wrap mt-10">
+                            <table class="data-table">
+                                <thead class="data-table__head">
+                                    <tr>
+                                        <th scope="col" class="data-table__cell py-3">Supporter</th>
+                                        <th scope="col" class="data-table__cell py-3">Date</th>
+                                        <th scope="col" class="data-table__cell py-3 text-right">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                @foreach ($recent_donations as $donation)
+                                    @php
+                                        $isDonorShown = $donation->isDonorShownPublicly();
+                                        $minecraftUuid = $isDonorShown ? $donation->account->minecraftAccount->first()?->uuid : null;
+                                    @endphp
+                                    <tr class="data-table__row">
+                                        <td class="data-table__cell">
+                                            <div class="flex items-center gap-3">
+                                                @if ($minecraftUuid !== null)
+                                                    <img width="28" height="28" class="size-7 shrink-0 rounded-md" src="https://minotar.net/helm/{{ $minecraftUuid }}/28" alt="" loading="lazy">
+                                                @else
+                                                    <span aria-hidden="true" class="flex size-7 shrink-0 items-center justify-center rounded-md bg-gray-800 text-amber-300">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4">
+                                                            <path d="m9.653 16.915-.005-.003-.019-.01a20.759 20.759 0 0 1-1.162-.682 22.045 22.045 0 0 1-2.582-1.9C4.045 12.733 2 10.352 2 7.5a4.5 4.5 0 0 1 8-2.828A4.5 4.5 0 0 1 18 7.5c0 2.852-2.044 5.233-3.885 6.82a22.049 22.049 0 0 1-3.744 2.582l-.019.01-.005.003h-.002a.739.739 0 0 1-.69.001l-.002-.001Z" />
+                                                        </svg>
+                                                    </span>
+                                                @endif
+                                                @if ($isDonorShown)
+                                                    <span class="truncate font-semibold text-white">{{ $donation->account->username }}</span>
+                                                @else
+                                                    <span class="font-semibold text-gray-300 italic">Anonymous</span>
+                                                @endif
+                                            </div>
+                                        </td>
+                                        <td class="data-table__cell data-table__muted whitespace-nowrap">
+                                            <time datetime="{{ $donation->created_at->toIso8601String() }}" title="{{ $donation->created_at->format('j M Y, g:i A T') }}">{{ $donation->created_at->diffForHumans() }}</time>
+                                        </td>
+                                        <td class="data-table__cell whitespace-nowrap text-right font-semibold tabular-nums text-amber-200">
+                                            {{ $donation->formattedTotalPaidAmount() }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            @endif
+
             <section class="border-t border-gray-800 bg-gray-900" aria-labelledby="faq-heading">
                 <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
                     <div class="max-w-2xl">

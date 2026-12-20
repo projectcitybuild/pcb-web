@@ -26,4 +26,9 @@ class DonationFactory extends Factory
             'updated_at' => $this->faker->dateTime(),
         ];
     }
+
+    public function public(): Factory
+    {
+        return $this->state(fn () => ['is_public' => true]);
+    }
 }
