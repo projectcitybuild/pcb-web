@@ -111,6 +111,12 @@ export const NotificationChannel = {
     "discord": "discord",
 } as const
 
+export const PcbService = {
+    "minecraft": "minecraft",
+    "website": "website",
+    "discord": "discord",
+} as const
+
 export const PlayerBanStoreRequestEvent_type = {
     "banCreate": "ban.create",
     "banUnban": "ban.unban",
@@ -146,7 +152,6 @@ export const RoutesWebRedirects = {
     "privacy": "privacy",
     "wiki": "wiki",
     "portal": "portal",
-    "staffApply": "staff-apply",
     "rules": "rules",
     "ranks": "ranks",
     "staff": "staff",
@@ -178,6 +183,18 @@ export const SecurityAlertStatus = {
     "open": "open",
     "investigating": "investigating",
     "closed": "closed",
+} as const
+
+export const StaffApplicationStatus = {
+    "pending": "pending",
+    "approved": "approved",
+    "denied": "denied",
+} as const
+
+export const StaffTeam = {
+    "technical": "technical",
+    "events": "events",
+    "marketing": "marketing",
 } as const
 
 export const StoreMinecraftPlayerWorldTimesRequestEvent_type = {
