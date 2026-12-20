@@ -73,6 +73,13 @@ export const JobQueue = {
     "maintenance": "maintenance",
 } as const
 
+export const LeaderboardStat = {
+    "playtime": "playtime",
+    "blocksPlaced": "blocks_placed",
+    "blocksDestroyed": "blocks_destroyed",
+    "blocksTravelled": "blocks_travelled",
+} as const
+
 export const MailCategory = {
     "direct": "direct",
     "announcement": "announcement",
@@ -145,6 +152,12 @@ export const RoutesWebRedirects = {
     "staff": "staff",
     "vote": "vote",
     "mapArchive": "map-archive",
+} as const
+
+export const ScheduledTaskRunStatus = {
+    "running": "running",
+    "succeeded": "succeeded",
+    "failed": "failed",
 } as const
 
 export const SecurityAlertResolutionReason = {
