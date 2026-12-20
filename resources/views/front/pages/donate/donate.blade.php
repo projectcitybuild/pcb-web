@@ -3,6 +3,50 @@
 @section('title', 'Donate - Project City Build')
 @section('meta_description', 'Support Project City Build and help cover the costs of running our Minecraft servers and community website.')
 
+@php
+    $tiers = [
+        [
+            'key' => 'copper',
+            'name' => 'Copper Tier',
+            'price' => 4,
+            'homes' => 3,
+            'description' => 'Stand out and unlock some basic quality-of-life improvements.',
+            'accent' => 'text-orange-300',
+            'includes' => null,
+            'perks' => [
+                'Donor rank and in-game title',
+                'Donor badge',
+                'Custom nickname',
+                'Fly and walk speed commands',
+            ],
+        ],
+        [
+            'key' => 'iron',
+            'name' => 'Iron Tier',
+            'price' => 8,
+            'homes' => 8,
+            'description' => 'Even more cosmetic options and convenience.',
+            'accent' => 'text-gray-200',
+            'includes' => 'Copper',
+            'perks' => [
+                ['/tp', '/tppos'],
+                ['/ascend', '/thru'],
+                'Nickname colors',
+            ],
+        ],
+        [
+            'key' => 'diamond',
+            'name' => 'Diamond Tier',
+            'price' => 15,
+            'homes' => 15,
+            'description' => 'For those who appreciate what we do and want to give back.',
+            'accent' => 'text-cyan-300',
+            'includes' => 'Iron',
+            'perks' => [],
+        ],
+    ];
+@endphp
+
 @section('body')
     <div class="relative isolate">
         <header class="relative isolate overflow-hidden border-b border-amber-900/50 bg-transparent">
@@ -12,12 +56,11 @@
                 <div class="absolute inset-0 bg-gradient-to-b from-gray-950/15 via-transparent to-gray-950/70"></div>
             </div>
 
-        <x-front::navbar variant="clear" />
+            <x-front::navbar variant="clear" />
 
-        <div class="relative mx-auto grid w-full max-w-6xl gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:min-h-[38rem] lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-8">
-            <div class="lg:col-start-2 lg:translate-y-6">
-                <div class="max-w-2xl lg:ml-auto">
-                    <h1 class="mt-6 font-display text-6xl leading-[0.9] tracking-tight text-white drop-shadow-lg sm:text-7xl lg:text-8xl">
+            <div class="relative mx-auto grid w-full max-w-6xl gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:min-h-[38rem] lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-8">
+                <div class="lg:col-start-2">
+                    <h1 class="font-display text-6xl leading-[0.9] tracking-tight text-white drop-shadow-lg sm:text-7xl lg:text-8xl">
                         Help Keep Us<br class="hidden sm:block" /> Online
                     </h1>
 
@@ -25,402 +68,197 @@
                         We can only operate thanks to the continuous support of our volunteers and community.
                     </p>
                     <p class="mt-4 max-w-xl leading-7 text-gray-100 drop-shadow">
-                        Please consider donating to help us operate for another year. All proceeds go towards the high running expense of our servers, infrastructure and websites —
+                        Please consider donating to help us operate for another year. All proceeds go towards the running costs of our servers, infrastructure and websites —
                         <strong class="text-amber-200">nothing goes into our pockets</strong>.
                     </p>
-                </div>
 
-                <div class="mt-10">
-                    <div class="rounded-2xl border border-white/25 bg-gray-950/60 p-5 shadow-xl shadow-black/20 backdrop-blur-md sm:p-6">
-                        <div class="border-b border-white/20 pb-5">
+                    <div class="mt-10 rounded-2xl border border-white/25 bg-gray-950/60 p-5 shadow-xl shadow-black/20 backdrop-blur-md sm:p-6">
+                        <div class="flex items-end justify-between gap-4 border-b border-white/20 pb-5">
                             <p class="text-xs font-bold uppercase tracking-[0.18em] text-amber-200">Annual community goal</p>
-                            <p class="mt-2 font-display text-5xl leading-none text-white sm:text-6xl">${{ $target_funding }}</p>
+                            <p class="font-display text-5xl leading-none text-white">${{ number_format($target_funding) }}</p>
                         </div>
-
-                        <div class="pt-5">
-                            <div class="mb-4 flex items-center justify-between gap-4">
-                                <p class="text-sm font-semibold text-white">Community contributions this year</p>
-                            </div>
-                            <x-donation-bar />
-                        </div>
+                        <p class="mt-5 mb-3 text-sm font-semibold text-white">Contributions so far this year</p>
+                        <x-donation-bar />
                     </div>
+
+                    <a
+                        href="#tiers"
+                        class="mt-8 inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-gray-950 shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                    >
+                        See donation tiers
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M10 3a.75.75 0 0 1 .75.75v10.638l3.96-4.158a.75.75 0 1 1 1.08 1.04l-5.25 5.5a.75.75 0 0 1-1.08 0l-5.25-5.5a.75.75 0 1 1 1.08-1.04l3.96 4.158V3.75A.75.75 0 0 1 10 3Z" clip-rule="evenodd" />
+                        </svg>
+                    </a>
                 </div>
             </div>
-        </div>
         </header>
 
-    <main class="bg-transparent text-gray-100">
-        <section class="border-t border-gray-800 bg-gray-950/80 py-16 sm:py-20">
-            <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-                @if($errors->any())
-                    <div class="alert alert--error">
-                        <h2>Error</h2>
-                        {{ $errors->first() }}
-                    </div>
-                @endif
+        <main class="bg-transparent text-gray-100">
+            <section id="tiers" class="scroll-mt-8 border-t border-gray-800 bg-gray-950/80 py-16 sm:py-20" aria-labelledby="tiers-heading">
+                <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                    @if ($errors->any())
+                        <x-validation-error class="mb-10">{{ $errors->first() }}</x-validation-error>
+                    @endif
 
-                <div class="mx-auto mb-10 max-w-2xl text-center sm:mb-14">
-                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">Choose your support</p>
-                    <h2 class="mt-3 font-display text-5xl leading-none sm:text-6xl">
-                        Donation Tiers
-                    </h2>
-                    <p class="mt-4 leading-7 text-gray-300">
-                        Choose the amount that suits you. As a thank you for your support, you'll receive perks based on the amount you donate.
+                    <div class="mx-auto mb-10 max-w-2xl text-center sm:mb-14">
+                        <p class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">Choose your support</p>
+                        <h2 id="tiers-heading" class="mt-3 font-display text-5xl leading-none sm:text-6xl">Donation Tiers</h2>
+                        <p class="mt-4 leading-7 text-gray-300">
+                            Choose the amount that suits you. As a thank you, you'll receive perks based on the amount you donate.
+                            Pay once or subscribe monthly — you can pick in the next step.
+                        </p>
+                    </div>
+
+                    <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                        @foreach ($tiers as $tier)
+                            <li class="flex flex-col rounded-2xl border border-gray-800 bg-gray-900 p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-amber-800 hover:shadow-lg hover:shadow-black/20 sm:p-8">
+                                <h3 class="text-sm font-bold uppercase tracking-[0.16em] {{ $tier['accent'] }}">{{ $tier['name'] }}</h3>
+
+                                <p class="mt-4 flex items-baseline gap-1.5">
+                                    <span class="text-5xl font-bold tracking-tight text-white">${{ $tier['price'] }}</span>
+                                    <span class="text-sm font-medium text-gray-400">per month</span>
+                                </p>
+
+                                <p class="mt-4 border-b border-gray-800 pb-6 text-sm leading-6 text-gray-300">
+                                    {{ $tier['description'] }}
+                                </p>
+
+                                <ul class="mt-6 mb-8 flex flex-1 flex-col gap-3 text-sm text-gray-200">
+                                    @if ($tier['includes'])
+                                        <li class="font-semibold text-white">Everything in {{ $tier['includes'] }}, plus:</li>
+                                    @endif
+                                    <li class="flex items-start gap-2.5">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-px size-5 shrink-0 text-amber-400" aria-hidden="true">
+                                            <path fill-rule="evenodd" d="M9.293 2.293a1 1 0 0 1 1.414 0l7 7A1 1 0 0 1 17 11h-1v6a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6H3a1 1 0 0 1-.707-1.707l7-7Z" clip-rule="evenodd" />
+                                        </svg>
+                                        <span><strong class="text-white">{{ $tier['homes'] }}</strong> additional homes</span>
+                                    </li>
+                                    @foreach ($tier['perks'] as $perk)
+                                        <li class="flex items-start gap-2.5">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-px size-5 shrink-0 text-amber-400" aria-hidden="true">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
+                                            </svg>
+                                            @if (is_array($perk))
+                                                <span><x-front::command>{{ $perk[0] }}</x-front::command> and <x-front::command>{{ $perk[1] }}</x-front::command> commands</span>
+                                            @else
+                                                <span>{{ $perk }}</span>
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ul>
+
+                                <x-button
+                                    scheme="primary"
+                                    class="w-full font-bold transition duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                                    data-donation-dialog-open
+                                    data-tier-name="{{ $tier['name'] }}"
+                                    data-tier-price="{{ $tier['price'] }}"
+                                    data-tier-accent="{{ $tier['accent'] }}"
+                                    data-subscription-price-id="{{ config('donations.price_ids.'.$tier['key'].'.subscription') }}"
+                                    data-one-time-price-id="{{ config('donations.price_ids.'.$tier['key'].'.one_off') }}"
+                                >
+                                    Choose {{ $tier['name'] }}
+                                </x-button>
+                            </li>
+                        @endforeach
+                    </ul>
+
+                    <p class="mx-auto mt-10 flex max-w-2xl items-start justify-end gap-2 text-center text-xs leading-6 text-gray-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 size-4 shrink-0 text-gray-500" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z" clip-rule="evenodd" />
+                        </svg>
+                        <span>
+                            Your payment details will be processed by <a href="https://stripe.com" target="_blank" rel="noopener noreferrer" class="text-amber-300 underline decoration-amber-700 underline-offset-2 hover:text-amber-200">Stripe</a>, and only a record of your donation will be stored by PCB.<br />
+                    In accordance with data retention laws, <strong>we do not store any credit card or bank account information</strong>.
+                        </span>
                     </p>
                 </div>
+            </section>
 
-                <div class="-mx-4 flex flex-wrap justify-center">
-                    <div class="w-full px-4 md:w-1/2 lg:w-1/3">
-                        <div class="mb-6 flex h-full flex-col rounded-2xl border border-gray-800 bg-gray-900 p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-amber-800 hover:shadow-lg hover:shadow-black/20 sm:p-8">
-                            <div class="mb-4 flex items-center text-sm font-bold uppercase tracking-[0.16em] text-amber-300">
-                                Copper Tier
-                           </div>
-                            <h2 class="mb-5 text-5xl font-bold text-white">
-                                <span>$4</span>
-                                <span class="text-base font-medium text-gray-400">
-                                  for a month
-                                </span>
-                            </h2>
-                            <p class="mb-6 border-b border-gray-800 pb-6 text-sm leading-6 text-gray-300">
-                                Perfect for those who want to stand-out and gain some basic quality-of-life improvements
-                            </p>
-                            <div class="mb-8 flex flex-1 flex-col gap-3 text-sm text-gray-200">
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M9.293 2.293a1 1 0 0 1 1.414 0l7 7A1 1 0 0 1 17 11h-1v6a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6H3a1 1 0 0 1-.707-1.707l7-7Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>
-                                        <strong>3</strong> additional homes
-                                    </span>
-                                </p>
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>Donor rank and in-game title</span>
-                                </p>
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>Donor badge</span>
-                                </p>
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>Custom nickname</span>
-                                </p>
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>Fly and walk speed commands</span>
-                                </p>
-                            </div>
-                            <x-button
-                                scheme="primary"
-                                class="w-full transition duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
-                                data-donation-dialog-open
-                                data-tier-name="Copper Tier"
-                                data-subscription-price-id="{{ config('donations.price_ids.copper.subscription') }}"
-                                data-one-time-price-id="{{ config('donations.price_ids.copper.one_off') }}"
-                            >
-                                Choose
-                            </x-button>
-                        </div>
+            <section class="border-t border-gray-800 bg-gray-900" aria-labelledby="faq-heading">
+                <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+                    <div class="max-w-2xl">
+                        <p class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">A few helpful details</p>
+                        <h2 id="faq-heading" class="mt-3 font-display text-5xl leading-none sm:text-6xl">Frequently Asked Questions</h2>
                     </div>
 
-                    <div class="w-full px-4 md:w-1/2 lg:w-1/3">
-                        <div class="mb-6 flex h-full flex-col rounded-2xl border border-gray-800 bg-gray-900 p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-amber-800 hover:shadow-lg hover:shadow-black/20 sm:p-8">
-                            <div class="mb-4 flex items-center text-sm font-bold uppercase tracking-[0.16em] text-amber-300">
-                                Iron Tier
-                            </div>
-                            <h2 class="mb-5 text-5xl font-bold text-white">
-                                <span>$8</span>
-                                <span class="text-base font-medium text-gray-400">
-                                  for a month
-                                </span>
-                            </h2>
-                            <p class="mb-6 border-b border-gray-800 pb-6 text-sm leading-6 text-gray-300">
-                                Perfect for those who want even more cosmetic options and convenience
-                            </p>
-                            <div class="mb-8 flex flex-1 flex-col gap-3 text-sm text-gray-200">
-                                <p class="flex flex-row gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M9.293 2.293a1 1 0 0 1 1.414 0l7 7A1 1 0 0 1 17 11h-1v6a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6H3a1 1 0 0 1-.707-1.707l7-7Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>
-                                        <strong>8</strong> additional homes
-                                    </span>
-                                </p>
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>Donor rank and in-game title</span>
-                                </p>
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>Donor badge</span>
-                                </p>
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>Custom nickname</span>
-                                </p>
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>Fly and walk speed commands</span>
-                                </p>
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>
-                                        <x-front::command>/tp</x-front::command> and <x-front::command>/tppos</x-front::command> commands
-                                    </span>
-                                </p>
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>
-                                        <x-front::command>/ascend</x-front::command> and <x-front::command>/thru</x-front::command> commands
-                                    </span>
-                                </p>
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>Nickname colors</span>
-                                </p>
-                            </div>
-                            <x-button
-                                scheme="primary"
-                                class="w-full transition duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
-                                data-donation-dialog-open
-                                data-tier-name="Iron Tier"
-                                data-subscription-price-id="{{ config('donations.price_ids.iron.subscription') }}"
-                                data-one-time-price-id="{{ config('donations.price_ids.iron.one_off') }}"
-                            >
-                                Choose
-                            </x-button>
+                    <dl class="mt-10 grid gap-x-12 gap-y-10 border-t border-gray-800 pt-10 leading-7 text-gray-300 md:grid-cols-2">
+                        <div>
+                            <dt class="text-lg font-semibold text-white">Are payment processing fees included?</dt>
+                            <dd class="mt-3 space-y-3">
+                                <p>Yes. Stripe charges us a processing fee, and we cover that cost ourselves.</p>
+                                <p>For example, if you donate $4 for one month, you receive one full month of perks regardless of any fees deducted on our end.</p>
+                            </dd>
                         </div>
-                    </div>
-
-                    <div class="w-full px-4 md:w-1/2 lg:w-1/3">
-                        <div class="mb-6 flex h-full flex-col rounded-2xl border border-gray-800 bg-gray-900 p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-amber-800 hover:shadow-lg hover:shadow-black/20 sm:p-8">
-                            <div class="mb-4 flex items-center text-sm font-bold uppercase tracking-[0.16em] text-amber-300">
-                                Diamond Tier
-                            </div>
-                            <h2 class="mb-5 text-5xl font-bold text-white">
-                                <span>$15</span>
-                                <span class="text-base font-medium text-gray-400">
-                                  for a month
-                                </span>
-                            </h2>
-                            <p class="mb-6 border-b border-gray-800 pb-6 text-sm leading-6 text-gray-300">
-                                For those who appreciate what we do and want to help support us financially
-                            </p>
-                            <div class="mb-8 flex flex-1 flex-col gap-3 text-sm text-gray-200">
-                                <p class="flex flex-row gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M9.293 2.293a1 1 0 0 1 1.414 0l7 7A1 1 0 0 1 17 11h-1v6a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6H3a1 1 0 0 1-.707-1.707l7-7Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>
-                                        <strong>15</strong> additional homes
-                                    </span>
-                                </p>
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>Donor rank and in-game title</span>
-                                </p>
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>Donor badge</span>
-                                </p>
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>Custom nickname</span>
-                                </p>
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>Fly and walk speed commands</span>
-                                </p>
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>
-                                        <x-front::command>/tp</x-front::command> and <x-front::command>/tppos</x-front::command> commands
-                                    </span>
-                                </p>
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>
-                                        <x-front::command>/ascend</x-front::command> and <x-front::command>/thru</x-front::command> commands
-                                    </span>
-                                </p>
-                                <p class="flex flex-row items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>Nickname colors</span>
-                                </p>
-                            </div>
-                            <x-button
-                                scheme="primary"
-                                class="w-full transition duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
-                                data-donation-dialog-open
-                                data-tier-name="Diamond Tier"
-                                data-subscription-price-id="{{ config('donations.price_ids.diamond.subscription') }}"
-                                data-one-time-price-id="{{ config('donations.price_ids.diamond.one_off') }}"
-                            >
-                                Choose
-                            </x-button>
+                        <div>
+                            <dt class="text-lg font-semibold text-white">If I cancel my subscription, do I lose my perks immediately?</dt>
+                            <dd class="mt-3 space-y-3">
+                                <p>No. Your perks remain active until the end of your current billing period (one month from your last successful payment).</p>
+                                <p>For example, if you subscribe on August 1st and cancel the same day, you keep your perks until September 1st.</p>
+                            </dd>
                         </div>
-                    </div>
-                </div>
-
-                <div class="mt-4 text-right text-xs leading-6 text-gray-400">
-                    Your payment details will be processed by <a href="https://stripe.com" target="_blank" rel="noopener noreferrer" class="text-amber-300 underline decoration-amber-700 underline-offset-2 hover:text-amber-200">Stripe</a>, and only a record of your donation will be stored by PCB.<br />
-                    In accordance with data retention laws, <strong>we do not store any credit card or bank account information</strong>.
-                </div>
-            </div>
-        </section>
-
-        <section class="border-t border-gray-800 bg-gray-900">
-            <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-                <div class="max-w-2xl">
-                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">A few helpful details</p>
-                    <h2 class="mt-3 font-display text-5xl leading-none sm:text-6xl">Frequently Asked Questions</h2>
-                </div>
-                <div class="mt-8 grid border-t border-gray-800 pt-8 text-left md:grid-cols-2 md:gap-12">
-                    <div>
-                        <div class="mb-10">
-                            <h3 class="flex items-center mb-4 text-lg font-medium text-white">
-                                <svg class="mr-2 size-5 shrink-0 text-amber-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path></svg>
-                                Are payment processing fees included?
-                            </h3>
-                            <p class="text-gray-300">
-                                Yes. Unfortunately, Stripe charges us a payment processing fee, and we cover that cost ourselves.
-                            </p>
-                            <p class="mt-4 text-gray-300">
-                                For example, if you donate $4 for one month, you will receive one full month of perks, regardless of any processing fees deducted on our end.
-                            </p>
-                        </div>
-                        <div class="mb-10">
-                            <h3 class="flex items-center mb-4 text-lg font-medium text-white">
-                                <svg class="mr-2 size-5 shrink-0 text-amber-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path></svg>
-                                What happens after my donor perks expire?
-                            </h3>
-                            <div class="text-gray-300">
-                                <p>Once your perks expires:</p>
-
-                                <ul class="mt-2 list-disc pl-6">
+                        <div>
+                            <dt class="text-lg font-semibold text-white">What happens after my donor perks expire?</dt>
+                            <dd class="mt-3">
+                                <ul class="list-disc space-y-1 pl-5 marker:text-amber-400">
                                     <li>Additional commands (such as navigation commands) will no longer be available if you don’t normally have access to them.</li>
-                                    <li>Your home limit will be reduced to the default amount.</li>
-                                    <li>Your nickname will remain as is</li>
+                                    <li>Your home limit returns to the default amount.</li>
+                                    <li>Your nickname stays as is.</li>
                                 </ul>
-                            </div>
+                            </dd>
                         </div>
-                        <div class="mb-10">
-                            <h3 class="flex items-center mb-4 text-lg font-medium text-white">
-                                <svg class="mr-2 size-5 shrink-0 text-amber-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path></svg>
-                                What happens to my homes after my perks expire?
-                            </h3>
-                            <p class="text-gray-300">
-                                You will not lose any existing homes, even if you are over the new limit.
-                                You simply won’t be able to create a new home until you delete enough homes to fall within the allowed limit.
-                            </p>
+                        <div>
+                            <dt class="text-lg font-semibold text-white">What happens if my subscription payment is declined?</dt>
+                            <dd class="mt-3 space-y-3">
+                                <p>The subscription is cancelled, but your perks stay active until the end of the billing cycle (one month from your last successful payment).</p>
+                                <p>You can subscribe again at any time.</p>
+                            </dd>
                         </div>
-                        <div class="mb-10">
-                            <h3 class="flex items-center mb-4 text-lg font-medium text-white">
-                                <svg class="mr-2 size-5 shrink-0 text-amber-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path></svg>
-                                Can I gift my donor perks to someone else?
-                            </h3>
-                            <p class="text-gray-300">
-                                Yes, but please let a staff member know once you have donated so that we can transfer them to the intended recipient.
-                            </p>
+                        <div>
+                            <dt class="text-lg font-semibold text-white">What happens to my homes after my perks expire?</dt>
+                            <dd class="mt-3">
+                                You won’t lose any existing homes, even if you are over the new limit.
+                                You just won’t be able to create a new home until you delete enough to fall within the limit.
+                            </dd>
                         </div>
-                    </div>
-                    <div>
-                        <div class="mb-10">
-                            <h3 class="flex items-center mb-4 text-lg font-medium text-white">
-                                <svg class="mr-2 size-5 shrink-0 text-amber-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path></svg>
-                                If I cancel my subscription, do I lose my perks immediately?
-                            </h3>
-                            <div class="text-gray-300">
-                                <p>No. Your perks will remain active until the end of your current billing period (i.e., one month from your last successful payment).</p>
-                                <p class="mt-4">For example: if you start your subscription on August 1st and cancel the same day, you will still keep your perks until September 1st.</p>
-                            </div>
+                        <div>
+                            <dt class="text-lg font-semibold text-white">What if I donate while I already have active perks?</dt>
+                            <dd class="mt-3">
+                                Durations stack automatically. If you donate again while your perks are still active, your current duration is extended by the appropriate amount.
+                            </dd>
                         </div>
-                        <div class="mb-10">
-                            <h3 class="flex items-center mb-4 text-lg font-medium text-white">
-                                <svg class="mr-2 size-5 shrink-0 text-amber-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path></svg>
-                                What happens if my subscription payment is declined?
-                            </h3>
-                            <p class="text-gray-300">
-                                The subscription will be cancelled, but your donor perks will expire at the end of the billing cycle (i.e., one month from your last successful payment).
-                            </p>
-                            <p class="text-gray-300">
-                                You can subscribe again anytime.
-                            </p>
+                        <div>
+                            <dt class="text-lg font-semibold text-white">Can I gift my donor perks to someone else?</dt>
+                            <dd class="mt-3">
+                                Yes. Please let a staff member know once you have donated so that we can transfer them to the intended recipient.
+                            </dd>
                         </div>
-                        <div class="mb-10">
-                            <h3 class="flex items-center mb-4 text-lg font-medium text-white">
-                                <svg class="mr-2 size-5 shrink-0 text-amber-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path></svg>
-                                What happens if I donate while I already have active donor perks?
-                            </h3>
-                            <p class="text-gray-300">Your donor perk durations stack automatically. If you donate again while your perks are still active, your current duration will be extended by the appropriate amount.</p>
-                        </div>
-                    </div>
+                    </dl>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <section class="border-t border-gray-800 bg-gray-950">
-            <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-                <div class="max-w-2xl">
-                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">Read before donating</p>
-                    <h2 class="mt-3 font-display text-5xl leading-none sm:text-6xl">Legal</h2>
-                </div>
-                <div class="mt-8 border-t border-gray-800 pt-8 text-left">
-                    <div class="mb-6">
-                        <div class="text-gray-300">
-                            Please be aware that payment processors may charge processing fees. These fees are set by the provider and can change at any time, and we unfortunately have no control over them.
-                        </div>
+            <section class="border-t border-gray-800 bg-gray-950" aria-labelledby="legal-heading">
+                <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+                    <div class="max-w-2xl">
+                        <p class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">Read before donating</p>
+                        <h2 id="legal-heading" class="mt-3 font-display text-5xl leading-none sm:text-6xl">Legal</h2>
                     </div>
-                    <div class="mb-6">
-                        <div class="text-gray-300">
-                            We are <strong>not a for-profit organization</strong>, and donations are completely voluntary. They are made to support the community and help us keep things running — they are <strong>not payments for a specific product or guaranteed service</strong>.
-                        </div>
-                    </div>
-                    <div class="mb-6">
-                        <p class="text-gray-300">
+
+                    <div class="mt-10 max-w-3xl space-y-5 border-l-2 border-amber-800/60 pl-6 text-sm leading-7 text-gray-400">
+                        <p>
+                            Payment processors may charge processing fees. These fees are set by the provider and can change at any time, and we have no control over them.
+                        </p>
+                        <p>
+                            We are <strong class="text-gray-200">not a for-profit organization</strong>, and donations are completely voluntary. They are made to support the community and help us keep things running — they are <strong class="text-gray-200">not payments for a specific product or guaranteed service</strong>.
+                        </p>
+                        <p>
                             We may update or adjust donation perks from time to time. While we always aim to honor the benefits described, there may be situations where features need to be changed, limited, or removed due to technical, financial, or operational reasons. If that happens, we’ll always do our best to handle it fairly and communicate clearly with the community.
                         </p>
                     </div>
                 </div>
-            </div>
-        </section>
-    </main>
+            </section>
+        </main>
 
         @include('front.components.footer')
     </div>
