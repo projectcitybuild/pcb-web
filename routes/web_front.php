@@ -37,6 +37,7 @@ use App\Http\Controllers\Front\InstagramImageController;
 use App\Http\Controllers\Front\LeaderboardController;
 use App\Http\Controllers\Front\PlayerReportController;
 use App\Http\Controllers\Front\PublicProfileController;
+use App\Http\Controllers\Front\StaffApplicationController;
 use App\Http\Controllers\Front\VoteController;
 use App\Http\Routes\RoutesWebFront;
 use Illuminate\Support\Facades\Route;
@@ -104,6 +105,20 @@ Route::group([
 
     Route::get('{application}', [BuilderRankApplicationController::class, 'show'])
         ->name(RoutesWebFront::FRONT_RANK_UP_STATUS);
+});
+
+Route::group([
+    'prefix' => 'staff-apply',
+    'middleware' => ['auth', 'activated', 'mfa'],
+], function () {
+    Route::get('/', [StaffApplicationController::class, 'create'])
+        ->name(RoutesWebFront::FRONT_STAFF_APPLY);
+
+    Route::post('/', [StaffApplicationController::class, 'store'])
+        ->name(RoutesWebFront::FRONT_STAFF_APPLY_SUBMIT);
+
+    Route::get('{application}', [StaffApplicationController::class, 'show'])
+        ->name(RoutesWebFront::FRONT_STAFF_APPLY_STATUS);
 });
 
 Route::prefix('appeal')->group(function () {

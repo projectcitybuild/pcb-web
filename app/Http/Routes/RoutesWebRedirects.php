@@ -8,7 +8,6 @@ enum RoutesWebRedirects: string
     case PRIVACY = 'privacy';
     case WIKI = 'wiki';
     case PORTAL = 'portal';
-    case STAFF_APPLY = 'staff-apply';
     case RULES = 'rules';
     case RANKS = 'ranks';
     case STAFF = 'staff';

@@ -10,8 +10,7 @@ use App\Core\Domains\Discord\Data\DiscordEmbedField;
 use App\Core\Domains\Discord\Data\DiscordMessage;
 use App\Core\Domains\Discord\Data\DiscordPoll;
 use App\Core\Domains\Discord\Data\DiscordPollMedia;
-use App\Domains\ReviewDiscussions\Data\ReviewDiscussionStatus;
-use App\Domains\ReviewDiscussions\Services\ReviewDiscussionService;
+use App\Domains\ReviewDiscussions\Services\ReviewThreadLinker;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\BuilderRankApplication;
@@ -85,12 +84,7 @@ class BuilderRankAppSubmittedNotification extends Notification implements Should
      */
     public function failed(Throwable $exception): void
     {
-        $reviewDiscussionService = app(ReviewDiscussionService::class);
-        $discussion = $reviewDiscussionService->findOrCreate($this->builderRankApplication);
-
-        if ($discussion->status === ReviewDiscussionStatus::CREATING) {
-            $reviewDiscussionService->markFailed($discussion);
-        }
+        app(ReviewThreadLinker::class)->markFailedIfNotLinked($this->builderRankApplication);
     }
 
     public function toDiscord($notifiable)

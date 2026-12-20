@@ -15,9 +15,6 @@ Route::permanentRedirect('wiki', 'https://wiki.projectcitybuild.com')
 Route::permanentRedirect('portal', 'https://portal.projectcitybuild.com/')
     ->name(RoutesWebRedirects::PORTAL);
 
-Route::permanentRedirect('staff-apply', 'https://tally.so/r/yPMkZd')
-    ->name(RoutesWebRedirects::STAFF_APPLY);
-
 Route::permanentRedirect('rules', 'https://portal.projectcitybuild.com/books/rules/page/community-rules')
     ->name(RoutesWebRedirects::RULES);
 

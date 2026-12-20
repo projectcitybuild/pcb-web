@@ -17,5 +17,6 @@ class ReviewHomeOldestPendingData extends Data
         public ?string $pending_build_rank_apps,
         public ?string $pending_player_reports,
         public ?string $pending_security_alerts,
+        public ?string $pending_staff_apps,
     ) {}
 }

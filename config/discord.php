@@ -12,6 +12,21 @@ return [
     'architect_forum_channel_id' => env('DISCORD_ARCHITECT_FORUM_CHANNEL_ID'),
 
     /**
+     * Forum channel for staff to review staff applications
+     */
+    'webhook_staff_application_forum_channel' => env('DISCORD_WEBHOOK_STAFF_APPLICATION_FORUM'),
+
+    /**
+     * ID of the forum channel that the staff application webhook posts into (the parent of each review thread)
+     */
+    'staff_application_forum_channel_id' => env('DISCORD_STAFF_APPLICATION_FORUM_CHANNEL_ID'),
+
+    /**
+     * Optional Discord role to mention when a staff application arrives
+     */
+    'staff_application_review_role_id' => env('DISCORD_STAFF_APPLICATION_REVIEW_ROLE_ID'),
+
+    /**
      * Channel for architect notifications
      */
     'webhook_architect_chat_channel' => env('DISCORD_WEBHOOK_ARCHITECT_CHAT'),

@@ -2,14 +2,15 @@
     'name',
     'value',
     'title',
-    'description',
+    'description' => null,
+    'type' => 'radio',
     'checked' => false,
     'required' => false,
 ])
 
 <label class="form-choice">
     <input
-        type="radio"
+        type="{{ $type }}"
         name="{{ $name }}"
         value="{{ $value }}"
         @if ($required) required @endif
@@ -18,6 +19,8 @@
     />
     <span>
         <span class="form-choice__title">{{ $title }}</span>
-        <span class="form-choice__description">{{ $description }}</span>
+        @if ($description)
+            <span class="form-choice__description">{{ $description }}</span>
+        @endif
     </span>
 </label>

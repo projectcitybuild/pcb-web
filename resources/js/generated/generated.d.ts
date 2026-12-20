@@ -118,7 +118,9 @@ declare namespace App {
                 | "web.review.player_reports.view"
                 | "web.review.player_reports.update"
                 | "web.review.security_alerts.view"
-                | "web.review.security_alerts.update";
+                | "web.review.security_alerts.update"
+                | "web.review.staff_apps.view"
+                | "web.review.staff_apps.decide";
         }
         export namespace PlayerMail {
             export namespace Data {
@@ -162,6 +164,14 @@ declare namespace App {
         export namespace Social {
             export namespace Data {
                 export type FriendRequestOutcome = "sent" | "accepted";
+            }
+        }
+        export namespace StaffApplications {
+            export namespace Data {
+                export type PcbService = "minecraft" | "website" | "discord";
+                export type StaffApplicationStatus =
+                    "pending" | "approved" | "denied";
+                export type StaffTeam = "technical" | "events" | "marketing";
             }
         }
     }
@@ -558,8 +568,33 @@ declare namespace App {
                 pending_build_rank_apps?: number | null;
                 pending_player_reports?: number | null;
                 pending_security_alerts?: number | null;
+                pending_staff_apps?: number | null;
                 is_admin: boolean;
                 permissions: string[] | null;
+            };
+            export type AdminStaffApplicationData = {
+                id: number;
+                account_id: number;
+                minecraft_alias: string;
+                discord_username: string;
+                real_name: string;
+                age: number;
+                pronouns: string;
+                services_used: string[];
+                country: string;
+                timezone: string;
+                has_been_banned: boolean;
+                ban_explanation: string | null;
+                recommended_by: string;
+                team: App.Domains.StaffApplications.Data.StaffTeam;
+                motivation: string;
+                additional_information: string;
+                other_server_positions: string;
+                status: App.Domains.StaffApplications.Data.StaffApplicationStatus;
+                denied_reason: string | null;
+                closed_at: string | null;
+                created_at: string | null;
+                account?: App.Http.Data.AdminAccountData | null;
             };
             export type FriendRequestResultData = {
                 outcome: App.Domains.Social.Data.FriendRequestOutcome;
@@ -784,6 +819,7 @@ declare namespace App {
                 pending_build_rank_apps: string | null;
                 pending_player_reports: string | null;
                 pending_security_alerts: string | null;
+                pending_staff_apps: string | null;
             };
             export type SocialAccountData = {
                 name: string;
@@ -854,6 +890,11 @@ declare namespace App {
                 | "review.builder-ranks.discussion-messages"
                 | "review.builder-ranks."
                 | "review.player-reports.index"
+                | "review.staff-applications.index"
+                | "review.staff-applications.show"
+                | "review.staff-applications.discussion-messages"
+                | "review.staff-applications.approve"
+                | "review.staff-applications.deny"
                 | "review.player-reports.show"
                 | "review.security-alerts.show"
                 | "auditing.background-jobs.overview"
@@ -982,6 +1023,9 @@ declare namespace App {
                 | "front.rank-up"
                 | "front.rank-up.submit"
                 | "front.rank-up.status"
+                | "front.staff-apply"
+                | "front.staff-apply.submit"
+                | "front.staff-apply.status"
                 | "front.appeal"
                 | "front.appeal.search"
                 | "front.appeal.form"
@@ -1050,7 +1094,6 @@ declare namespace App {
                 | "privacy"
                 | "wiki"
                 | "portal"
-                | "staff-apply"
                 | "rules"
                 | "ranks"
                 | "staff"

@@ -25,6 +25,18 @@ export const sidebarMenu: SidebarSection[] = [
         ],
     },
     {
+        title: 'Staff',
+        children: [
+            {
+                title: 'Staff Applications',
+                route: Routes.review.staffApplications.list,
+                icon: 'users',
+                permission: 'web.review.staff_apps.view',
+                countKey: 'pending_staff_apps',
+            },
+        ],
+    },
+    {
         title: 'Moderation',
         children: [
             {

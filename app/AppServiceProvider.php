@@ -28,6 +28,7 @@ use App\Models\PlayerWarning;
 use App\Models\Role;
 use App\Models\Server;
 use App\Models\ServerToken;
+use App\Models\StaffApplication;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -125,6 +126,7 @@ final class AppServiceProvider extends ServiceProvider
             'role' => Role::class,
             'server' => Server::class,
             'server_token' => ServerToken::class,
+            'staff_application' => StaffApplication::class,
             'player_warning' => PlayerWarning::class,
         ]);
     }

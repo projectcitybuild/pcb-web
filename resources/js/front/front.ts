@@ -8,6 +8,7 @@ import.meta.glob([
 ]);
 
 import './player-report-form'
+import './staff-application-form'
 
 import './menu-toggles'
 import './sticky-navbar'

@@ -77,7 +77,7 @@
                 </a>
               </li>
               <li>
-                <a href="{{ route(\App\Http\Routes\RoutesWebRedirects::STAFF_APPLY) }}" class="text-gray-400 hover:text-amber-400">
+                <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_STAFF_APPLY) }}" class="text-gray-400 hover:text-amber-400">
                     Apply for Staff
                 </a>
               </li>

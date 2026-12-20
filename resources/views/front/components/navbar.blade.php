@@ -200,7 +200,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route(\App\Http\Routes\RoutesWebRedirects::STAFF_APPLY) }}" class="block rounded-xl px-3 py-2.5 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300">
+                    <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_STAFF_APPLY) }}" class="block rounded-xl px-3 py-2.5 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300">
                         <div class="font-semibold">Apply for Staff</div>
                         <span class="text-sm text-gray-400">Volunteer for the staff team</span>
                     </a>

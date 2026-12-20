@@ -169,6 +169,8 @@ class RoleSeeder extends Seeder
                 WebReviewPermission::PLAYER_REPORTS_UPDATE,
                 WebReviewPermission::SECURITY_ALERTS_VIEW,
                 WebReviewPermission::SECURITY_ALERTS_UPDATE,
+                WebReviewPermission::STAFF_APPS_VIEW,
+                WebReviewPermission::STAFF_APPS_DECIDE,
             ])
                 ->map(fn ($it) => $permissions[$it->value]),
         );

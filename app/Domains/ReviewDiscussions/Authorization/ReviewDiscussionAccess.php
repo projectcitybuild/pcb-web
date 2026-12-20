@@ -4,9 +4,11 @@ namespace App\Domains\ReviewDiscussions\Authorization;
 
 use App\Domains\BuilderRankApplications\Authorization\BuilderRankDiscussionViewRule;
 use App\Domains\ReviewDiscussions\Contracts\ReviewDiscussionViewRule;
+use App\Domains\StaffApplications\Authorization\StaffApplicationDiscussionViewRule;
 use App\Models\Account;
 use App\Models\BuilderRankApplication;
 use App\Models\ReviewDiscussion;
+use App\Models\StaffApplication;
 use Illuminate\Database\Eloquent\Model;
 
 final class ReviewDiscussionAccess
@@ -16,6 +18,7 @@ final class ReviewDiscussionAccess
      */
     private const VIEW_RULES = [
         BuilderRankApplication::class => BuilderRankDiscussionViewRule::class,
+        StaffApplication::class => StaffApplicationDiscussionViewRule::class,
     ];
 
     /**

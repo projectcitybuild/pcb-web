@@ -8,6 +8,7 @@ use App\Models\BanAppeal;
 use App\Models\BuilderRankApplication;
 use App\Models\PlayerReport;
 use App\Models\SecurityAlert;
+use App\Models\StaffApplication;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -27,6 +28,11 @@ final class OldestPendingReviewItems
     public function builderRankApplication(): ?CarbonImmutable
     {
         return $this->oldestCreatedAt(BuilderRankApplication::pending());
+    }
+
+    public function staffApplication(): ?CarbonImmutable
+    {
+        return $this->oldestCreatedAt(StaffApplication::pending());
     }
 
     /**

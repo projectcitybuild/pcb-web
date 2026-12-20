@@ -17,6 +17,7 @@ class AdminSharedPagePropsData extends Data
         public Optional|int|null $pending_build_rank_apps,
         public Optional|int|null $pending_player_reports,
         public Optional|int|null $pending_security_alerts,
+        public Optional|int|null $pending_staff_apps,
         public bool $is_admin,
         public Optional|array|null $permissions,
     ) {}

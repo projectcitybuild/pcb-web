@@ -8,6 +8,7 @@ export const Routes = {
     home: '/',
     accountSettings: '/account/settings',
     rankUp: (id: RouteParameter) => `/rank-up/${id}`,
+    staffApplicationStatus: (id: RouteParameter) => `/staff-apply/${id}`,
     logout: '/auth/logout',
     manage: {
         overview: manage(),
@@ -135,6 +136,13 @@ export const Routes = {
             assignToSelf: (id: RouteParameter) => review(`player-reports/${id}/assignees/self`),
             visibility: (id: RouteParameter) => review(`player-reports/${id}/visibility`),
             complete: (id: RouteParameter) => review(`player-reports/${id}/complete`),
+        },
+        staffApplications: {
+            list: review('staff-applications'),
+            show: (id: RouteParameter) => review(`staff-applications/${id}`),
+            discussionMessages: (id: RouteParameter) => review(`staff-applications/${id}/discussion/messages`),
+            approve: (id: RouteParameter) => review(`staff-applications/${id}/approve`),
+            deny: (id: RouteParameter) => review(`staff-applications/${id}/deny`),
         },
         securityAlerts: {
             list: review('security-alerts'),

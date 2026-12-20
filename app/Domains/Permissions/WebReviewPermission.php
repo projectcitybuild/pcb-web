@@ -12,4 +12,6 @@ enum WebReviewPermission: string
     case PLAYER_REPORTS_UPDATE = 'web.review.player_reports.update';
     case SECURITY_ALERTS_VIEW = 'web.review.security_alerts.view';
     case SECURITY_ALERTS_UPDATE = 'web.review.security_alerts.update';
+    case STAFF_APPS_VIEW = 'web.review.staff_apps.view';
+    case STAFF_APPS_DECIDE = 'web.review.staff_apps.decide';
 }

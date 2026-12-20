@@ -19,6 +19,7 @@ use App\Domains\Mfa\MfaServiceProvider;
 use App\Domains\MinecraftEventBus\MinecraftEventBusServiceProvider;
 use App\Domains\Permissions\PermissionsServiceProvider;
 use App\Domains\Players\PlayerServiceProvider;
+use App\Domains\StaffApplications\StaffApplicationsServiceProvider;
 use App\Providers\TypeScriptTransformerServiceProvider;
 
 return [
@@ -41,5 +42,6 @@ return [
     MinecraftEventBusServiceProvider::class,
     PermissionsServiceProvider::class,
     PlayerServiceProvider::class,
+    StaffApplicationsServiceProvider::class,
     TypeScriptTransformerServiceProvider::class,
 ];

@@ -40,6 +40,10 @@ class HomeController extends WebController
                     WebReviewPermission::SECURITY_ALERTS_VIEW,
                     fn () => $oldestPending->securityAlert(),
                 ),
+                pending_staff_apps: $this->oldestIfPermitted(
+                    WebReviewPermission::STAFF_APPS_VIEW,
+                    fn () => $oldestPending->staffApplication(),
+                ),
             ),
         ]);
     }

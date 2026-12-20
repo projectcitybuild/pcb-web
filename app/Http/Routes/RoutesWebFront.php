@@ -21,6 +21,9 @@ enum RoutesWebFront: string
     case FRONT_RANK_UP = 'front.rank-up';
     case FRONT_RANK_UP_SUBMIT = 'front.rank-up.submit';
     case FRONT_RANK_UP_STATUS = 'front.rank-up.status';
+    case FRONT_STAFF_APPLY = 'front.staff-apply';
+    case FRONT_STAFF_APPLY_SUBMIT = 'front.staff-apply.submit';
+    case FRONT_STAFF_APPLY_STATUS = 'front.staff-apply.status';
     case FRONT_APPEAL = 'front.appeal';
     case FRONT_APPEAL_SEARCH = 'front.appeal.search';
     case FRONT_APPEAL_FORM = 'front.appeal.form';

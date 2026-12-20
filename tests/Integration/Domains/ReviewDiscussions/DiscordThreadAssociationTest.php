@@ -10,6 +10,10 @@ use App\Domains\BuilderRankApplications\UseCases\CreateBuildRankApplication;
 use App\Domains\ReviewDiscussions\Data\ReviewDiscussionStatus;
 use App\Domains\ReviewDiscussions\Jobs\AssociateDiscordThread;
 use App\Domains\ReviewDiscussions\Services\ReviewDiscussionService;
+use App\Domains\StaffApplications\Data\PcbService;
+use App\Domains\StaffApplications\Data\StaffApplicationSubmission;
+use App\Domains\StaffApplications\Data\StaffTeam;
+use App\Domains\StaffApplications\UseCases\CreateStaffApplication;
 use App\Models\Account;
 use App\Models\BuilderRankApplication;
 use App\Models\ReviewDiscussion;
@@ -125,4 +129,44 @@ it('keeps a linked discussion active when a later channel of the notification fa
     (new BuilderRankAppSubmittedNotification($application))->failed(new RuntimeException('Mail is unavailable'));
 
     expect($discussion->refresh()->status)->toBe(ReviewDiscussionStatus::ACTIVE);
+});
+
+it('links the review discussion to a thread in the staff forum when a staff application is submitted', function () {
+    $staffForumWebhook = 'https://discord.example.test/webhooks/staff-forum';
+    $staffForumChannelId = '100000000000000005';
+    config([
+        'discord.webhook_staff_application_forum_channel' => $staffForumWebhook,
+        'discord.staff_application_forum_channel_id' => $staffForumChannelId,
+    ]);
+    Http::fake([$staffForumWebhook.'*' => Http::response(['id' => '300000000000000013', 'channel_id' => '300000000000000014'])]);
+
+    $application = app(CreateStaffApplication::class)->execute(
+        Account::factory()->create(),
+        new StaffApplicationSubmission(
+            minecraftAlias: 'Applicant',
+            discordUsername: 'applicant',
+            realName: 'Alex Smith',
+            age: 19,
+            pronouns: 'They/Them',
+            servicesUsed: [PcbService::MINECRAFT],
+            country: 'Australia',
+            timezone: '+10:00 (Australia (eastern))',
+            hasBeenBanned: false,
+            banExplanation: null,
+            recommendedBy: 'A staff member',
+            team: StaffTeam::EVENTS,
+            motivation: 'Running events',
+            additionalInformation: 'None',
+            otherServerPositions: 'None',
+        ),
+    );
+
+    $discussion = $application->reviewDiscussions()->sole();
+
+    expect($discussion->status)->toBe(ReviewDiscussionStatus::ACTIVE)
+        ->and($discussion->external_thread_id)->toBe('300000000000000014')
+        ->and($discussion->external_channel_id)->toBe($staffForumChannelId)
+        ->and($discussion->external_guild_id)->toBe(GUILD_ID);
+    Http::assertSent(fn (Request $request) => str_starts_with($request->url(), $staffForumWebhook)
+        && $request['thread_name'] === 'Applicant (Events)');
 });

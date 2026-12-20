@@ -51,6 +51,8 @@ use App\Http\Controllers\Admin\Review\BuilderRanks\BuilderRanksController;
 use App\Http\Controllers\Admin\Review\HomeController as ReviewHomeController;
 use App\Http\Controllers\Admin\Review\PlayerReports\PlayerReportController;
 use App\Http\Controllers\Admin\Review\SecurityAlerts\SecurityAlertController;
+use App\Http\Controllers\Admin\Review\StaffApplications\StaffApplicationDiscussionMessagesController;
+use App\Http\Controllers\Admin\Review\StaffApplications\StaffApplicationsController;
 use App\Http\Routes\RoutesWebAdmin;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
@@ -279,6 +281,22 @@ Route::prefix('review')
                 Route::get('discussion/messages', BuilderRankDiscussionMessagesController::class)->name(RoutesWebAdmin::REVIEW_BUILDER_RANKS_DISCUSSION_MESSAGES);
                 Route::post('approve', [BuilderRanksController::class, 'approve'])->name(RoutesWebAdmin::REVIEW_BUILDER_RANKS);
                 Route::post('deny', [BuilderRanksController::class, 'deny'])->name(RoutesWebAdmin::REVIEW_BUILDER_RANKS);
+            });
+        });
+
+        Route::prefix('staff-applications')->group(function () {
+            Route::get('/', [StaffApplicationsController::class, 'index'])
+                ->name(RoutesWebAdmin::REVIEW_STAFF_APPLICATIONS_INDEX);
+
+            Route::prefix('{application}')->group(function () {
+                Route::get('/', [StaffApplicationsController::class, 'show'])
+                    ->name(RoutesWebAdmin::REVIEW_STAFF_APPLICATIONS_SHOW);
+                Route::get('discussion/messages', StaffApplicationDiscussionMessagesController::class)
+                    ->name(RoutesWebAdmin::REVIEW_STAFF_APPLICATIONS_DISCUSSION_MESSAGES);
+                Route::post('approve', [StaffApplicationsController::class, 'approve'])
+                    ->name(RoutesWebAdmin::REVIEW_STAFF_APPLICATIONS_APPROVE);
+                Route::post('deny', [StaffApplicationsController::class, 'deny'])
+                    ->name(RoutesWebAdmin::REVIEW_STAFF_APPLICATIONS_DENY);
             });
         });
 

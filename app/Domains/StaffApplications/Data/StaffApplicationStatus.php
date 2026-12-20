@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Domains\StaffApplications\Data;
+
+enum StaffApplicationStatus: string
+{
+    case PENDING = 'pending';
+    case APPROVED = 'approved';
+    case DENIED = 'denied';
+
+    public function humanReadable(): string
+    {
+        return match ($this) {
+            self::PENDING => 'Pending',
+            self::APPROVED => 'Approved',
+            self::DENIED => 'Denied',
+        };
+    }
+}

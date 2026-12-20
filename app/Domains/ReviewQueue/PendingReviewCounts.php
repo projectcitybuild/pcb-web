@@ -8,6 +8,7 @@ use App\Models\BanAppeal;
 use App\Models\BuilderRankApplication;
 use App\Models\PlayerReport;
 use App\Models\SecurityAlert;
+use App\Models\StaffApplication;
 use Closure;
 use Illuminate\Support\Facades\Cache;
 
@@ -21,13 +22,13 @@ use Illuminate\Support\Facades\Cache;
 final class PendingReviewCounts
 {
     public const CACHE_TTL_SECONDS = 60;
-
     private const KEY_PREFIX = 'admin:pending-review-counts:';
     private const BAN_APPEALS = 'ban-appeals';
     private const BUILDER_RANK_APPLICATIONS = 'builder-rank-applications';
     private const PLAYER_REPORTS_STANDARD = 'player-reports:standard';
     private const PLAYER_REPORTS_ALL = 'player-reports:all';
     private const SECURITY_ALERTS = 'security-alerts';
+    private const STAFF_APPLICATIONS = 'staff-applications';
 
     public function banAppeals(): int
     {
@@ -39,6 +40,14 @@ final class PendingReviewCounts
         return $this->remember(
             self::BUILDER_RANK_APPLICATIONS,
             fn (): int => BuilderRankApplication::pending()->count(),
+        );
+    }
+
+    public function staffApplications(): int
+    {
+        return $this->remember(
+            self::STAFF_APPLICATIONS,
+            fn (): int => StaffApplication::pending()->count(),
         );
     }
 
@@ -79,6 +88,7 @@ final class PendingReviewCounts
             self::PLAYER_REPORTS_STANDARD,
             self::PLAYER_REPORTS_ALL,
             self::SECURITY_ALERTS,
+            self::STAFF_APPLICATIONS,
         ] as $name) {
             Cache::forget(self::KEY_PREFIX.$name);
         }

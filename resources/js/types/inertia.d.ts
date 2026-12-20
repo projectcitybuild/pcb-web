@@ -457,6 +457,24 @@ declare global {
             canViewDiscussion: boolean
             discussion: App.Http.Data.AdminReviewDiscussionData | null
         }
+        'review/StaffApplications/StaffApplicationList': {
+            applications?: {
+                data: App.Http.Data.AdminStaffApplicationData[]
+                current_page: number
+                total: number
+                path: string
+                next_page_url: string | null
+            }
+            filters: {
+                status: string
+            }
+        }
+        'review/StaffApplications/StaffApplicationShow': {
+            application: App.Http.Data.AdminStaffApplicationData
+            canViewDiscussion: boolean
+            canDecide: boolean
+            discussion: App.Http.Data.AdminReviewDiscussionData | null
+        }
         'audit/OpElevations/OpElevationList': {
             sort: string | null
             direction: 'asc' | 'desc' | null
