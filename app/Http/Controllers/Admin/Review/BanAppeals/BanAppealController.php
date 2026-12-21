@@ -45,11 +45,13 @@ class BanAppealController
                 ->paginate(50);
         };
 
-        if ($request->wantsJson()) {
-            return $banAppeals();
-        }
-
         $canViewEmail = $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL);
+
+        if ($request->wantsJson()) {
+            return $banAppeals()->through(
+                fn (BanAppeal $appeal): array => AdminBanAppealData::fromModel($appeal, $canViewEmail)->toArray(),
+            );
+        }
 
         return $this->inertiaRender('BanAppeals/BanAppealList', [
             'banAppeals' => Inertia::defer(fn () => $banAppeals()->through(

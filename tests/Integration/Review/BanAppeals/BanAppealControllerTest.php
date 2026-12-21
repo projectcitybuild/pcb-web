@@ -68,6 +68,7 @@ describe('index and show', function () {
         $reviewer = $this->createStaffAccountWithPermissions([WebReviewPermission::BAN_APPEALS_VIEW->value]);
         $account = Account::factory()->create(['email' => 'private@example.com']);
         $banAppeal = BanAppeal::factory()->for($account)->create([
+            'email' => 'appellant@example.test',
             'created_at' => '2025-01-02 03:04:05',
             'decided_at' => null,
         ]);
@@ -79,6 +80,7 @@ describe('index and show', function () {
                 ->component('BanAppeals/BanAppealShow')
                 ->where('banAppeal.id', $banAppeal->id)
                 ->where('banAppeal.account.email', Redact::email('private@example.com'))
+                ->where('banAppeal.email', Redact::email('appellant@example.test'))
                 ->where('banAppeal.game_player_ban', null)
                 ->where('banAppeal.decider_player', null)
                 ->where('banAppeal.created_at', '2025-01-02T03:04:05.000000Z')
@@ -92,13 +94,14 @@ describe('index and show', function () {
             WebManagePermission::ACCOUNTS_VIEW_EMAIL->value,
         ]);
         $account = Account::factory()->create(['email' => 'private@example.com']);
-        $banAppeal = BanAppeal::factory()->for($account)->create();
+        $banAppeal = BanAppeal::factory()->for($account)->create(['email' => 'appellant@example.test']);
 
         $this->actingAs($reviewer)
             ->get(route(RoutesWebAdmin::REVIEW_BAN_APPEALS_SHOW, $banAppeal))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('banAppeal.account.email', 'private@example.com')
+                ->where('banAppeal.email', 'appellant@example.test')
                 ->etc()
             );
     });
@@ -169,6 +172,17 @@ describe('index and show', function () {
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $deniedAppeal->id);
+    });
+
+    it('hides appellant emails in the json list from reviewers who may not view emails', function () {
+        $reviewer = $this->createStaffAccountWithPermissions([WebReviewPermission::BAN_APPEALS_VIEW->value]);
+        BanAppeal::factory()->create(['email' => 'appellant@example.test']);
+
+        $this->actingAs($reviewer)
+            ->getJson(route(RoutesWebAdmin::REVIEW_BAN_APPEALS_INDEX))
+            ->assertOk()
+            ->assertJsonPath('data.0.email', Redact::email('appellant@example.test'))
+            ->assertDontSee('appellant@example.test');
     });
 
     it('lists pending appeals before decided appeals, newest first within each group', function () {
