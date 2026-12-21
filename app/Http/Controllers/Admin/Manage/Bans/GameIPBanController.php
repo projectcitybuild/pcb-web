@@ -62,13 +62,7 @@ class GameIPBanController extends WebController
 
     public function store(IPBanRequest $request)
     {
-        $validated = $request->validated();
-
-        $bannerUuid = MinecraftUUID::tryParse($validated['banner_uuid']);
-        $bannerPlayer = MinecraftPlayer::firstOrCreate($bannerUuid, alias: $validated['banner_alias']);
-        $validated['banner_player_id'] = $bannerPlayer->id;
-
-        $ban = GameIPBan::create($validated);
+        $ban = GameIPBan::create($this->banAttributes($request));
 
         IpAddressBanned::dispatch($ban);
 
@@ -89,9 +83,7 @@ class GameIPBanController extends WebController
 
     public function update(IPBanRequest $request, GameIPBan $ipBan)
     {
-        $validated = $request->validated();
-
-        $ipBan->update($validated);
+        $ipBan->update($this->banAttributes($request));
 
         return to_route(RoutesWebAdmin::MANAGE_IP_BANS_INDEX)
             ->with(['success' => 'Ban updated successfully']);
@@ -105,5 +97,21 @@ class GameIPBanController extends WebController
 
         return to_route(RoutesWebAdmin::MANAGE_IP_BANS_INDEX)
             ->with(['success' => 'Ban deleted successfully']);
+    }
+
+    /**
+     * The validated fields with the banner UUID and alias resolved to a player.
+     *
+     * @return array<string, mixed>
+     */
+    private function banAttributes(IPBanRequest $request): array
+    {
+        $validated = $request->validated();
+
+        $bannerUuid = MinecraftUUID::tryParse($validated['banner_uuid']);
+        $bannerPlayer = MinecraftPlayer::firstOrCreate($bannerUuid, alias: $validated['banner_alias']);
+        $validated['banner_player_id'] = $bannerPlayer->id;
+
+        return $validated;
     }
 }

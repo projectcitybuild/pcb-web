@@ -156,6 +156,24 @@ describe('edit and update', function () {
             ->and($ban->reason)->toBe('Updated reason')
             ->and($ban->created_at->toDateTimeString())->toBe('2026-02-01 08:00:00');
     });
+
+    it('changes the banner of an IP ban', function () {
+        $manager = $this->createStaffAccountWithPermissions([WebManagePermission::IP_BANS_EDIT->value]);
+        $ban = GameIPBan::factory()->bannedBy(MinecraftPlayer::factory())->create();
+        $newBanner = MinecraftPlayer::factory()->create();
+
+        $this->actingAs($manager)
+            ->put(ipBanRoute('update', $ban), [
+                'banner_uuid' => $newBanner->uuid,
+                'banner_alias' => $newBanner->alias,
+                'ip_address' => $ban->ip_address,
+                'reason' => $ban->reason,
+                'created_at' => '2026-02-01 08:00:00',
+            ])
+            ->assertRedirect(route(RoutesWebAdmin::MANAGE_IP_BANS_INDEX));
+
+        expect($ban->refresh()->banner_player_id)->toBe($newBanner->id);
+    });
 });
 
 describe('destroy', function () {
