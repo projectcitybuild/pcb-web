@@ -68,7 +68,7 @@ final class BuilderRankApplicationController extends WebController
                 currentBuilderRank: BuilderRank::from($validated['current_builder_rank']),
                 buildLocation: $validated['build_location'],
                 buildDescription: $validated['build_description'],
-                additionalNotes: $validated['additional_notes'],
+                additionalNotes: $validated['additional_notes'] ?? null,
             );
             return to_route(RoutesWebFront::FRONT_RANK_UP_STATUS, $application->id);
 

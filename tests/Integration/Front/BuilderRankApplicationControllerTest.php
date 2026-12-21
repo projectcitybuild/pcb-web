@@ -101,15 +101,18 @@ describe('store', function () {
         );
     });
 
-    it('accepts an application without additional notes', function () {
+    it('accepts an application without additional notes', function (array $answers) {
         $account = Account::factory()->create();
 
         $this->actingAs($account)
-            ->post(route(RoutesWebFront::FRONT_RANK_UP_SUBMIT), builderRankAnswers(['additional_notes' => '']))
-            ->assertRedirect();
+            ->post(route(RoutesWebFront::FRONT_RANK_UP_SUBMIT), $answers)
+            ->assertRedirect(route(RoutesWebFront::FRONT_RANK_UP_STATUS, BuilderRankApplication::sole()));
 
         expect(BuilderRankApplication::sole()->additional_notes)->toBeNull();
-    });
+    })->with([
+        'empty notes' => [builderRankAnswers(['additional_notes' => ''])],
+        'notes left out' => [array_diff_key(builderRankAnswers(), ['additional_notes' => true])],
+    ]);
 
     it('rejects an incomplete application without creating a record', function () {
         $account = Account::factory()->create();
