@@ -5,6 +5,8 @@ use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\Pim\Notifications\OpGrantedNotification;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerOpElevation;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
 beforeEach(function () {
@@ -194,4 +196,24 @@ it('fails with a server error but keeps the elevation when the Discord channel i
 
     $this->assertDatabaseHas(PlayerOpElevation::tableName(), ['player_id' => $player->id]);
     Notification::assertNothingSent();
+});
+
+it('locks the player row while checking for an active elevation so simultaneous grants are serialised', function () {
+    Notification::fake();
+    $player = MinecraftPlayer::factory()->create();
+    $lockingQueries = [];
+    DB::listen(function (QueryExecuted $query) use (&$lockingQueries) {
+        if (str_contains($query->sql, '`players`') && str_ends_with($query->sql, 'for update')) {
+            $lockingQueries[] = $query->sql;
+        }
+    });
+
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
+            'uuid' => $player->uuid,
+            'reason' => 'Fixing a broken warp',
+        ])
+        ->assertCreated();
+
+    expect($lockingQueries)->toHaveCount(1);
 });
