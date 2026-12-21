@@ -14,6 +14,7 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Donation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class DonationController extends WebController
@@ -107,6 +108,12 @@ class DonationController extends WebController
     public function destroy(Request $request, Donation $donation)
     {
         $this->requires(WebManagePermission::DONATIONS_EDIT);
+
+        if ($donation->perks()->exists()) {
+            throw ValidationException::withMessages([
+                'donation' => 'This donation has perks. Delete its perks before deleting the donation.',
+            ]);
+        }
 
         $donation->delete();
 

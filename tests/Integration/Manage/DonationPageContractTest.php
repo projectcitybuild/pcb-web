@@ -194,6 +194,22 @@ it('deletes a donation and clears the cached donation stats', function () {
     expect(Cache::has(GetAnnualDonationStats::CACHE_KEY))->toBeFalse();
 });
 
+it('refuses to delete a donation that has perks', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::DONATIONS_EDIT->value]);
+    $account = Account::factory()->create();
+    $donation = Donation::factory()->for($account)->create();
+    $perk = DonationPerk::factory()->for($account)->for($donation)->create();
+
+    $this->actingAs($manager)
+        ->from(route(RoutesWebAdmin::MANAGE_DONATIONS_SHOW, $donation))
+        ->delete(route('manage.donations.destroy', $donation))
+        ->assertRedirect(route(RoutesWebAdmin::MANAGE_DONATIONS_SHOW, $donation))
+        ->assertSessionHasErrors(['donation' => 'This donation has perks. Delete its perks before deleting the donation.']);
+
+    $this->assertModelExists($donation);
+    $this->assertModelExists($perk);
+});
+
 it('does not allow a view-only manager to change donations', function () {
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::DONATIONS_VIEW->value]);
     $donation = Donation::factory()->create(['amount' => 1000]);
