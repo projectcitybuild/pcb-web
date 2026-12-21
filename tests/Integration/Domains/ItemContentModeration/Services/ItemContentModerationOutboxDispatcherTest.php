@@ -310,17 +310,26 @@ describe('requeueing', function () {
     it('makes every pending entry due immediately without touching other entries', function () {
         $this->travelTo('2026-12-08 14:00:00');
         $pending = ItemContentModeration::auditWithOutbox(['attempt_count' => 2, 'next_attempt_at' => now()->addHour()]);
+        $alsoPending = ItemContentModeration::auditWithOutbox(['next_attempt_at' => now()->addSecond()]);
         $failed = ItemContentModeration::auditWithOutbox(['status' => 'failed', 'next_attempt_at' => now()->addHour()]);
 
         $requeued = outboxDispatcher()->requeuePending();
 
-        expect($requeued)->toBe(1);
+        expect($requeued)->toBe(2);
+        expect(ItemContentModeration::outbox($alsoPending->id)->next_attempt_at)->toBe('2026-12-08 14:00:00.000000');
         expect(ItemContentModeration::outbox($pending->id))
             ->next_attempt_at->toBe('2026-12-08 14:00:00.000000')
             ->attempt_count->toBe(2);
         expect(ItemContentModeration::outbox($failed->id))
             ->status->toBe('failed')
             ->next_attempt_at->toBe('2026-12-08 15:00:00.000000');
+    });
+
+    it('does not count pending entries that are already due', function () {
+        $this->travelTo('2026-12-08 14:00:00');
+        ItemContentModeration::auditWithOutbox(['next_attempt_at' => now()->subMinute()]);
+
+        expect(outboxDispatcher()->requeuePending())->toBe(0);
     });
 
     it('resets failed entries to a fresh pending attempt cycle', function () {

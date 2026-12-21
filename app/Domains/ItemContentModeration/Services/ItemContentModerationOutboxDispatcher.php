@@ -208,10 +208,15 @@ final class ItemContentModerationOutboxDispatcher
             ]);
     }
 
+    /**
+     * Makes pending entries that are waiting out a retry delay due now, returning how many were brought forward.
+     * Entries already due are left alone: MariaDB counts only changed rows, so they would not be counted anyway.
+     */
     public function requeuePending(): int
     {
         return DB::table('item_content_moderation_outbox')
             ->where('status', 'pending')
+            ->where('next_attempt_at', '>', now())
             ->update([
                 'next_attempt_at' => now(),
                 'updated_at' => now(),
