@@ -25,7 +25,6 @@ final class UpdateAccountEmail
 
             $emailChangeRequest->delete();
 
-            // Reset links were sent to the old address, which no longer controls the account.
             PasswordReset::where('account_id', $account->id)
                 ->whereActive()
                 ->update(['expires_at' => now()]);

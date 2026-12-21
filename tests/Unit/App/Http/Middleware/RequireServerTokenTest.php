@@ -58,6 +58,9 @@ it('rejects an Authorization header that is not a bearer token with 401', functi
     'scheme without token' => ['Bearer'],
     'empty header' => [''],
     'basic credentials' => ['Basic dXNlcjpwYXNz'],
+    'bearer embedded in another scheme' => ['Basic Bearer real-server-token'],
+    'bearer as part of a longer word' => ['NotBearer real-server-token'],
+    'more than one token' => ['Bearer real-server-token extra'],
 ]);
 
 it('rejects a bearer token that matches no server token with 401', function () {
@@ -92,7 +95,15 @@ it('allows a client IP on the token allow list', function (string $allowedIps, s
 })->with([
     'single allowed IP' => ['192.168.0.1', '192.168.0.1'],
     'second IP in the list' => ['192.168.0.1,192.168.1.1', '192.168.1.1'],
+    'IP in a list with spaces after commas' => ['192.168.0.1, 192.168.1.1', '192.168.1.1'],
 ]);
+
+it('accepts the bearer scheme in any letter case', function () {
+    ServerToken::factory()->create(['token' => 'real-server-token']);
+    $request = serverTokenRequest(['Authorization' => 'bearer real-server-token']);
+
+    expect(passThroughRequireServerToken($request))->toBe($request);
+});
 
 it('passes the request on and records the authenticated server when the token matches', function () {
     $server = Server::factory()->create();
