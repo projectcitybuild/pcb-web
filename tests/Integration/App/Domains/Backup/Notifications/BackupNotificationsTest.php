@@ -5,6 +5,7 @@ use App\Domains\Backup\Notifications\BackupWasSuccessfulNotification;
 use App\Domains\Backup\Notifications\CleanupHasFailedNotification;
 use App\Domains\Backup\Notifications\CleanupWasSuccessfulNotification;
 use App\Domains\Backup\Notifications\HealthyBackupWasFoundNotification;
+use App\Domains\Backup\Notifications\UnhealthyBackupWasFoundNotification;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Backup\Config\Config;
@@ -211,4 +212,23 @@ it('posts an unhealthy backup to the backup Discord webhook with the failed chec
     expect($embed['title'])->toContain('The backups for PCB (testing) are unhealthy')
         ->and($embed['title'])->toContain('The latest backup is too old')
         ->and($embed['color'])->toBe(hexdec('e32929'));
-})->skip('Production bug: UnhealthyBackupWasFoundNotification reads $event->backupDestinationStatus, which spatie/laravel-backup v10 removed (the event now carries failureMessages), so it throws instead of notifying.');
+});
+
+it('lists each failed health check in the unhealthy backup mail', function () {
+    configureBackupNotifications();
+    $notification = new UnhealthyBackupWasFoundNotification(new UnhealthyBackupWasFound(
+        diskName: 'backup',
+        backupName: 'pcb-site',
+        failureMessages: collect([
+            ['check' => 'MaximumAgeInDays', 'message' => 'The latest backup is too old'],
+            ['check' => 'MaximumStorageInMegabytes', 'message' => 'The backups use too much storage'],
+        ]),
+    ));
+
+    $mail = $notification->toMail();
+
+    expect($mail->subject)->toBe('Important: The backups for PCB (testing) are unhealthy')
+        ->and($mail->level)->toBe('error')
+        ->and($mail->introLines)->toContain('- [MaximumAgeInDays] The latest backup is too old')
+        ->and($mail->introLines)->toContain('- [MaximumStorageInMegabytes] The backups use too much storage');
+});
