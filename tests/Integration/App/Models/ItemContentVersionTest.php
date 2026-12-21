@@ -44,3 +44,14 @@ it('cannot be deleted', function () {
         ->toThrow(LogicException::class, 'Item content versions are retained as audit evidence.');
     $this->assertModelExists($version);
 });
+
+it('can update a factory version created with text fields', function () {
+    $version = ItemContentVersion::factory()->create([
+        'content' => 'Page one',
+        'content_fields' => ['book.title' => 'Title', 'book.pages[0]' => 'Page one'],
+    ]);
+
+    $version->update(['occurrence_count' => 2]);
+
+    $this->assertDatabaseHas('item_content_versions', ['id' => $version->id, 'occurrence_count' => 2]);
+});
