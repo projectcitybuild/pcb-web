@@ -196,6 +196,15 @@ describe('update', function () {
         config(['audit.console' => true]);
     });
 
+    it('forbids reviewers without the decide permission before validating their input', function () {
+        $reviewer = deciderWithLinkedPlayer([WebReviewPermission::BAN_APPEALS_VIEW->value]);
+        $banAppeal = appealForActiveBan();
+
+        $this->actingAs($reviewer)
+            ->put(banAppealUpdateRoute($banAppeal), [])
+            ->assertForbidden();
+    });
+
     it('forbids reviewers without the decide permission', function () {
         $reviewer = deciderWithLinkedPlayer([WebReviewPermission::BAN_APPEALS_VIEW->value]);
         $banAppeal = appealForActiveBan();
