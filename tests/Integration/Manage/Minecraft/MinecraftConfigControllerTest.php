@@ -52,6 +52,21 @@ it('saves a new config version and announces it to the servers', function () {
     Event::assertDispatched(MinecraftConfigUpdated::class, fn (MinecraftConfigUpdated $event) => $event->config->is($latest));
 });
 
+it('saves the first config as version 1', function () {
+    Event::fake([MinecraftConfigUpdated::class]);
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::REMOTE_CONFIG_EDIT->value]);
+
+    $this->actingAs($manager)
+        ->post(route(RoutesWebAdmin::MANAGE_MINECRAFT_CONFIG_STORE), [
+            'config' => '{"messages":{"welcome":"Hello"}}',
+        ])
+        ->assertRedirect()
+        ->assertSessionHas('success', 'Config successfully updated');
+
+    expect(MinecraftConfig::query()->sole()->version)->toBe(1);
+    Event::assertDispatched(MinecraftConfigUpdated::class);
+});
+
 it('rejects a config that is not valid json', function () {
     Event::fake([MinecraftConfigUpdated::class]);
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::REMOTE_CONFIG_EDIT->value]);
