@@ -45,7 +45,6 @@ final class Server extends Model implements AuditableContract, LinkableAuditMode
     public function auditAttributeConfig(): AuditAttributes
     {
         return AuditAttributes::build()
-            ->add('name', 'ip', 'ip_alias', 'port', 'game_type', 'display_order')
-            ->addBoolean('is_port_visible', 'is_querying', 'is_visible');
+            ->add('name', 'ip', 'ip_alias', 'port');
     }
 }
