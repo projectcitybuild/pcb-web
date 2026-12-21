@@ -199,6 +199,26 @@ describe('confirming an email change', function () {
         ]);
     });
 
+    it('rejects the change when another account has taken the address since it was requested', function () {
+        Notification::fake();
+        $account = Account::factory()->create(['email' => 'old@example.com']);
+        $emailChange = EmailChange::factory()->create([
+            'account_id' => $account->id,
+            'email' => 'new@example.com',
+            'expires_at' => now()->addMinutes(20),
+        ]);
+        Account::factory()->create(['email' => 'NEW@example.com']);
+
+        $this->actingAs($account)
+            ->get(emailChangeConfirmUrl($emailChange->token))
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_EMAIL)
+            ->assertSessionHasErrors(['error' => 'This email address is already in use']);
+
+        expect($account->refresh()->email)->toBe('old@example.com');
+        $this->assertModelMissing($emailChange);
+        Notification::assertNothingSent();
+    });
+
     it('rejects a link that has expired', function () {
         Notification::fake();
         $this->travelTo('2026-01-01 12:00:00');

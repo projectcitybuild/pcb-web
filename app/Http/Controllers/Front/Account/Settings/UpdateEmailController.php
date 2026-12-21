@@ -7,6 +7,7 @@ use App\Domains\EmailChange\UseCases\UpdateAccountEmail;
 use App\Http\Controllers\WebController;
 use App\Http\Requests\AccountChangeEmailRequest;
 use App\Http\Routes\RoutesWebFront;
+use App\Models\Account;
 use App\Models\EmailChange;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,6 +55,14 @@ final class UpdateEmailController extends WebController
         }
         if ($changeRequest->account->id !== $account->id) {
             abort(403);
+        }
+        // Another account may have taken the address since the change was requested.
+        if (Account::where('email', $changeRequest->email)->whereKeyNot($account->id)->exists()) {
+            $changeRequest->delete();
+
+            return redirect()
+                ->route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_EMAIL)
+                ->withErrors(['error' => 'This email address is already in use']);
         }
         $updateAccountEmail->execute(
             account: $changeRequest->account,
