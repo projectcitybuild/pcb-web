@@ -52,3 +52,17 @@ it('relates command executions recorded during the elevation', function () {
     expect($elevation->commandExecutions()->pluck('id')->all())->toBe([$executionId])
         ->and(CommandExecution::findOrFail($executionId)->elevation->is($elevation))->toBeTrue();
 });
+
+it('creates past elevations that last three hours by default', function () {
+    $elevation = PlayerOpElevation::factory()->create();
+
+    expect($elevation->started_at->diffInHours($elevation->ended_at))->toEqual(3)
+        ->and($elevation->ended_at->isPast())->toBeTrue();
+});
+
+it('creates ended elevations that started before they ended', function () {
+    $elevation = PlayerOpElevation::factory()->ended()->create();
+
+    expect($elevation->started_at->lessThan($elevation->ended_at))->toBeTrue()
+        ->and($elevation->ended_at->isPast())->toBeTrue();
+});
