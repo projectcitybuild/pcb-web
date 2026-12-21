@@ -28,9 +28,9 @@ class DiscordEmbed
     public function toJson(): array
     {
         return [
-            'title' => $this->title,
+            'title' => DiscordTextLimit::apply($this->title, DiscordTextLimit::EMBED_TITLE),
             'type' => 'rich',
-            'description' => $this->description,
+            'description' => DiscordTextLimit::apply($this->description, DiscordTextLimit::EMBED_DESCRIPTION),
             'url' => $this->url,
             'timestamp' => $this->timestamp,
             'color' => ! empty($this->color) ? hexdec($this->color) : null,

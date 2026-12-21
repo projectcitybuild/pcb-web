@@ -32,7 +32,7 @@ class DiscordMessage
     public function toJson(): array
     {
         $payload = [
-            'content' => $this->content,
+            'content' => DiscordTextLimit::apply($this->content, DiscordTextLimit::CONTENT),
             'username' => $this->username,
             'avatar_url' => $this->avatarUrl,
             // Thread names cannot exceed 100 chars

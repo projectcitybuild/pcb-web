@@ -28,7 +28,7 @@ class DiscordAuthor
     public function toJson(): array
     {
         return [
-            'name' => $this->name,
+            'name' => DiscordTextLimit::apply($this->name, DiscordTextLimit::AUTHOR_NAME),
             'url' => $this->url,
             'icon_url' => $this->iconUrl,
         ];
