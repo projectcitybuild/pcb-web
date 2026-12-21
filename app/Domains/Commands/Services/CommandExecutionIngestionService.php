@@ -77,8 +77,13 @@ class CommandExecutionIngestionService
             foreach ($rows as $index => $row) {
                 $event = $events[$index];
                 $eventId = $row['id'];
+                // The payload is hashed from what the server sent, not the player_id resolved from it, because the
+                // player row may be created between a first delivery and its retry.
                 $payload = $row;
-                unset($payload['id']);
+                unset($payload['id'], $payload['player_id']);
+                $payload['player_uuid'] = $event->playerUuid !== null
+                    ? (new MinecraftUUID($event->playerUuid))->trimmed()
+                    : null;
                 try {
                     $response = $this->idempotency->execute(
                         scope: $serverId,

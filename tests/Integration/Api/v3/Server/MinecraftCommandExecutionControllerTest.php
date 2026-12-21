@@ -319,7 +319,7 @@ describe('idempotency', function () {
             ->postJson('http://api.localhost/v3/server/audit/command-executions', ['events' => [$event]])
             ->assertOk()
             ->assertJsonPath('duplicated', 1);
-    })->skip('Known defect: the idempotency payload includes the resolved player_id, so a retry after the player row is created returns 409.');
+    });
 
     it('returns 409 for an event ID reused with different content and stores nothing from that batch', function () {
         $serverToken = ServerToken::factory()->create();
