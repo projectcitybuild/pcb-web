@@ -25,7 +25,9 @@ it('replaces the player alias with the current Mojang username', function () {
         ->postJson(route(RoutesWebAdmin::MANAGE_PLAYERS_ALIAS_REFRESH, $player))
         ->assertOk()
         ->assertJsonPath('id', $player->id)
-        ->assertJsonPath('alias', 'Notch');
+        ->assertJsonPath('alias', 'Notch')
+        ->assertJsonPath('votes_count', 0)
+        ->assertJsonPath('account.id', $player->account_id);
 
     expect($player->fresh()->alias)->toBe('Notch');
 });
@@ -40,7 +42,8 @@ it('keeps the alias and reports an error when Mojang does not know the uuid', fu
     $this->actingAs($manager)
         ->postJson(route(RoutesWebAdmin::MANAGE_PLAYERS_ALIAS_REFRESH, $player))
         ->assertUnprocessable()
-        ->assertJsonPath('message', 'UUID not found');
+        ->assertJsonPath('message', 'UUID not found')
+        ->assertJsonValidationErrors(['uuid' => 'UUID not found']);
 
     expect($player->fresh()->alias)->toBe('KnownAlias');
 });
