@@ -60,7 +60,7 @@ final class GamePlayerBan extends Model implements AuditableContract, LinkableAu
         $query->whereNull('unbanned_at')
             ->where(function ($q) {
                 $q->whereNull('expires_at')
-                    ->orWhereDate('expires_at', '>=', now());
+                    ->orWhere('expires_at', '>', now());
             });
     }
 

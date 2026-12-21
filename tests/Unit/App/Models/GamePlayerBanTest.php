@@ -56,17 +56,19 @@ describe('unban accessors', function () {
     });
 });
 
-it('scopes active bans to those not unbanned and not expired before today', function () {
+it('scopes active bans to those not unbanned and not yet expired', function () {
+    $this->travelTo('2026-03-10 12:00:00');
     $player = MinecraftPlayer::factory()->create();
     $permanent = GamePlayerBan::factory()->bannedPlayer($player)->create(['expires_at' => null]);
-    $temporary = GamePlayerBan::factory()->bannedPlayer($player)->create(['expires_at' => '2026-03-11 00:00:00']);
-    GamePlayerBan::factory()->bannedPlayer($player)->create(['expires_at' => '2026-03-09 23:59:59']);
+    $laterToday = GamePlayerBan::factory()->bannedPlayer($player)->create(['expires_at' => '2026-03-10 18:00:00']);
+    GamePlayerBan::factory()->bannedPlayer($player)->create(['expires_at' => '2026-03-10 09:00:00']);
+    GamePlayerBan::factory()->bannedPlayer($player)->create(['expires_at' => '2026-03-10 12:00:00']);
     GamePlayerBan::factory()->bannedPlayer($player)->inactive()->create(['expires_at' => null]);
     GamePlayerBan::factory()->bannedPlayer(MinecraftPlayer::factory())->create(['expires_at' => null]);
 
     $activeIds = GamePlayerBan::whereBannedPlayer($player)->active()->pluck('id')->sort()->values()->all();
 
-    expect($activeIds)->toBe([$permanent->id, $temporary->id]);
+    expect($activeIds)->toBe([$permanent->id, $laterToday->id]);
 });
 
 describe('display helpers', function () {

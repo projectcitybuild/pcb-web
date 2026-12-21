@@ -38,3 +38,18 @@ it('expires due active bans without changing future, permanent or manually ended
         'unban_type' => UnbanType::MANUAL->value,
     ]);
 });
+
+it('expires a ban at its expiry time rather than at the start of that day', function () {
+    $this->travelTo('2026-12-08 14:00:00');
+    $endedEarlierToday = GamePlayerBan::factory()
+        ->bannedPlayer(MinecraftPlayer::factory())
+        ->create(['expires_at' => '2026-12-08 13:59:59', 'unbanned_at' => null]);
+    $endsLaterToday = GamePlayerBan::factory()
+        ->bannedPlayer(MinecraftPlayer::factory())
+        ->create(['expires_at' => '2026-12-08 23:00:00', 'unbanned_at' => null]);
+
+    $this->artisan('bans:expire')->assertSuccessful();
+
+    expect($endedEarlierToday->fresh()->unban_type)->toBe(UnbanType::EXPIRED)
+        ->and($endsLaterToday->fresh()->unbanned_at)->toBeNull();
+});
