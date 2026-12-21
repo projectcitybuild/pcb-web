@@ -28,12 +28,9 @@ beforeEach(function () {
     Bus::fake([SyncDiscordRoleJob::class]);
 });
 
-/**
- * The approve and deny routes share their name with the index route, so they cannot be generated with route().
- */
 function builderRankDecisionUrl(BuilderRankApplication $application, string $decision): string
 {
-    return "/review/builder-ranks/{$application->id}/{$decision}";
+    return route($decision === 'approve' ? RoutesWebAdmin::REVIEW_BUILDER_RANKS_APPROVE : RoutesWebAdmin::REVIEW_BUILDER_RANKS_DENY, $application);
 }
 
 function builderRankDecider(): Account
@@ -46,7 +43,7 @@ function builderRankDecider(): Account
 
 describe('index', function () {
     it('redirects guests to the login page', function () {
-        $this->get(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS))
+        $this->get(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS_INDEX))
             ->assertRedirect(route(RoutesWebFront::FRONT_LOGIN));
     });
 
@@ -54,7 +51,7 @@ describe('index', function () {
         $reviewer = $this->createStaffAccountWithPermissions([WebReviewPermission::STAFF_APPS_VIEW->value]);
 
         $this->actingAs($reviewer)
-            ->get(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS))
+            ->get(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS_INDEX))
             ->assertForbidden();
     });
 
@@ -64,13 +61,13 @@ describe('index', function () {
         $approvedApplication = BuilderRankApplication::factory()->approved()->create();
 
         $this->actingAs($reviewer)
-            ->getJson(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS, ['status' => 'open']))
+            ->getJson(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS_INDEX, ['status' => 'open']))
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $pendingApplication->id);
 
         $this->actingAs($reviewer)
-            ->getJson(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS, ['status' => 'completed']))
+            ->getJson(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS_INDEX, ['status' => 'completed']))
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $approvedApplication->id);
@@ -82,7 +79,7 @@ describe('index', function () {
         $olderPendingApplication = BuilderRankApplication::factory()->create(['created_at' => now()->subWeek()]);
 
         $this->actingAs($reviewer)
-            ->getJson(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS))
+            ->getJson(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS_INDEX))
             ->assertOk()
             ->assertJsonPath('data.0.id', $olderPendingApplication->id)
             ->assertJsonPath('data.1.id', $newerClosedApplication->id);
@@ -92,7 +89,7 @@ describe('index', function () {
         $reviewer = $this->createStaffAccountWithPermissions([WebReviewPermission::BUILD_RANK_APPS_VIEW->value]);
 
         $this->actingAs($reviewer)
-            ->get(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS, ['status' => 'completed']))
+            ->get(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS_INDEX, ['status' => 'completed']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('BuilderRankApplications/BuilderRankApplicationList')
@@ -292,4 +289,12 @@ describe('show', function () {
         'without the email permission' => [[], 'a****@example.com'],
         'with the email permission' => [[WebManagePermission::ACCOUNTS_VIEW_EMAIL->value], 'alice@example.com'],
     ]);
+});
+
+it('gives the builder rank review routes distinct names', function () {
+    $application = BuilderRankApplication::factory()->create();
+
+    expect(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS_INDEX, absolute: false))->toBe('/review/builder-ranks')
+        ->and(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS_APPROVE, $application, absolute: false))->toBe("/review/builder-ranks/{$application->id}/approve")
+        ->and(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS_DENY, $application, absolute: false))->toBe("/review/builder-ranks/{$application->id}/deny");
 });

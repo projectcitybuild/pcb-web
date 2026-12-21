@@ -276,13 +276,13 @@ Route::prefix('review')
 
         Route::prefix('builder-ranks')->group(function () {
             Route::get('/', [BuilderRanksController::class, 'index'])
-                ->name(RoutesWebAdmin::REVIEW_BUILDER_RANKS);
+                ->name(RoutesWebAdmin::REVIEW_BUILDER_RANKS_INDEX);
 
             Route::prefix('{application}')->group(function () {
                 Route::get('/', [BuilderRanksController::class, 'show'])->name(RoutesWebAdmin::REVIEW_BUILDER_RANKS_SHOW);
                 Route::get('discussion/messages', BuilderRankDiscussionMessagesController::class)->name(RoutesWebAdmin::REVIEW_BUILDER_RANKS_DISCUSSION_MESSAGES);
-                Route::post('approve', [BuilderRanksController::class, 'approve'])->name(RoutesWebAdmin::REVIEW_BUILDER_RANKS);
-                Route::post('deny', [BuilderRanksController::class, 'deny'])->name(RoutesWebAdmin::REVIEW_BUILDER_RANKS);
+                Route::post('approve', [BuilderRanksController::class, 'approve'])->name(RoutesWebAdmin::REVIEW_BUILDER_RANKS_APPROVE);
+                Route::post('deny', [BuilderRanksController::class, 'deny'])->name(RoutesWebAdmin::REVIEW_BUILDER_RANKS_DENY);
             });
         });
 
