@@ -113,6 +113,19 @@ it('unlinks a player from the account without deleting it', function () {
     expect($player->fresh()->account_id)->toBeNull();
 });
 
+it('does not unlink a player that belongs to a different account', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $account = Account::factory()->create();
+    $owner = Account::factory()->create();
+    $player = MinecraftPlayer::factory()->for($owner)->create();
+
+    $this->actingAs($manager)
+        ->delete(route(RoutesWebAdmin::MANAGE_ACCOUNTS_PLAYERS_DESTROY, [$account, $player]))
+        ->assertNotFound();
+
+    expect($player->fresh()->account_id)->toBe($owner->id);
+});
+
 it('forbids unlinking a player without the account edit permission', function () {
     $viewer = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_VIEW->value]);
     $account = Account::factory()->create();
