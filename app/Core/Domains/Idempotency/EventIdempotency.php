@@ -19,6 +19,12 @@ class EventIdempotency
     private const string TABLE = 'event_receipts';
 
     /**
+     * How many times a stale reservation is recovered before it is left for someone to investigate. Recovery runs
+     * every few minutes, so without a limit an event that always fails would be retried forever.
+     */
+    public const int MAX_RECOVERY_ATTEMPTS = 10;
+
+    /**
      * Reserve an event before dispatching asynchronous work.
      *
      * @param  array<string, mixed>  $payload
@@ -79,6 +85,7 @@ class EventIdempotency
             ->where('event_type', $eventType)
             ->whereNull('response_body')
             ->whereNotNull('processing_payload')
+            ->where('recovery_attempts', '<', self::MAX_RECOVERY_ATTEMPTS)
             ->where('updated_at', '<=', now()->subMinutes(5))
             ->orderBy('created_at')
             ->limit(100)
@@ -90,10 +97,23 @@ class EventIdempotency
             $claimed = $this->receiptQuery($receipt->provider, $receipt->scope, $receipt->event_type, $receipt->event_id)
                 ->whereNull('response_body')
                 ->where('updated_at', $receipt->updated_at)
-                ->update(['updated_at' => now()]);
+                ->update([
+                    'recovery_attempts' => DB::raw('recovery_attempts + 1'),
+                    'updated_at' => now(),
+                ]);
 
             if ($claimed !== 1) {
                 continue;
+            }
+
+            if ($receipt->recovery_attempts + 1 >= self::MAX_RECOVERY_ATTEMPTS) {
+                Log::error('A reserved event reached its recovery limit and will not be recovered again.', [
+                    'provider' => $receipt->provider,
+                    'scope' => $receipt->scope,
+                    'event_type' => $receipt->event_type,
+                    'event_id' => $receipt->event_id,
+                    'recovery_attempts' => $receipt->recovery_attempts + 1,
+                ]);
             }
 
             $process($receipt);

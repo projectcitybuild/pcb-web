@@ -394,6 +394,27 @@ describe('recoverStaleReservations', function () {
         expect([$first, $second, $third])->toBe([1, 0, 1]);
     });
 
+    it('stops recovering a reservation after its attempt limit and logs the final attempt', function () {
+        Log::spy();
+        $this->travelTo('2026-01-01 12:00:00');
+        reserveTestEvent();
+        $idempotency = app(EventIdempotency::class);
+
+        $recoveries = [];
+        foreach (range(1, EventIdempotency::MAX_RECOVERY_ATTEMPTS + 1) as $attempt) {
+            $this->travel(5)->minutes();
+            $recoveries[] = $idempotency->recoverStaleReservations('test', 'thing.happened', fn () => null);
+        }
+
+        expect($recoveries)->toBe([...array_fill(0, EventIdempotency::MAX_RECOVERY_ATTEMPTS, 1), 0]);
+        expect(testReceipt()->recovery_attempts)->toBe(EventIdempotency::MAX_RECOVERY_ATTEMPTS);
+        Log::shouldHaveReceived('error')
+            ->with('A reserved event reached its recovery limit and will not be recovered again.', Mockery::on(
+                fn (array $context) => $context['event_id'] === 'evt_1' && $context['recovery_attempts'] === EventIdempotency::MAX_RECOVERY_ATTEMPTS,
+            ))
+            ->once();
+    });
+
     it('ignores processed events, executed events, and other providers or event types', function () {
         $this->travelTo('2026-01-01 12:00:00');
         reserveTestEvent(eventId: 'evt_processed');
