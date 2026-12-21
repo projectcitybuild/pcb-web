@@ -23,6 +23,6 @@ final class UpdateUsernameController extends WebController
 
         return redirect()
             ->back()
-            ->with(['success', 'Username successfully updated']);
+            ->with('success', 'Username successfully updated');
     }
 }

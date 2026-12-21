@@ -20,6 +20,7 @@ it('changes the username', function () {
     $this->from(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_USERNAME))
         ->submitUsernameChange($account, 'new_name')
         ->assertSessionHasNoErrors()
+        ->assertSessionHas('success', 'Username successfully updated')
         ->assertRedirectToRoute(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_USERNAME);
 
     expect($account->refresh()->username)->toBe('new_name');
