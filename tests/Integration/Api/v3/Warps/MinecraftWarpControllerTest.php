@@ -230,7 +230,7 @@ describe('update', function () {
             ->assertOk();
 
         expect($warp->refresh()->created_at->toDateTimeString())->toBe('2026-06-01 12:00:00');
-    })->skip('Production bug: Api\v3\Warps\MinecraftWarpController::update passes $request->all() to update(), and created_at/updated_at are fillable, so a client can overwrite timestamps.');
+    });
 });
 
 describe('destroy', function () {
