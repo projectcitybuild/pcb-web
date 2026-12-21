@@ -67,6 +67,24 @@ describe('job', function () {
         expect($player->refresh()->alias)->toBe('');
     });
 
+    it('leaves the alias empty when PlayerDB returns an unexpected body', function (string|array $body) {
+        Queue::fake([FetchPlayerAliasJob::class]);
+        $player = MinecraftPlayer::factory()->create([
+            'uuid' => '069a79f444e94726a5befca90e38aaf5',
+            'alias' => '',
+        ]);
+        Http::fake([
+            PLAYERDB_LOOKUP_URL => Http::response($body, 502),
+        ]);
+
+        (new FetchPlayerAliasJob($player))->handle(app(LookupMinecraftUUID::class));
+
+        expect($player->refresh()->alias)->toBe('');
+    })->with([
+        'HTML error page' => ['<html>Bad gateway</html>'],
+        'success without a player' => [['success' => true, 'data' => []]],
+    ]);
+
     it('leaves the alias empty when PlayerDB returns an empty username', function () {
         Queue::fake([FetchPlayerAliasJob::class]);
         $player = MinecraftPlayer::factory()->create([
