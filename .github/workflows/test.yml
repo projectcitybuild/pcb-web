@@ -155,7 +155,7 @@ jobs:
   # Donates through the running app and Stripe's hosted Checkout in test mode, then waits for the
   # webhook (forwarded by stripe-cli) to record the donation. See tests/E2E.
   e2e-test:
-    name: End-to-end tests (Stripe test mode)
+    name: End-to-end tests
     # Fork and Dependabot pull requests don't get the Stripe secret.
     if: >-
       github.event_name == 'push'

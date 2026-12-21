@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
 /**
- * End-to-end tests against the running local app and real third-party test environments (Stripe test mode).
+ * End-to-end tests against the running local app and real third-party test environments (e.g. Stripe test mode).
  *
  * Tests run in the CLI container and drive the browser in the `playwright` compose service, which
  * reaches the app at http://nginx on the compose network. Stripe webhooks only reach the app while the

@@ -128,4 +128,4 @@ a purchase with a [mock credit card](https://docs.stripe.com/testing).
 
 Authentication needs to be done every 90 days due to token expiry.
 
-`just test-e2e` runs the end-to-end donation tests (`tests/E2E`) against your local app and Stripe test mode. It starts `stripe-cli` for you, but `STRIPE_WEBHOOK_SECRET` must already match its signing secret. The tests create accounts in your local database and customers in your Stripe test account.
+`just test-e2e` runs the end-to-end tests (`tests/E2E`) against the local app. It starts `stripe-cli` for you, but `STRIPE_WEBHOOK_SECRET` must already match its signing secret. The tests create accounts in your local database and customers in your Stripe test account.
