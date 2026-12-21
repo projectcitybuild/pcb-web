@@ -14,8 +14,9 @@ final class MinecraftOpAuditController extends ApiController
 
     public function store(Request $request)
     {
+        // The column holds 191 characters and the service may prefix the command with "/".
         $validated = collect($request->validate([
-            'command' => ['required'],
+            'command' => ['required', 'string', 'max:190'],
             'actor' => ['required', 'in:console,command_block,rcon,unknown'],
             'ip' => ['required', 'ip'],
             'meta' => ['json'],

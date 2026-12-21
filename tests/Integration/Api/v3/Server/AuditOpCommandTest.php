@@ -49,6 +49,21 @@ it('stores an op audit with a slash-prefixed command and notifies Discord', func
     );
 });
 
+it('stores the longest command that fits the column once prefixed', function () {
+    Notification::fake();
+    $command = 'op '.str_repeat('a', 187);
+
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/audit/command/op', [
+            'command' => $command,
+            'actor' => 'console',
+            'ip' => '127.0.0.1',
+        ])
+        ->assertCreated();
+
+    $this->assertDatabaseHas(CommandAudit::tableName(), ['command' => '/'.$command]);
+});
+
 it('does not double prefix a command that already starts with a slash', function () {
     Notification::fake();
 
@@ -82,6 +97,8 @@ it('rejects invalid input with 422 without storing an audit', function (array $p
     Notification::assertNothingSent();
 })->with([
     'missing command' => [['command' => null], 'command'],
+    'command too long for the column once prefixed' => [['command' => str_repeat('a', 191)], 'command'],
+    'non-string command' => [['command' => ['op', 'Notch']], 'command'],
     'player actor' => [['actor' => 'player'], 'actor'],
     'invalid ip' => [['ip' => 'invalid-ip'], 'ip'],
     'invalid json meta' => [['meta' => 'invalid'], 'meta'],
