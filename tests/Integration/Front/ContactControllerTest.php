@@ -174,3 +174,15 @@ it('fails without notifying anyone when the staff Discord channel is not configu
 
     Notification::assertNothingSent();
 });
+
+it('fails without notifying anyone when the admin email is not configured', function () {
+    Notification::fake();
+    fakeContactCaptcha();
+    configureContactRecipients();
+    config(['mail.admin_email' => null]);
+
+    $this->post(route(RoutesWebFront::FRONT_CONTACT_SUBMIT), contactSubmission())
+        ->assertInternalServerError();
+
+    Notification::assertNothingSent();
+});
