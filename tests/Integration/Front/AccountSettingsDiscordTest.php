@@ -266,6 +266,29 @@ describe('completing the OAuth flow', function () {
         'no flow started' => [[]],
     ]);
 
+    it('rejects a callback whose state or code is not a string without contacting Discord', function (array $query, string $error) {
+        Http::fake([]);
+        $account = Account::factory()->create();
+
+        $this->actingAs($account)
+            ->withSession(['discord.oauth_state' => DISCORD_OAUTH_STATE])
+            ->get(discordCallbackUrl($query))
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_DISCORD)
+            ->assertSessionHas('error', $error);
+
+        Http::assertNothingSent();
+        $this->assertDatabaseCount(ExternalAccount::class, 0);
+    })->with([
+        'state array' => [
+            ['code' => 'authorization-code', 'state' => [DISCORD_OAUTH_STATE]],
+            'Discord account verification could not be completed. Please try again.',
+        ],
+        'code array' => [
+            ['code' => ['authorization-code'], 'state' => DISCORD_OAUTH_STATE],
+            'Discord did not provide an authorization code. Please try again.',
+        ],
+    ]);
+
     it('rejects a replayed callback because the state is single use', function () {
         Queue::fake([SyncDiscordRoleJob::class]);
         fakeDiscordOAuth();

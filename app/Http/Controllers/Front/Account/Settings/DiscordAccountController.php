@@ -64,7 +64,7 @@ final class DiscordAccountController extends WebController
         AuditEventRecorder $auditEventRecorder,
     ): RedirectResponse {
         $expectedState = $request->session()->pull('discord.oauth_state');
-        $receivedState = $request->string('state')->toString();
+        $receivedState = $this->stringQuery($request, 'state');
 
         if (! is_string($expectedState) || ! hash_equals($expectedState, $receivedState)) {
             return to_route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_DISCORD)
@@ -79,7 +79,7 @@ final class DiscordAccountController extends WebController
         $clientId = config('services.discord.client_id');
         $clientSecret = config('services.discord.client_secret');
         $redirectUri = config('services.discord.redirect_uri');
-        $code = $request->string('code')->toString();
+        $code = $this->stringQuery($request, 'code');
 
         abort_unless(
             is_string($clientId)
@@ -252,6 +252,16 @@ final class DiscordAccountController extends WebController
 
         return to_route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_DISCORD)
             ->with('success', 'A Discord role sync has been queued.');
+    }
+
+    /**
+     * A query value that Discord sends as a string, or an empty string when it is missing or not a string.
+     */
+    private function stringQuery(Request $request, string $key): string
+    {
+        $value = $request->query($key);
+
+        return is_string($value) ? $value : '';
     }
 
     private function account(Request $request): Account
