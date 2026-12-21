@@ -1,5 +1,6 @@
 <?php
 
+use App\Console\Commands\CloseStaleMinecraftSessions;
 use App\Console\Commands\DispatchItemContentAudits;
 use App\Console\Commands\DispatchPaymentFulfilments;
 use App\Console\Commands\MonitorItemContentAudits;
@@ -30,4 +31,8 @@ Schedule::command(RecoverServerEventStats::class)
 
 Schedule::command(RecoverServerEventSecurityAlerts::class)
     ->everyMinute()
+    ->withoutOverlapping();
+
+Schedule::command(CloseStaleMinecraftSessions::class)
+    ->everyFiveMinutes()
     ->withoutOverlapping();

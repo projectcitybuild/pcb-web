@@ -10,9 +10,9 @@ class MinecraftPlayerSessionData extends Data
     public function __construct(
         public int $id,
         public int $player_id,
-        public int $seconds,
+        public ?int $seconds,
         public string $starts_at,
-        public string $ends_at,
+        public ?string $ends_at,
     ) {}
 
     public static function fromModel(MinecraftPlayerSession $session): self

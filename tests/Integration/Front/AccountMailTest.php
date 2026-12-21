@@ -3,6 +3,7 @@
 namespace Tests\Integration\Front;
 
 use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
+use App\Domains\MinecraftEventBus\Events\PlayerMailReceived;
 use App\Domains\PlayerMail\Data\MailCategory;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
@@ -261,4 +262,24 @@ it('does not show mail sent by another account', function () {
     $this->actingAs($player->account)
         ->get(route(RoutesWebFront::FRONT_ACCOUNT_MAIL_SENT_SHOW, $otherRecipient->mail_id))
         ->assertNotFound();
+});
+
+it('tells the game servers that the recipient received mail', function () {
+    Event::fake([PlayerMailReceived::class]);
+    $player = SocialPlayers::linked();
+    $steve = MinecraftPlayer::factory()->create(['alias' => 'Steve']);
+
+    $this->actingAs($player->account)
+        ->post(route(RoutesWebFront::FRONT_ACCOUNT_MAIL_STORE), [
+            'recipient' => 'Steve',
+            'subject' => 'Hi',
+            'body' => 'Hello',
+        ]);
+
+    Event::assertDispatched(
+        PlayerMailReceived::class,
+        fn (PlayerMailReceived $event): bool => $event->playerIds === [$steve->id]
+            && $event->category === MailCategory::DIRECT
+            && $event->senderName === $player->alias,
+    );
 });

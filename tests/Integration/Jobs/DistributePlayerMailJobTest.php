@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Data\JobQueue;
+use App\Domains\MinecraftEventBus\Events\PlayerMailReceived;
 use App\Domains\PlayerMail\Data\MailCategory;
 use App\Domains\PlayerMail\Data\PlayerMailBroadcastStatus;
 use App\Domains\PlayerMail\Jobs\DistributePlayerMailJob;
@@ -171,4 +172,29 @@ it('dispatches onto the bulk queue', function () {
     DistributePlayerMailJob::dispatch(1, 0);
 
     Queue::assertPushedOn(JobQueue::BULK->value, DistributePlayerMailJob::class);
+});
+
+it('tells the game servers which players of each batch received the announcement', function () {
+    Event::fake([PlayerCreatedEvent::class, PlayerMailReceived::class]);
+    $players = MinecraftPlayer::factory()->count(501)->create();
+    $broadcast = PlayerMailBroadcast::factory()->create([
+        'mail_id' => distributedAnnouncementMail()->id,
+        'max_player_id' => $players->last()->id,
+    ]);
+    Queue::fake([DistributePlayerMailJob::class]);
+
+    (new DistributePlayerMailJob($broadcast->id, 0))->handle();
+    (new DistributePlayerMailJob($broadcast->id, $players[499]->id))->handle();
+
+    Event::assertDispatchedTimes(PlayerMailReceived::class, 2);
+    Event::assertDispatched(
+        PlayerMailReceived::class,
+        fn (PlayerMailReceived $event): bool => $event->playerIds === $players->take(500)->pluck('id')->all()
+            && $event->category === MailCategory::ANNOUNCEMENT
+            && $event->senderName === 'Project City Build',
+    );
+    Event::assertDispatched(
+        PlayerMailReceived::class,
+        fn (PlayerMailReceived $event): bool => $event->playerIds === [$players->last()->id],
+    );
 });

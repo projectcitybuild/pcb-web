@@ -9,10 +9,17 @@ use Illuminate\Support\Facades\Log;
 
 class PostEventToServer
 {
+    /**
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, mixed>|null  $loggedPayload  A summary to log in place of a large payload
+     */
     public function send(
         Server $server,
         string $path,
         array $payload,
+        int $connectTimeoutSeconds = 10,
+        int $timeoutSeconds = 30,
+        ?array $loggedPayload = null,
     ): void {
         $token = $this->getServerToken($server);
         if ($token === null) {
@@ -27,10 +34,12 @@ class PostEventToServer
         Log::info('Sending event to Minecraft server', [
             'server' => $server,
             'url' => $path,
-            'payload' => $payload,
+            'payload' => $loggedPayload ?? $payload,
         ]);
 
         $response = Http::withToken($token->token)
+            ->connectTimeout($connectTimeoutSeconds)
+            ->timeout($timeoutSeconds)
             ->acceptJson()
             ->post($url, $payload);
 

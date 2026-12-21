@@ -7,10 +7,13 @@ use App\Domains\MinecraftEventBus\Events\IpAddressBanned;
 use App\Domains\MinecraftEventBus\Events\MinecraftConfigUpdated;
 use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
 use App\Domains\MinecraftEventBus\Events\MinecraftUuidBanned;
+use App\Domains\MinecraftEventBus\Events\PlayerMailReceived;
 use App\Domains\MinecraftEventBus\Jobs\NotifyIpBannedJob;
 use App\Domains\MinecraftEventBus\Jobs\NotifyMinecraftConfigUpdatedJob;
 use App\Domains\MinecraftEventBus\Jobs\NotifyMinecraftPlayerUpdatedJob;
+use App\Domains\MinecraftEventBus\Jobs\NotifyPlayerMailReceivedJob;
 use App\Domains\MinecraftEventBus\Jobs\NotifyUuidBannedJob;
+use App\Domains\Players\Services\MinecraftPlayerPresence;
 use App\Models\Server;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
@@ -57,6 +60,23 @@ class MinecraftEventBusServiceProvider extends ServiceProvider
             $this->getServers()->each(
                 fn ($server, $_) => NotifyMinecraftConfigUpdatedJob::dispatch($server, $event->config),
             );
+        });
+
+        Event::listen(function (PlayerMailReceived $event) {
+            // Only the servers that a recipient is online on are told
+            $onlineUuidsByServer = app(MinecraftPlayerPresence::class)->onlinePlayerUuidsByServer($event->playerIds);
+            if ($onlineUuidsByServer->isEmpty()) {
+                return;
+            }
+
+            $this->getServers()
+                ->filter(fn (Server $server): bool => $onlineUuidsByServer->has($server->id))
+                ->each(fn (Server $server) => NotifyPlayerMailReceivedJob::dispatch(
+                    $server,
+                    $onlineUuidsByServer->get($server->id),
+                    $event->category,
+                    $event->senderName,
+                ));
         });
     }
 

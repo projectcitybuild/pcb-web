@@ -6,6 +6,7 @@ use App\Domains\Instagram\InstagramAuth;
 use App\Domains\Instagram\InstagramMediaFeed;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerSession;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\View\View;
 
@@ -22,6 +23,7 @@ class HomeController
             ->joinSub($latestSessions, 'latest_sessions', function (JoinClause $join): void {
                 $join->on('players.id', '=', 'latest_sessions.player_id');
             })
+            ->withExists(['sessions as is_online' => fn (Builder $sessions) => $sessions->online()])
             ->with(['latestSession', 'account.roles'])
             ->orderByDesc('latest_sessions.latest_starts_at')
             ->orderByDesc('players.id')

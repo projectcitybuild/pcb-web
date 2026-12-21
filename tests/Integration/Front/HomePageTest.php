@@ -9,6 +9,7 @@ use App\Models\Account;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerSession;
 use App\Models\Role;
+use App\Models\Server;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -472,3 +473,42 @@ test('homepage does not show unknown version', function () {
         ->assertOk()
         ->assertDontSee('unknown', false);
 });
+
+test('homepage frames players that are online in green', function () {
+    $this->travelTo('2026-11-24 12:00:00');
+    $onlinePlayer = MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5']);
+    $offlinePlayer = MinecraftPlayer::factory()->create(['uuid' => '853c80ef3c3749fdaa49938b674adae6']);
+
+    MinecraftPlayerSession::query()->create([
+        'player_id' => $onlinePlayer->id,
+        'server_id' => Server::factory()->create()->id,
+        'starts_at' => now()->subMinutes(5),
+        'last_seen_at' => now()->subSeconds(30),
+    ]);
+    MinecraftPlayerSession::query()->create([
+        'player_id' => $offlinePlayer->id,
+        'seconds' => 600,
+        'starts_at' => now()->subHour(),
+        'ends_at' => now()->subHour()->addMinutes(10),
+    ]);
+
+    $html = $this->get(route(RoutesWebFront::FRONT_HOME))
+        ->assertOk()
+        ->getContent();
+
+    expect(playerFrameClasses($html, $onlinePlayer))->toContain('from-green-400')
+        ->and(playerFrameClasses($html, $onlinePlayer))->not->toContain('from-amber-500')
+        ->and(playerFrameClasses($html, $offlinePlayer))->toContain('from-amber-500')
+        ->and(playerFrameClasses($html, $offlinePlayer))->not->toContain('from-green-400');
+});
+
+/**
+ * The classes of the gradient frame around the player's helm on the home page.
+ */
+function playerFrameClasses(string $html, MinecraftPlayer $player): string
+{
+    $helmUrl = preg_quote("https://minotar.net/helm/{$player->uuid}/64", '/');
+    preg_match('/class="([^"]*bg-gradient-to-br[^"]*)"[^>]*>\s*<div[^>]*>\s*<img\s+src="'.$helmUrl.'"/', $html, $matches);
+
+    return $matches[1] ?? '';
+}

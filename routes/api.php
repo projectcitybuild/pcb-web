@@ -22,7 +22,9 @@ use App\Http\Controllers\Api\v3\Server\MinecraftCommandExecutionAuditController;
 use App\Http\Controllers\Api\v3\Server\MinecraftConfigController;
 use App\Http\Controllers\Api\v3\Server\MinecraftConnectionAuthController;
 use App\Http\Controllers\Api\v3\Server\MinecraftConnectionEndController;
+use App\Http\Controllers\Api\v3\Server\MinecraftConnectionStartController;
 use App\Http\Controllers\Api\v3\Server\MinecraftItemContentAuditController;
+use App\Http\Controllers\Api\v3\Server\MinecraftOnlinePlayersController;
 use App\Http\Controllers\Api\v3\Server\MinecraftOpAuditController;
 use App\Http\Controllers\Api\v3\Server\MinecraftOpElevationController;
 use App\Http\Controllers\Api\v3\Server\MinecraftPlayerKillController;
@@ -85,7 +87,9 @@ Route::domain(config('app.api_url'))->group(function () {
             ->group(function () {
                 Route::get('config', MinecraftConfigController::class);
                 Route::post('connection/authorize', MinecraftConnectionAuthController::class);
+                Route::post('connection/start', MinecraftConnectionStartController::class);
                 Route::post('connection/end', MinecraftConnectionEndController::class);
+                Route::post('players/online', MinecraftOnlinePlayersController::class);
                 Route::post('stats', [MinecraftStatsController::class, 'store']);
                 Route::post('stats/kills', [MinecraftPlayerKillController::class, 'store']);
                 Route::post('stats/world-times', [MinecraftPlayerWorldTimeController::class, 'store']);

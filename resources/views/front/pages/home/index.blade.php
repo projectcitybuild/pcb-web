@@ -179,7 +179,11 @@
                                 <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b to-transparent from-amber-400/10"></div>
                                 <div aria-hidden="true" class="pointer-events-none absolute -right-8 -top-8 size-32 rounded-full blur-2xl bg-amber-400/10"></div>
 
-                                <div class="relative mt-2 rounded-2xl bg-gradient-to-br p-1 shadow-lg shadow-amber-900/10 transition-transform duration-300 ease-out group-hover:rotate-3 group-hover:scale-105 from-amber-500 via-orange-600 to-yellow-500 motion-reduce:transition-none motion-reduce:group-hover:rotate-0 motion-reduce:group-hover:scale-100">
+                                <div @class([
+                                    'relative mt-2 rounded-2xl bg-gradient-to-br p-1 shadow-lg transition-transform duration-300 ease-out group-hover:rotate-3 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:rotate-0 motion-reduce:group-hover:scale-100',
+                                    'shadow-amber-900/10 from-amber-500 via-orange-600 to-yellow-500' => ! $player->is_online,
+                                    'shadow-green-900/10 from-green-400 via-green-600 to-emerald-500' => $player->is_online,
+                                ])>
                                     <div class="rounded-xl border bg-gray-950 p-2 border-white/10">
                                         <img
                                             src="https://minotar.net/helm/{{ $player->uuid }}/64"

@@ -4,14 +4,15 @@ namespace App\Http\Controllers\Api\v3\Server;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
+use App\Domains\Players\Services\MinecraftPlayerPresence;
 use App\Http\Controllers\ApiController;
+use App\Http\Middleware\RequireServerToken;
 use App\Models\MinecraftPlayer;
-use App\Models\MinecraftPlayerSession;
 use Illuminate\Http\Request;
 
 final class MinecraftConnectionEndController extends ApiController
 {
-    public function __invoke(Request $request)
+    public function __invoke(Request $request, MinecraftPlayerPresence $presence)
     {
         $validated = collect($request->validate([
             'uuid' => ['required', new MinecraftUUIDRule],
@@ -40,16 +41,13 @@ final class MinecraftConnectionEndController extends ApiController
             $player->last_location_yaw = $validated->get('yaw');
         }
 
-        // Prevent inflation from reconnect spam
-        if ($sessionTime >= 20) {
+        $sessionRecorded = $presence->end(
+            player: $player,
+            serverId: (int) $request->attributes->get(RequireServerToken::SERVER_ID_ATTRIBUTE),
+            sessionSeconds: $sessionTime,
+        );
+        if ($sessionRecorded) {
             $player->sessions += 1;
-
-            MinecraftPlayerSession::create([
-                'player_id' => $player->id,
-                'seconds' => $sessionTime,
-                'starts_at' => now()->subSeconds($sessionTime),
-                'ends_at' => now(),
-            ]);
         }
         $player->save();
 

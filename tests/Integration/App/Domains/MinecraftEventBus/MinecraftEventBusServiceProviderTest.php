@@ -5,14 +5,18 @@ use App\Domains\MinecraftEventBus\Events\IpAddressBanned;
 use App\Domains\MinecraftEventBus\Events\MinecraftConfigUpdated;
 use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
 use App\Domains\MinecraftEventBus\Events\MinecraftUuidBanned;
+use App\Domains\MinecraftEventBus\Events\PlayerMailReceived;
 use App\Domains\MinecraftEventBus\Jobs\NotifyIpBannedJob;
 use App\Domains\MinecraftEventBus\Jobs\NotifyMinecraftConfigUpdatedJob;
 use App\Domains\MinecraftEventBus\Jobs\NotifyMinecraftPlayerUpdatedJob;
+use App\Domains\MinecraftEventBus\Jobs\NotifyPlayerMailReceivedJob;
 use App\Domains\MinecraftEventBus\Jobs\NotifyUuidBannedJob;
+use App\Domains\PlayerMail\Data\MailCategory;
 use App\Models\GameIPBan;
 use App\Models\GamePlayerBan;
 use App\Models\MinecraftConfig;
 use App\Models\MinecraftPlayer;
+use App\Models\MinecraftPlayerSession;
 use App\Models\Server;
 use App\Models\ServerToken;
 use Illuminate\Http\Client\Request;
@@ -131,4 +135,90 @@ it('sends an updated config to servers', function () {
     Http::assertSent(fn (Request $request): bool => $request->url() === 'http://10.0.0.5:8080/events/config'
         && $request['version'] === 7
         && $request['config'] === ['warps' => ['items_per_page' => 20]]);
+});
+
+/**
+ * Opens a session for the player on the server, last reported as online at the given time.
+ */
+function playerOnline(MinecraftPlayer $player, Server $server, string $lastSeenAt = 'now'): void
+{
+    MinecraftPlayerSession::create([
+        'player_id' => $player->id,
+        'server_id' => $server->id,
+        'starts_at' => now()->subHour(),
+        'last_seen_at' => $lastSeenAt,
+    ]);
+}
+
+it('tells only the servers that the mail recipients are online on', function () {
+    $server = createEventBusServers();
+    $otherServer = Server::factory()->create(['web_port' => 8081]);
+    $idleServer = Server::factory()->create(['web_port' => 8082]);
+    $recipient = MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5']);
+    $otherRecipient = MinecraftPlayer::factory()->create(['uuid' => '853c80ef3c3749fdaa49938b674adae6']);
+    $offlineRecipient = MinecraftPlayer::factory()->create();
+    playerOnline($recipient, $server);
+    playerOnline($otherRecipient, $otherServer);
+    Queue::fake([NotifyPlayerMailReceivedJob::class]);
+
+    PlayerMailReceived::dispatch(
+        [$recipient->id, $otherRecipient->id, $offlineRecipient->id],
+        MailCategory::ANNOUNCEMENT,
+        'Staff',
+    );
+
+    Queue::assertPushedTimes(NotifyPlayerMailReceivedJob::class, 2);
+    expect(Queue::pushed(NotifyPlayerMailReceivedJob::class)->map(fn (NotifyPlayerMailReceivedJob $job): array => [
+        $job->server->id,
+        $job->playerUuids,
+        $job->queue,
+        $job->tries,
+    ])->all())->toEqualCanonicalizing([
+        [$server->id, ['069a79f444e94726a5befca90e38aaf5'], JobQueue::INTERACTIVE->value, 1],
+        [$otherServer->id, ['853c80ef3c3749fdaa49938b674adae6'], JobQueue::INTERACTIVE->value, 1],
+    ]);
+    Queue::assertNotPushed(NotifyPlayerMailReceivedJob::class, fn (NotifyPlayerMailReceivedJob $job): bool => $job->server->is($idleServer));
+});
+
+it('does not tell any server about mail for players that are offline', function (?string $lastSeenAt, bool $sessionEnded) {
+    $this->freezeSecond();
+    $server = createEventBusServers();
+    $recipient = MinecraftPlayer::factory()->create();
+    if ($lastSeenAt !== null) {
+        MinecraftPlayerSession::create([
+            'player_id' => $recipient->id,
+            'server_id' => $server->id,
+            'starts_at' => now()->subHour(),
+            'last_seen_at' => now()->sub($lastSeenAt),
+            'ends_at' => $sessionEnded ? now()->subMinute() : null,
+            'seconds' => $sessionEnded ? 3540 : null,
+        ]);
+    }
+    Queue::fake([NotifyPlayerMailReceivedJob::class]);
+
+    PlayerMailReceived::dispatch([$recipient->id], MailCategory::DIRECT, 'Notch');
+
+    Queue::assertNotPushed(NotifyPlayerMailReceivedJob::class);
+})->with([
+    'never joined' => [null, false],
+    'session ended' => ['1 minute', true],
+    'server stopped reporting the player' => ['181 seconds', false],
+]);
+
+it('tells the server which online players received mail', function () {
+    $server = createEventBusServers();
+    $recipient = MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5']);
+    playerOnline($recipient, $server);
+    Http::fake(['http://10.0.0.5:8080/events/mail/received' => Http::response()]);
+
+    PlayerMailReceived::dispatch([$recipient->id], MailCategory::DIRECT, 'Notch');
+
+    Http::assertSentCount(1);
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'http://10.0.0.5:8080/events/mail/received'
+        && $request->hasHeader('Authorization', 'Bearer event-token')
+        && $request->data() === [
+            'player_uuids' => ['069a79f444e94726a5befca90e38aaf5'],
+            'category' => 'direct',
+            'sender' => 'Notch',
+        ]);
 });

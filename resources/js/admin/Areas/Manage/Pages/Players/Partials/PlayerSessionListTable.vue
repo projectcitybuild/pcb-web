@@ -23,11 +23,11 @@ const fields = [
         </template>
 
         <template #ends_at="{ item }">
-            <RelativeTime :value="item.ends_at" />
+            <RelativeTime :value="item.ends_at" fallback="In progress" />
         </template>
 
         <template #seconds="{ item }">
-            {{ formatDuration(item.seconds) }}
+            {{ item.seconds === null ? '—' : formatDuration(item.seconds) }}
         </template>
     </DataTable>
 </template>

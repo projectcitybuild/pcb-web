@@ -748,9 +748,9 @@ declare namespace App {
             export type MinecraftPlayerSessionData = {
                 id: number;
                 player_id: number;
-                seconds: number;
+                seconds: number | null;
                 starts_at: string;
-                ends_at: string;
+                ends_at: string | null;
             };
             export type MinecraftPlayerStatsData = {
                 afk_time?: number;
@@ -1062,6 +1062,15 @@ declare namespace App {
                 | "front.account.donations"
                 | "front.account.records"
                 | "front.account.games"
+                | "front.account.mail"
+                | "front.account.mail.create"
+                | "front.account.mail.sent"
+                | "front.account.mail.sent.show"
+                | "front.account.mail.store"
+                | "front.account.mail.show"
+                | "front.account.mail.read"
+                | "front.account.mail.unread"
+                | "front.account.mail.reply"
                 | "front.account.games.delete"
                 | "front.account.settings.discord"
                 | "front.account.settings.discord.connect"

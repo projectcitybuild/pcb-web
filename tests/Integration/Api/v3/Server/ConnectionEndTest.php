@@ -3,6 +3,7 @@
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerSession;
+use App\Models\ServerToken;
 
 it('rejects requests without a server token', function () {
     $player = MinecraftPlayer::factory()->create(['play_time' => 0]);
@@ -180,8 +181,23 @@ it('requires all logout coordinate values when any are provided', function () {
     ])->toEqual([null, null, null, null, null, null]);
 });
 
-it('does not record a session shorter than 20 seconds', function () {
+/**
+ * Records an earlier finished session for the player.
+ */
+function earlierSession(MinecraftPlayer $player, string $startsAt): MinecraftPlayerSession
+{
+    return MinecraftPlayerSession::create([
+        'player_id' => $player->id,
+        'seconds' => 60,
+        'starts_at' => $startsAt,
+        'ends_at' => Carbon\Carbon::parse($startsAt)->addMinute(),
+    ]);
+}
+
+it('does not record a session shorter than 20 seconds when the player had another session that day', function () {
+    $this->travelTo('2026-12-21 10:00:00');
     $player = MinecraftPlayer::factory()->create(['sessions' => 3, 'play_time' => 0]);
+    earlierSession($player, '2026-12-21 08:00:00');
 
     $this->withServerToken()
         ->postJson('http://api.localhost/v3/server/connection/end', [
@@ -193,7 +209,28 @@ it('does not record a session shorter than 20 seconds', function () {
     $player->refresh();
     expect($player->sessions)->toBe(3)
         ->and($player->play_time)->toBe(19);
-    $this->assertDatabaseCount(MinecraftPlayerSession::class, 0);
+    $this->assertDatabaseCount(MinecraftPlayerSession::class, 1);
+});
+
+it('records a session shorter than 20 seconds when it is the only session of the day', function () {
+    $this->travelTo('2026-12-21 10:00:00');
+    $player = MinecraftPlayer::factory()->create(['sessions' => 3]);
+    earlierSession($player, '2026-12-20 23:00:00');
+
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/connection/end', [
+            'uuid' => $player->uuid,
+            'session_seconds' => 5,
+        ])
+        ->assertOk();
+
+    expect($player->refresh()->sessions)->toBe(4);
+    $this->assertDatabaseHas(MinecraftPlayerSession::class, [
+        'player_id' => $player->id,
+        'seconds' => 5,
+        'starts_at' => '2026-12-21 09:59:55',
+        'ends_at' => '2026-12-21 10:00:00',
+    ]);
 });
 
 it('records a session of at least 20 seconds ending now', function () {
@@ -214,4 +251,85 @@ it('records a session of at least 20 seconds ending now', function () {
         'starts_at' => '2026-12-21 09:59:40',
         'ends_at' => '2026-12-21 10:00:00',
     ]);
+});
+
+it('closes the session that the server opened when the player joined', function () {
+    $this->travelTo('2026-12-21 10:00:00');
+    $serverToken = ServerToken::factory()->create();
+    $otherServerToken = ServerToken::factory()->create();
+    $player = MinecraftPlayer::factory()->create(['sessions' => 3]);
+    $session = MinecraftPlayerSession::create([
+        'player_id' => $player->id,
+        'server_id' => $serverToken->server_id,
+        'starts_at' => '2026-12-21 09:59:00',
+        'last_seen_at' => '2026-12-21 09:59:30',
+    ]);
+    $otherServerSession = MinecraftPlayerSession::create([
+        'player_id' => $player->id,
+        'server_id' => $otherServerToken->server_id,
+        'starts_at' => '2026-12-21 09:59:00',
+        'last_seen_at' => '2026-12-21 09:59:30',
+    ]);
+
+    $this->withServerToken($serverToken)
+        ->postJson('http://api.localhost/v3/server/connection/end', [
+            'uuid' => $player->uuid,
+            'session_seconds' => 60,
+        ])
+        ->assertOk();
+
+    expect($player->refresh()->sessions)->toBe(4)
+        ->and($session->refresh())
+        ->seconds->toBe(60)
+        ->starts_at->toDateTimeString()->toBe('2026-12-21 09:59:00')
+        ->ends_at->toDateTimeString()->toBe('2026-12-21 10:00:00')
+        ->and($otherServerSession->refresh()->ends_at)->toBeNull();
+    $this->assertDatabaseCount(MinecraftPlayerSession::class, 2);
+});
+
+it('removes an open session shorter than 20 seconds when the player had another session that day', function () {
+    $this->travelTo('2026-12-21 10:00:00');
+    $serverToken = ServerToken::factory()->create();
+    $player = MinecraftPlayer::factory()->create(['sessions' => 3]);
+    earlierSession($player, '2026-12-21 08:00:00');
+    $session = MinecraftPlayerSession::create([
+        'player_id' => $player->id,
+        'server_id' => $serverToken->server_id,
+        'starts_at' => now(),
+        'last_seen_at' => now(),
+    ]);
+
+    $this->withServerToken($serverToken)
+        ->postJson('http://api.localhost/v3/server/connection/end', [
+            'uuid' => $player->uuid,
+            'session_seconds' => 19,
+        ])
+        ->assertOk();
+
+    expect($player->refresh()->sessions)->toBe(3);
+    $this->assertModelMissing($session);
+});
+
+it('keeps an open session shorter than 20 seconds when it is the only session of the day', function () {
+    $this->travelTo('2026-12-21 10:00:00');
+    $serverToken = ServerToken::factory()->create();
+    $player = MinecraftPlayer::factory()->create(['sessions' => 3]);
+    $session = MinecraftPlayerSession::create([
+        'player_id' => $player->id,
+        'server_id' => $serverToken->server_id,
+        'starts_at' => '2026-12-21 09:59:55',
+        'last_seen_at' => '2026-12-21 09:59:55',
+    ]);
+
+    $this->withServerToken($serverToken)
+        ->postJson('http://api.localhost/v3/server/connection/end', [
+            'uuid' => $player->uuid,
+            'session_seconds' => 5,
+        ])
+        ->assertOk();
+
+    expect($player->refresh()->sessions)->toBe(4)
+        ->and($session->refresh())
+        ->seconds->toBe(5)
+        ->ends_at->toDateTimeString()->toBe('2026-12-21 10:00:00');
 });

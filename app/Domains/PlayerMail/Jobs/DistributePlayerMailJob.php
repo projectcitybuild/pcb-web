@@ -3,6 +3,7 @@
 namespace App\Domains\PlayerMail\Jobs;
 
 use App\Core\Data\JobQueue;
+use App\Domains\MinecraftEventBus\Events\PlayerMailReceived;
 use App\Domains\PlayerMail\Data\PlayerMailBroadcastStatus;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerMailBroadcast;
@@ -80,6 +81,10 @@ class DistributePlayerMailJob implements ShouldBeUnique, ShouldQueue
             $broadcast->last_player_id = $nextPlayerId;
             $broadcast->recipients_count += $insertedRecipients;
             $broadcast->save();
+
+            // Sent after the commit, so online players of this batch can read the mail when they are told
+            $mail = $broadcast->mail()->first(['id', 'category', 'sender_name']);
+            PlayerMailReceived::dispatch($playerIds->all(), $mail->category, $mail->sender_name);
 
             return $nextPlayerId;
         }, attempts: 3);
