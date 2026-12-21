@@ -1,32 +1,51 @@
 <?php
 
+use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
 
-it('deletes a home', function () {
+it('deletes a home owned by the player', function () {
     $player = MinecraftPlayer::factory()->create();
-    $home = MinecraftHome::factory()->create([
-        'player_id' => $player->id,
-    ]);
+    $home = MinecraftHome::factory()->for($player, 'player')->create();
+    $otherHome = MinecraftHome::factory()->for($player, 'player')->create();
 
-    $response = $this
-        ->withServerToken()
-        ->deleteJson("http://api.localhost/v3/players/{$player->uuid}/homes/{$home->id}");
+    $this->withServerToken()
+        ->deleteJson("http://api.localhost/v3/players/{$player->uuid}/homes/{$home->id}")
+        ->assertOk()
+        ->assertExactJson([]);
 
-    $response->assertOk();
+    $this->assertModelMissing($home);
+    $this->assertModelExists($otherHome);
 });
 
-it('prevents deleting another players home', function () {
+it('forbids deleting another players home', function () {
     $player = MinecraftPlayer::factory()->create();
-    $otherPlayer = MinecraftPlayer::factory()->create();
+    $home = MinecraftHome::factory()->for(MinecraftPlayer::factory(), 'player')->create();
 
-    $home = MinecraftHome::factory()->create([
-        'player_id' => $otherPlayer->id,
-    ]);
+    $this->withServerToken()
+        ->deleteJson("http://api.localhost/v3/players/{$player->uuid}/homes/{$home->id}")
+        ->assertForbidden();
 
-    $response = $this
-        ->withServerToken()
-        ->deleteJson("http://api.localhost/v3/players/{$player->uuid}/homes/{$home->id}");
+    $this->assertModelExists($home);
+});
 
-    $response->assertForbidden();
+it('rejects deletion without a server token', function () {
+    $player = MinecraftPlayer::factory()->create();
+    $home = MinecraftHome::factory()->for($player, 'player')->create();
+
+    $this->deleteJson("http://api.localhost/v3/players/{$player->uuid}/homes/{$home->id}")
+        ->assertUnauthorized();
+
+    $this->assertModelExists($home);
+});
+
+it('returns 404 when the player does not exist', function () {
+    $home = MinecraftHome::factory()->for(MinecraftPlayer::factory(), 'player')->create();
+    $uuid = MinecraftUUID::random()->trimmed();
+
+    $this->withServerToken()
+        ->deleteJson("http://api.localhost/v3/players/{$uuid}/homes/{$home->id}")
+        ->assertNotFound();
+
+    $this->assertModelExists($home);
 });

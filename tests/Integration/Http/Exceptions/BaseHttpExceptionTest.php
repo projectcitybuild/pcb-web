@@ -5,12 +5,13 @@ use Illuminate\Support\Facades\Route;
 
 beforeEach(function () {
     Route::domain(config('app.api_url'))->get('/v3/test-base-http-exception', fn () => throw new NotImplementedException);
+    Route::domain(config('app.api_url'))->get('/test-base-http-exception-outside-v3', fn () => throw new NotImplementedException);
     Route::get('/test-base-http-exception', fn () => throw new NotImplementedException);
 });
 
-it('renders the custom error envelope on the configured API host and path', function () {
+it('renders the exception as the API error envelope with its status on the API host', function () {
     $this->getJson('http://'.config('app.api_url').'/v3/test-base-http-exception')
-        ->assertStatus(503)
+        ->assertServiceUnavailable()
         ->assertExactJson([
             'error' => [
                 'id' => 'not_implemented',
@@ -21,7 +22,11 @@ it('renders the custom error envelope on the configured API host and path', func
         ]);
 });
 
-it('does not render the custom API error envelope for web requests', function () {
-    $this->getJson(config('app.url').'/test-base-http-exception')
+it('falls back to a server error without the API envelope outside the v3 API', function (string $url) {
+    $this->getJson($url)
+        ->assertInternalServerError()
         ->assertJsonMissingPath('error.id');
-});
+})->with([
+    'web host' => fn () => config('app.url').'/test-base-http-exception',
+    'API host outside v3' => fn () => 'http://'.config('app.api_url').'/test-base-http-exception-outside-v3',
+]);

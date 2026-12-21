@@ -1,8 +1,10 @@
 <?php
 
+use App\Models\Account;
 use App\Models\AccountBlock;
 use App\Models\AccountFriendRequest;
 use App\Models\AccountFriendship;
+use App\Models\MinecraftPlayer;
 use Illuminate\Support\Facades\Artisan;
 use Tests\Support\SocialPlayers;
 
@@ -66,6 +68,8 @@ describe('sending a friend request', function () {
             ])
             ->assertConflict()
             ->assertJsonPath('id', 'sender_has_blocked_target');
+
+        $this->assertDatabaseCount('account_friend_requests', 0);
     });
 
     it('rejects a request to an existing friend', function () {
@@ -79,6 +83,8 @@ describe('sending a friend request', function () {
             ])
             ->assertConflict()
             ->assertJsonPath('id', 'already_friends');
+
+        $this->assertDatabaseCount('account_friend_requests', 0);
     });
 
     it('rejects a duplicate pending request', function () {
@@ -95,9 +101,12 @@ describe('sending a friend request', function () {
             ])
             ->assertConflict()
             ->assertJsonPath('id', 'friend_request_already_sent');
+
+        $this->assertDatabaseCount('account_friend_requests', 1);
     });
 
-    it('allows re-sending a request that has expired', function () {
+    it('reuses an expired request row when re-sending, with a fresh 7 day expiry', function () {
+        $this->travelTo('2026-11-15 12:00:00');
         $sender = SocialPlayers::linked();
         $recipient = SocialPlayers::linked();
         AccountFriendRequest::factory()->expired()->create([
@@ -112,7 +121,7 @@ describe('sending a friend request', function () {
             ->assertCreated()
             ->assertJsonPath('outcome', 'sent');
 
-        expect(AccountFriendRequest::sole()->expires_at->isFuture())->toBeTrue();
+        expect(AccountFriendRequest::sole()->expires_at->toDateTimeString())->toBe('2026-11-22 12:00:00');
     });
 
     it('becomes friends immediately if the recipient already sent a request', function () {
@@ -170,6 +179,8 @@ describe('responding to a friend request', function () {
 
         $this->assertDatabaseCount('account_friend_requests', 0);
         $this->assertDatabaseCount('account_friendships', 2);
+        $this->assertDatabaseHas('account_friendships', ['account_id' => $sender->account_id, 'friend_account_id' => $recipient->account_id]);
+        $this->assertDatabaseHas('account_friendships', ['account_id' => $recipient->account_id, 'friend_account_id' => $sender->account_id]);
     });
 
     it('cannot accept your own outgoing request', function () {
@@ -203,11 +214,15 @@ describe('responding to a friend request', function () {
         $this->assertDatabaseCount('account_friendships', 0);
     });
 
-    it('declines a request', function () {
+    it('declines a request without touching the player\'s other requests', function () {
         $sender = SocialPlayers::linked();
         $recipient = SocialPlayers::linked();
-        AccountFriendRequest::factory()->create([
+        $request = AccountFriendRequest::factory()->create([
             'sender_account_id' => $sender->account_id,
+            'recipient_account_id' => $recipient->account_id,
+        ]);
+        $otherRequest = AccountFriendRequest::factory()->create([
+            'sender_account_id' => SocialPlayers::linked()->account_id,
             'recipient_account_id' => $recipient->account_id,
         ]);
 
@@ -215,7 +230,8 @@ describe('responding to a friend request', function () {
             ->deleteJson("http://api.localhost/v3/players/{$recipient->uuid}/friend-requests/{$sender->uuid}")
             ->assertOk();
 
-        $this->assertDatabaseCount('account_friend_requests', 0);
+        $this->assertModelMissing($request);
+        $this->assertModelExists($otherRequest);
         $this->assertDatabaseCount('account_friendships', 0);
     });
 
@@ -248,29 +264,68 @@ it('lists pending incoming and outgoing requests, excluding expired ones', funct
         ->assertJsonPath('outgoing.0.name', $outgoing->alias);
 });
 
-it('lists friends', function () {
+it('lists friends named after their most recently connected player', function () {
+    $this->travelTo('2026-11-15 12:00:00');
     $player = SocialPlayers::linked();
-    $friend = SocialPlayers::linked();
+    $friendAccount = Account::factory()->create();
+    $olderPlayer = MinecraftPlayer::factory()->create([
+        'account_id' => $friendAccount->id,
+        'alias' => 'OldAlt',
+        'uuid' => '11111111111111111111111111111111',
+        'last_connected_at' => '2026-11-01 00:00:00',
+    ]);
+    $recentPlayer = MinecraftPlayer::factory()->create([
+        'account_id' => $friendAccount->id,
+        'alias' => 'MainAlias',
+        'uuid' => '22222222222222222222222222222222',
+        'last_connected_at' => '2026-11-14 00:00:00',
+    ]);
     SocialPlayers::linked(); // not a friend
-    AccountFriendship::factory()->between($player->account, $friend->account);
+    AccountFriendship::factory()->between($player->account, $friendAccount);
 
     $this->withServerToken()
         ->getJson("http://api.localhost/v3/players/{$player->uuid}/friends")
         ->assertOk()
-        ->assertJsonCount(1, 'data')
-        ->assertJsonPath('data.0.name', $friend->alias);
+        ->assertExactJson([
+            'data' => [[
+                'name' => 'MainAlias',
+                'uuids' => [
+                    '22222222-2222-2222-2222-222222222222',
+                    '11111111-1111-1111-1111-111111111111',
+                ],
+                'since' => '2026-11-15T12:00:00.000000Z',
+            ]],
+        ]);
 });
 
-it('removes a friend for both players', function () {
+it('removes a friend for both players and keeps their other friendships', function () {
     $player = SocialPlayers::linked();
     $friend = SocialPlayers::linked();
+    $otherFriend = SocialPlayers::linked();
     AccountFriendship::factory()->between($player->account, $friend->account);
+    AccountFriendship::factory()->between($player->account, $otherFriend->account);
+    AccountFriendship::factory()->between($friend->account, $otherFriend->account);
 
     $this->withServerToken()
         ->deleteJson("http://api.localhost/v3/players/{$player->uuid}/friends/{$friend->uuid}")
         ->assertOk();
 
-    $this->assertDatabaseCount('account_friendships', 0);
+    $this->assertDatabaseCount('account_friendships', 4);
+    $this->assertDatabaseMissing('account_friendships', ['account_id' => $player->account_id, 'friend_account_id' => $friend->account_id]);
+    $this->assertDatabaseMissing('account_friendships', ['account_id' => $friend->account_id, 'friend_account_id' => $player->account_id]);
+});
+
+it('validates the friend request target UUID', function () {
+    $sender = SocialPlayers::linked();
+
+    $this->withServerToken()
+        ->postJson("http://api.localhost/v3/players/{$sender->uuid}/friend-requests", [
+            'target_uuid' => 'not-a-uuid',
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['target_uuid' => 'not-a-uuid is not a valid Minecraft UUID']);
+
+    $this->assertDatabaseCount('account_friend_requests', 0);
 });
 
 it('returns not found when removing someone who is not a friend', function () {

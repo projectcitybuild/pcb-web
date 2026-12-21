@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Manage\Donations;
 
+use App\Core\Utilities\LikePattern;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminApp;
@@ -53,9 +54,9 @@ class DonationPerkController extends WebController
                     $query->where('id', $search)
                         ->orWhere('donation_id', $search)
                         ->orWhereHas('account', fn (Builder $accountQuery) => $accountQuery
-                            ->where('username', 'like', "%{$search}%"))
+                            ->where('username', 'like', LikePattern::contains($search)))
                         ->orWhereHas('donationTier', fn (Builder $tierQuery) => $tierQuery
-                            ->where('name', 'like', "%{$search}%"));
+                            ->where('name', 'like', LikePattern::contains($search)));
                 });
             }
 

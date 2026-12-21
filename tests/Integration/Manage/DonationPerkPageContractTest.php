@@ -153,3 +153,53 @@ it('does not allow a view-only manager to edit donation perks', function () {
         ->post(route(RoutesWebAdmin::MANAGE_DONATION_PERKS_STORE), [])
         ->assertForbidden();
 });
+
+it('filters donation perks by whether they are still active', function (string $status, array $expectedPerks) {
+    $this->travelTo('2026-05-10 12:00:00');
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::DONATIONS_VIEW->value]);
+    $account = Account::factory()->create();
+    $donation = Donation::factory()->create(['account_id' => $account->id]);
+    $perkStates = [
+        'current' => ['is_active' => true, 'expires_at' => '2026-05-10 12:00:01'],
+        'permanent' => ['is_active' => true, 'expires_at' => null],
+        'expired but not yet deactivated' => ['is_active' => true, 'expires_at' => '2026-05-10 12:00:00'],
+        'deactivated' => ['is_active' => false, 'expires_at' => '2026-06-01 00:00:00'],
+    ];
+    $perkIds = collect($perkStates)->map(fn (array $state): int => DonationPerk::factory()->create([
+        'account_id' => $account->id,
+        'donation_id' => $donation->id,
+        ...$state,
+    ])->id);
+
+    $response = $this->actingAs($manager)
+        ->getJson(route(RoutesWebAdmin::MANAGE_DONATION_PERKS_INDEX, ['status' => $status]))
+        ->assertOk();
+
+    expect(collect($response->json('data'))->pluck('id')->all())
+        ->toEqualCanonicalizing($perkIds->only($expectedPerks)->values()->all());
+})->with([
+    'active' => ['active', ['current', 'permanent']],
+    'inactive' => ['inactive', ['expired but not yet deactivated', 'deactivated']],
+]);
+
+it('renders the donation perk list with deferred perks', function () {
+    config(['inertia.ssr.enabled' => false]);
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::DONATIONS_VIEW->value]);
+
+    $this->actingAs($manager)
+        ->get(route(RoutesWebAdmin::MANAGE_DONATION_PERKS_INDEX))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('DonationPerks/DonationPerkList')
+            ->missing('perks')
+        );
+});
+
+it('rejects an unknown status filter', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::DONATIONS_VIEW->value]);
+
+    $this->actingAs($manager)
+        ->getJson(route(RoutesWebAdmin::MANAGE_DONATION_PERKS_INDEX, ['status' => 'expired']))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['status' => 'The selected status is invalid.']);
+});

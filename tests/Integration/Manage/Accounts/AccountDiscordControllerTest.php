@@ -99,3 +99,16 @@ it('forbids disconnecting a Discord account without account edit permission', fu
     $this->assertModelExists($externalAccount);
     Bus::assertNotDispatched(SyncDiscordRoleJob::class);
 });
+
+it('reports that no Discord account was linked when disconnecting an unlinked account', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $account = Account::factory()->create();
+    Bus::fake([SyncDiscordRoleJob::class]);
+
+    $this->actingAs($manager)
+        ->delete(route(RoutesWebAdmin::MANAGE_ACCOUNTS_DISCORD_DESTROY, $account))
+        ->assertRedirect(route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account))
+        ->assertSessionHas('success', 'No Discord account was linked.');
+
+    Bus::assertNotDispatched(SyncDiscordRoleJob::class);
+});

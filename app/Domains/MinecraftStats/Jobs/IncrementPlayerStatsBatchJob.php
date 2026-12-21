@@ -8,6 +8,7 @@ use App\Domains\ServerEvents\Services\ServerEventIdempotency;
 use App\Models\MinecraftPlayer;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\DB;
 
 class IncrementPlayerStatsBatchJob implements ShouldQueue
 {
@@ -55,17 +56,41 @@ class IncrementPlayerStatsBatchJob implements ShouldQueue
         );
     }
 
+    /**
+     * The largest value each stat column can hold. Totals stop at the maximum instead of overflowing, because an
+     * overflow would fail the event on every retry and block its reservation forever.
+     */
+    private const array COLUMN_MAXIMUMS = [
+        'afk_time' => 2147483647,
+        'blocks_placed' => 2147483647,
+        'blocks_destroyed' => 2147483647,
+        'blocks_travelled' => 2147483647,
+        'deaths' => 4294967295,
+        'mob_kills' => 4294967295,
+        'player_kills' => 4294967295,
+    ];
+
     private function applyIncrement(MinecraftPlayer $player, PlayerStatIncrement $increment): void
     {
-        // Note: increment() for built-in atomic safety
-        $player->increment('afk_time', $increment->afkTime);
-        $player->increment('blocks_placed', $increment->blocksPlaced);
-        $player->increment('blocks_destroyed', $increment->blocksDestroyed);
-        $player->increment('blocks_travelled', $increment->blocksTravelled);
-        $player->increment('deaths', $increment->deaths);
-        $player->increment('mob_kills', $increment->mobKills);
-        $player->increment('player_kills', $increment->playerKills);
-        $player->save();
+        $amounts = [
+            'afk_time' => $increment->afkTime,
+            'blocks_placed' => $increment->blocksPlaced,
+            'blocks_destroyed' => $increment->blocksDestroyed,
+            'blocks_travelled' => $increment->blocksTravelled,
+            'deaths' => $increment->deaths,
+            'mob_kills' => $increment->mobKills,
+            'player_kills' => $increment->playerKills,
+        ];
+
+        $columns = [];
+        foreach ($amounts as $column => $amount) {
+            $maximum = self::COLUMN_MAXIMUMS[$column];
+            // Both values are integers, so interpolating them is safe. Adding in the database keeps it atomic.
+            $columns[$column] = DB::raw(sprintf('LEAST(%s + %d, %d)', $column, $amount, $maximum));
+        }
+        $columns['updated_at'] = now();
+
+        MinecraftPlayer::query()->whereKey($player->getKey())->update($columns);
     }
 
     /**

@@ -81,6 +81,7 @@ final class ItemContentModerationOutboxDispatcher
                     $attemptToken,
                     'Queue dispatch failed: '.$this->failureDescription($exception),
                     ['dispatching'],
+                    scanAttempted: false,
                 );
 
                 continue;
@@ -207,10 +208,15 @@ final class ItemContentModerationOutboxDispatcher
             ]);
     }
 
+    /**
+     * Makes pending entries that are waiting out a retry delay due now, returning how many were brought forward.
+     * Entries already due are left alone: MariaDB counts only changed rows, so they would not be counted anyway.
+     */
     public function requeuePending(): int
     {
         return DB::table('item_content_moderation_outbox')
             ->where('status', 'pending')
+            ->where('next_attempt_at', '>', now())
             ->update([
                 'next_attempt_at' => now(),
                 'updated_at' => now(),
@@ -238,11 +244,13 @@ final class ItemContentModerationOutboxDispatcher
             $attemptToken,
             'Moderation failed: '.$this->failureDescription($exception),
             ['dispatching', 'dispatched', 'processing'],
+            scanAttempted: true,
         );
     }
 
     /**
      * @param  list<string>  $expectedStatuses  Only an entry in one of these states, with a matching token, is updated.
+     * @param  bool  $scanAttempted  Whether moderation ran, rather than the job failing to reach the queue.
      */
     private function recordFailure(
         string $auditId,
@@ -250,6 +258,7 @@ final class ItemContentModerationOutboxDispatcher
         string $attemptToken,
         string $error,
         array $expectedStatuses,
+        bool $scanAttempted,
     ): void {
         $maxAttempts = max(1, (int) config('item_content_moderation.outbox.max_attempts', 10));
         $exhausted = $attemptCount >= $maxAttempts;
@@ -257,7 +266,7 @@ final class ItemContentModerationOutboxDispatcher
         $maxDelay = max($baseDelay, (int) config('item_content_moderation.outbox.retry_max_seconds', 900));
         $delay = min($maxDelay, $baseDelay * (2 ** min(20, max(0, $attemptCount - 1))));
 
-        $updated = DB::transaction(function () use ($auditId, $attemptToken, $error, $exhausted, $delay, $expectedStatuses): bool {
+        $updated = DB::transaction(function () use ($auditId, $attemptToken, $error, $exhausted, $delay, $expectedStatuses, $scanAttempted): bool {
             $updated = DB::table('item_content_moderation_outbox')
                 ->where('audit_id', $auditId)
                 ->whereIn('status', $expectedStatuses)
@@ -272,6 +281,12 @@ final class ItemContentModerationOutboxDispatcher
                 ]);
             if ($updated !== 1) {
                 return false;
+            }
+
+            // A dispatch that never reached the queue says nothing about the content, so while a retry is scheduled
+            // the audit stays pending, as recoverStuck() leaves it. A scan that ran and failed is shown as failed.
+            if (! $exhausted && ! $scanAttempted) {
+                return true;
             }
 
             DB::table('item_content_audits')

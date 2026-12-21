@@ -4,81 +4,89 @@ use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerSession;
 
-it('requires server token', function () {
-    $this->postJson('http://api.localhost/v3/server/connection/end')
-        ->assertUnauthorized();
+it('rejects requests without a server token', function () {
+    $player = MinecraftPlayer::factory()->create(['play_time' => 0]);
 
-    $status = $this
-        ->withServerToken()
-        ->postJson('http://api.localhost/v3/server/connection/end', [
-            'uuid' => MinecraftUUID::random()->trimmed(),
-        ])
-        ->status();
+    $this->postJson('http://api.localhost/v3/server/connection/end', [
+        'uuid' => $player->uuid,
+        'session_seconds' => 30,
+    ])->assertUnauthorized();
 
-    expect($status)->not->toEqual(401);
+    expect($player->refresh()->play_time)->toBe(0);
 });
 
-it('throws exception for invalid Minecraft UUID', function () {
+it('rejects an invalid Minecraft UUID with 422', function () {
     $this->withServerToken()
         ->postJson('http://api.localhost/v3/server/connection/end', [
             'uuid' => 'invalid',
+            'session_seconds' => 0,
         ])
         ->assertInvalid(['uuid']);
 });
 
-it('updates last_seen_at from null', function () {
-    $this->freezeTime(function ($now) {
-        $now->setMicroseconds(0);
+it('rejects a missing or negative session length with 422', function (?int $sessionSeconds) {
+    $player = MinecraftPlayer::factory()->create(['play_time' => 0]);
 
-        $player = MinecraftPlayer::factory()->create(['last_seen_at' => null]);
-        expect($player->last_seen_at)->toEqual(null);
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/connection/end', [
+            'uuid' => $player->uuid,
+            'session_seconds' => $sessionSeconds,
+        ])
+        ->assertInvalid(['session_seconds']);
 
-        $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/connection/end', [
-                'uuid' => $player->uuid,
-                'session_seconds' => 0,
-            ]);
+    expect($player->refresh()->play_time)->toBe(0);
+})->with(['missing' => null, 'negative' => -1]);
 
-        $player->refresh();
-        expect($player->last_seen_at)->toEqual($now);
-    });
+it('returns 404 for an unknown player', function () {
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/connection/end', [
+            'uuid' => MinecraftUUID::random()->trimmed(),
+            'session_seconds' => 30,
+        ])
+        ->assertNotFound();
+
+    $this->assertDatabaseCount(MinecraftPlayerSession::class, 0);
 });
 
-it('updates last_seen_at from existing value', function () {
-    $this->freezeTime(function ($now) {
-        $now->setMicroseconds(0);
+it('sets last_seen_at for a first-time player', function () {
+    $this->travelTo('2026-12-21 10:00:00');
+    $player = MinecraftPlayer::factory()->create(['last_seen_at' => null]);
 
-        $prev = $now->copy()->subWeek()->setMicroseconds(0);
-        $player = MinecraftPlayer::factory()->create(['last_seen_at' => $prev]);
-        expect($player->last_seen_at)->toEqual($prev);
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/connection/end', [
+            'uuid' => $player->uuid,
+            'session_seconds' => 0,
+        ])
+        ->assertOk();
 
-        $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/connection/end', [
-                'uuid' => $player->uuid,
-                'session_seconds' => 0,
-            ]);
-
-        $player->refresh();
-        expect($player->last_seen_at)->toEqual($now);
-    });
+    expect($player->refresh()->last_seen_at->toDateTimeString())->toBe('2026-12-21 10:00:00');
 });
 
-it('updates play time', function () {
-    $this->freezeTime(function ($now) {
-        $now->setMicroseconds(0);
+it('replaces an existing last_seen_at', function () {
+    $this->travelTo('2026-12-21 10:00:00');
+    $player = MinecraftPlayer::factory()->create(['last_seen_at' => '2026-12-14 10:00:00']);
 
-        $player = MinecraftPlayer::factory()->create(['play_time' => 0]);
-        expect($player->play_time)->toEqual(0);
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/connection/end', [
+            'uuid' => $player->uuid,
+            'session_seconds' => 0,
+        ])
+        ->assertOk();
 
-        $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/connection/end', [
-                'uuid' => $player->uuid,
-                'session_seconds' => 30,
-            ]);
+    expect($player->refresh()->last_seen_at->toDateTimeString())->toBe('2026-12-21 10:00:00');
+});
 
-        $player->refresh();
-        expect($player->play_time)->toEqual(30);
-    });
+it('adds the session length to the existing play time', function () {
+    $player = MinecraftPlayer::factory()->create(['play_time' => 100]);
+
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/connection/end', [
+            'uuid' => $player->uuid,
+            'session_seconds' => 30,
+        ])
+        ->assertOk();
+
+    expect($player->refresh()->play_time)->toBe(130);
 });
 
 it('updates the last location from logout coordinates', function () {
@@ -172,33 +180,38 @@ it('requires all logout coordinate values when any are provided', function () {
     ])->toEqual([null, null, null, null, null, null]);
 });
 
-it('creates session data if session time at least 20 seconds', function () {
-    $this->freezeTime(function ($now) {
-        $now->setMicroseconds(0);
+it('does not record a session shorter than 20 seconds', function () {
+    $player = MinecraftPlayer::factory()->create(['sessions' => 3, 'play_time' => 0]);
 
-        $player = MinecraftPlayer::factory()->create(['sessions' => 0]);
-        expect($player->sessions)->toEqual(0);
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/connection/end', [
+            'uuid' => $player->uuid,
+            'session_seconds' => 19,
+        ])
+        ->assertOk();
 
-        $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/connection/end', [
-                'uuid' => $player->uuid,
-                'session_seconds' => 0,
-            ]);
+    $player->refresh();
+    expect($player->sessions)->toBe(3)
+        ->and($player->play_time)->toBe(19);
+    $this->assertDatabaseCount(MinecraftPlayerSession::class, 0);
+});
 
-        $player->refresh();
-        expect($player->sessions)->toEqual(0);
-        expect(MinecraftPlayerSession::where('player_id', $player->id)->exists())
-            ->toBeFalse();
+it('records a session of at least 20 seconds ending now', function () {
+    $this->travelTo('2026-12-21 10:00:00');
+    $player = MinecraftPlayer::factory()->create(['sessions' => 3]);
 
-        $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/connection/end', [
-                'uuid' => $player->uuid,
-                'session_seconds' => 20,
-            ]);
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/connection/end', [
+            'uuid' => $player->uuid,
+            'session_seconds' => 20,
+        ])
+        ->assertOk();
 
-        $player->refresh();
-        expect($player->sessions)->toEqual(1);
-        expect(MinecraftPlayerSession::where('player_id', $player->id)->exists())
-            ->toBeTrue();
-    });
+    expect($player->refresh()->sessions)->toBe(4);
+    $this->assertDatabaseHas(MinecraftPlayerSession::class, [
+        'player_id' => $player->id,
+        'seconds' => 20,
+        'starts_at' => '2026-12-21 09:59:40',
+        'ends_at' => '2026-12-21 10:00:00',
+    ]);
 });

@@ -52,7 +52,10 @@ class MinecraftPlayerData extends Data
         public Optional|AdminAccountData|null $account,
     ) {}
 
-    public static function fromModel(MinecraftPlayer $player): self
+    /**
+     * @param  bool  $canViewEmail  Whether the viewer may see the linked account's full email address.
+     */
+    public static function fromModel(MinecraftPlayer $player, bool $canViewEmail = false): self
     {
         $votesCount = $player->getAttribute('votes_count');
 
@@ -91,7 +94,7 @@ class MinecraftPlayerData extends Data
             account: match (true) {
                 ! $player->relationLoaded('account') => Optional::create(),
                 $player->account === null => null,
-                default => AdminAccountData::fromModel($player->account, canViewEmail: true),
+                default => AdminAccountData::fromModel($player->account, $canViewEmail),
             },
         );
     }

@@ -3,43 +3,50 @@
 namespace Tests\Unit\App\Core\Support\Laravel\SignedURL\Adapters;
 
 use App\Core\Support\Laravel\SignedURL\Adapters\LaravelSignedURLGenerator;
-use Illuminate\Support\Carbon;
+use App\Http\Routes\RoutesWebTests;
 
-it('generates a valid signed URL', function () {
-    $routeName = 'test-signed';
-    $generator = new LaravelSignedURLGenerator;
-    $url = $generator->make(
-        routeName: $routeName,
+it('generates a signed URL that carries the parameters and passes signature validation', function () {
+    $url = (new LaravelSignedURLGenerator)->make(
+        routeName: RoutesWebTests::TEST_SIGNED->value,
         parameters: ['key' => 'value'],
     );
 
-    $this->assertTrue(str_contains(haystack: $url, needle: 'key=value'));
-    $this->get($url)->assertSuccessful();
+    expect($url)->toContain('key=value');
+    $this->get($url)->assertOk();
 });
 
-it('generates a valid temporary signed URL', function () {
-    $routeName = 'test-signed';
-    $this->freezeTime(function (Carbon $now) use ($routeName) {
-        $generator = new LaravelSignedURLGenerator;
-        $url = $generator->makeTemporary(
-            routeName: $routeName,
-            expiresAt: $now->addDay(),
-            parameters: ['key' => 'value'],
-        );
-
-        $this->assertTrue(str_contains(haystack: $url, needle: 'key=value'));
-        $this->get($url)->assertSuccessful();
-    });
-});
-
-it('rejects an expired temporary URL', function () {
-    $routeName = 'test-signed';
-    $generator = new LaravelSignedURLGenerator;
-    $url = $generator->makeTemporary(
-        routeName: $routeName,
-        expiresAt: now()->addDays(-1),
+it('rejects a signed URL whose parameters were tampered with', function () {
+    $url = (new LaravelSignedURLGenerator)->make(
+        routeName: RoutesWebTests::TEST_SIGNED->value,
         parameters: ['key' => 'value'],
     );
 
-    $this->get($url)->assertStatus(403);
+    $this->get(str_replace('key=value', 'key=other', $url))->assertForbidden();
+});
+
+it('accepts a temporary signed URL until its expiry time', function () {
+    $this->travelTo('2026-11-15 12:00:00');
+    $url = (new LaravelSignedURLGenerator)->makeTemporary(
+        routeName: RoutesWebTests::TEST_SIGNED->value,
+        expiresAt: now()->addHour(),
+        parameters: ['key' => 'value'],
+    );
+
+    $this->travelTo('2026-11-15 12:59:59');
+
+    expect($url)->toContain('key=value');
+    $this->get($url)->assertOk();
+});
+
+it('rejects a temporary signed URL after its expiry time', function () {
+    $this->travelTo('2026-11-15 12:00:00');
+    $url = (new LaravelSignedURLGenerator)->makeTemporary(
+        routeName: RoutesWebTests::TEST_SIGNED->value,
+        expiresAt: now()->addHour(),
+        parameters: ['key' => 'value'],
+    );
+
+    $this->travelTo('2026-11-15 13:00:01');
+
+    $this->get($url)->assertForbidden();
 });

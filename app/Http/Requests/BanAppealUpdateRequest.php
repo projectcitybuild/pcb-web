@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use App\Domains\BanAppeals\Data\BanAppealStatus;
+use App\Domains\Permissions\AuthorizesPermissions;
+use App\Domains\Permissions\WebReviewPermission;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
@@ -10,9 +12,11 @@ use Illuminate\Validation\Validator;
 
 class BanAppealUpdateRequest extends FormRequest
 {
+    use AuthorizesPermissions;
+
     public function authorize(): bool
     {
-        return true;
+        return $this->can(WebReviewPermission::BAN_APPEALS_DECIDE);
     }
 
     private function allowedStatuses(): Collection

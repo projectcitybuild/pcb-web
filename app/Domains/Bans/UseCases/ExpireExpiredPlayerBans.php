@@ -10,7 +10,7 @@ final class ExpireExpiredPlayerBans
     public function execute(): void
     {
         GamePlayerBan::whereNull('unbanned_at')
-            ->whereDate('expires_at', '<=', now())
+            ->where('expires_at', '<=', now())
             ->update([
                 'unbanned_at' => now(),
                 'unban_type' => UnbanType::EXPIRED->value,

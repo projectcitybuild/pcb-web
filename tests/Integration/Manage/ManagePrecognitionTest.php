@@ -36,7 +36,7 @@ it('reports validation errors for precognitive create requests', function (strin
         ->withPrecognition()
         ->withHeader('Accept', 'application/json')
         ->post(route($route), [])
-        ->assertStatus(422)
+        ->assertUnprocessable()
         ->assertJsonValidationErrors([$field]);
 })->with(precognitiveForms());
 
@@ -58,7 +58,7 @@ it('rejects a duplicate player uuid during precognitive validation', function ()
         ->withPrecognition()
         ->withHeader('Accept', 'application/json')
         ->post(route('manage.players.store'), ['uuid' => $player->uuid, 'alias' => 'Someone'])
-        ->assertStatus(422)
+        ->assertUnprocessable()
         ->assertJsonValidationErrors(['uuid']);
 });
 
@@ -69,7 +69,7 @@ it('validates a permission name is unique without creating it', function () {
         ->withPrecognition()
         ->withHeader('Accept', 'application/json')
         ->post(route('manage.permissions.store'), ['name' => WebManagePermission::PERMISSIONS_EDIT->value])
-        ->assertStatus(422)
+        ->assertUnprocessable()
         ->assertJsonValidationErrors(['name']);
 
     $this->actingAs($manager)

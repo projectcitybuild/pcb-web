@@ -107,12 +107,13 @@ final class DiscordRoleMappingController extends WebController
             'Discord role mapping not found.',
         );
 
-        $validated = $request->validate([
+        $request->validate([
             'enabled' => ['required', 'boolean'],
         ]);
+        $enabled = $request->boolean('enabled');
 
-        if ($discordRoleMapping->enabled !== $validated['enabled']) {
-            $discordRoleMapping->update(['enabled' => $validated['enabled']]);
+        if ($discordRoleMapping->enabled !== $enabled) {
+            $discordRoleMapping->update(['enabled' => $enabled]);
             $dispatcher->dispatchForAllLinkedAccounts();
         }
 

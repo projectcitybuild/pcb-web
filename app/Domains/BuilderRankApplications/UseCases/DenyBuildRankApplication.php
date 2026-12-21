@@ -6,6 +6,7 @@ use App\Core\Domains\Auditing\AuditEventRecorder;
 use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
 use App\Domains\BuilderRankApplications\Notifications\BuilderRankAppDeclinedNotification;
 use App\Models\BuilderRankApplication;
+use Illuminate\Support\Facades\DB;
 
 class DenyBuildRankApplication
 {
@@ -17,15 +18,20 @@ class DenyBuildRankApplication
         int $applicationId,
         string $denyReason,
     ): BuilderRankApplication {
-        $application = BuilderRankApplication::find($applicationId);
+        // The application is locked while it is checked and decided, so two reviewers deciding at once cannot both
+        // succeed.
+        [$application, $oldStatus] = DB::transaction(function () use ($applicationId, $denyReason): array {
+            $application = BuilderRankApplication::lockForUpdate()->findOrFail($applicationId);
+            abort_if($application->isReviewed(), 409);
 
-        abort_if($application->isReviewed(), 409);
+            $oldStatus = $application->getOriginal('status');
+            $application->status = ApplicationStatus::DENIED;
+            $application->denied_reason = $denyReason;
+            $application->closed_at = now();
+            $application->save();
 
-        $oldStatus = $application->getOriginal('status');
-        $application->status = ApplicationStatus::DENIED;
-        $application->denied_reason = $denyReason;
-        $application->closed_at = now();
-        $application->save();
+            return [$application, $oldStatus];
+        });
 
         $application->account->notify(new BuilderRankAppDeclinedNotification($application));
 

@@ -19,10 +19,12 @@ class MfaRecoveryController extends WebController
     public function destroy(Request $request, LogoutAccount $logoutService)
     {
         $validated = $request->validate([
-            'backup_code' => 'required',
+            'backup_code' => ['required', 'string'],
         ]);
 
-        if ($validated['backup_code'] !== Crypt::decryptString($request->user()->totp_backup_code)) {
+        $backupCode = Crypt::decryptString($request->user()->totp_backup_code);
+
+        if (! hash_equals($backupCode, $validated['backup_code'])) {
             return back()->withErrors([
                 'backup_code' => 'Your backup code is incorrect, please try again',
             ]);

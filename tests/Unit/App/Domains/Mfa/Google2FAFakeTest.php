@@ -4,38 +4,26 @@ namespace Tests\Unit\App\Domains\Mfa;
 
 use App\Domains\Mfa\Exceptions\Dangerous2FABypassException;
 use App\Domains\Mfa\Google2FAFake;
-use Tests\Support\TemporaryConfig;
 
-uses(TemporaryConfig::class);
+it('refuses to verify any code unless both debug mode and the bypass are enabled', function (bool $debug, bool $bypass) {
+    config(['app.debug' => $debug, 'auth.totp.bypass' => $bypass]);
 
-it('throws when bypass is enabled outside debug mode', function () {
-    $this->setTemporaryConfig('app.debug', false);
-    $this->setTemporaryConfig('auth.totp.bypass', true);
-    $google2FA = new Google2FAFake;
+    expect(fn () => (new Google2FAFake)->verifyKeyNewer('secret', '0000', 1234))
+        ->toThrow(Dangerous2FABypassException::class);
+})->with([
+    'bypass enabled outside debug mode' => [false, true],
+    'debug mode without bypass' => [true, false],
+    'neither enabled' => [false, false],
+]);
 
-    $this->expectException(Dangerous2FABypassException::class);
-    $google2FA->verifyKeyNewer('secret', 'key', 1234);
+it('accepts the bypass code 0000', function () {
+    config(['app.debug' => true, 'auth.totp.bypass' => true]);
+
+    expect((new Google2FAFake)->verifyKeyNewer('secret', '0000', 1234))->toBeInt();
 });
 
-it('throws when bypass is not enabled', function () {
-    $this->setTemporaryConfig('app.debug', true);
-    $this->setTemporaryConfig('auth.totp.bypass', false);
+it('rejects a code other than the bypass code', function () {
+    config(['app.debug' => true, 'auth.totp.bypass' => true]);
 
-    $google2FA = new Google2FAFake;
-    $this->expectException(Dangerous2FABypassException::class);
-    $google2FA->verifyKeyNewer('secret', 'key', 1234);
-});
-
-it('accepts the configured bypass code', function () {
-    $this->setTemporaryConfig('app.debug', true);
-    $this->setTemporaryConfig('auth.totp.bypass', true);
-    $google2FA = new Google2FAFake;
-    $this->assertIsInt($google2FA->verifyKeyNewer('secret', '0000', 1234));
-});
-
-it('rejects a code other than the configured bypass code', function () {
-    $this->setTemporaryConfig('app.debug', true);
-    $this->setTemporaryConfig('auth.totp.bypass', true);
-    $google2FA = new Google2FAFake;
-    $this->assertFalse($google2FA->verifyKeyNewer('secret', '5678', 1234));
+    expect((new Google2FAFake)->verifyKeyNewer('secret', '5678', 1234))->toBeFalse();
 });

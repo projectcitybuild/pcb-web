@@ -8,16 +8,12 @@ use App\Models\MinecraftPlayer;
 use App\Models\MinecraftVote;
 use Illuminate\Support\Collection;
 
-it('lists the voting sites and links to the page from the navigation', function () {
+it('lists the voting sites', function () {
     $this->get(route(RoutesWebFront::FRONT_VOTE))
         ->assertOk()
         ->assertSee('Planet Minecraft')
         ->assertSee('https://www.planetminecraft.com/server/project-city-build/vote/', false)
         ->assertSee('Every 8 hours');
-
-    $this->get(route(RoutesWebFront::FRONT_HOME))
-        ->assertOk()
-        ->assertSee('href="'.route(RoutesWebFront::FRONT_VOTE).'"', false);
 });
 
 it('shows recent votes with the player and the site they voted on', function () {

@@ -32,10 +32,12 @@ class MfaLoginGateController extends WebController
             ? null
             : Crypt::decryptString($request->user()->totp_secret);
 
+        // A null previous timestamp makes verifyKeyNewer() return true instead of the matched time step,
+        // which would be stored and let the same code be replayed, so 0 is passed instead.
         $keyTimestamp = $this->google2FA->verifyKeyNewer(
             $secret,
             $request->code,
-            $request->user()->totp_last_used
+            $request->user()->totp_last_used ?? 0
         );
 
         if ($keyTimestamp === false) {

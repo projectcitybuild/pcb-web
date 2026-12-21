@@ -83,3 +83,20 @@ it('clears the avatar when the linked player is deleted', function () {
 
     expect($avatars->forAccount($account))->toBeNull();
 });
+
+it('picks up changes made without model events once the cache entry expires', function () {
+    $this->travelTo('2026-11-15 12:00:00');
+    $account = Account::factory()->create();
+    $avatars = app(AccountAvatarUuid::class);
+    expect($avatars->forAccount($account))->toBeNull();
+    $player = MinecraftPlayer::factory()->create();
+    MinecraftPlayer::query()->whereKey($player->getKey())->update(['account_id' => $account->id]);
+
+    $this->travelTo('2026-11-15 12:04:59');
+    $beforeExpiry = $avatars->forAccount($account);
+    $this->travelTo('2026-11-15 12:05:01');
+    $afterExpiry = $avatars->forAccount($account);
+
+    expect($beforeExpiry)->toBeNull()
+        ->and($afterExpiry)->toBe($player->uuid);
+});

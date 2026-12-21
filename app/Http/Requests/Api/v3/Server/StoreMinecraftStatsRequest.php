@@ -12,6 +12,12 @@ final class StoreMinecraftStatsRequest extends FormRequest
         return true;
     }
 
+    /**
+     * The largest value the smallest stat column (a signed INT) can hold. A larger increment could never be applied,
+     * so its event would fail on every retry.
+     */
+    private const int MAX_INCREMENT = 2147483647;
+
     public function rules(): array
     {
         return [
@@ -23,19 +29,19 @@ final class StoreMinecraftStatsRequest extends FormRequest
              */
             'players' => ['required', 'array'],
             /** @ignoreParam */
-            'players.*.afk_time' => ['sometimes', 'integer', 'gte:0'],
+            'players.*.afk_time' => ['sometimes', 'integer', 'gte:0', 'lte:'.self::MAX_INCREMENT],
             /** @ignoreParam */
-            'players.*.blocks_placed' => ['sometimes', 'integer', 'gte:0'],
+            'players.*.blocks_placed' => ['sometimes', 'integer', 'gte:0', 'lte:'.self::MAX_INCREMENT],
             /** @ignoreParam */
-            'players.*.blocks_destroyed' => ['sometimes', 'integer', 'gte:0'],
+            'players.*.blocks_destroyed' => ['sometimes', 'integer', 'gte:0', 'lte:'.self::MAX_INCREMENT],
             /** @ignoreParam */
-            'players.*.blocks_travelled' => ['sometimes', 'integer', 'gte:0'],
+            'players.*.blocks_travelled' => ['sometimes', 'integer', 'gte:0', 'lte:'.self::MAX_INCREMENT],
             /** @ignoreParam */
-            'players.*.deaths' => ['sometimes', 'integer', 'gte:0'],
+            'players.*.deaths' => ['sometimes', 'integer', 'gte:0', 'lte:'.self::MAX_INCREMENT],
             /** @ignoreParam */
-            'players.*.mob_kills' => ['sometimes', 'integer', 'gte:0'],
+            'players.*.mob_kills' => ['sometimes', 'integer', 'gte:0', 'lte:'.self::MAX_INCREMENT],
             /** @ignoreParam */
-            'players.*.player_kills' => ['sometimes', 'integer', 'gte:0'],
+            'players.*.player_kills' => ['sometimes', 'integer', 'gte:0', 'lte:'.self::MAX_INCREMENT],
         ];
     }
 

@@ -1,9 +1,13 @@
 <?php
 
+use App\Core\Domains\Discord\Jobs\SyncDiscordRoleJob;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
+use App\Models\ExternalAccount;
 use App\Models\Role;
+use Illuminate\Support\Facades\Bus;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\StaffAccountFactory;
 
 uses(StaffAccountFactory::class);
@@ -113,4 +117,96 @@ it('allows a non-admin role assigner to grant non-admin roles', function () {
         ->assertRedirect(route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $editor));
 
     expect($editor->roles()->whereKey($role->id)->exists())->toBeTrue();
+});
+
+it('lists assignable roles without the default role and with the account roles selected', function () {
+    config(['inertia.ssr.enabled' => false]);
+    $assigner = $this->createStaffAccountWithPermissions([WebManagePermission::ROLES_ASSIGN->value]);
+    $account = Account::factory()->create();
+    Role::factory()->member()->create();
+    $adminRole = Role::factory()->administrator()->create();
+    $assignedRole = Role::factory()->create(['name' => 'assigned-role']);
+    $account->roles()->attach($assignedRole);
+
+    $this->actingAs($assigner)
+        ->get(route(RoutesWebAdmin::MANAGE_ACCOUNTS_ROLES_INDEX, $account))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Accounts/AccountRoleSelect')
+            ->where('account_id', $account->id)
+            ->where('account_role_ids', [$assignedRole->id])
+            ->where('roles', fn ($roles) => collect($roles)->pluck('id')->doesntContain($adminRole->id)
+                && collect($roles)->pluck('name')->doesntContain('member')
+                && collect($roles)->pluck('id')->contains($assignedRole->id))
+        );
+});
+
+it('lists admin roles as assignable to administrators', function () {
+    config(['inertia.ssr.enabled' => false]);
+    $admin = $this->adminAccount();
+    $account = Account::factory()->create();
+    $adminRole = $admin->roles()->firstOrFail();
+
+    $this->actingAs($admin)
+        ->get(route(RoutesWebAdmin::MANAGE_ACCOUNTS_ROLES_INDEX, $account))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('roles', fn ($roles) => collect($roles)->pluck('id')->contains($adminRole->id))
+        );
+});
+
+it('forbids listing assignable roles without the roles assign permission', function () {
+    $editor = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $account = Account::factory()->create();
+
+    $this->actingAs($editor)
+        ->get(route(RoutesWebAdmin::MANAGE_ACCOUNTS_ROLES_INDEX, $account))
+        ->assertForbidden();
+});
+
+it('forbids updating roles without the account edit permission', function () {
+    $assigner = $this->createStaffAccountWithPermissions([WebManagePermission::ROLES_ASSIGN->value]);
+    $account = Account::factory()->create();
+    $role = Role::factory()->create();
+
+    $this->actingAs($assigner)
+        ->put(route(RoutesWebAdmin::MANAGE_ACCOUNTS_ROLES_UPDATE, $account), [
+            'account_role_ids' => [$role->id],
+        ])
+        ->assertForbidden();
+
+    expect($account->roles()->count())->toBe(0);
+});
+
+it('rejects assigning a role that does not exist', function () {
+    $admin = $this->adminAccount();
+    $account = Account::factory()->create();
+
+    $this->actingAs($admin)
+        ->put(route(RoutesWebAdmin::MANAGE_ACCOUNTS_ROLES_UPDATE, $account), [
+            'account_role_ids' => [999999],
+        ])
+        ->assertSessionHasErrors(['account_role_ids.0' => 'The selected account_role_ids.0 is invalid.']);
+
+    expect($account->roles()->count())->toBe(0);
+});
+
+it('queues a Discord role sync for the account after its roles change', function () {
+    Bus::fake([SyncDiscordRoleJob::class]);
+    $admin = $this->adminAccount();
+    $account = Account::factory()->create();
+    $discordAccount = ExternalAccount::factory()->create(['account_id' => $account->id]);
+    $role = Role::factory()->create();
+
+    $this->actingAs($admin)
+        ->put(route(RoutesWebAdmin::MANAGE_ACCOUNTS_ROLES_UPDATE, $account), [
+            'account_role_ids' => [$role->id],
+        ])
+        ->assertRedirect(route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account))
+        ->assertSessionHas('success', 'Roles updated successfully.');
+
+    Bus::assertDispatched(
+        SyncDiscordRoleJob::class,
+        fn (SyncDiscordRoleJob $job) => $job->discordUserId === $discordAccount->provider_user_id,
+    );
 });

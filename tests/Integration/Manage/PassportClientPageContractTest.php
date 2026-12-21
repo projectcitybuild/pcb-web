@@ -280,3 +280,14 @@ it('validates redirect URLs and denies client edits to view-only managers', func
 
     expect(Client::query()->count())->toBe(0);
 });
+
+it('renders the client creation form for token editors', function () {
+    $manager = $this->createStaffAccountWithPermissions([
+        WebManagePermission::SERVER_TOKENS_EDIT->value,
+    ]);
+
+    $this->actingAs($manager)
+        ->get(route(RoutesWebAdmin::MANAGE_PASSPORT_CLIENTS_CREATE))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('PassportClients/PassportClientCreate'));
+});

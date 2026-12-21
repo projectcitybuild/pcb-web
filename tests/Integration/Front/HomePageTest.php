@@ -463,6 +463,11 @@ test('homepage shows truncated version', function () {
 });
 
 test('homepage does not show unknown version', function () {
+    config([
+        'app.version' => 'unknown',
+        'app.commit' => 'unknown',
+    ]);
+
     $this->get(route(RoutesWebFront::FRONT_HOME))
         ->assertOk()
         ->assertDontSee('unknown', false);

@@ -8,6 +8,7 @@ use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Sleep;
 use Mockery;
 use RuntimeException;
 
@@ -24,6 +25,7 @@ it('schedules the mail canary once daily at 09:00 UTC on one scheduler', functio
 });
 
 it('sends a plain-text canary before pinging its monitor', function () {
+    $this->freezeTime();
     config([
         'healthcheck.mail.enabled' => true,
         'healthcheck.mail.to' => 'monitor@example.test',
@@ -107,12 +109,13 @@ it('does not retry the accepted email when the monitor ping fails', function () 
     Http::fake([
         'https://hc-ping.com/mail-token' => Http::response(status: 500),
     ]);
+    Sleep::fake();
 
     (new MailCanaryJob)->handle();
 
     Http::assertSentCount(3);
 });
 
-it('uses the default queue', function () {
+it('runs on the maintenance queue', function () {
     expect((new MailCanaryJob)->queue)->toBe(JobQueue::MAINTENANCE->value);
 });

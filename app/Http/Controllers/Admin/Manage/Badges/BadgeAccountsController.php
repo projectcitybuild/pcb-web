@@ -32,11 +32,15 @@ class BadgeAccountsController extends WebController
         $this->applyAdminListSort($accounts, $sortableColumns, $sortState, 'accounts.id', 'asc');
         $accounts = $accounts->paginate(50)->withQueryString();
 
-        if ($request->wantsJson()) {
-            return $accounts;
-        }
+        $canViewEmail = $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL);
 
-        $accounts->through(fn (Account $account): array => AdminAccountData::fromModel($account, canViewEmail: true)->toArray());
+        $accounts->through(fn (Account $account): array => AdminAccountData::fromModel($account, $canViewEmail)->toArray());
+
+        if ($request->wantsJson()) {
+
+            return $accounts;
+
+        }
 
         return $this->inertiaRender('Badges/BadgeAccountList', [
             'accounts' => $accounts,

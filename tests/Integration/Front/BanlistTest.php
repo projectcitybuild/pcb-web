@@ -14,18 +14,63 @@ it('shows active bans on the list', function () {
         ->create();
 
     $this->get(route(RoutesWebFront::FRONT_BANLIST))
+        ->assertOk()
         ->assertSee($ban->reason);
 });
 
-it('hides inactive bans from the list', function () {
-    $ban = GamePlayerBan::factory()
-        ->bannedPlayer(MinecraftPlayer::factory()->for(Account::factory()))
-        ->bannedBy(MinecraftPlayer::factory()->for(Account::factory()))
-        ->inactive()
-        ->create();
+it('hides lifted and expired bans from the list', function () {
+    $this->travelTo('2026-03-10 12:00:00');
+    $player = MinecraftPlayer::factory()->for(Account::factory())->create();
+    GamePlayerBan::factory()->bannedPlayer($player)->inactive()->create(['reason' => 'Lifted ban']);
+    GamePlayerBan::factory()->bannedPlayer($player)->create(['reason' => 'Expired ban', 'expires_at' => '2026-03-09 08:00:00']);
+    GamePlayerBan::factory()->bannedPlayer($player)->create(['reason' => 'Active ban', 'expires_at' => null]);
 
-    $this->get(route(RoutesWebFront::FRONT_BANLIST))
-        ->assertDontSee($ban->reason);
+    $this->getJson(route(RoutesWebFront::FRONT_BANLIST))
+        ->assertOk()
+        ->assertJsonPath('total', 1)
+        ->assertJsonPath('data.0.reason', 'Active ban');
+});
+
+it('escapes player names and reasons on the list and details pages', function () {
+    $player = MinecraftPlayer::factory()
+        ->for(Account::factory())
+        ->create(['alias' => '<script>alert("alias")</script>']);
+    $ban = GamePlayerBan::factory()
+        ->bannedPlayer($player)
+        ->create([
+            'banned_alias_at_time' => '<script>alert("alias")</script>',
+            'reason' => '<img src=x onerror=alert(1)>',
+        ]);
+
+    foreach ([route(RoutesWebFront::FRONT_BANLIST), route(RoutesWebFront::FRONT_BANS_DETAILS, $ban)] as $url) {
+        $this->get($url)
+            ->assertOk()
+            ->assertSee('&lt;img src=x onerror=alert(1)&gt;', false)
+            ->assertDontSee('<img src=x onerror=alert(1)>', false)
+            ->assertDontSee('<script>alert("alias")</script>', false);
+    }
+});
+
+it('shows the details of a ban', function () {
+    $player = MinecraftPlayer::factory()->for(Account::factory())->create(['alias' => 'Griefer']);
+    $banner = MinecraftPlayer::factory()->for(Account::factory())->create(['alias' => 'Moderator']);
+    $ban = GamePlayerBan::factory()
+        ->bannedPlayer($player)
+        ->bannedBy($banner)
+        ->create([
+            'banned_alias_at_time' => 'Griefer',
+            'reason' => 'Griefing spawn',
+            'created_at' => '2026-03-01 12:00:00',
+            'expires_at' => null,
+        ]);
+
+    $this->get(route(RoutesWebFront::FRONT_BANS_DETAILS, $ban))
+        ->assertOk()
+        ->assertSeeInOrder(['Griefer', $player->uuid, 'Griefing spawn', '1 Mar 2026 12:00', 'Never (permanent ban)', 'Moderator']);
+});
+
+it('returns 404 for the details of an unknown ban', function () {
+    $this->get(route(RoutesWebFront::FRONT_BANS_DETAILS, 999))->assertNotFound();
 });
 
 it('searches active bans by player name and partial UUID', function () {
@@ -134,8 +179,10 @@ it('sorts active bans by reason and ban date on the server', function () {
         ->assertJsonPath('data.1.reason', 'Zebra');
 });
 
-it('rejects unsupported ban sort columns', function () {
-    $this->getJson(route(RoutesWebFront::FRONT_BANLIST, ['sort' => 'banned_player_id', 'direction' => 'asc']))
-        ->assertUnprocessable()
-        ->assertJsonValidationErrorFor('sort');
+it('rejects unsupported ban sort columns and directions', function () {
+    $this->getJson(route(RoutesWebFront::FRONT_BANLIST, ['sort' => 'banned_player_id', 'direction' => 'asc; drop table bans']))
+        ->assertInvalid([
+            'sort' => 'The selected sort is invalid.',
+            'direction' => 'The selected direction is invalid.',
+        ]);
 });

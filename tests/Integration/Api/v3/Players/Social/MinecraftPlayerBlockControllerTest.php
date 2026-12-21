@@ -48,6 +48,11 @@ it('accepts hyphenated UUIDs', function () {
             'target_uuid' => (new MinecraftUUID($blocked->uuid))->full(),
         ])
         ->assertCreated();
+
+    $this->assertDatabaseHas('account_blocks', [
+        'blocker_account_id' => $blocker->account_id,
+        'blocked_account_id' => $blocked->account_id,
+    ]);
 });
 
 it('removes friendship and pending requests in both directions when blocking', function () {
@@ -117,6 +122,7 @@ it('does not allow blocking staff', function () {
         ->assertJsonPath('id', 'cannot_block_staff');
 
     $this->assertDatabaseCount('account_blocks', 0);
+    Event::assertNotDispatched(MinecraftPlayerUpdated::class);
 });
 
 it('requires the blocker to have a PCB account', function () {
@@ -182,6 +188,8 @@ it('rejects blocking the same player twice', function () {
         ])
         ->assertConflict()
         ->assertJsonPath('id', 'already_blocked');
+
+    $this->assertDatabaseCount('account_blocks', 1);
 });
 
 it('validates the target UUID', function () {
@@ -192,10 +200,13 @@ it('validates the target UUID', function () {
             'target_uuid' => 'not-a-uuid',
         ])
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['target_uuid']);
+        ->assertJsonValidationErrors(['target_uuid' => 'not-a-uuid is not a valid Minecraft UUID']);
+
+    $this->assertDatabaseCount('account_blocks', 0);
+    Event::assertNotDispatched(MinecraftPlayerUpdated::class);
 });
 
-it('unblocks a player', function () {
+it('unblocks a player and tells servers to re-sync both players', function () {
     $blocker = SocialPlayers::linked();
     $blocked = SocialPlayers::linked();
     AccountBlock::factory()->create([
@@ -208,7 +219,10 @@ it('unblocks a player', function () {
         ->assertOk();
 
     $this->assertDatabaseCount('account_blocks', 0);
-    Event::assertDispatched(MinecraftPlayerUpdated::class);
+    Event::assertDispatchedTimes(MinecraftPlayerUpdated::class, 2);
+    foreach ([$blocker, $blocked] as $player) {
+        Event::assertDispatched(MinecraftPlayerUpdated::class, fn ($event) => $event->player->is($player));
+    }
 });
 
 it('cannot remove a block made by the other player', function () {
@@ -225,6 +239,7 @@ it('cannot remove a block made by the other player', function () {
         ->assertJsonPath('id', 'not_blocked');
 
     $this->assertDatabaseCount('account_blocks', 1);
+    Event::assertNotDispatched(MinecraftPlayerUpdated::class);
 });
 
 it('lists blocked players', function () {

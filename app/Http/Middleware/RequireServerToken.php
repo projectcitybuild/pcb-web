@@ -31,8 +31,8 @@ class RequireServerToken
     private function serverTokenForAuthHeader(string $authHeader): ?ServerToken
     {
         $hasAuthHeader = preg_match(
-            pattern: '/Bearer\s(\S+)/',
-            subject: $authHeader,
+            pattern: '/^Bearer\s+(\S+)$/i',
+            subject: trim($authHeader),
             matches: $matches,
         );
         abort_if(! $hasAuthHeader, code: 401, message: 'Invalid authorization header. Must be a bearer token');
@@ -49,7 +49,7 @@ class RequireServerToken
         if (empty($serverToken->allowed_ips)) {
             return;
         }
-        $allowedIps = explode(',', $serverToken->allowed_ips);
-        abort_if(! in_array($ip, $allowedIps), code: 403, message: 'IP address is not whitelisted');
+        $allowedIps = array_map(trim(...), explode(',', $serverToken->allowed_ips));
+        abort_if(! in_array($ip, $allowedIps, strict: true), code: 403, message: 'IP address is not whitelisted');
     }
 }

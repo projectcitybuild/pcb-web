@@ -14,25 +14,20 @@ use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerIp;
 use App\Models\PlayerOpElevation;
 use App\Models\Role;
-use Illuminate\Support\Carbon;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Tests\Support\SocialPlayers;
 
-it('requires server token', function () {
-    $this->postJson('http://api.localhost/v3/server/connection/authorize')
-        ->assertUnauthorized();
+it('rejects requests without a server token', function () {
+    $uuid = MinecraftUUID::random()->trimmed();
 
-    $status = $this
-        ->withServerToken()
-        ->postJson('http://api.localhost/v3/server/connection/authorize', [
-            'uuid' => MinecraftUUID::random()->trimmed(),
-        ])
-        ->status();
+    $this->postJson('http://api.localhost/v3/server/connection/authorize', [
+        'uuid' => $uuid,
+    ])->assertUnauthorized();
 
-    expect($status)->not->toEqual(401);
+    $this->assertDatabaseMissing(MinecraftPlayer::tableName(), ['uuid' => $uuid]);
 });
 
-it('throws exception for invalid Minecraft UUID', function () {
+it('rejects an invalid Minecraft UUID with 422', function () {
     $this->withServerToken()
         ->postJson('http://api.localhost/v3/server/connection/authorize', [
             'uuid' => 'invalid',
@@ -145,41 +140,51 @@ describe('existing player', function () {
             $this->withServerToken()
                 ->postJson('http://api.localhost/v3/server/connection/authorize', [
                     'uuid' => $player->uuid,
-                ]);
+                ])
+                ->assertOk();
 
             $player->refresh();
             expect($player->last_connected_at)->toEqual($now);
         });
     });
 
-    it('updates last_seen_at if no ban', function () {
-        $this->freezeTime(function (Carbon $now) {
-            $now->setMicroseconds(0);
+    it('updates last_seen_at for a returning player who is not banned', function () {
+        $this->travelTo('2026-12-21 10:00:00');
+        $player = MinecraftPlayer::factory()->create(['last_seen_at' => '2026-12-14 10:00:00']);
 
-            $prev = now()->subWeek()->setMicroseconds(0);
-            $player = MinecraftPlayer::factory()->create(['last_seen_at' => $prev]);
-            expect($player->last_seen_at)->toEqual($prev);
+        $this->withServerToken()
+            ->postJson('http://api.localhost/v3/server/connection/authorize', [
+                'uuid' => $player->uuid,
+            ])
+            ->assertOk();
 
-            $this->withServerToken()
-                ->postJson('http://api.localhost/v3/server/connection/authorize', [
-                    'uuid' => $player->uuid,
-                ]);
+        expect($player->refresh()->last_seen_at->toDateTimeString())->toBe('2026-12-21 10:00:00');
+    });
 
-            $player->refresh();
-            expect($player->last_seen_at)->toEqual($now);
+    it('does not update last_seen_at for a banned player but still records the connection attempt', function () {
+        $this->travelTo('2026-12-21 10:00:00');
+        $player = MinecraftPlayer::factory()->create([
+            'last_seen_at' => '2026-12-14 10:00:00',
+            'last_connected_at' => '2026-12-14 09:00:00',
+        ]);
+        GamePlayerBan::factory()->bannedPlayer($player)->create();
 
-            // Player cannot join if banned, so last_seen_at should remain untouched
-            $prev = $now->copy();
-            $now->addWeek();
-            GamePlayerBan::factory()->bannedPlayer($player)->create();
-            $this->withServerToken()
-                ->postJson('http://api.localhost/v3/server/connection/authorize', [
-                    'uuid' => $player->uuid,
-                ]);
+        $this->withServerToken()
+            ->postJson('http://api.localhost/v3/server/connection/authorize', [
+                'uuid' => $player->uuid,
+                'ip' => '203.0.113.10',
+            ])
+            ->assertOk()
+            ->assertJsonPath('player', null);
 
-            $player->refresh();
-            expect($player->last_seen_at)->toEqual($prev);
-        });
+        $player->refresh();
+        expect($player->last_seen_at->toDateTimeString())->toBe('2026-12-14 10:00:00')
+            ->and($player->last_connected_at->toDateTimeString())->toBe('2026-12-21 10:00:00');
+        $this->assertDatabaseHas(MinecraftPlayerIp::tableName(), [
+            'player_id' => $player->id,
+            'ip' => '203.0.113.10',
+            'times_connected' => 1,
+        ]);
     });
 
     it('contains non-member roles', function () {
@@ -362,10 +367,8 @@ describe('existing player', function () {
             ->postJson('http://api.localhost/v3/server/connection/authorize', [
                 'uuid' => $player->uuid,
             ])
-            ->assertJson(fn (AssertableJson $json) => $json
-                ->whereContains('player.elevation', null)
-                ->etc()
-            );
+            ->assertOk()
+            ->assertJsonPath('player.elevation', null);
     });
 });
 

@@ -5,6 +5,7 @@ use App\Domains\HealthCheck\Jobs\QueueWorkerHeartbeatJob;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 
 it('schedules the queue heartbeat every five minutes', function () {
     $event = collect(app(Schedule::class)->events())
@@ -36,7 +37,7 @@ it('does not ping when the queue monitor is not configured', function () {
     Http::assertNothingSent();
 });
 
-it('uses the default queue', function () {
+it('runs on the maintenance queue', function () {
     expect((new QueueWorkerHeartbeatJob)->queue)->toBe(JobQueue::MAINTENANCE->value);
 });
 
@@ -45,6 +46,7 @@ it('fails on unsuccessful monitor responses without exposing the ping URL', func
     Http::fake([
         'https://hc-ping.com/private-queue-token' => Http::response(status: 500),
     ]);
+    Sleep::fake();
 
     expect(fn () => (new QueueWorkerHeartbeatJob)->handle())
         ->toThrow(RuntimeException::class, 'HTTP status 500');

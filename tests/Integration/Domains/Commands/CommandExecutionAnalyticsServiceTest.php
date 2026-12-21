@@ -6,55 +6,99 @@ use App\Models\MinecraftPlayer;
 use App\Models\PlayerOpElevation;
 use Illuminate\Support\Str;
 
-it('aggregates command usage and distinct player counts in the database', function () {
-    $this->travelTo('2026-07-14 12:00:00');
+function recordCommandExecution(
+    string $commandRoot,
+    ?int $playerId = null,
+    bool $wasOp = false,
+    ?int $elevationId = null,
+    string $createdAt = '2026-07-14 12:00:00',
+): void {
+    CommandExecution::create([
+        'id' => Str::uuid()->toString(),
+        'player_id' => $playerId,
+        'elevation_id' => $elevationId,
+        'actor_type' => 'player',
+        'command_root' => $commandRoot,
+        'command_input' => null,
+        'was_op' => $wasOp,
+        'outcome' => 'success',
+        'created_at' => $createdAt,
+    ]);
+}
 
+it('counts executions per command in alphabetical order', function () {
+    recordCommandExecution('say');
+    recordCommandExecution('give');
+    recordCommandExecution('give');
+
+    $totals = app(CommandExecutionAnalyticsService::class)->totalExecutionsByCommand();
+
+    expect($totals->map(fn (object $row): array => (array) $row)->all())->toBe([
+        ['command_root' => 'give', 'execution_count' => 2],
+        ['command_root' => 'say', 'execution_count' => 1],
+    ]);
+});
+
+it('counts distinct players per command, ignoring executions without a player', function () {
     $player = MinecraftPlayer::factory()->create();
     $otherPlayer = MinecraftPlayer::factory()->create();
-    $elevation = PlayerOpElevation::factory()->for($player, 'player')->create();
-    $createExecution = function (
-        string $commandRoot,
-        ?int $playerId,
-        bool $wasOp,
-        ?int $elevationId,
-        string $createdAt,
-    ): void {
-        CommandExecution::create([
-            'id' => Str::uuid()->toString(),
-            'player_id' => $playerId,
-            'elevation_id' => $elevationId,
-            'actor_type' => 'player',
-            'command_root' => $commandRoot,
-            'command_input' => null,
-            'was_op' => $wasOp,
-            'outcome' => 'success',
-            'created_at' => $createdAt,
-        ]);
-    };
+    recordCommandExecution('give', $player->id);
+    recordCommandExecution('give', $player->id);
+    recordCommandExecution('give', $otherPlayer->id);
+    recordCommandExecution('say');
 
-    $createExecution('give', $player->id, true, $elevation->id, '2026-07-14 10:00:00');
-    $createExecution('give', $player->id, true, $elevation->id, '2026-07-14 11:00:00');
-    $createExecution('give', $otherPlayer->id, false, null, '2026-07-14 12:00:00');
-    $createExecution('say', null, true, null, '2026-07-15 09:00:00');
-    $createExecution('op', $player->id, false, null, '2026-07-15 09:30:00');
+    $distinctPlayers = app(CommandExecutionAnalyticsService::class)->distinctPlayersByCommand();
 
-    $analytics = app(CommandExecutionAnalyticsService::class);
-    $totals = $analytics->totalExecutionsByCommand()->keyBy('command_root');
-    $distinctPlayers = $analytics->distinctPlayersByCommand()->keyBy('command_root');
-    $overTime = $analytics->totalExecutionsByCommandOverTime(
-        now()->startOfDay(),
-        now()->addDay()->endOfDay(),
+    expect($distinctPlayers->map(fn (object $row): array => (array) $row)->all())->toBe([
+        ['command_root' => 'give', 'distinct_player_count' => 2],
+        ['command_root' => 'say', 'distinct_player_count' => 0],
+    ]);
+});
+
+it('counts executions per day and command within an inclusive range', function () {
+    recordCommandExecution('give', createdAt: '2026-07-13 23:59:59');
+    recordCommandExecution('give', createdAt: '2026-07-14 00:00:00');
+    recordCommandExecution('give', createdAt: '2026-07-14 18:00:00');
+    recordCommandExecution('say', createdAt: '2026-07-14 09:00:00');
+    recordCommandExecution('say', createdAt: '2026-07-15 23:59:59');
+    recordCommandExecution('say', createdAt: '2026-07-16 00:00:00');
+
+    $overTime = app(CommandExecutionAnalyticsService::class)->totalExecutionsByCommandOverTime(
+        now()->setDateTime(2026, 7, 14, 0, 0, 0),
+        now()->setDateTime(2026, 7, 15, 23, 59, 59),
     );
 
-    expect($totals->get('give')->execution_count)->toBe(3)
-        ->and($distinctPlayers->get('give')->distinct_player_count)->toBe(2)
-        ->and($distinctPlayers->get('say')->distinct_player_count)->toBe(0)
-        ->and($analytics->mostFrequentlyUsedCommands()->first()->command_root)->toBe('give')
-        ->and($analytics->commandsExecutedWhileOp())->toBe(3)
+    expect($overTime->map(fn (object $row): array => (array) $row)->all())->toBe([
+        ['execution_date' => '2026-07-14', 'command_root' => 'give', 'execution_count' => 2],
+        ['execution_date' => '2026-07-14', 'command_root' => 'say', 'execution_count' => 1],
+        ['execution_date' => '2026-07-15', 'command_root' => 'say', 'execution_count' => 1],
+    ]);
+});
+
+it('ranks the most frequently used commands with ties broken alphabetically', function () {
+    recordCommandExecution('tp');
+    recordCommandExecution('tp');
+    recordCommandExecution('say');
+    recordCommandExecution('give');
+    recordCommandExecution('warp');
+
+    $mostFrequent = app(CommandExecutionAnalyticsService::class)->mostFrequentlyUsedCommands(limit: 3);
+
+    expect($mostFrequent->pluck('command_root')->all())->toBe(['tp', 'give', 'say']);
+});
+
+it('counts executions while op, during elevations and outside elevations', function () {
+    $player = MinecraftPlayer::factory()->create();
+    $elevation = PlayerOpElevation::factory()->for($player, 'player')->create();
+    recordCommandExecution('give', $player->id, wasOp: true, elevationId: $elevation->id);
+    recordCommandExecution('give', $player->id, wasOp: true, elevationId: $elevation->id);
+    recordCommandExecution('say', wasOp: true);
+    recordCommandExecution('op', $player->id);
+    recordCommandExecution('warp', $player->id);
+
+    $analytics = app(CommandExecutionAnalyticsService::class);
+
+    expect($analytics->commandsExecutedWhileOp())->toBe(3)
         ->and($analytics->commandsExecutedDuringElevations())->toBe(2)
         ->and($analytics->commandsExecutedOutsideElevations())->toBe(3);
-
-    expect($overTime)
-        ->toHaveCount(3)
-        ->and($overTime->firstWhere('command_root', 'give')->execution_count)->toBe(3);
 });

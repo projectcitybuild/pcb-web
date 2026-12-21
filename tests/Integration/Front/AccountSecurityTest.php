@@ -11,193 +11,277 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Notification;
 use PragmaRX\Google2FA\Google2FA;
 
+/**
+ * @return array{'auth.password_confirmed_at': int}
+ */
+function passwordJustConfirmed(): array
+{
+    return ['auth.password_confirmed_at' => now()->getTimestamp()];
+}
+
+function currentTotpCode(Account $account): string
+{
+    return (new Google2FA)->getCurrentOtp(Crypt::decryptString($account->totp_secret));
+}
+
 it('shows the security page', function () {
-    $this->actingAs(Account::factory()->create());
+    $this->actingAs(Account::factory()->create())
+        ->get(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA))
+        ->assertOk()
+        ->assertSee('Security');
+});
+
+it('redirects a guest away from the security page', function () {
     $this->get(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA))
-        ->assertSee('Security')
-        ->assertOk();
+        ->assertRedirectToRoute(RoutesWebFront::FRONT_LOGIN);
 });
 
-it('requires password confirmation before starting TOTP setup', function () {
-    $account = Account::factory()->create();
-    $this->actingAs($account);
+describe('starting TOTP setup', function () {
+    it('requires password confirmation', function () {
+        $account = Account::factory()->create();
 
-    $this->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_START))
-        ->assertRedirect(route(RoutesWebFront::FRONT_PASSWORD_CONFIRM));
+        $this->actingAs($account)
+            ->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_START))
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_PASSWORD_CONFIRM);
 
-    $this->assertNull($account->fresh()->totp_secret);
+        expect($account->refresh()->totp_secret)->toBeNull();
+    });
+
+    it('stores an encrypted secret and backup code without enabling TOTP', function () {
+        $account = Account::factory()->create();
+
+        $this->actingAs($account)
+            ->withSession(passwordJustConfirmed())
+            ->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_START))
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_SETUP);
+
+        $account->refresh();
+        expect(Crypt::decryptString($account->totp_secret))->toHaveLength(32)
+            ->and(Crypt::decryptString($account->totp_backup_code))->toHaveLength(config('auth.totp.backup_code_length'))
+            ->and($account->is_totp_enabled)->toBeFalse();
+    });
+
+    it('shows the new secret and backup code on the setup page', function () {
+        $account = Account::factory()->create();
+
+        $response = $this->actingAs($account)
+            ->withSession(passwordJustConfirmed())
+            ->followingRedirects()
+            ->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_START))
+            ->assertOk();
+
+        $account->refresh();
+        $response->assertSee(Crypt::decryptString($account->totp_backup_code))
+            ->assertSee(Crypt::decryptString($account->totp_secret));
+    });
+
+    it('forbids starting setup when TOTP is already enabled', function () {
+        $account = Account::factory()->hasFinishedTotp()->create();
+        $originalSecret = $account->totp_secret;
+
+        $this->actingAs($account)
+            ->withSession(passwordJustConfirmed())
+            ->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_START))
+            ->assertForbidden();
+
+        expect($account->refresh()->totp_secret)->toBe($originalSecret);
+    });
+
+    it('forbids viewing setup when TOTP is already enabled', function () {
+        $this->actingAs(Account::factory()->hasFinishedTotp()->create())
+            ->withSession(passwordJustConfirmed())
+            ->get(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_SETUP))
+            ->assertForbidden();
+    });
 });
 
-it('creates TOTP secrets when setup starts', function () {
-    $account = Account::factory()->create();
-    $this->actingAs($account);
-    $this->disableReauthMiddleware();
+describe('finishing TOTP setup', function () {
+    it('enables TOTP with a valid code and notifies the account', function () {
+        Notification::fake();
+        $this->freezeTime();
+        $account = Account::factory()->hasStartedTotp()->create();
 
-    $resp = $this->followingRedirects()
-        ->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_START))
-        ->assertOk();
+        $this->actingAs($account)
+            ->withSession(passwordJustConfirmed())
+            ->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_FINISH), [
+                'backup_saved' => 1,
+                'code' => currentTotpCode($account),
+            ])
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA)
+            ->assertSessionHas('success', '2FA has successfully been enabled on your account');
 
-    $account = $account->fresh();
-    $this->assertNotNull($account->totp_secret);
-    $this->assertNotNull($account->totp_backup_code);
-    $this->assertFalse($account->is_totp_enabled);
+        $account->refresh();
+        expect($account->is_totp_enabled)->toBeTrue()
+            ->and($account->totp_last_used)->toBe(intdiv(now()->getTimestamp(), 30));
+        Notification::assertSentTo($account, MfaEnabledNotification::class);
+    });
 
-    $resp->assertSee(Crypt::decryptString($account->totp_backup_code))
-        ->assertSee(Crypt::decryptString($account->totp_secret));
+    it('rejects an incorrect code without enabling TOTP', function () {
+        Notification::fake();
+        $account = Account::factory()->hasStartedTotp()->create();
+
+        $this->actingAs($account)
+            ->withSession(passwordJustConfirmed())
+            ->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_FINISH), [
+                'backup_saved' => 1,
+                'code' => '000000',
+            ])
+            ->assertSessionHasErrors(['code' => 'This code isn\'t valid']);
+
+        expect($account->refresh()->is_totp_enabled)->toBeFalse();
+        Notification::assertNothingSent();
+    });
+
+    it('requires the account to confirm the backup code was saved', function () {
+        Notification::fake();
+        $account = Account::factory()->hasStartedTotp()->create();
+
+        $this->actingAs($account)
+            ->withSession(passwordJustConfirmed())
+            ->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_FINISH), [
+                'code' => currentTotpCode($account),
+            ])
+            ->assertSessionHasErrors('backup_saved');
+
+        expect($account->refresh()->is_totp_enabled)->toBeFalse();
+        Notification::assertNothingSent();
+    });
+
+    it('requires password confirmation', function () {
+        $account = Account::factory()->hasStartedTotp()->create();
+
+        $this->actingAs($account)
+            ->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_FINISH), [
+                'backup_saved' => 1,
+                'code' => currentTotpCode($account),
+            ])
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_PASSWORD_CONFIRM);
+
+        expect($account->refresh()->is_totp_enabled)->toBeFalse();
+    });
+
+    it('forbids finishing setup when TOTP is already enabled', function () {
+        $this->actingAs(Account::factory()->hasFinishedTotp()->create())
+            ->withSession(passwordJustConfirmed())
+            ->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_FINISH), [
+                'backup_saved' => 1,
+                'code' => '000000',
+            ])
+            ->assertForbidden();
+    });
 });
 
-it('stores TOTP secrets encrypted', function () {
-    $account = Account::factory()->create();
-    $this->actingAs($account);
-    $this->disableReauthMiddleware();
+describe('disabling TOTP', function () {
+    it('requires password confirmation to view the disable page', function () {
+        $this->actingAs(Account::factory()->hasFinishedTotp()->create())
+            ->get(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_DISABLE))
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_PASSWORD_CONFIRM);
+    });
 
-    $this->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_START))
-        ->assertRedirect(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_SETUP));
+    it('shows the disable page after password confirmation', function () {
+        $this->actingAs(Account::factory()->hasFinishedTotp()->create())
+            ->withSession(passwordJustConfirmed())
+            ->get(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_DISABLE))
+            ->assertOk();
+    });
 
-    $account = $account->fresh();
-    $decryptedSecret = Crypt::decryptString($account->totp_secret);
-    $this->assertEquals(32, strlen($decryptedSecret));
+    it('redirects to the security page when TOTP is not enabled', function () {
+        $this->actingAs(Account::factory()->hasStartedTotp()->create())
+            ->withSession(passwordJustConfirmed())
+            ->get(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_DISABLE))
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA);
+    });
+
+    it('clears TOTP data and notifies the account', function () {
+        Notification::fake();
+        $account = Account::factory()->hasFinishedTotp()->create(['totp_last_used' => 123]);
+
+        $this->actingAs($account)
+            ->withSession(passwordJustConfirmed())
+            ->delete(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_DISABLE_CONFIRM))
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA)
+            ->assertSessionHas('success', '2FA has successfully been removed from your account');
+
+        $this->assertDatabaseHas(Account::tableName(), [
+            'id' => $account->id,
+            'totp_secret' => null,
+            'totp_backup_code' => null,
+            'is_totp_enabled' => false,
+            'totp_last_used' => null,
+        ]);
+        Notification::assertSentTo($account, MfaDisabledNotification::class);
+    });
+
+    it('does not disable TOTP without password confirmation', function () {
+        Notification::fake();
+        $account = Account::factory()->hasFinishedTotp()->create();
+
+        $this->actingAs($account)
+            ->delete(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_DISABLE_CONFIRM))
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_PASSWORD_CONFIRM);
+
+        expect($account->refresh()->is_totp_enabled)->toBeTrue();
+        Notification::assertNothingSent();
+    });
 });
 
-it('enables TOTP with a valid code', function () {
-    $account = Account::factory()->hasStartedTotp()->create();
+describe('regenerating the backup code', function () {
+    it('requires password confirmation to view the page', function () {
+        $this->actingAs(Account::factory()->hasFinishedTotp()->create())
+            ->get(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_RESET_BACKUP))
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_PASSWORD_CONFIRM);
+    });
 
-    $validCode = (new Google2FA)->getCurrentOtp(Crypt::decryptString($account->totp_secret));
+    it('shows the page after password confirmation', function () {
+        $this->actingAs(Account::factory()->hasFinishedTotp()->create())
+            ->withSession(passwordJustConfirmed())
+            ->get(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_RESET_BACKUP))
+            ->assertOk();
+    });
 
-    $this->actingAs($account);
-    $this->disableReauthMiddleware();
+    it('replaces the backup code, shows it once and notifies the account', function () {
+        Notification::fake();
+        $account = Account::factory()->hasFinishedTotp()->create();
+        $originalCode = Crypt::decryptString($account->totp_backup_code);
 
-    $this->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_FINISH), [
-        'backup_saved' => 1,
-        'code' => $validCode,
-    ])
-        ->assertRedirect(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA));
+        $response = $this->actingAs($account)
+            ->withSession(passwordJustConfirmed())
+            ->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_RESET_BACKUP_CONFIRM))
+            ->assertOk();
 
-    $this->assertDatabaseHas(Account::tableName(), [
-        'id' => $account->id,
-        'is_totp_enabled' => true,
+        $newCode = Crypt::decryptString($account->refresh()->totp_backup_code);
+        expect($newCode)->not->toBe($originalCode);
+        $response->assertSee($newCode);
+        Notification::assertSentTo($account, MfaBackupCodeRegeneratedNotification::class);
+    });
+
+    it('does not replace the backup code without password confirmation', function () {
+        Notification::fake();
+        $account = Account::factory()->hasFinishedTotp()->create();
+        $originalCode = $account->totp_backup_code;
+
+        $this->actingAs($account)
+            ->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_RESET_BACKUP_CONFIRM))
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_PASSWORD_CONFIRM);
+
+        expect($account->refresh()->totp_backup_code)->toBe($originalCode);
+        Notification::assertNothingSent();
+    });
+
+    it('forbids regenerating when TOTP is not enabled', function (string $method, RoutesWebFront $route) {
+        Notification::fake();
+        $account = Account::factory()->hasStartedTotp()->create();
+        $originalCode = $account->totp_backup_code;
+
+        $this->actingAs($account)
+            ->withSession(passwordJustConfirmed())
+            ->{$method}(route($route))
+            ->assertForbidden();
+
+        expect($account->refresh()->totp_backup_code)->toBe($originalCode);
+        Notification::assertNothingSent();
+    })->with([
+        'viewing' => ['get', RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_RESET_BACKUP],
+        'submitting' => ['post', RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_RESET_BACKUP_CONFIRM],
     ]);
-});
-
-it('sends a notification when TOTP setup completes', function () {
-    Notification::fake();
-    $account = Account::factory()->hasStartedTotp()->create();
-    $validCode = (new Google2FA)->getCurrentOtp(Crypt::decryptString($account->totp_secret));
-    $this->actingAs($account);
-    $this->disableReauthMiddleware();
-    $this->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_FINISH), [
-        'backup_saved' => 1,
-        'code' => $validCode,
-    ]);
-    Notification::assertSentTo($account, MfaEnabledNotification::class);
-});
-
-it('forbids starting TOTP setup when already enabled', function () {
-    $this->actingAs(Account::factory()->hasFinishedTotp()->create());
-    $this->disableReauthMiddleware();
-    $this->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_START))
-        ->assertForbidden();
-});
-
-it('forbids viewing setup when TOTP is already enabled', function () {
-    $this->actingAs(Account::factory()->hasFinishedTotp()->create());
-    $this->disableReauthMiddleware();
-    $this->get(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_SETUP))
-        ->assertForbidden();
-});
-
-it('forbids completing setup when TOTP is already enabled', function () {
-    $this->actingAs(Account::factory()->hasFinishedTotp()->create());
-    $this->disableReauthMiddleware();
-    $this->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_FINISH), [
-        'backup_saved' => 1,
-        'code' => '000000',
-    ])->assertForbidden();
-});
-
-it('requires password confirmation before disabling TOTP', function () {
-    $this->actingAs(Account::factory()->hasFinishedTotp()->create());
-
-    $this->get(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_DISABLE))
-        ->assertRedirect(route(RoutesWebFront::FRONT_PASSWORD_CONFIRM));
-});
-
-it('redirects when disabling TOTP that is not enabled', function () {
-    $this->actingAs(Account::factory()->hasStartedTotp()->create());
-    $this->disableReauthMiddleware();
-    $this->get(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_DISABLE))
-        ->assertRedirect(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA));
-});
-
-it('shows the disable page after password confirmation', function () {
-    $this->actingAs(Account::factory()->hasFinishedTotp()->create());
-    $this->disableReauthMiddleware();
-    $this->get(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_DISABLE))
-        ->assertOk();
-});
-
-it('clears TOTP data when TOTP is disabled', function () {
-    $account = Account::factory()->hasFinishedTotp()->create();
-    $this->actingAs($account);
-    $this->disableReauthMiddleware();
-    $this->delete(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_DISABLE))
-        ->assertRedirect();
-
-    $this->assertDatabaseHas(Account::tableName(), [
-        'id' => $account->id,
-        'totp_secret' => null,
-        'totp_backup_code' => null,
-        'is_totp_enabled' => 0,
-        'totp_last_used' => null,
-    ]);
-});
-
-it('sends a notification when TOTP is disabled', function () {
-    Notification::fake();
-    $account = Account::factory()->hasFinishedTotp()->create();
-    $this->actingAs($account);
-    $this->disableReauthMiddleware();
-    $this->delete(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_DISABLE))
-        ->assertRedirect();
-    Notification::assertSentTo($account, MfaDisabledNotification::class);
-});
-
-it('forbids refreshing a backup code when TOTP is not enabled', function () {
-    $this->actingAs(Account::factory()->hasStartedTotp()->create());
-    $this->disableReauthMiddleware();
-    $this->get(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_RESET_BACKUP))
-        ->assertForbidden();
-});
-
-it('requires password confirmation before refreshing a backup code', function () {
-    $this->actingAs(Account::factory()->hasFinishedTotp()->create());
-
-    $this->get(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_RESET_BACKUP))
-        ->assertRedirect(route(RoutesWebFront::FRONT_PASSWORD_CONFIRM));
-});
-
-it('shows the new backup code after confirmation', function () {
-    $account = Account::factory()->hasFinishedTotp()->create();
-    $originalCode = $account->totp_backup_code;
-
-    $this->withoutExceptionHandling();
-    $this->actingAs($account);
-    $this->disableReauthMiddleware();
-
-    $resp = $this->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_RESET_BACKUP))
-        ->assertOk();
-
-    $account = $account->fresh();
-    $newCode = $account->totp_backup_code;
-    $this->assertNotEquals($originalCode, $newCode);
-
-    $resp->assertSee(Crypt::decryptString($newCode));
-});
-
-it('notifies the account when its backup code is regenerated', function () {
-    Notification::fake();
-    $account = Account::factory()->hasFinishedTotp()->create();
-    $this->actingAs($account)->disableReauthMiddleware();
-    $this->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_RESET_BACKUP));
-    Notification::assertSentTo($account, MfaBackupCodeRegeneratedNotification::class);
 });

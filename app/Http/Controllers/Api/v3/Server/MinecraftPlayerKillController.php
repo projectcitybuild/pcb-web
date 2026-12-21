@@ -46,14 +46,15 @@ class MinecraftPlayerKillController
         }
 
         $serverId = (int) $request->attributes->get(RequireServerToken::SERVER_ID_ATTRIBUTE);
-        DB::transaction(function () use ($validated, $idempotency, $serverId) {
+        $replayed = false;
+        DB::transaction(function () use ($validated, $idempotency, $serverId, &$replayed) {
             foreach ($validated['kills'] as $kill) {
                 $attackerUuid = (new MinecraftUUID($kill['attacker_uuid']))->trimmed();
                 $victimUuid = (new MinecraftUUID($kill['victim_uuid']))->trimmed();
                 $payload = $kill;
                 unset($payload['event_id']);
 
-                $idempotency->execute(
+                $response = $idempotency->execute(
                     scope: $serverId,
                     eventType: 'minecraft.player_kill',
                     eventId: $kill['event_id'],
@@ -89,9 +90,13 @@ class MinecraftPlayerKillController
                         return ['id' => $record->id];
                     },
                 );
+                $replayed = $replayed || $response->headers->has('X-Server-Event-Replayed');
             }
         });
 
-        return response()->noContent();
+        // The body stays empty, so the header is the only way a server can tell a retry was already recorded.
+        return $replayed
+            ? response()->noContent()->header('X-Server-Event-Replayed', 'true')
+            : response()->noContent();
     }
 }

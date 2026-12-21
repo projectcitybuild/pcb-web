@@ -2,6 +2,7 @@
 
 namespace App\Domains\PlayerReports\Queries;
 
+use App\Core\Utilities\LikePattern;
 use App\Domains\PlayerReports\Data\PlayerReportVisibility;
 use App\Models\Account;
 use App\Models\PlayerReport;
@@ -37,7 +38,7 @@ final class AssignablePlayerReportAccountsQuery
      */
     public function search(PlayerReport $playerReport, string $search): Collection
     {
-        $aliasSearch = '%'.$search.'%';
+        $aliasSearch = LikePattern::contains($search);
 
         return $this->forReport($playerReport)
             ->whereNotIn('accounts.id', $playerReport->assignees()->select('accounts.id'))

@@ -45,7 +45,7 @@ class MinecraftConfigController extends WebController
         $latest = MinecraftConfig::byLatest()->first();
         $config = MinecraftConfig::create([
             'config' => json_decode($validated['config']),
-            'version' => $latest->version + 1,
+            'version' => ($latest?->version ?? 0) + 1,
         ]);
 
         MinecraftConfigUpdated::dispatch($config);

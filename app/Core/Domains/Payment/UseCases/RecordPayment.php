@@ -62,7 +62,7 @@ final class RecordPayment
                 'metadata' => $metadata === [] ? null : $metadata,
             ]);
         } catch (UniqueConstraintViolationException $exception) {
-            if (! str_contains($exception->getMessage(), 'stripe_reference')) {
+            if (! str_contains($exception->getMessage(), 'payments_stripe_reference_unique')) {
                 throw $exception;
             }
 

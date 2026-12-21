@@ -1,127 +1,172 @@
 <?php
 
+use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
 use App\Domains\MinecraftRegistration\Notifications\MinecraftRegistrationCompleteNotification;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftRegistration;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Testing\TestResponse;
 
-beforeEach(function () {
-    Notification::fake();
-    Event::fake();
-});
+function completeRegistration(MinecraftRegistration $registration, ?string $code = null): TestResponse
+{
+    return test()->withServerToken()
+        ->putJson('http://api.localhost/v3/server/register', [
+            'uuid' => $registration->minecraft_uuid->trimmed(),
+            'code' => $code ?? $registration->code,
+        ]);
+}
 
-it('requires server token', function () {
-    $this->post('http://api.localhost/v3/server/register', [
-        'uuid' => '069a79f444e94726a5befca90e38aaf5',
+it('rejects requests without a server token', function () {
+    $registration = MinecraftRegistration::factory()->create();
+
+    $this->putJson('http://api.localhost/v3/server/register', [
+        'uuid' => $registration->minecraft_uuid->trimmed(),
+        'code' => $registration->code,
     ])
         ->assertUnauthorized();
 
-    $status = $this->withServerToken()
-        ->put('http://api.localhost/v3/server/register', [
-            'uuid' => '069a79f444e94726a5befca90e38aaf5',
-        ])
-        ->status();
-
-    expect($status)->not->toEqual(401);
+    $this->assertModelExists($registration);
+    $this->assertDatabaseMissing(Account::tableName(), ['email' => $registration->email]);
 });
 
 describe('validation errors', function () {
-    it('throws if fields are missing', function () {
+    it('requires a uuid and code', function () {
         $this->withServerToken()
-            ->put('http://api.localhost/v3/server/register', [
-                'uuid' => '069a79f444e94726a5befca90e38aaf5',
-            ])
-            ->assertInvalid(['code']);
+            ->putJson('http://api.localhost/v3/server/register', [])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors([
+                'uuid' => 'The uuid field is required.',
+                'code' => 'The code field is required.',
+            ]);
     });
 
-    it('throws if minecraft uuid is invalid', function () {
+    it('rejects an invalid minecraft uuid', function () {
         $this->withServerToken()
-            ->put('http://api.localhost/v3/server/register', [
+            ->putJson('http://api.localhost/v3/server/register', [
                 'uuid' => 'invalid_uuid',
+                'code' => '123456',
             ])
-            ->assertInvalid(['uuid']);
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['uuid' => 'invalid_uuid is not a valid Minecraft UUID']);
     });
 });
 
 describe('validity check', function () {
-    it('throws 404 if not found', function () {
+    it('returns not found when no registration matches the uuid', function () {
         $this->withServerToken()
-            ->put('http://api.localhost/v3/server/register', [
+            ->putJson('http://api.localhost/v3/server/register', [
                 'uuid' => '069a79f444e94726a5befca90e38aaf5',
                 'code' => '123456',
             ])
-            ->assertStatus(404);
+            ->assertNotFound();
     });
 
-    it('throws 410 if expired', function () {
-        $registration = MinecraftRegistration::factory()
-            ->expired()
-            ->create();
+    it('returns not found without completing when the code belongs to the player but is wrong', function () {
+        Notification::fake();
+        $registration = MinecraftRegistration::factory()->create(['code' => '123456']);
 
-        $this->withServerToken()
-            ->put('http://api.localhost/v3/server/register', [
-                'uuid' => $registration->minecraft_uuid,
-                'code' => $registration->code,
-            ])
-            ->assertStatus(410);
+        completeRegistration($registration, code: '654321')->assertNotFound();
+
+        $this->assertModelExists($registration);
+        $this->assertDatabaseMissing(Account::tableName(), ['email' => $registration->email]);
+        Notification::assertNothingSent();
+    });
+
+    it('returns not found when the code belongs to a different player', function () {
+        $registration = MinecraftRegistration::factory()->create(['code' => '123456']);
+        $otherPlayersRegistration = MinecraftRegistration::factory()->create(['code' => '999999']);
+
+        completeRegistration($registration, code: $otherPlayersRegistration->code)->assertNotFound();
+
+        $this->assertModelExists($registration);
+        $this->assertModelExists($otherPlayersRegistration);
+    });
+
+    it('returns gone without creating an account once the registration expires', function () {
+        Notification::fake();
+        $this->travelTo('2026-11-15 12:00:00');
+        $registration = MinecraftRegistration::factory()->create(['expires_at' => '2026-11-15 12:00:00']);
+
+        completeRegistration($registration)->assertGone();
+
+        $this->assertModelExists($registration);
+        $this->assertDatabaseMissing(Account::tableName(), ['email' => $registration->email]);
+        Notification::assertNothingSent();
+    });
+
+    it('logs an expired registration attempt without the email or code', function () {
+        Log::spy();
+        $this->travelTo('2026-11-15 12:00:00');
+        $registration = MinecraftRegistration::factory()->create([
+            'email' => 'player@example.com',
+            'code' => 'SECRET',
+            'expires_at' => '2026-11-15 12:00:00',
+        ]);
+
+        completeRegistration($registration)->assertGone();
+
+        Log::shouldHaveReceived('info')->once()->with(
+            'Attempted to complete registration for Minecraft UUID, but registration already expired',
+            [
+                'registration_id' => $registration->id,
+                'minecraft_uuid' => $registration->minecraft_uuid->trimmed(),
+                'expired_at' => '2026-11-15T12:00:00+00:00',
+            ],
+        );
     });
 });
 
 describe('valid request', function () {
-    it('creates activated Account', function () {
-        $registration = MinecraftRegistration::factory()->create();
-
-        $this->assertDatabaseMissing(Account::tableName(), [
-            'email' => $registration->email,
-            'activated' => true,
-            'username' => $registration->minecraft_alias,
+    it('creates an activated account and linked player, then deletes the registration', function () {
+        Notification::fake();
+        Event::fake([MinecraftPlayerUpdated::class]);
+        $registration = MinecraftRegistration::factory()->create([
+            'email' => 'builder@example.com',
+            'minecraft_alias' => 'Builder',
         ]);
 
-        $this->withServerToken()
-            ->put('http://api.localhost/v3/server/register', [
-                'uuid' => $registration->minecraft_uuid,
-                'code' => $registration->code,
-            ])
-            ->assertOk();
+        completeRegistration($registration)
+            ->assertOk()
+            ->assertExactJson([]);
 
-        $this->assertDatabaseHas(Account::tableName(), [
+        $account = Account::whereEmail('builder@example.com')->sole();
+        expect($account->activated)->toBeTrue()
+            ->and($account->username)->toBe('Builder');
+        $this->assertDatabaseHas(MinecraftPlayer::tableName(), [
+            'uuid' => $registration->minecraft_uuid->trimmed(),
+            'alias' => 'Builder',
+            'account_id' => $account->id,
+        ]);
+        $this->assertModelMissing($registration);
+    });
+
+    it('activates an existing account with the same email address instead of creating one', function () {
+        Notification::fake();
+        Event::fake([MinecraftPlayerUpdated::class]);
+        $registration = MinecraftRegistration::factory()->create();
+        $existing = Account::factory()->unactivated()->create([
             'email' => $registration->email,
-            'activated' => true,
-            'username' => $registration->minecraft_alias,
+            'username' => 'foobar',
+        ]);
+
+        completeRegistration($registration)->assertOk();
+
+        expect($existing->fresh()->activated)->toBeTrue()
+            ->and($existing->fresh()->username)->toBe('foobar');
+        $this->assertDatabaseCount(Account::tableName(), 1);
+        $this->assertDatabaseHas(MinecraftPlayer::tableName(), [
+            'uuid' => $registration->minecraft_uuid->trimmed(),
+            'account_id' => $existing->id,
         ]);
     });
 
-    it('activates existing Account with same email address', function () {
-        $registration = MinecraftRegistration::factory()->create();
-        Account::factory()->unactivated()->create([
-            'email' => $registration->email,
-            'username' => 'foobar',
-        ]);
-
-        $this->assertDatabaseHas(Account::tableName(), [
-            'email' => $registration->email,
-            'activated' => false,
-            'username' => 'foobar',
-        ]);
-
-        $this->withServerToken()
-            ->put('http://api.localhost/v3/server/register', [
-                'uuid' => $registration->minecraft_uuid,
-                'code' => $registration->code,
-            ])
-            ->assertOk();
-
-        $this->assertDatabaseHas(Account::tableName(), [
-            'email' => $registration->email,
-            'activated' => true,
-            'username' => 'foobar',
-        ]);
-    });
-
-    it('creates Account with unique username', function () {
+    it('suffixes the username when the alias is already taken', function () {
+        Notification::fake();
+        Event::fake([MinecraftPlayerUpdated::class]);
         $registration = MinecraftRegistration::factory()->create([
             'minecraft_alias' => 'foobar',
         ]);
@@ -129,118 +174,70 @@ describe('valid request', function () {
         Account::factory()->create(['username' => 'foobar_1']);
         Account::factory()->create(['username' => 'foobar_2']);
 
-        $this->assertDatabaseMissing(Account::tableName(), ['username' => 'foobar_3']);
+        completeRegistration($registration)->assertOk();
 
-        $this->withServerToken()
-            ->put('http://api.localhost/v3/server/register', [
-                'uuid' => $registration->minecraft_uuid,
-                'code' => $registration->code,
-            ])
-            ->assertOk();
-
-        $this->assertDatabaseHas(Account::tableName(), ['username' => 'foobar_3']);
+        expect(Account::whereEmail($registration->email)->sole()->username)->toBe('foobar_3');
     });
 
-    it('creates MinecraftPlayer', function () {
-        $registration = MinecraftRegistration::factory()->create();
-
-        $this->assertDatabaseMissing(MinecraftPlayer::tableName(), [
-            'uuid' => $registration->minecraft_uuid,
-            'alias' => $registration->minecraft_alias,
-        ]);
-
-        $this->withServerToken()
-            ->put('http://api.localhost/v3/server/register', [
-                'uuid' => $registration->minecraft_uuid,
-                'code' => $registration->code,
-            ])
-            ->assertOk();
-
-        $account = Account::whereEmail($registration->email)->firstOrFail();
-        expect($account)->not->toBeNull();
-
-        $player = MinecraftPlayer::where('uuid', $registration->minecraft_uuid)
-            ->where('alias', $registration->minecraft_alias)
-            ->first();
-
-        expect($player)->not->toBeNull();
-        expect($player->account_id)->toEqual($account->id);
-    });
-
-    it('updates existing MinecraftPlayer', function () {
-        $registration = MinecraftRegistration::factory()->create();
-        MinecraftPlayer::factory()->create([
-            'uuid' => $registration->minecraft_uuid,
+    it('links an existing player to the new account and updates its alias', function () {
+        Notification::fake();
+        Event::fake([MinecraftPlayerUpdated::class]);
+        $registration = MinecraftRegistration::factory()->create(['minecraft_alias' => 'new_alias']);
+        $player = MinecraftPlayer::factory()->create([
+            'uuid' => $registration->minecraft_uuid->trimmed(),
             'alias' => 'old_alias',
             'account_id' => null,
         ]);
 
-        $this->assertDatabaseHas(MinecraftPlayer::tableName(), [
-            'uuid' => $registration->minecraft_uuid,
-            'alias' => 'old_alias',
-            'account_id' => null,
+        completeRegistration($registration)->assertOk();
+
+        $account = Account::whereEmail($registration->email)->sole();
+        expect($player->fresh())
+            ->alias->toBe('new_alias')
+            ->account_id->toBe($account->id);
+        $this->assertDatabaseCount(MinecraftPlayer::tableName(), 1);
+    });
+
+    it('accepts the hyphenated uuid format', function () {
+        Notification::fake();
+        Event::fake([MinecraftPlayerUpdated::class]);
+        $registration = MinecraftRegistration::factory()->create([
+            'minecraft_uuid' => new MinecraftUUID('069a79f444e94726a5befca90e38aaf5'),
         ]);
 
         $this->withServerToken()
-            ->put('http://api.localhost/v3/server/register', [
-                'uuid' => $registration->minecraft_uuid,
+            ->putJson('http://api.localhost/v3/server/register', [
+                'uuid' => '069a79f4-44e9-4726-a5be-fca90e38aaf5',
                 'code' => $registration->code,
             ])
             ->assertOk();
 
-        $account = Account::whereEmail($registration->email)->firstOrFail();
-        expect($account)->not->toBeNull();
-
-        $this->assertDatabaseHas(MinecraftPlayer::tableName(), [
-            'uuid' => $registration->minecraft_uuid,
-            'alias' => $registration->minecraft_alias,
-            'account_id' => $account->id,
-        ]);
+        $this->assertModelMissing($registration);
     });
 
-    it('deletes MinecraftRegistration', function () {
+    it('sends the welcome email to the account', function () {
+        Notification::fake();
+        Event::fake([MinecraftPlayerUpdated::class]);
         $registration = MinecraftRegistration::factory()->create();
 
-        $this->assertDatabaseHas(MinecraftRegistration::tableName(), [
-            'minecraft_uuid' => $registration->minecraft_uuid,
-        ]);
+        completeRegistration($registration)->assertOk();
 
-        $this->withServerToken()
-            ->put('http://api.localhost/v3/server/register', [
-                'uuid' => $registration->minecraft_uuid,
-                'code' => $registration->code,
-            ])
-            ->assertOk();
-
-        $this->assertDatabaseMissing(MinecraftRegistration::tableName(), [
-            'minecraft_uuid' => $registration->minecraft_uuid,
-        ]);
+        Notification::assertSentTo(
+            Account::whereEmail($registration->email)->sole(),
+            MinecraftRegistrationCompleteNotification::class,
+        );
     });
 
-    it('sends welcome email', function () {
+    it('tells servers to re-sync the registered player', function () {
+        Notification::fake();
+        Event::fake([MinecraftPlayerUpdated::class]);
         $registration = MinecraftRegistration::factory()->create();
 
-        $this->withServerToken()
-            ->put('http://api.localhost/v3/server/register', [
-                'uuid' => $registration->minecraft_uuid,
-                'code' => $registration->code,
-            ]);
+        completeRegistration($registration)->assertOk();
 
-        $account = Account::whereEmail($registration->email)->firstOrFail();
-
-        Notification::assertSentTo($account, MinecraftRegistrationCompleteNotification::class);
-    });
-
-    it('dispatches player update event', function () {
-        $registration = MinecraftRegistration::factory()->create();
-
-        $this->withServerToken()
-            ->put('http://api.localhost/v3/server/register', [
-                'uuid' => $registration->minecraft_uuid,
-                'code' => $registration->code,
-            ])
-            ->assertOk();
-
-        Event::assertDispatched(MinecraftPlayerUpdated::class);
+        Event::assertDispatched(
+            MinecraftPlayerUpdated::class,
+            fn (MinecraftPlayerUpdated $event): bool => $event->player->uuid === $registration->minecraft_uuid->trimmed(),
+        );
     });
 });

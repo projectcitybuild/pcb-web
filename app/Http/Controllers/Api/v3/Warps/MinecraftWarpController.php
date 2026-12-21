@@ -77,12 +77,12 @@ final class MinecraftWarpController extends ApiController
 
     public function update(Request $request, MinecraftWarp $warp)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'alpha_dash', Rule::unique(MinecraftWarp::tableName())->ignore($warp)],
             ...$this->coordinateRules,
         ]);
 
-        $warp->update($request->all());
+        $warp->update($validated);
 
         return MinecraftWarpData::from($warp);
     }

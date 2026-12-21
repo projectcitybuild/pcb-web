@@ -101,10 +101,12 @@ final class OidcReauthenticationController extends WebController
         $account = $request->user($challenge->guard);
         abort_unless($account instanceof Account && $account->activated && $account->is_totp_enabled, 403);
 
+        // A null previous timestamp makes verifyKeyNewer() return true instead of the matched time step,
+        // which would be stored and let the same code be replayed, so 0 is passed instead.
         $keyTimestamp = $this->google2FA->verifyKeyNewer(
             Crypt::decryptString($account->totp_secret),
             $request->string('code')->toString(),
-            $account->totp_last_used,
+            $account->totp_last_used ?? 0,
         );
 
         if ($keyTimestamp === false) {

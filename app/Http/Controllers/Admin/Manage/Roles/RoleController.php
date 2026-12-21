@@ -101,6 +101,8 @@ class RoleController extends WebController
 
     public function update(RoleRequest $request, Role $role): RedirectResponse
     {
+        abort_if($role->is_admin && ! $request->user()->isAdmin(), 403);
+
         $validated = $request->validated();
 
         if ($validated['additional_homes'] === 0) {
@@ -116,6 +118,8 @@ class RoleController extends WebController
     public function destroy(Request $request, Role $role): RedirectResponse
     {
         $this->requires(WebManagePermission::ROLES_EDIT);
+
+        abort_if($role->is_admin && ! $request->user()->isAdmin(), 403);
 
         if ($role->discordRoleMappings()->exists()) {
             return to_route(RoutesWebAdmin::MANAGE_ROLES_INDEX)

@@ -2,138 +2,82 @@
 
 use App\Core\Data\NotificationChannel;
 use App\Domains\BuilderRankApplications\Notifications\BuilderRankAppReminderNotification;
-use App\Models\Account;
 use App\Models\BuilderRankApplication;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Notification;
 
 beforeEach(function () {
     Notification::fake();
-    Carbon::setTestNow(now());
+    $this->freezeSecond();
+    config(['discord.webhook_architect_chat_channel' => 'https://example.com/webhook']);
 });
 
-afterEach(function () {
-    Carbon::setTestNow();
-});
+it('reminds the architect chat of open applications that are due', function () {
+    $dueApplications = BuilderRankApplication::factory()->count(2)->create([
+        'next_reminder_at' => now()->subDay(),
+    ]);
+    BuilderRankApplication::factory()->create(['next_reminder_at' => now()->addDay()]);
 
-it('sends reminders for open builder rank applications that are due', function () {
-    Config::set('discord.webhook_architect_chat_channel', 'https://example.com/webhook');
-
-    $account = Account::factory()->create();
-    $openApps = BuilderRankApplication::factory()
-        ->for($account)
-        ->count(3)
-        ->create([
-            'closed_at' => null,
-            'next_reminder_at' => now()->subDay(),
-        ]);
-
-    $closedApp = BuilderRankApplication::factory()
-        ->for($account)
-        ->create([
-            'closed_at' => null,
-            'next_reminder_at' => now()->addDay(),
-        ]);
-
-    Artisan::call('build-rank-apps:remind');
+    $this->artisan('build-rank-apps:remind')->assertSuccessful();
 
     Notification::assertSentOnDemand(
         BuilderRankAppReminderNotification::class,
-        function ($notification, $channels, $notifiable) use ($openApps) {
-            expect($channels)->toContain(NotificationChannel::DISCORD->value);
-            expect($notification->openApps->pluck('id')->sort()->values())
-                ->toEqual($openApps->pluck('id')->sort()->values());
-
-            return true;
-        }
+        fn (BuilderRankAppReminderNotification $notification, array $channels, object $notifiable): bool => $notifiable->routes[NotificationChannel::DISCORD->value] === 'https://example.com/webhook'
+            && $notification->openApps->pluck('id')->sort()->values()->all() === $dueApplications->pluck('id')->sort()->values()->all(),
     );
 });
 
-it('increments next_reminder_at for open apps', function () {
-    Config::set('discord.webhook_architect_chat_channel', 'https://example.com/webhook');
+it('schedules the next reminder three days later only for applications that were reminded', function () {
+    $dueApplication = BuilderRankApplication::factory()->create(['next_reminder_at' => now()->subDay()]);
+    $notYetDueApplication = BuilderRankApplication::factory()->create(['next_reminder_at' => now()->addDay()]);
 
-    $account = Account::factory()->create();
-    $openApps = BuilderRankApplication::factory()
-        ->for($account)
-        ->count(3)
-        ->create([
-            'closed_at' => null,
-            'next_reminder_at' => now()->subDay(),
-        ]);
+    $this->artisan('build-rank-apps:remind')->assertSuccessful();
 
-    $closedApp = BuilderRankApplication::factory()
-        ->for($account)
-        ->create([
-            'closed_at' => null,
-            'next_reminder_at' => now()->addDay(),
-        ]);
+    expect($dueApplication->refresh()->next_reminder_at->equalTo(now()->addDays(3)))->toBeTrue()
+        ->and($notYetDueApplication->refresh()->next_reminder_at->equalTo(now()->addDay()))->toBeTrue();
+});
 
-    Artisan::call('build-rank-apps:remind');
+it('never reminds about closed applications', function () {
+    $closedApplication = BuilderRankApplication::factory()->approved()->create([
+        'closed_at' => now()->subDay(),
+        'next_reminder_at' => now()->subDay(),
+    ]);
 
-    $openApps->each(function ($app) {
-        $app->refresh();
-        expect($app->next_reminder_at)->toEqual(now()->addDays(3)->startOfSecond());
-    });
+    $this->artisan('build-rank-apps:remind')->assertSuccessful();
 
-    $closedApp->refresh();
-    expect($closedApp->next_reminder_at)->toEqual(now()->addDay()->startOfSecond());
+    Notification::assertNothingSent();
+    expect($closedApplication->refresh()->next_reminder_at->equalTo(now()->subDay()))->toBeTrue();
 });
 
 it('does nothing when no applications are due', function () {
-    Config::set('discord.webhook_architect_chat_channel', 'https://example.com/webhook');
+    BuilderRankApplication::factory()->create(['next_reminder_at' => now()->addDays(2)]);
 
-    $account = Account::factory()->create();
-    BuilderRankApplication::factory()
-        ->for($account)
-        ->count(2)
-        ->create([
-            'closed_at' => null,
-            'next_reminder_at' => now()->addDays(2),
-        ]);
-
-    Artisan::call('build-rank-apps:remind');
+    $this->artisan('build-rank-apps:remind')->assertSuccessful();
 
     Notification::assertNothingSent();
 });
 
-it('limits reminders to 10 applications', function () {
-    Config::set('discord.webhook_architect_chat_channel', 'https://example.com/webhook');
+it('reminds about at most the ten oldest due applications', function () {
+    $applications = BuilderRankApplication::factory()
+        ->count(12)
+        ->sequence(fn ($sequence) => ['created_at' => now()->subDays(20 - $sequence->index)])
+        ->create(['next_reminder_at' => now()->subMinute()]);
 
-    $account = Account::factory()->create();
-    BuilderRankApplication::factory()
-        ->for($account)
-        ->count(15)
-        ->create([
-            'closed_at' => null,
-            'next_reminder_at' => now()->subMinute(),
-        ]);
-
-    Artisan::call('build-rank-apps:remind');
+    $this->artisan('build-rank-apps:remind')->assertSuccessful();
 
     Notification::assertSentOnDemand(
         BuilderRankAppReminderNotification::class,
-        function ($notification) {
-            expect($notification->openApps)->toHaveCount(10);
-            return true;
-        }
+        fn (BuilderRankAppReminderNotification $notification): bool => $notification->openApps->pluck('id')->all() === $applications->take(10)->pluck('id')->all(),
     );
+    expect($applications->last()->refresh()->next_reminder_at->equalTo(now()->subMinute()))->toBeTrue();
 });
 
-it('throws an exception when the discord channel is not configured', function () {
-    Config::set('discord.webhook_architect_chat_channel', null);
+it('fails without changing reminder dates when the architect channel is not configured', function () {
+    config(['discord.webhook_architect_chat_channel' => null]);
+    $dueApplication = BuilderRankApplication::factory()->create(['next_reminder_at' => now()->subDay()]);
 
-    $account = Account::factory()->create();
-    BuilderRankApplication::factory()
-        ->for($account)
-        ->create([
-            'closed_at' => null,
-            'next_reminder_at' => now()->subDay(),
-        ]);
+    expect(fn () => $this->artisan('build-rank-apps:remind')->run())
+        ->toThrow(RuntimeException::class, 'No discord channel set for architects');
 
-    expect(fn () => Artisan::call('build-rank-apps:remind'))
-        ->toThrow(Exception::class);
-
+    expect($dueApplication->refresh()->next_reminder_at->equalTo(now()->subDay()))->toBeTrue();
     Notification::assertNothingSent();
 });

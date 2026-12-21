@@ -97,11 +97,12 @@ class BanAppeal extends Model implements AuditableContract, LinkableAuditModel
         return config('discord.webhook_ban_appeal_channel');
     }
 
+    /**
+     * A signed link, so the appellant can open it from their email without signing in.
+     */
     public function showLink(): string
     {
-        return $this->is_account_verified
-            ? route(RoutesWebFront::FRONT_APPEAL_SHOW, $this)
-            : URL::signedRoute(RoutesWebFront::FRONT_APPEAL_SHOW, ['banAppeal' => $this]);
+        return URL::signedRoute(RoutesWebFront::FRONT_APPEAL_SHOW, ['banAppeal' => $this]);
     }
 
     public function getDecisionTempbanDuration()

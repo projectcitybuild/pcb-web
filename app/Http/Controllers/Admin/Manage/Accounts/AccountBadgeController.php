@@ -11,6 +11,7 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\Badge;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class AccountBadgeController
 {
@@ -35,13 +36,12 @@ class AccountBadgeController
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
 
-        $request->validate([
-            'account_badge_ids' => [],
+        $validated = $request->validate([
+            'account_badge_ids' => ['array'],
+            'account_badge_ids.*' => ['integer', 'distinct', Rule::exists(Badge::tableName(), 'id')],
         ]);
 
-        $account->badges()->sync(
-            $request->input('account_badge_ids', []),
-        );
+        $account->badges()->sync($validated['account_badge_ids'] ?? []);
         $account->minecraftAccount()->each(function ($player) {
             MinecraftPlayerUpdated::dispatch($player);
         });

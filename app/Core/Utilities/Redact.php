@@ -17,11 +17,18 @@ class Redact
             return '';
         }
 
-        [$name, $domain] = explode('@', $email);
+        $atPosition = strrpos($email, '@');
+        if ($atPosition === false) {
+            return self::redactName($email);
+        }
 
+        return self::redactName(substr($email, 0, $atPosition))
+            .substr($email, $atPosition);
+    }
+
+    private static function redactName(string $name): string
+    {
         return substr($name, 0, 1)
-            .str_repeat(self::REDACTED_CHAR, max(strlen($name) - 1, 3))
-            .'@'
-            .$domain;
+            .str_repeat(self::REDACTED_CHAR, max(strlen($name) - 1, 3));
     }
 }

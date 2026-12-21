@@ -50,6 +50,10 @@ class AccountPlayerController extends WebController
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
 
+        if ($player->account_id !== $account->id) {
+            abort(404);
+        }
+
         $player->account()->disassociate();
         $player->save();
 

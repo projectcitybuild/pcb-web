@@ -59,12 +59,7 @@ class ServerTokenController extends WebController
     {
         $validated = $request->validated();
 
-        $allowedIps = $validated['allowed_ips'] ?? '';
-        if (! empty($allowedIps)) {
-            $validated['allowed_ips'] = collect(explode(PHP_EOL, $allowedIps))
-                ->filter(fn ($ip) => ! empty($ip))
-                ->join(',');
-        }
+        $validated = $this->joinAllowedIps($validated);
 
         ServerToken::create($validated);
 
@@ -90,12 +85,7 @@ class ServerTokenController extends WebController
     {
         $validated = $request->validated();
 
-        $allowedIps = $validated['allowed_ips'];
-        if (! empty($allowedIps)) {
-            $validated['allowed_ips'] = collect(explode(PHP_EOL, $allowedIps))
-                ->filter(fn ($ip) => ! empty($ip))
-                ->join(',');
-        }
+        $validated = $this->joinAllowedIps($validated);
 
         $serverToken->update($validated);
 
@@ -111,6 +101,27 @@ class ServerTokenController extends WebController
 
         return to_route(RoutesWebAdmin::MANAGE_SERVER_TOKENS_INDEX)
             ->with(['success' => 'Server token deleted successfully.']);
+    }
+
+    /**
+     * Turns the one-IP-per-line form value into the comma separated list the token stores. Browsers send textarea
+     * lines separated by CRLF, so any line break is accepted.
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    private function joinAllowedIps(array $validated): array
+    {
+        if (! isset($validated['allowed_ips'])) {
+            return $validated;
+        }
+
+        $validated['allowed_ips'] = collect(preg_split('/\R/', $validated['allowed_ips']))
+            ->map(fn (string $ip): string => trim($ip))
+            ->filter(fn (string $ip): bool => $ip !== '')
+            ->join(',') ?: null;
+
+        return $validated;
     }
 
     /**

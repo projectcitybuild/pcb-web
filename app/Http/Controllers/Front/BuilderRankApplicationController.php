@@ -68,14 +68,22 @@ final class BuilderRankApplicationController extends WebController
                 currentBuilderRank: BuilderRank::from($validated['current_builder_rank']),
                 buildLocation: $validated['build_location'],
                 buildDescription: $validated['build_description'],
-                additionalNotes: $validated['additional_notes'],
+                additionalNotes: $validated['additional_notes'] ?? null,
             );
             return to_route(RoutesWebFront::FRONT_RANK_UP_STATUS, $application->id);
 
         } catch (ApplicationAlreadyInProgressException) {
-            return redirect()
-                ->back()
-                ->with(['error' => 'You cannot submit another application while you have another application under review']);
+            // The form redirects an applicant with a pending application to its status page, which would drop a
+            // flash sent back to the form, so the message is shown on that status page instead.
+            $pendingApplication = BuilderRankApplication::where('status', ApplicationStatus::PENDING)
+                ->where('account_id', $account->id)
+                ->latest()
+                ->first();
+
+            return ($pendingApplication === null
+                ? redirect()->back()
+                : to_route(RoutesWebFront::FRONT_RANK_UP_STATUS, $pendingApplication->id)
+            )->with(['error' => 'You cannot submit another application while you have another application under review']);
         }
     }
 }

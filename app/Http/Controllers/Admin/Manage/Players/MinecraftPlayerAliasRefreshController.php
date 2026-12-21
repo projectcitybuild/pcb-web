@@ -7,6 +7,7 @@ use App\Core\Domains\MinecraftUUID\UseCases\LookupMinecraftUUID;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\WebController;
+use App\Http\Data\MinecraftPlayerData;
 use App\Models\MinecraftPlayer;
 use Illuminate\Validation\ValidationException;
 
@@ -19,17 +20,17 @@ class MinecraftPlayerAliasRefreshController extends WebController
         $this->requires(WebManagePermission::PLAYERS_EDIT);
 
         $lookup = $lookupMinecraftUUID->fetch(MinecraftUUID::tryParse($player->uuid));
-        if ($lookup === null) {
-            throw ValidationException::withMessages(['UUID not found']);
+        if (blank($lookup?->username)) {
+            throw ValidationException::withMessages(['uuid' => 'UUID not found']);
         }
 
-        $updatedAlias = $lookup->username;
-        if (empty($updatedAlias)) {
-            throw new \Exception('Alias is missing');
-        }
+        $player->update(['alias' => $lookup->username]);
 
-        $player->update(['alias' => $updatedAlias]);
+        // The page replaces its player prop with this response, so it must have the same shape as the show page's.
+        $player->load(['account'])->loadCount('votes');
 
-        return $player;
+        return response()->json(
+            MinecraftPlayerData::fromModel($player, $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL))->toArray(),
+        );
     }
 }

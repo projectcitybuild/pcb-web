@@ -15,7 +15,7 @@ final class ResetAccountPassword
             ->whereActive()
             ->firstOrFail();
 
-        $account = Account::whereEmail($passwordReset->email)->firstOrFail();
+        $account = Account::findOrFail($passwordReset->account_id);
 
         DB::transaction(function () use ($account, $passwordReset, $newPassword) {
             $account->updatePassword($newPassword);

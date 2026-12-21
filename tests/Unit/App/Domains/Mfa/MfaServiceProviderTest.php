@@ -4,9 +4,6 @@ use App\Domains\Mfa\Exceptions\Dangerous2FABypassException;
 use App\Domains\Mfa\Google2FAFake;
 use App\Domains\Mfa\MfaServiceProvider;
 use PragmaRX\Google2FA\Google2FA;
-use Tests\Support\TemporaryConfig;
-
-uses(TemporaryConfig::class);
 
 it('throws in production when debug mode is enabled', function () {
     $this->app->instance('env', 'production');
@@ -34,4 +31,14 @@ it('allows the bypass outside production', function () {
     (new MfaServiceProvider($this->app))->register();
 
     expect($this->app->make(Google2FA::class))->toBeInstanceOf(Google2FAFake::class);
+});
+
+it('keeps the real TOTP verifier when the bypass is disabled', function () {
+    $this->app->instance('env', 'local');
+    $this->setTemporaryConfig('app.debug', true);
+    $this->setTemporaryConfig('auth.totp.bypass', false);
+
+    (new MfaServiceProvider($this->app))->register();
+
+    expect($this->app->make(Google2FA::class))->not->toBeInstanceOf(Google2FAFake::class);
 });

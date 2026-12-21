@@ -21,14 +21,15 @@ class ApproveBuildRankApplication
         int $applicationId,
         int $promoteRoleId,
     ): BuilderRankApplication {
-        $application = BuilderRankApplication::find($applicationId);
-        $promoteRole = Role::find($promoteRoleId);
+        $promoteRole = Role::findOrFail($promoteRoleId);
 
-        abort_if($application->isReviewed(), 409);
+        // The application is locked while it is checked and decided, so two reviewers deciding at once cannot both
+        // succeed.
+        [$application, $oldStatus] = DB::transaction(function () use ($applicationId, $promoteRole): array {
+            $application = BuilderRankApplication::lockForUpdate()->findOrFail($applicationId);
+            abort_if($application->isReviewed(), 409);
 
-        $oldStatus = $application->getRawOriginal('status');
-
-        DB::transaction(function () use ($application, $promoteRole) {
+            $oldStatus = $application->getRawOriginal('status');
             $application->status = ApplicationStatus::APPROVED;
             $application->closed_at = now();
             $application->save();
@@ -42,6 +43,8 @@ class ApproveBuildRankApplication
 
             $application->account->auditSync('roles', $updatedRoleIds, true, ['roles.id', 'roles.name']);
             $this->discordRoleSyncDispatcher->dispatchForAccount($application->account);
+
+            return [$application, $oldStatus];
         });
 
         $application->account->notify(

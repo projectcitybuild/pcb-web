@@ -13,8 +13,8 @@ class DiscordEmbedField
     public function toJson(): array
     {
         return [
-            'name' => $this->name,
-            'value' => $this->value,
+            'name' => DiscordTextLimit::apply($this->name, DiscordTextLimit::FIELD_NAME),
+            'value' => DiscordTextLimit::apply($this->value, DiscordTextLimit::FIELD_VALUE),
             'inline' => $this->inline,
         ];
     }

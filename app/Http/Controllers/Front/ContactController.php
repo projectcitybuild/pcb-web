@@ -30,13 +30,15 @@ final class ContactController extends WebController
             userAgent: $request->userAgent(),
         );
 
+        // Both recipients are checked before either is notified, so a missing setting cannot leave staff notified
+        // of an inquiry the visitor is told failed.
         $discordChannel = config('discord.webhook_contact_channel');
         throw_if(empty($discordChannel), 'No discord channel set for contact form');
-        Notification::route(NotificationChannel::DISCORD->value, $discordChannel)
-            ->notify($notification);
-
         $email = config('mail.admin_email');
         throw_if(empty($email), 'No admin email set for contact form');
+
+        Notification::route(NotificationChannel::DISCORD->value, $discordChannel)
+            ->notify($notification);
         Notification::route(NotificationChannel::MAIL->value, $email)
             ->notify($notification);
 

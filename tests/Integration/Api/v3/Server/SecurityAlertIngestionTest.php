@@ -6,14 +6,14 @@ use App\Domains\SecurityAlerts\Services\SecurityAlertService;
 use App\Domains\ServerEvents\Services\ServerEventIdempotency;
 use App\Models\SecurityAlert;
 use App\Models\ServerToken;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 
 function securityAlertPayload(array $overrides = []): array
 {
     return array_replace([
-        'event_id' => (string) Str::uuid(),
+        'event_id' => '2b8c4e1a-6f3d-4a7b-9c5e-0d1f2a3b4c5d',
         'type' => 'inventory.invalid_item',
         'detector' => 'watchdog.invalid_item',
         'severity' => 'high',
@@ -35,307 +35,261 @@ function securityAlertPayload(array $overrides = []): array
     ], $overrides);
 }
 
-it('requires the existing server-token authentication and validates bounded alert payloads', function () {
-    Queue::fake([ProcessSecurityAlertJob::class]);
-
-    $this->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
-        ->assertUnauthorized();
-
-    $invalidPayload = securityAlertPayload([
-        'event_id' => 'not-a-uuid',
-        'severity' => 'urgent',
-        'occurred_at' => '2026-12-02T16:30:00-05:00',
-        'evidence' => ['a' => ['b' => ['c' => ['d' => ['e' => ['f' => 'too deep']]]]]],
-        'player' => ['uuid' => 'invalid'],
-        'server_id' => 1,
-    ]);
-
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/alerts', $invalidPayload)
-        ->assertUnprocessable()
-        ->assertInvalid(['event_id', 'severity', 'occurred_at', 'evidence', 'player.uuid', 'payload']);
-
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload([
-            'evidence' => [['rule_identifier' => 'item.invalid']],
-        ]))
-        ->assertUnprocessable()
-        ->assertInvalid(['evidence']);
-
-    Queue::assertNothingPushed();
-});
-
-it('accepts UTC timestamps with up to nine fractional digits', function () {
-    Queue::fake([ProcessSecurityAlertJob::class]);
-
-    foreach ([
-        '2026-12-02T16:30:00Z',
-        '2026-12-02T16:30:00.123Z',
-        '2026-12-02T16:30:00.123456Z',
-        '2026-12-02T16:30:00.123456789Z',
-    ] as $occurredAt) {
-        $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload([
-                'occurred_at' => $occurredAt,
-            ]))
-            ->assertAccepted();
-    }
-
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload([
-            'occurred_at' => '2026-12-02T16:30:00.1234567890Z',
-        ]))
-        ->assertUnprocessable()
-        ->assertInvalid(['occurred_at']);
-
-    Queue::assertPushed(ProcessSecurityAlertJob::class, 4);
-});
-
-it('accepts the mirrored PCBridge contract fixture', function () {
-    Queue::fake([ProcessSecurityAlertJob::class]);
-
-    $fixtureJson = file_get_contents(base_path('tests/Fixtures/security-alert-payload-contract.json'));
-    if (! is_string($fixtureJson)) {
-        throw new RuntimeException('Could not read the PCBridge security alert contract fixture.');
-    }
-
-    $fixture = json_decode($fixtureJson, false, 32, JSON_THROW_ON_ERROR);
-    expect($fixture->occurred_at)->toBe('2026-12-01T00:00:00.123456789Z');
-    expect($fixture->evidence)->toBeObject();
-    expect($fixture->evidence->findings)->toBeArray();
-    expect(property_exists($fixture, 'server_id'))->toBeFalse();
-
-    $this->withServerToken()
-        ->postJson(
-            'http://api.localhost/v3/server/alerts',
-            json_decode($fixtureJson, true, 32, JSON_THROW_ON_ERROR),
-        )
-        ->assertAccepted()
-        ->assertJson(['status' => 'accepted']);
-});
-
-it('enforces the evidence and complete request byte limits', function () {
-    Queue::fake([ProcessSecurityAlertJob::class]);
-
-    $maxEvidenceBytes = 32 * 1024;
-    $emptyEvidenceBytes = strlen(json_encode(
-        ['findings' => [], 'details' => ''],
-        JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
-    ));
-
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload([
-            'evidence' => [
-                'findings' => [],
-                'details' => str_repeat('x', $maxEvidenceBytes - $emptyEvidenceBytes),
-            ],
-        ]))
-        ->assertAccepted();
-
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload([
-            'evidence' => [
-                'findings' => [],
-                'details' => str_repeat('x', $maxEvidenceBytes - $emptyEvidenceBytes + 1),
-            ],
-        ]))
-        ->assertUnprocessable()
-        ->assertInvalid(['evidence']);
-
-    $unicodePayload = securityAlertPayload([
-        'evidence' => [
-            'findings' => [],
-            'details' => str_repeat('界', 11_000),
-        ],
-    ]);
-    $unicodeBody = json_encode(
-        $unicodePayload,
-        JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
-    );
-    $serverToken = ServerToken::factory()->create();
-    $serverHeaders = [
+function postRawSecurityAlert(ServerToken $serverToken, string $body): TestResponse
+{
+    return test()->call('POST', 'http://api.localhost/v3/server/alerts', [], [], [], [
         'HTTP_ACCEPT' => 'application/json',
         'CONTENT_TYPE' => 'application/json',
         'HTTP_AUTHORIZATION' => 'Bearer '.$serverToken->token,
-    ];
+    ], $body);
+}
 
-    $this->call(
-        'POST',
-        'http://api.localhost/v3/server/alerts',
-        [],
-        [],
-        [],
-        $serverHeaders,
-        $unicodeBody,
-    )
-        ->assertUnprocessable()
-        ->assertInvalid(['evidence']);
-
-    $maxRequestBytes = 48 * 1024;
-    $requestBody = json_encode(securityAlertPayload(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
-    $bodyAtLimit = $requestBody.str_repeat(' ', $maxRequestBytes - strlen($requestBody));
-
-    $this->call(
-        'POST',
-        'http://api.localhost/v3/server/alerts',
-        [],
-        [],
-        [],
-        $serverHeaders,
-        $bodyAtLimit,
-    )
-        ->assertAccepted();
-
-    $this->call(
-        'POST',
-        'http://api.localhost/v3/server/alerts',
-        [],
-        [],
-        [],
-        $serverHeaders,
-        $bodyAtLimit.' ',
-    )
-        ->assertUnprocessable()
-        ->assertInvalid(['payload']);
-
-    Queue::assertPushed(ProcessSecurityAlertJob::class, 2);
-});
-
-it('persists nanosecond timestamps at database microsecond precision', function () {
-    Queue::fake([ProcessSecurityAlertJob::class]);
-    $serverToken = ServerToken::factory()->create();
-    $payload = securityAlertPayload([
-        'occurred_at' => '2026-12-02T16:30:00.123456789Z',
-    ]);
-
-    $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/alerts', $payload)
-        ->assertAccepted();
-
+function processPushedSecurityAlertJob(): void
+{
     Queue::pushed(ProcessSecurityAlertJob::class)
         ->sole()
         ->handle(app(ServerEventIdempotency::class), app(SecurityAlertService::class));
+}
 
-    expect(SecurityAlert::query()->sole()->occurred_at->format('Y-m-d\TH:i:s.u\Z'))
-        ->toBe('2026-12-02T16:30:00.123456Z');
-});
+describe('authentication and validation', function () {
+    it('returns 401 without a server token and reserves nothing', function () {
+        Queue::fake([ProcessSecurityAlertJob::class]);
 
-it('reserves and processes a valid alert once and replays its durable receipt', function () {
-    Queue::fake([ProcessSecurityAlertJob::class]);
-    $serverToken = ServerToken::factory()->create();
-    $payload = securityAlertPayload();
+        $this->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
+            ->assertUnauthorized();
 
-    $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/alerts', $payload)
-        ->assertAccepted()
-        ->assertJson(['status' => 'accepted']);
+        Queue::assertNothingPushed();
+        $this->assertDatabaseCount('event_receipts', 0);
+    });
 
-    $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/alerts', $payload)
-        ->assertAccepted()
-        ->assertHeader('X-Server-Event-Processing', 'true');
+    it('returns 422 for an invalid field without reserving the event', function (array $overrides, string $invalidField) {
+        Queue::fake([ProcessSecurityAlertJob::class]);
 
-    $job = Queue::pushed(ProcessSecurityAlertJob::class)->sole();
-    expect($job->serverId)->toBe($serverToken->server_id);
-    expect($job->eventId)->toBe($payload['event_id']);
-    expect($job->queue)->toBe(JobQueue::CRITICAL->value);
-    $job->handle(app(ServerEventIdempotency::class), app(SecurityAlertService::class));
+        $this->withServerToken()
+            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload($overrides))
+            ->assertInvalid([$invalidField]);
 
-    $this->assertDatabaseCount('security_alerts', 1);
-    $this->assertDatabaseHas('event_receipts', [
-        'server_id' => $serverToken->server_id,
-        'event_type' => SecurityAlertService::EVENT_TYPE,
-        'event_id' => $payload['event_id'],
-        'response_status' => 200,
+        Queue::assertNothingPushed();
+        $this->assertDatabaseCount('event_receipts', 0);
+    })->with([
+        'non-UUID event ID' => [['event_id' => 'not-a-uuid'], 'event_id'],
+        'unknown severity' => [['severity' => 'urgent'], 'severity'],
+        'non-UTC timestamp' => [['occurred_at' => '2026-12-02T16:30:00-05:00'], 'occurred_at'],
+        'ten fractional digits' => [['occurred_at' => '2026-12-02T16:30:00.1234567890Z'], 'occurred_at'],
+        'upper-case type' => [['type' => 'Inventory.Invalid'], 'type'],
+        'invalid player UUID' => [['player' => ['uuid' => 'invalid']], 'player.uuid'],
+        'evidence nested over five object levels' => [['evidence' => ['findings' => [], 'a' => ['b' => ['c' => ['d' => ['e' => 'too deep']]]]]], 'evidence'],
+        'evidence nested over five list levels' => [['evidence' => ['findings' => [[[[['too deep']]]]]]], 'evidence'],
+        'evidence as a list' => [['evidence' => [['rule_identifier' => 'item.invalid']]], 'evidence'],
+        'evidence without findings' => [['evidence' => ['details' => 'none']], 'evidence.findings'],
+        'player as a string' => [['player' => 'ExamplePlayer'], 'player'],
+        'server-supplied server ID' => [['server_id' => 1], 'payload'],
     ]);
 
-    $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/alerts', $payload)
-        ->assertOk()
-        ->assertHeader('X-Server-Event-Replayed', 'true');
+    it('returns 422 when the body is valid JSON but not an object', function () {
+        Queue::fake([ProcessSecurityAlertJob::class]);
+
+        postRawSecurityAlert(ServerToken::factory()->create(), '[1, 2, 3]')
+            ->assertInvalid(['payload' => 'The alert request must be a JSON object.']);
+
+        Queue::assertNothingPushed();
+    });
+
+    it('returns 422 when the body is not valid JSON', function () {
+        Queue::fake([ProcessSecurityAlertJob::class]);
+
+        postRawSecurityAlert(ServerToken::factory()->create(), '{"event_id":')
+            ->assertInvalid(['payload' => 'The alert request must be valid JSON.']);
+
+        Queue::assertNothingPushed();
+    });
+
+    it('accepts UTC timestamps with up to nine fractional digits', function (string $occurredAt) {
+        Queue::fake([ProcessSecurityAlertJob::class]);
+
+        $this->withServerToken()
+            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload(['occurred_at' => $occurredAt]))
+            ->assertAccepted();
+
+        Queue::assertPushed(ProcessSecurityAlertJob::class, 1);
+    })->with([
+        '2026-12-02T16:30:00Z',
+        '2026-12-02T16:30:00+00:00',
+        '2026-12-02T16:30:00.123Z',
+        '2026-12-02T16:30:00.123456789Z',
+    ]);
+
+    it('accepts the mirrored PCBridge contract fixture', function () {
+        Queue::fake([ProcessSecurityAlertJob::class]);
+        $fixtureJson = file_get_contents(base_path('tests/Fixtures/security-alert-payload-contract.json'));
+
+        postRawSecurityAlert(ServerToken::factory()->create(), $fixtureJson)
+            ->assertAccepted()
+            ->assertExactJson(['status' => 'accepted']);
+
+        Queue::assertPushed(ProcessSecurityAlertJob::class, 1);
+    });
+
+    it('accepts evidence of exactly 32 KiB and rejects one byte more', function () {
+        Queue::fake([ProcessSecurityAlertJob::class]);
+        $emptyEvidenceBytes = strlen('{"findings":[],"details":""}');
+        $evidenceWithDetails = fn (int $length): array => ['findings' => [], 'details' => str_repeat('x', $length)];
+
+        $this->withServerToken()
+            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload([
+                'evidence' => $evidenceWithDetails(32 * 1024 - $emptyEvidenceBytes),
+            ]))
+            ->assertAccepted();
+        $this->withServerToken()
+            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload([
+                'event_id' => 'e4b7a6c1-0d2f-4e3a-8b9c-1a2b3c4d5e6f',
+                'evidence' => $evidenceWithDetails(32 * 1024 - $emptyEvidenceBytes + 1),
+            ]))
+            ->assertInvalid(['evidence' => 'The evidence object must not exceed 32 kilobytes.']);
+
+        Queue::assertPushed(ProcessSecurityAlertJob::class, 1);
+    });
+
+    it('measures the evidence limit in UTF-8 bytes rather than characters', function () {
+        Queue::fake([ProcessSecurityAlertJob::class]);
+        $body = json_encode(
+            securityAlertPayload(['evidence' => ['findings' => [], 'details' => str_repeat('界', 11_000)]]),
+            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
+        );
+
+        postRawSecurityAlert(ServerToken::factory()->create(), $body)
+            ->assertInvalid(['evidence' => 'The evidence object must not exceed 32 kilobytes.']);
+
+        Queue::assertNothingPushed();
+    });
+
+    it('accepts a request body of exactly 48 KiB and rejects one byte more', function () {
+        Queue::fake([ProcessSecurityAlertJob::class]);
+        $serverToken = ServerToken::factory()->create();
+        $body = json_encode(securityAlertPayload(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        $bodyAtLimit = $body.str_repeat(' ', 48 * 1024 - strlen($body));
+
+        postRawSecurityAlert($serverToken, $bodyAtLimit)->assertAccepted();
+        postRawSecurityAlert($serverToken, $bodyAtLimit.' ')
+            ->assertInvalid(['payload' => 'The alert request must not exceed 48 kilobytes.']);
+
+        Queue::assertPushed(ProcessSecurityAlertJob::class, 1);
+    });
 });
 
-it('rejects reusing a reserved event ID with a different payload', function () {
-    Queue::fake([ProcessSecurityAlertJob::class]);
-    $serverToken = ServerToken::factory()->create();
-    $payload = securityAlertPayload();
+describe('dispatch', function () {
+    it('reserves the event and queues one critical job with the payload minus the event ID', function () {
+        Queue::fake([ProcessSecurityAlertJob::class]);
+        $serverToken = ServerToken::factory()->create();
 
-    $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/alerts', $payload)
-        ->assertAccepted();
+        $this->withServerToken($serverToken)
+            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
+            ->assertAccepted()
+            ->assertExactJson(['status' => 'accepted']);
 
-    $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/alerts', [
-            ...$payload,
-            'description' => 'A different description for the same event.',
-        ])
-        ->assertConflict();
+        $job = Queue::pushed(ProcessSecurityAlertJob::class)->sole();
+        expect($job->serverId)->toBe($serverToken->server_id);
+        expect($job->eventId)->toBe('2b8c4e1a-6f3d-4a7b-9c5e-0d1f2a3b4c5d');
+        expect($job->payload)->toEqual(Arr::except(securityAlertPayload(), 'event_id'));
+        expect($job->queue)->toBe(JobQueue::CRITICAL->value);
+        $this->assertDatabaseHas('event_receipts', [
+            'server_id' => $serverToken->server_id,
+            'event_type' => SecurityAlertService::EVENT_TYPE,
+            'event_id' => '2b8c4e1a-6f3d-4a7b-9c5e-0d1f2a3b4c5d',
+            'response_status' => null,
+        ]);
+        $this->assertDatabaseCount(SecurityAlert::class, 0);
+    });
 
-    Queue::assertPushed(ProcessSecurityAlertJob::class, 1);
-    $this->assertDatabaseCount('security_alerts', 0);
+    it('stores a nanosecond timestamp at microsecond precision once processed', function () {
+        Queue::fake([ProcessSecurityAlertJob::class]);
+
+        $this->withServerToken()
+            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload([
+                'occurred_at' => '2026-12-02T16:30:00.123456789Z',
+            ]))
+            ->assertAccepted();
+        processPushedSecurityAlertJob();
+
+        expect(SecurityAlert::query()->sole()->occurred_at->format('Y-m-d\TH:i:s.u\Z'))
+            ->toBe('2026-12-02T16:30:00.123456Z');
+    });
 });
 
-it('rolls back failed reserved processing and retries the same event', function () {
-    $serverToken = ServerToken::factory()->create();
-    $payload = securityAlertPayload();
-    $eventId = $payload['event_id'];
-    $alertData = array_diff_key($payload, ['event_id' => true]);
-    $idempotency = app(ServerEventIdempotency::class);
-    $idempotency->reserve(
-        scope: $serverToken->server_id,
-        eventType: SecurityAlertService::EVENT_TYPE,
-        eventId: $eventId,
-        payload: $alertData,
-    );
-    $job = new ProcessSecurityAlertJob($serverToken->server_id, $eventId, $alertData);
-    $failedService = Mockery::mock(SecurityAlertService::class);
-    $failedService->shouldReceive('createOrGroup')
-        ->once()
-        ->andThrow(new RuntimeException('Transient storage error.'));
+describe('idempotency', function () {
+    it('returns 202 processing without queueing again while the alert is unprocessed', function () {
+        Queue::fake([ProcessSecurityAlertJob::class]);
+        $serverToken = ServerToken::factory()->create();
+        $this->withServerToken($serverToken)
+            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
+            ->assertAccepted();
 
-    try {
-        $job->handle($idempotency, $failedService);
-    } catch (RuntimeException $exception) {
-        expect($exception->getMessage())->toBe('Transient storage error.');
-    }
+        $this->withServerToken($serverToken)
+            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
+            ->assertAccepted()
+            ->assertExactJson(['status' => 'processing'])
+            ->assertHeader('X-Server-Event-Processing', 'true');
 
-    $this->assertDatabaseCount('security_alerts', 0);
-    expect(DB::table('event_receipts')
-        ->where('event_id', $eventId)
-        ->whereNull('response_body')
-        ->exists())->toBeTrue();
+        Queue::assertPushed(ProcessSecurityAlertJob::class, 1);
+    });
 
-    $job->handle($idempotency, app(SecurityAlertService::class));
+    it('replays the processed result with a replay header without queueing again', function () {
+        Queue::fake([ProcessSecurityAlertJob::class]);
+        $serverToken = ServerToken::factory()->create();
+        $this->withServerToken($serverToken)
+            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
+            ->assertAccepted();
+        processPushedSecurityAlertJob();
 
-    $this->assertDatabaseCount('security_alerts', 1);
-    expect(DB::table('event_receipts')
-        ->where('event_id', $eventId)
-        ->whereNotNull('response_body')
-        ->exists())->toBeTrue();
-});
+        $this->withServerToken($serverToken)
+            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
+            ->assertOk()
+            ->assertExactJson(['status' => 'ingested', 'alert_id' => SecurityAlert::query()->sole()->id])
+            ->assertHeader('X-Server-Event-Replayed', 'true');
 
-it('recovers a stale reserved alert using the existing server-event receipt', function () {
-    Queue::fake([ProcessSecurityAlertJob::class]);
-    $serverToken = ServerToken::factory()->create();
-    $payload = securityAlertPayload();
-    $alertPayload = array_diff_key($payload, ['event_id' => true]);
+        Queue::assertPushed(ProcessSecurityAlertJob::class, 1);
+        $this->assertDatabaseCount(SecurityAlert::class, 1);
+    });
 
-    app(ServerEventIdempotency::class)->reserve(
-        scope: $serverToken->server_id,
-        eventType: SecurityAlertService::EVENT_TYPE,
-        eventId: $payload['event_id'],
-        payload: $alertPayload,
-    );
+    it('returns 409 for an event ID reused with a different payload without queueing it', function () {
+        Queue::fake([ProcessSecurityAlertJob::class]);
+        $serverToken = ServerToken::factory()->create();
+        $this->withServerToken($serverToken)
+            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
+            ->assertAccepted();
 
-    DB::table('event_receipts')
-        ->where('server_id', $serverToken->server_id)
-        ->where('event_id', $payload['event_id'])
-        ->update(['updated_at' => now()->subMinutes(6)]);
+        $this->withServerToken($serverToken)
+            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload([
+                'description' => 'A different description for the same event.',
+            ]))
+            ->assertConflict();
 
-    $this->artisan('server-events:recover-security-alerts')->assertSuccessful();
+        Queue::assertPushed(ProcessSecurityAlertJob::class, 1);
+        processPushedSecurityAlertJob();
+        $this->assertDatabaseHas(SecurityAlert::class, [
+            'description' => 'A disallowed item was found in the player inventory.',
+        ]);
+    });
 
-    Queue::assertPushed(ProcessSecurityAlertJob::class, fn (ProcessSecurityAlertJob $job): bool => $job->serverId === $serverToken->server_id
-        && $job->eventId === $payload['event_id']
-        && $job->payload === $alertPayload
-    );
+    it('reserves the same event ID separately for two servers but stores one alert', function () {
+        Queue::fake([ProcessSecurityAlertJob::class]);
+        $firstServerToken = ServerToken::factory()->create();
+        $secondServerToken = ServerToken::factory()->create();
+
+        $this->withServerToken($firstServerToken)
+            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
+            ->assertAccepted()
+            ->assertExactJson(['status' => 'accepted']);
+        $this->withServerToken($secondServerToken)
+            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
+            ->assertAccepted()
+            ->assertExactJson(['status' => 'accepted']);
+        Queue::pushed(ProcessSecurityAlertJob::class)->each(
+            fn (ProcessSecurityAlertJob $job) => $job->handle(app(ServerEventIdempotency::class), app(SecurityAlertService::class)),
+        );
+
+        Queue::assertPushed(ProcessSecurityAlertJob::class, 2);
+        $this->assertDatabaseCount(SecurityAlert::class, 1);
+        expect(SecurityAlert::query()->sole()->occurrence_count)->toBe(1);
+    });
 });

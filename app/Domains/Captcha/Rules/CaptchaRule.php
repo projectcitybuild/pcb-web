@@ -16,7 +16,7 @@ class CaptchaRule implements ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (empty($value)) {
+        if (! is_string($value) || empty($value)) {
             $fail('Captcha must be completed');
             return;
         }

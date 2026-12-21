@@ -2,6 +2,7 @@
 
 namespace App\Http\Data;
 
+use App\Core\Utilities\Redact;
 use App\Domains\BanAppeals\Data\BanAppealStatus;
 use App\Models\Account;
 use App\Models\BanAppeal;
@@ -44,7 +45,7 @@ class AdminBanAppealData extends Data
         return new self(
             id: $banAppeal->id,
             status: $banAppeal->status,
-            email: $banAppeal->email,
+            email: $canViewEmail || $banAppeal->email === null ? $banAppeal->email : Redact::email($banAppeal->email),
             minecraft_uuid: $banAppeal->minecraft_uuid,
             date_of_ban: $banAppeal->date_of_ban,
             ban_reason: $banAppeal->ban_reason,

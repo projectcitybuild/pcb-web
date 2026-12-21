@@ -64,8 +64,9 @@ class ContactNotification extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject('Contact Form Submitted')
             ->greeting($this->subject)
-            ->from($this->email)
-            ->line('Name: '.$this->name ?: 'Not given')
+            // Sending as the visitor's address would be spoofed mail, so they are set as the reply-to instead.
+            ->replyTo($this->email, $this->name)
+            ->line('Name: '.($this->name ?: 'Not given'))
             ->line('IP: '.$this->ip)
             ->line('User Agent: '.$this->userAgent)
             ->line($this->inquiry);

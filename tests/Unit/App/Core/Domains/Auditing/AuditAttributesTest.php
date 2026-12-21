@@ -61,3 +61,19 @@ it('adds a multiline attribute', function () {
     expect($attrs->getAttributeNames())->toBe(['foo']);
     expect($attrs->getChangeType('foo'))->toBeInstanceOf(MultilineChange::class);
 });
+
+it('falls back to a plain change for an attribute that was not configured', function () {
+    $attrs = AuditAttributes::build()->addArray('foo');
+
+    expect($attrs->getChangeType('bar'))->toBeInstanceOf(Change::class)
+        ->not->toBeInstanceOf(ArrayChange::class);
+});
+
+it('uses the type of the last declaration when an attribute is declared twice', function () {
+    $attrs = AuditAttributes::build()
+        ->add('foo')
+        ->addBoolean('foo');
+
+    expect($attrs->getAttributeNames())->toBe(['foo']);
+    expect($attrs->getChangeType('foo'))->toBeInstanceOf(BooleanChange::class);
+});

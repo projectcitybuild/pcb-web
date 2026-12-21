@@ -61,8 +61,9 @@ it('allows an account to unlink its own Minecraft account', function () {
     $mcPlayer = MinecraftPlayer::factory()->for($account)->create();
     $this->actingAs($account);
 
-    $this->delete(route(RoutesWebFront::FRONT_ACCOUNT_GAMES_DELETE, $mcPlayer->id))
-        ->assertRedirect();
+    $this->from(route(RoutesWebFront::FRONT_ACCOUNT_PROFILE))
+        ->delete(route(RoutesWebFront::FRONT_ACCOUNT_GAMES_DELETE, $mcPlayer->id))
+        ->assertRedirect(route(RoutesWebFront::FRONT_ACCOUNT_PROFILE));
 
     $this->assertDatabaseHas(MinecraftPlayer::tableName(), [
         'uuid' => $mcPlayer->uuid,
@@ -77,4 +78,6 @@ it('forbids unlinking another account Minecraft account', function () {
 
     $this->delete(route(RoutesWebFront::FRONT_ACCOUNT_GAMES_DELETE, $mcPlayer->id))
         ->assertForbidden();
+
+    expect($mcPlayer->fresh()->account_id)->toBe($account->id);
 });

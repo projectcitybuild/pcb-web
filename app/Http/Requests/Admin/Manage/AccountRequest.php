@@ -34,7 +34,7 @@ class AccountRequest extends ManageFormRequest
                 new DiscourseUsernameRule,
                 Rule::unique(Account::tableName(), 'username')->ignore($account),
             ],
-            'password' => $account === null ? [Password::defaults()] : ['nullable', Password::defaults()],
+            'password' => $account === null ? ['required', Password::defaults()] : ['nullable', Password::defaults()],
             'created_at' => ['required', 'date'],
         ];
     }

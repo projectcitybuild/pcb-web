@@ -72,14 +72,4 @@ class BanAppealFactory extends Factory
             ];
         });
     }
-
-    public function withVerifiedAccount()
-    {
-        return $this->withResponse()->state(function (array $attributes) {
-            return [
-                'is_account_verified' => true,
-                'email' => null,
-            ];
-        });
-    }
 }

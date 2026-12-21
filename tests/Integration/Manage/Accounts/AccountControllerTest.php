@@ -4,9 +4,13 @@ use App\Core\Utilities\Redact;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
+use App\Models\AccountActivation;
+use App\Models\Badge;
+use App\Models\EmailChange;
 use App\Models\ExternalAccount;
 use App\Models\MinecraftPlayer;
 use App\Models\Role;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Testing\Fluent\AssertableJson as Assert;
 use Tests\Support\StaffAccountFactory;
 
@@ -66,29 +70,103 @@ it('preserves filters and sorting in account pagination URLs', function () {
         ->assertJsonPath('data.0.username', 'Paginate 050');
 });
 
-it('uses default sorting for missing or invalid sort directions', function () {
+it('sorts descending when the sort direction is missing or invalid', function (?string $direction) {
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_VIEW->value]);
-    Account::factory()->create([
+    $zulu = Account::factory()->create([
+        'username' => 'Sort Zulu',
+        'created_at' => now()->subDay(),
+    ]);
+    $alpha = Account::factory()->create([
+        'username' => 'Sort Alpha',
+        'created_at' => now(),
+    ]);
+
+    $this->actingAs($manager)
+        ->getJson(route(RoutesWebAdmin::MANAGE_ACCOUNTS_INDEX, array_filter(['username' => 'Sort', 'sort' => 'username', 'direction' => $direction])))
+        ->assertOk()
+        ->assertJsonPath('data.0.id', $zulu->id)
+        ->assertJsonPath('data.1.id', $alpha->id);
+})->with([
+    'invalid direction' => ['sideways'],
+    'missing direction' => [null],
+]);
+
+it('sorts newest accounts first when the sort column is not sortable', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_VIEW->value]);
+    $older = Account::factory()->create([
         'username' => 'Sort Alpha',
         'created_at' => now()->subDay(),
     ]);
-    $zulu = Account::factory()->create([
+    $newer = Account::factory()->create([
         'username' => 'Sort Zulu',
         'created_at' => now(),
     ]);
 
     $this->actingAs($manager)
-        ->getJson(route(RoutesWebAdmin::MANAGE_ACCOUNTS_INDEX, ['username' => 'Sort', 'sort' => 'username', 'direction' => 'sideways']))
+        ->getJson(route(RoutesWebAdmin::MANAGE_ACCOUNTS_INDEX, ['username' => 'Sort', 'sort' => 'unknown', 'direction' => 'asc']))
         ->assertOk()
-        ->assertJsonPath('data.0.id', $zulu->id);
+        ->assertJsonPath('data.0.id', $newer->id)
+        ->assertJsonPath('data.1.id', $older->id);
+});
 
-    $this->getJson(route(RoutesWebAdmin::MANAGE_ACCOUNTS_INDEX, ['username' => 'Sort', 'sort' => 'username']))
-        ->assertOk()
-        ->assertJsonPath('data.0.id', $zulu->id);
+it('sorts accounts by email for managers who can view email addresses', function () {
+    $manager = $this->createStaffAccountWithPermissions([
+        WebManagePermission::ACCOUNTS_VIEW->value,
+        WebManagePermission::ACCOUNTS_VIEW_EMAIL->value,
+    ]);
+    $alpha = Account::factory()->create([
+        'username' => 'Sort Earlier',
+        'email' => 'alpha@example.test',
+        'created_at' => now()->subDay(),
+    ]);
+    $zulu = Account::factory()->create([
+        'username' => 'Sort Latest',
+        'email' => 'zulu@example.test',
+        'created_at' => now(),
+    ]);
 
-    $this->getJson(route(RoutesWebAdmin::MANAGE_ACCOUNTS_INDEX, ['username' => 'Sort', 'sort' => 'unknown', 'direction' => 'asc']))
+    $this->actingAs($manager)
+        ->getJson(route(RoutesWebAdmin::MANAGE_ACCOUNTS_INDEX, ['username' => 'Sort', 'sort' => 'email', 'direction' => 'asc']))
         ->assertOk()
-        ->assertJsonPath('data.0.id', $zulu->id);
+        ->assertJsonPath('data.0.id', $alpha->id)
+        ->assertJsonPath('data.0.email', 'alpha@example.test')
+        ->assertJsonPath('data.1.id', $zulu->id);
+});
+
+it('filters accounts by activation state and redacts listed emails without email permission', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_VIEW->value]);
+    $unactivated = Account::factory()->unactivated()->create(['email' => 'pending@example.test']);
+    Account::factory()->create();
+
+    $this->actingAs($manager)
+        ->getJson(route(RoutesWebAdmin::MANAGE_ACCOUNTS_INDEX, ['activated' => '0']))
+        ->assertOk()
+        ->assertJsonPath('total', 1)
+        ->assertJsonPath('data.0.id', $unactivated->id)
+        ->assertJsonPath('data.0.email', Redact::email('pending@example.test'));
+});
+
+it('renders the account list page with the requested sort state', function () {
+    config(['inertia.ssr.enabled' => false]);
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_VIEW->value]);
+
+    $this->actingAs($manager)
+        ->get(route(RoutesWebAdmin::MANAGE_ACCOUNTS_INDEX, ['sort' => 'username', 'direction' => 'asc']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Accounts/AccountList')
+            ->where('sort', 'username')
+            ->where('direction', 'asc')
+            ->missing('accounts')
+        );
+});
+
+it('forbids listing accounts without the account view permission', function () {
+    $staff = $this->createStaffAccountWithPermissions([WebManagePermission::BADGES_VIEW->value]);
+
+    $this->actingAs($staff)
+        ->getJson(route(RoutesWebAdmin::MANAGE_ACCOUNTS_INDEX))
+        ->assertForbidden();
 });
 
 it('does not sort accounts by redacted email addresses', function () {
@@ -247,4 +325,202 @@ it('creates an account with the submitted creation date', function () {
 
     $response->assertRedirect(route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account));
     expect($account->created_at->format('Y-m-d H:i:s'))->toBe('2025-01-02 03:04:05');
+});
+
+it('serializes badges and activations on the account page', function () {
+    config(['inertia.ssr.enabled' => false]);
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_VIEW->value]);
+    $account = Account::factory()->create();
+    $badge = Badge::factory()->create();
+    $account->badges()->attach($badge);
+    $activation = AccountActivation::factory()->create([
+        'account_id' => $account->id,
+        'expires_at' => '2026-12-22 10:00:00',
+    ]);
+
+    $this->actingAs($manager)
+        ->get(route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Accounts/AccountShow')
+            ->where('account.badges.0.id', $badge->id)
+            ->where('account.badges.0.pivot', [
+                'account_id' => $account->id,
+                'badge_id' => $badge->id,
+            ])
+            ->where('account.activations.0.id', $activation->id)
+            ->where('account.activations.0.expires_at', '2026-12-22T10:00:00.000000Z')
+        );
+});
+
+it('shows pending email changes to managers with email permission', function () {
+    config(['inertia.ssr.enabled' => false]);
+    $manager = $this->createStaffAccountWithPermissions([
+        WebManagePermission::ACCOUNTS_VIEW->value,
+        WebManagePermission::ACCOUNTS_VIEW_EMAIL->value,
+    ]);
+    $account = Account::factory()->create();
+    $emailChange = EmailChange::factory()->create([
+        'account_id' => $account->id,
+        'email' => 'pending@example.test',
+        'expires_at' => '2026-12-23 10:00:00',
+    ]);
+
+    $this->actingAs($manager)
+        ->get(route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Accounts/AccountShow')
+            ->where('account.email_change_requests.0.id', $emailChange->id)
+            ->where('account.email_change_requests.0.email', 'pending@example.test')
+            ->where('account.email_change_requests.0.expires_at', '2026-12-23T10:00:00.000000Z')
+            ->missing('account.email_change_requests.0.token')
+        );
+});
+
+it('hides pending email changes from managers without email permission', function () {
+    config(['inertia.ssr.enabled' => false]);
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_VIEW->value]);
+    $account = Account::factory()->create();
+    EmailChange::factory()->create(['account_id' => $account->id]);
+
+    $this->actingAs($manager)
+        ->get(route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Accounts/AccountShow')
+            ->missing('account.email_change_requests')
+        );
+});
+
+it('renders the account creation form', function () {
+    config(['inertia.ssr.enabled' => false]);
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+
+    $this->actingAs($manager)
+        ->get(route('manage.accounts.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('Accounts/AccountCreate'));
+});
+
+it('forbids the account creation form without the account edit permission', function () {
+    $viewer = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_VIEW->value]);
+
+    $this->actingAs($viewer)
+        ->get(route('manage.accounts.create'))
+        ->assertForbidden();
+});
+
+it('rejects creating an account with an email that is already registered', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    Account::factory()->create(['email' => 'taken@example.test']);
+
+    $this->actingAs($manager)
+        ->post(route(RoutesWebAdmin::MANAGE_ACCOUNTS_STORE), [
+            'email' => 'taken@example.test',
+            'username' => 'new-account',
+            'password' => 'Safe-Passphrase-309!',
+            'created_at' => '2025-01-02T03:04:05.000Z',
+        ])
+        ->assertSessionHasErrors(['email' => 'The email has already been taken.']);
+
+    expect(Account::where('username', 'new-account')->exists())->toBeFalse();
+});
+
+it('requires a password when creating an account', function (?string $password) {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+
+    $this->actingAs($manager)
+        ->post(route(RoutesWebAdmin::MANAGE_ACCOUNTS_STORE), [
+            'email' => 'new@example.test',
+            'username' => 'new-account',
+            'password' => $password,
+            'created_at' => '2025-01-02T03:04:05.000Z',
+        ])
+        ->assertSessionHasErrors(['password' => 'The password field is required.']);
+
+    expect(Account::where('username', 'new-account')->exists())->toBeFalse();
+})->with(['missing' => null, 'empty' => '']);
+
+it('forbids creating an account without the account edit permission', function () {
+    $viewer = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_VIEW->value]);
+
+    $this->actingAs($viewer)
+        ->post(route(RoutesWebAdmin::MANAGE_ACCOUNTS_STORE), [
+            'email' => 'created@example.test',
+            'username' => 'created-account',
+            'password' => 'Safe-Passphrase-309!',
+            'created_at' => '2025-01-02T03:04:05.000Z',
+        ])
+        ->assertForbidden();
+
+    expect(Account::where('email', 'created@example.test')->exists())->toBeFalse();
+});
+
+it('hashes a new password when updating an account', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $account = Account::factory()->create(['password' => 'existing-password-hash']);
+
+    $this->actingAs($manager)
+        ->put(route(RoutesWebAdmin::MANAGE_ACCOUNTS_UPDATE, $account), [
+            'email' => 'renamed@example.test',
+            'username' => $account->username,
+            'password' => 'Another-Passphrase-417!',
+            'created_at' => '2025-01-02T03:04:05.000Z',
+        ])
+        ->assertRedirect(route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account))
+        ->assertSessionHas('success', 'Account updated successfully.');
+
+    $account->refresh();
+    expect($account->email)->toBe('renamed@example.test')
+        ->and(Hash::check('Another-Passphrase-417!', $account->password))->toBeTrue();
+});
+
+it('forbids updating an account without the account edit permission', function () {
+    $viewer = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_VIEW->value]);
+    $account = Account::factory()->create(['email' => 'original@example.test']);
+
+    $this->actingAs($viewer)
+        ->put(route(RoutesWebAdmin::MANAGE_ACCOUNTS_UPDATE, $account), [
+            'email' => 'changed@example.test',
+            'username' => $account->username,
+            'created_at' => '2025-01-02T03:04:05.000Z',
+        ])
+        ->assertForbidden();
+
+    expect($account->fresh()->email)->toBe('original@example.test');
+});
+
+it('forbids a non-admin from changing an administrator\'s account', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $administrator = $this->adminAccount();
+    $originalEmail = $administrator->email;
+
+    $this->actingAs($manager)
+        ->put(route(RoutesWebAdmin::MANAGE_ACCOUNTS_UPDATE, $administrator), [
+            'email' => 'attacker@example.test',
+            'username' => $administrator->username,
+            'password' => 'Another-Passphrase-417!',
+            'created_at' => '2025-01-02T03:04:05.000Z',
+        ])
+        ->assertForbidden();
+
+    expect($administrator->refresh()->email)->toBe($originalEmail)
+        ->and(Hash::check('Another-Passphrase-417!', $administrator->password))->toBeFalse();
+});
+
+it('lets an administrator change another administrator\'s account', function () {
+    $administrator = $this->adminAccount();
+    $otherAdministrator = Account::factory()->create();
+    $otherAdministrator->roles()->attach($administrator->roles);
+
+    $this->actingAs($administrator)
+        ->put(route(RoutesWebAdmin::MANAGE_ACCOUNTS_UPDATE, $otherAdministrator), [
+            'email' => 'renamed@example.test',
+            'username' => $otherAdministrator->username,
+            'created_at' => '2025-01-02T03:04:05.000Z',
+        ])
+        ->assertRedirect(route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $otherAdministrator));
+
+    expect($otherAdministrator->refresh()->email)->toBe('renamed@example.test');
 });

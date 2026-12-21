@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Auditing;
 
 use App\Core\Data\JobQueue;
 use App\Core\Domains\Scheduling\Jobs\RunScheduledTask;
+use App\Core\Utilities\LikePattern;
 use App\Domains\BackgroundJobs\BackgroundJobDashboard;
 use App\Domains\BackgroundJobs\BackgroundJobStatistics;
 use App\Domains\BackgroundJobs\Data\BackgroundJobRange;
@@ -142,9 +143,9 @@ final class BackgroundJobController extends WebController
         $query = BackgroundJobRun::query()
             ->when($filters['search'] ?? null, fn ($query, string $search) => $query->where(
                 fn ($query) => $query
-                    ->where('job_name', 'like', '%'.$search.'%')
-                    ->orWhere('queue', 'like', '%'.$search.'%')
-                    ->orWhere('exception_class', 'like', '%'.$search.'%')
+                    ->where('job_name', 'like', LikePattern::contains($search))
+                    ->orWhere('queue', 'like', LikePattern::contains($search))
+                    ->orWhere('exception_class', 'like', LikePattern::contains($search))
             ))
             ->when($filters['status'] ?? null, fn ($query, string $status) => match ($status) {
                 self::STATUS_FILTER_STUCK => $query->stuck(),

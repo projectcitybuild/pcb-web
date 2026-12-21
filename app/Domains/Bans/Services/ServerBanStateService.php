@@ -135,6 +135,10 @@ class ServerBanStateService
                 throw new HttpException(503, 'Could not reserve the ban state for processing.');
             }
 
+            if (! $versioned) {
+                return $this->applyUnversioned($serverId, $bannedUuid, $isBanned, $operation);
+            }
+
             if ($stateVersion < $state->state_version) {
                 return [
                     'status' => 'stale',
@@ -180,6 +184,28 @@ class ServerBanStateService
 
             return $response;
         });
+    }
+
+    /**
+     * Apply an event from a server that does not send state versions. It has no place in the version
+     * order, so it neither claims a version nor is rejected as stale by one; only the ban flag is kept.
+     *
+     * @param  Closure(): array<string, mixed>  $operation
+     * @return array<string, mixed>
+     */
+    private function applyUnversioned(int $serverId, string $bannedUuid, bool $isBanned, Closure $operation): array
+    {
+        $result = $operation();
+
+        DB::table('server_ban_states')
+            ->where('server_id', $serverId)
+            ->where('banned_uuid', strtolower($bannedUuid))
+            ->update([
+                'is_banned' => $isBanned,
+                'updated_at' => now(),
+            ]);
+
+        return $result;
     }
 
     /**

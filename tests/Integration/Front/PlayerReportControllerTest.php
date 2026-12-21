@@ -247,3 +247,56 @@ it('discards the report and sends no notification when an attachment cannot be s
     $this->assertDatabaseCount('player_reports', 0);
     Notification::assertNothingSent();
 });
+
+it('rejects a report whose captcha fails without creating a record', function () {
+    Notification::fake();
+    $this->app->instance(CaptchaValidator::class, new class implements CaptchaValidator
+    {
+        public function passed(?string $token, string $ip): bool
+        {
+            return false;
+        }
+    });
+
+    $this->from(route(RoutesWebFront::REPORT))
+        ->post(route(RoutesWebFront::REPORT_SUBMIT), [
+            'reporter_name' => 'ReporterName',
+            'reporter_contact' => 'Discord: reporter',
+            'reported_player_name' => 'ReportedPlayer',
+            'subject' => 'Harassment',
+            'report_details' => 'The player repeatedly harassed me in chat.',
+            'visibility' => 'standard',
+            'captcha-response' => 'invalid-token',
+            'details' => '',
+        ])
+        ->assertRedirect(route(RoutesWebFront::REPORT))
+        ->assertSessionHasErrors(['captcha-response' => 'Captcha failed. Please try again']);
+
+    $this->assertDatabaseCount('player_reports', 0);
+    Notification::assertNothingSent();
+});
+
+it('refuses a report that fills the honeypot field', function () {
+    Notification::fake();
+    $this->app->instance(CaptchaValidator::class, new class implements CaptchaValidator
+    {
+        public function passed(?string $token, string $ip): bool
+        {
+            return true;
+        }
+    });
+
+    $this->post(route(RoutesWebFront::REPORT_SUBMIT), [
+        'reporter_name' => 'ReporterName',
+        'reporter_contact' => 'Discord: reporter',
+        'reported_player_name' => 'ReportedPlayer',
+        'subject' => 'Harassment',
+        'report_details' => 'The player repeatedly harassed me in chat.',
+        'visibility' => 'standard',
+        'captcha-response' => 'valid-token',
+        'details' => 'filled in by a bot',
+    ])->assertForbidden();
+
+    $this->assertDatabaseCount('player_reports', 0);
+    Notification::assertNothingSent();
+});

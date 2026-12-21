@@ -2,6 +2,7 @@
 
 namespace App\Http\Filters;
 
+use App\Core\Utilities\LikePattern;
 use Illuminate\Database\Eloquent\Builder;
 
 class LikeFilter
@@ -19,10 +20,10 @@ class LikeFilter
         }
         if (! empty($this->relationship)) {
             $query->whereHas($this->relationship, function ($it) {
-                $it->where($this->column, 'like', "%$this->value%");
+                $it->where($this->column, 'like', LikePattern::contains($this->value));
             });
         } else {
-            $query->where($this->column, 'like', "%$this->value%");
+            $query->where($this->column, 'like', LikePattern::contains($this->value));
         }
 
         return $next($query);

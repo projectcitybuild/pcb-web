@@ -19,7 +19,7 @@ class DonationRequest extends ManageFormRequest
     {
         return [
             'amount' => ['required', 'numeric', 'gt:0'],
-            'account_id' => ['nullable', 'numeric', 'exists:accounts,account_id'],
+            'account_id' => ['nullable', 'numeric', 'exists:accounts,id'],
             'created_at' => ['required', 'date'],
         ];
     }

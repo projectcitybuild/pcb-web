@@ -152,7 +152,7 @@ Route::prefix('bans')->group(function () {
     Route::get('{ban}', [BanlistController::class, 'show'])
         ->name(RoutesWebFront::FRONT_BANS_DETAILS);
 
-    Route::get('{ban}/appeal', [BanAppealFormController::class, 'create'])
+    Route::get('{ban}/appeal', [BanAppealFormController::class, 'show'])
         ->name(RoutesWebFront::FRONT_APPEAL_CREATE);
 
     Route::post('{ban}/appeal', [BanAppealFormController::class, 'store'])

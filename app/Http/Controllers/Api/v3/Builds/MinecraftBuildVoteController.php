@@ -65,7 +65,8 @@ final class MinecraftBuildVoteController extends ApiController
         $player = MinecraftPlayer::whereUuid(MinecraftUUID::tryParse($input['player_uuid']))
             ->first();
 
-        $vote = MinecraftBuildVote::where('player_id', $player->id)
+        // An unknown player cannot have voted.
+        $vote = $player === null ? null : MinecraftBuildVote::where('player_id', $player->id)
             ->where('build_id', $build->id)
             ->first();
 

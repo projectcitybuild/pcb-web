@@ -21,7 +21,6 @@ final class GamePlayerBan extends Model implements AuditableContract, LinkableAu
     use Auditable;
     use HasFactory;
     use HasStaticTable;
-    use HasStaticTable;
 
     protected $table = 'game_player_bans';
     protected $auditInclude = [
@@ -60,7 +59,7 @@ final class GamePlayerBan extends Model implements AuditableContract, LinkableAu
         $query->whereNull('unbanned_at')
             ->where(function ($q) {
                 $q->whereNull('expires_at')
-                    ->orWhereDate('expires_at', '>=', now());
+                    ->orWhere('expires_at', '>', now());
             });
     }
 
@@ -103,6 +102,9 @@ final class GamePlayerBan extends Model implements AuditableContract, LinkableAu
 
                 return null;
             },
+            set: fn (UnbanType|string|null $unbanType): ?string => $unbanType instanceof UnbanType
+                ? $unbanType->value
+                : $unbanType,
         );
     }
 

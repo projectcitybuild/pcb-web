@@ -13,6 +13,7 @@ beforeEach(function () {
 });
 
 it('renders grantor details and a paginated command history', function () {
+    $this->travelTo('2026-12-21 10:00:00');
     $admin = $this->adminAccount();
     $this->actingAs($admin);
 
@@ -48,6 +49,18 @@ it('renders grantor details and a paginated command history', function () {
         ];
     }
 
+    $commands[] = [
+        'id' => Str::uuid()->toString(),
+        'player_id' => $player->id,
+        'elevation_id' => PlayerOpElevation::factory()->create()->id,
+        'actor_type' => 'player',
+        'command_root' => 'say',
+        'command_input' => 'say from another elevation',
+        'was_op' => true,
+        'outcome' => 'success',
+        'created_at' => now()->addMinute()->toDateTimeString(),
+    ];
+
     CommandExecution::query()->insert($commands);
 
     $this->get(route(RoutesWebAdmin::AUDITING_OP_ELEVATIONS_SHOW, $elevation))
@@ -56,8 +69,8 @@ it('renders grantor details and a paginated command history', function () {
             ->component('OpElevations/OpElevationShow')
             ->where('elevation.player.alias', 'Audit Player')
             ->where('elevation.grantor', $admin->username)
-            ->where('elevation.startedAt', $elevation->started_at->toIso8601String())
-            ->where('elevation.endedAt', $elevation->ended_at->toIso8601String())
+            ->where('elevation.startedAt', '2026-12-21T09:00:00+00:00')
+            ->where('elevation.endedAt', '2026-12-21T10:00:00+00:00')
             ->where('commands.total', 55)
             ->has('commands.data', 50)
             ->where('commands.data.0.commandInput', 'say 0')
@@ -73,4 +86,20 @@ it('forbids non-administrators from viewing elevation command histories', functi
     $this->actingAs(Account::factory()->create())
         ->get(route(RoutesWebAdmin::AUDITING_OP_ELEVATIONS_SHOW, $elevation))
         ->assertForbidden();
+});
+
+it('sorts the elevation list by a requested column', function () {
+    $this->actingAs($this->adminAccount());
+    PlayerOpElevation::factory()->create(['reason' => 'Zoning cleanup']);
+    PlayerOpElevation::factory()->create(['reason' => 'Annual maintenance']);
+
+    $this->get(route(RoutesWebAdmin::AUDITING_OP_ELEVATIONS_INDEX, ['sort' => 'reason', 'direction' => 'asc']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('OpElevations/OpElevationList')
+            ->where('sort', 'reason')
+            ->where('direction', 'asc')
+            ->where('elevations.data.0.reason', 'Annual maintenance')
+            ->where('elevations.data.1.reason', 'Zoning cleanup')
+        );
 });

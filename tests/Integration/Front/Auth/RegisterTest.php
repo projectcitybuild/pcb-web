@@ -4,6 +4,7 @@ use App\Domains\Activation\Notifications\AccountNeedsActivationNotification;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 use App\Models\Role;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Tests\Support\RegistrationTestHelpers;
 
@@ -17,7 +18,15 @@ it('redirects to account settings if logged in', function () {
 
 it('shows a page', function () {
     $this->get(route(RoutesWebFront::FRONT_REGISTER))
-        ->assertSuccessful();
+        ->assertSuccessful()
+        ->assertCookieMissing('intended');
+});
+
+it('remembers the page a guest was heading to in a cookie', function () {
+    $this->withSession(['url.intended' => 'http://localhost/rank-up'])
+        ->get(route(RoutesWebFront::FRONT_REGISTER))
+        ->assertSuccessful()
+        ->assertCookie('intended', 'http://localhost/rank-up');
 });
 
 describe('validation errors', function () {
@@ -47,7 +56,9 @@ describe('validation errors', function () {
         $formData = $this->validFormDataFor($unactivatedAccount);
 
         $this->post(route(RoutesWebFront::FRONT_REGISTER_SUBMIT), $formData)
-            ->assertInvalid(['username']);
+            ->assertInvalid(['username' => 'taken']);
+
+        $this->assertDatabaseCount(Account::tableName(), 1);
     });
 
     it('throws if email is already in use', function () {
@@ -60,7 +71,9 @@ describe('validation errors', function () {
         $formData = $this->validFormDataFor($unactivatedAccount);
 
         $this->post(route(RoutesWebFront::FRONT_REGISTER_SUBMIT), $formData)
-            ->assertInvalid(['email']);
+            ->assertInvalid(['email' => 'taken']);
+
+        $this->assertDatabaseCount(Account::tableName(), 1);
     });
 
     it('throws if captcha is invalid', function () {
@@ -71,6 +84,9 @@ describe('validation errors', function () {
 
         $this->post(route(RoutesWebFront::FRONT_REGISTER_SUBMIT), $formData)
             ->assertInvalid(['captcha-response']);
+
+        $this->assertDatabaseMissing(Account::tableName(), ['email' => $unactivatedAccount->email]);
+        $this->assertGuest();
     });
 });
 
@@ -95,16 +111,31 @@ describe('successful submit', function () {
         ]);
     });
 
-    it('hashes the password', function () {
+    it('stores a hash of the password rather than the password itself', function () {
         $unactivatedAccount = $this->createUnactivatedAccount();
         $formData = $this->validFormDataFor($unactivatedAccount);
+
         $this->post(route(RoutesWebFront::FRONT_REGISTER_SUBMIT), $formData);
 
         $account = Account::where('email', $unactivatedAccount->email)->firstOrFail();
+        expect($account->password)->not->toBe('password123456')
+            ->and(Hash::check('password123456', $account->password))->toBeTrue();
+    });
 
-        expect($account->password)
-            ->not
-            ->toBe($unactivatedAccount->password);
+    it('records the registration time, IP address and accepted terms', function () {
+        $this->travelTo('2026-01-01 12:00:00');
+        $unactivatedAccount = $this->createUnactivatedAccount();
+        $formData = $this->validFormDataFor($unactivatedAccount);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.7'])
+            ->post(route(RoutesWebFront::FRONT_REGISTER_SUBMIT), $formData);
+
+        $this->assertDatabaseHas(Account::tableName(), [
+            'email' => $unactivatedAccount->email,
+            'last_login_ip' => '203.0.113.7',
+            'last_login_at' => '2026-01-01 12:00:00',
+            'terms_accepted' => true,
+        ]);
     });
 
     it('sends an email to activate the account', function () {

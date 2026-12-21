@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Auditing;
 
+use App\Core\Utilities\LikePattern;
 use App\Domains\Commands\Data\CommandActorType;
 use App\Domains\Commands\Data\CommandExecutionOutcome;
 use App\Http\Controllers\Admin\RendersAdminApp;
@@ -50,9 +51,9 @@ final class CommandExecutionController extends WebController
             ->with('player:id,uuid,alias')
             ->when($filters['search'] ?? null, fn ($query, string $search) => $query->where(
                 fn ($query) => $query
-                    ->where('command_root', 'like', '%'.$search.'%')
-                    ->orWhere('command_input', 'like', '%'.$search.'%')
-                    ->orWhereHas('player', fn ($query) => $query->where('alias', 'like', '%'.$search.'%'))
+                    ->where('command_root', 'like', LikePattern::contains($search))
+                    ->orWhere('command_input', 'like', LikePattern::contains($search))
+                    ->orWhereHas('player', fn ($query) => $query->where('alias', 'like', LikePattern::contains($search)))
             ))
             ->when($filters['actor_type'] ?? null, fn ($query, string $actorType) => $query->where('actor_type', $actorType))
             ->when($filters['outcome'] ?? null, fn ($query, string $outcome) => $query->where('outcome', $outcome));
