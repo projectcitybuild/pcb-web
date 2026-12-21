@@ -127,3 +127,16 @@ it('forbids updating a player without the player edit permission', function () {
 
     expect($player->fresh()->alias)->toBe('Original');
 });
+
+it('shows the linked account\'s full email only to staff allowed to view emails', function (array $extraPermissions, string $expectedEmail) {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_VIEW->value, ...$extraPermissions]);
+    $player = MinecraftPlayer::factory()->for(Account::factory()->state(['email' => 'alice@example.com']))->create();
+
+    $this->actingAs($manager)
+        ->get(route(RoutesWebAdmin::MANAGE_PLAYERS_SHOW, $player))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('player.account.email', $expectedEmail));
+})->with([
+    'without the email permission' => [[], 'a****@example.com'],
+    'with the email permission' => [[WebManagePermission::ACCOUNTS_VIEW_EMAIL->value], 'alice@example.com'],
+]);

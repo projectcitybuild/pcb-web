@@ -44,3 +44,17 @@ it('forbids listing role members without the role view permission', function () 
         ->getJson(route(RoutesWebAdmin::MANAGE_ROLES_ACCOUNTS_INDEX, $role))
         ->assertForbidden();
 });
+
+it('shows members\' full emails only to staff allowed to view emails', function (array $extraPermissions, string $expectedEmail) {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ROLES_VIEW->value, ...$extraPermissions]);
+    $role = Role::factory()->create();
+    $role->accounts()->attach(Account::factory()->create(['email' => 'alice@example.com']));
+
+    $this->actingAs($manager)
+        ->getJson(route(RoutesWebAdmin::MANAGE_ROLES_ACCOUNTS_INDEX, $role))
+        ->assertOk()
+        ->assertJsonPath('data.0.email', $expectedEmail);
+})->with([
+    'without the email permission' => [[], 'a****@example.com'],
+    'with the email permission' => [[WebManagePermission::ACCOUNTS_VIEW_EMAIL->value], 'alice@example.com'],
+]);

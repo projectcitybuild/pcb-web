@@ -33,3 +33,17 @@ it('forbids listing badge holders without the badge view permission', function (
         ->getJson(route(RoutesWebAdmin::MANAGE_BADGES_ACCOUNTS, $badge))
         ->assertForbidden();
 });
+
+it('shows holders\' full emails only to staff allowed to view emails', function (array $extraPermissions, string $expectedEmail) {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::BADGES_VIEW->value, ...$extraPermissions]);
+    $badge = Badge::factory()->create();
+    Account::factory()->create(['email' => 'alice@example.com'])->badges()->attach($badge);
+
+    $this->actingAs($manager)
+        ->getJson(route(RoutesWebAdmin::MANAGE_BADGES_ACCOUNTS, $badge))
+        ->assertOk()
+        ->assertJsonPath('data.0.email', $expectedEmail);
+})->with([
+    'without the email permission' => [[], 'a****@example.com'],
+    'with the email permission' => [[WebManagePermission::ACCOUNTS_VIEW_EMAIL->value], 'alice@example.com'],
+]);

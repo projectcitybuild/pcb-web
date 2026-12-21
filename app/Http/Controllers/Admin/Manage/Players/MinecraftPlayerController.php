@@ -55,13 +55,16 @@ class MinecraftPlayerController extends WebController
             return $query->paginate(50)->withQueryString();
         };
 
+        $canViewEmail = $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL);
+        $transformedPlayers = fn () => $players()->through(
+            fn (MinecraftPlayer $player): array => MinecraftPlayerData::fromModel($player, $canViewEmail)->toArray(),
+        );
+
         if (request()->wantsJson()) {
-            return $players();
+            return $transformedPlayers();
         }
         return $this->inertiaRender('Players/PlayerList', [
-            'players' => Inertia::defer(fn () => $players()->through(
-                fn (MinecraftPlayer $player): array => MinecraftPlayerData::fromModel($player)->toArray(),
-            )),
+            'players' => Inertia::defer($transformedPlayers),
             ...$sortState,
         ]);
     }
@@ -73,7 +76,7 @@ class MinecraftPlayerController extends WebController
         $player->load(['account'])->loadCount('votes');
 
         return $this->inertiaRender('Players/PlayerShow', [
-            'player' => MinecraftPlayerData::fromModel($player),
+            'player' => MinecraftPlayerData::fromModel($player, $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL)),
         ]);
     }
 

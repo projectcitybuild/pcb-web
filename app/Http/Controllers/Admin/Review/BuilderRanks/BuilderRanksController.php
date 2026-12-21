@@ -6,6 +6,7 @@ use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
 use App\Domains\BuilderRankApplications\UseCases\ApproveBuildRankApplication;
 use App\Domains\BuilderRankApplications\UseCases\DenyBuildRankApplication;
 use App\Domains\Permissions\AuthorizesPermissions;
+use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Domains\ReviewDiscussions\Authorization\ReviewDiscussionAccess;
 use App\Domains\ReviewDiscussions\Services\ReviewDiscussionService;
@@ -45,14 +46,17 @@ class BuilderRanksController extends WebController
                 ->paginate(50);
         };
 
+        $canViewEmail = $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL);
+        $transformedApplications = fn () => $applications()->through(
+            fn (BuilderRankApplication $application): array => AdminBuilderRankApplicationData::fromModel($application, $canViewEmail)->toArray(),
+        );
+
         if ($request->wantsJson()) {
-            return $applications();
+            return $transformedApplications();
         }
 
         return $this->inertiaRender('BuilderRankApplications/BuilderRankApplicationList', [
-            'applications' => Inertia::defer(fn () => $applications()->through(
-                fn (BuilderRankApplication $application): array => AdminBuilderRankApplicationData::fromModel($application)->toArray(),
-            )),
+            'applications' => Inertia::defer($transformedApplications),
             'filters' => ['status' => $statusFilter],
         ]);
     }
@@ -82,7 +86,10 @@ class BuilderRanksController extends WebController
         return $this->inertiaRender(
             'BuilderRankApplications/BuilderRankApplicationShow',
             [
-                'application' => AdminBuilderRankApplicationData::fromModel($application),
+                'application' => AdminBuilderRankApplicationData::fromModel(
+                    $application,
+                    canViewEmail: $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL),
+                ),
                 'buildRoles' => $buildRoles,
                 'canViewDiscussion' => $canViewDiscussion,
                 'discussion' => $discussion === null

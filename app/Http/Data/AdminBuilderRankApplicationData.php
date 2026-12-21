@@ -31,7 +31,10 @@ class AdminBuilderRankApplicationData extends Data
         public Optional|AdminAccountData|null $account,
     ) {}
 
-    public static function fromModel(BuilderRankApplication $application): self
+    /**
+     * @param  bool  $canViewEmail  Whether the viewer may see the applicant's full email address.
+     */
+    public static function fromModel(BuilderRankApplication $application, bool $canViewEmail = false): self
     {
         return new self(
             id: $application->id,
@@ -49,7 +52,7 @@ class AdminBuilderRankApplicationData extends Data
             account: match (true) {
                 ! $application->relationLoaded('account') => Optional::create(),
                 $application->account === null => null,
-                default => AdminAccountData::fromModel($application->account, canViewEmail: true),
+                default => AdminAccountData::fromModel($application->account, $canViewEmail),
             },
         );
     }

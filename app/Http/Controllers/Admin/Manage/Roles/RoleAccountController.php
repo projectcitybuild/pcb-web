@@ -37,11 +37,12 @@ class RoleAccountController extends WebController
         }
         $this->applyAdminListSort($accounts, $sortableColumns, $sortState, 'accounts.id', 'asc');
         $accounts = $accounts->paginate(50);
+        $canViewEmail = $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL);
+        $accounts->through(fn (Account $account): array => AdminAccountData::fromModel($account, $canViewEmail)->toArray());
 
         if ($request->wantsJson()) {
             return $accounts;
         }
-        $accounts->through(fn (Account $account): array => AdminAccountData::fromModel($account, canViewEmail: true)->toArray());
 
         return $this->inertiaRender(
             'Roles/RoleAccountList',

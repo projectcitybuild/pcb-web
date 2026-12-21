@@ -4,6 +4,7 @@ use App\Core\Domains\Discord\Jobs\SyncDiscordRoleJob;
 use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
 use App\Domains\BuilderRankApplications\Notifications\BuilderRankAppApprovedNotification;
 use App\Domains\BuilderRankApplications\Notifications\BuilderRankAppDeclinedNotification;
+use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Http\Routes\RoutesWebFront;
@@ -274,4 +275,21 @@ describe('deny', function () {
             ->and($application->denied_reason)->toBeNull();
         Notification::assertNothingSent();
     });
+});
+
+describe('show', function () {
+    it('shows the applicant\'s full email only to staff allowed to view emails', function (array $extraPermissions, string $expectedEmail) {
+        $reviewer = $this->createStaffAccountWithPermissions([WebReviewPermission::BUILD_RANK_APPS_VIEW->value, ...$extraPermissions]);
+        $application = BuilderRankApplication::factory()
+            ->for(Account::factory()->state(['email' => 'alice@example.com']))
+            ->create();
+
+        $this->actingAs($reviewer)
+            ->get(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS_SHOW, $application))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('application.account.email', $expectedEmail));
+    })->with([
+        'without the email permission' => [[], 'a****@example.com'],
+        'with the email permission' => [[WebManagePermission::ACCOUNTS_VIEW_EMAIL->value], 'alice@example.com'],
+    ]);
 });
