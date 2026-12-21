@@ -183,7 +183,7 @@ describe('store', function () {
             ->assertJsonPath('name', 'castle')
             ->assertJsonPath('player_id', $owner->id)
             ->assertJsonPath('votes', 0);
-    })->skip('Production bug: MinecraftBuildController::store serialises the unrefreshed model, whose null votes violates MinecraftBuildData::$votes (int), so the endpoint returns 500 after saving.');
+    });
 });
 
 describe('update', function () {

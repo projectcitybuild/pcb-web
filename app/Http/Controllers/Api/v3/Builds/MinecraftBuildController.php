@@ -73,7 +73,8 @@ final class MinecraftBuildController extends ApiController
         );
         $validated['player_id'] = $player->id;
 
-        return MinecraftBuildData::fromModel(MinecraftBuild::create($validated));
+        // Refreshed so database defaults such as the vote count are included in the response.
+        return MinecraftBuildData::fromModel(MinecraftBuild::create($validated)->refresh());
     }
 
     public function update(Request $request, MinecraftBuild $build)
