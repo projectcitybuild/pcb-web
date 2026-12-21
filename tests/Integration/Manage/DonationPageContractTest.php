@@ -124,6 +124,22 @@ it('creates a manual donation and clears the cached donation stats', function ()
     expect(Cache::has(GetAnnualDonationStats::CACHE_KEY))->toBeFalse();
 });
 
+it('creates a manual donation for an account', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::DONATIONS_EDIT->value]);
+    $donor = Account::factory()->create();
+
+    $this->actingAs($manager)
+        ->post(route('manage.donations.store'), [
+            'amount' => 1500,
+            'account_id' => $donor->id,
+            'created_at' => '2026-02-03 04:05:06',
+        ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route(RoutesWebAdmin::MANAGE_DONATIONS_INDEX));
+
+    $this->assertDatabaseHas(Donation::tableName(), ['amount' => 1500, 'account_id' => $donor->id]);
+});
+
 it('validates a manual donation', function (array $payload, string $field, string $message) {
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::DONATIONS_EDIT->value]);
 
@@ -138,6 +154,7 @@ it('validates a manual donation', function (array $payload, string $field, strin
     'missing amount' => [['created_at' => '2026-02-03'], 'amount', 'The amount field is required.'],
     'zero amount' => [['amount' => 0, 'created_at' => '2026-02-03'], 'amount', 'The amount must be greater than 0.'],
     'missing date' => [['amount' => 1500], 'created_at', 'The created at field is required.'],
+    'unknown account' => [['amount' => 1500, 'account_id' => 999999, 'created_at' => '2026-02-03'], 'account_id', 'The selected account id is invalid.'],
 ]);
 
 it('updates a donation and clears the cached donation stats', function () {
