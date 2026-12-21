@@ -171,5 +171,5 @@ describe('destroy', function () {
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['error' => 'You have not voted for this build']);
-    })->skip('Production bug: MinecraftBuildVoteController::destroy dereferences a null player for an unknown uuid and returns 500.');
+    });
 });
