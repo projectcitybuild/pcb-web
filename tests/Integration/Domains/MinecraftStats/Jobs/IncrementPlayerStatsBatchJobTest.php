@@ -7,7 +7,6 @@ use App\Domains\ServerEvents\Services\ServerEventIdempotency;
 use App\Models\MinecraftPlayer;
 use App\Models\ServerToken;
 use Illuminate\Database\Events\QueryExecuted;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -165,24 +164,42 @@ it('throws a 409 and applies nothing when the job payload differs from the reser
 });
 
 it('rolls back every increment and keeps the reservation recoverable when one player update fails', function () {
+    Queue::fake([FetchPlayerAliasJob::class]);
     $firstPlayer = MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5', 'deaths' => 1]);
-    $overflowingPlayer = MinecraftPlayer::factory()->create(['uuid' => 'f84c6a790a4e45e0879bcd49ebd4c4e2', 'deaths' => 1]);
     $serverId = ServerToken::factory()->create()->server_id;
     $job = reservedStatsJob($serverId, [
         $firstPlayer->uuid => ['deaths' => 2],
-        $overflowingPlayer->uuid => ['deaths' => 4_294_967_295],
+        'f84c6a790a4e45e0879bcd49ebd4c4e2' => ['deaths' => 1],
     ]);
+    MinecraftPlayer::creating(fn () => throw new RuntimeException('database unavailable'));
 
-    expect(fn () => $job->handle(app(ServerEventIdempotency::class)))->toThrow(QueryException::class);
+    expect(fn () => $job->handle(app(ServerEventIdempotency::class)))->toThrow(RuntimeException::class, 'database unavailable');
 
     expect($firstPlayer->refresh()->deaths)->toBe(1);
-    expect($overflowingPlayer->refresh()->deaths)->toBe(1);
     $this->assertDatabaseHas('event_receipts', [
         'server_id' => $serverId,
         'event_id' => STATS_JOB_EVENT_ID,
         'response_body' => null,
     ]);
     $this->assertDatabaseMissing('event_receipts', ['event_id' => STATS_JOB_EVENT_ID, 'processing_payload' => null]);
+});
+
+it('stops each total at its column maximum instead of overflowing', function () {
+    $player = MinecraftPlayer::factory()->create([
+        'blocks_travelled' => 2_147_483_640,
+        'deaths' => 4_294_967_290,
+        'mob_kills' => 5,
+    ]);
+    $job = reservedStatsJob(ServerToken::factory()->create()->server_id, [
+        $player->uuid => ['blocks_travelled' => 100, 'deaths' => 100, 'mob_kills' => 1],
+    ]);
+
+    $job->handle(app(ServerEventIdempotency::class));
+
+    $player->refresh();
+    expect($player->blocks_travelled)->toBe(2_147_483_647)
+        ->and($player->deaths)->toBe(4_294_967_295)
+        ->and($player->mob_kills)->toBe(6);
 });
 
 it('processes and records an event that was never reserved', function () {

@@ -81,7 +81,7 @@ describe('authentication and validation', function () {
         Queue::assertNothingPushed();
     })->with([
         'afk_time', 'blocks_placed', 'blocks_destroyed', 'blocks_travelled', 'deaths', 'mob_kills', 'player_kills',
-    ])->with(['negative' => -1, 'fractional' => 1.5]);
+    ])->with(['negative' => -1, 'fractional' => 1.5, 'larger than a stat column can hold' => 2_147_483_648]);
 
     it('returns 422 when the payload contains keys other than players', function () {
         Queue::fake([IncrementPlayerStatsBatchJob::class]);
