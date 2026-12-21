@@ -70,7 +70,7 @@ trait TemporaryConfig
 
     private function hasNotBeenModified($key): bool
     {
-        return $this->originalValues->has($key);
+        return ! $this->originalValues->has($key);
     }
 
     private function resetValue($key): void
