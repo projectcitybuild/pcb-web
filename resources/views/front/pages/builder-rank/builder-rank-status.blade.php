@@ -58,10 +58,14 @@
                 @if ($application->status === ApplicationStatus::DENIED)
                     <div class="form-status-event border-red-300/30 bg-red-950/25">
                         <p class="font-semibold text-red-200">Application unsuccessful</p>
-                        <p class="mt-2 text-sm text-gray-300">The council provided the following feedback:</p>
-                        <p class="mt-3 rounded-lg border border-white/10 bg-black/10 p-4 text-sm italic text-gray-200">
-                            {{ $application->denied_reason ?? 'Test' }}
-                        </p>
+                        @if (filled($application->denied_reason))
+                            <p class="mt-2 text-sm text-gray-300">The council provided the following feedback:</p>
+                            <p class="mt-3 rounded-lg border border-white/10 bg-black/10 p-4 text-sm italic text-gray-200">
+                                {{ $application->denied_reason }}
+                            </p>
+                        @else
+                            <p class="mt-2 text-sm text-gray-300">The council did not leave any feedback.</p>
+                        @endif
                         <p class="form-status-event__meta">{{ $application->closed_at }}</p>
                     </div>
                 @endif

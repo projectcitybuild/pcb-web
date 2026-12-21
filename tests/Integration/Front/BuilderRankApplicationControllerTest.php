@@ -187,6 +187,17 @@ describe('show', function () {
             ->assertSeeText('Please add more detail to the interior');
     });
 
+    it('says no feedback was left when a denial has no reason', function () {
+        $account = Account::factory()->create();
+        $application = BuilderRankApplication::factory()->for($account)->denied()->create(['denied_reason' => null]);
+
+        $this->actingAs($account)
+            ->get(route(RoutesWebFront::FRONT_RANK_UP_STATUS, $application))
+            ->assertOk()
+            ->assertSeeText('The council did not leave any feedback.')
+            ->assertDontSeeText('Test');
+    });
+
     it('escapes the applicant\'s answers', function () {
         $account = Account::factory()->create();
         $application = BuilderRankApplication::factory()->for($account)->create([
