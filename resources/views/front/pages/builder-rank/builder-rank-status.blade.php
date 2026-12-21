@@ -13,6 +13,8 @@
         title="Build Rank Application"
         description="Track the review of your build rank application."
     >
+        <x-front::account-flash />
+
         <x-front::form-panel title="Application progress">
             <ol class="form-status-flow mt-5">
                 <li class="form-status-flow__step form-status-flow__step--complete">01 · Submitted</li>

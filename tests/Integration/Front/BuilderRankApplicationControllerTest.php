@@ -146,9 +146,11 @@ describe('store', function () {
 
         $this->actingAs($account)
             ->from(route(RoutesWebFront::FRONT_RANK_UP))
+            ->followingRedirects()
             ->post(route(RoutesWebFront::FRONT_RANK_UP_SUBMIT), builderRankAnswers())
-            ->assertRedirect(route(RoutesWebFront::FRONT_RANK_UP))
-            ->assertSessionHas('error', 'You cannot submit another application while you have another application under review');
+            ->assertOk()
+            ->assertSeeText('Track the review of your build rank application.')
+            ->assertSeeText('You cannot submit another application while you have another application under review');
 
         expect(BuilderRankApplication::sole()->is($pendingApplication))->toBeTrue();
         Notification::assertNothingSent();
