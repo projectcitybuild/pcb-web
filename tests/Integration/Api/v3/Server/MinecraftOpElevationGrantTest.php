@@ -165,7 +165,7 @@ it('does not consider another player\'s active elevation', function () {
         ->assertCreated();
 });
 
-it('fails with a server error for an unknown player without recording an elevation', function () {
+it('rejects an unknown player with 404 without recording an elevation', function () {
     Notification::fake();
 
     $this->withServerToken()
@@ -173,7 +173,8 @@ it('fails with a server error for an unknown player without recording an elevati
             'uuid' => MinecraftUUID::random()->trimmed(),
             'reason' => 'Fixing a broken warp',
         ])
-        ->assertInternalServerError();
+        ->assertNotFound()
+        ->assertExactJson(['id' => 'unknown_player', 'message' => 'No player has this UUID']);
 
     $this->assertDatabaseCount(PlayerOpElevation::tableName(), 0);
     Notification::assertNothingSent();

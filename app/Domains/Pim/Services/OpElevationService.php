@@ -6,6 +6,7 @@ use App\Core\Data\NotificationChannel;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\Pim\Exceptions\AlreadyElevatedException;
 use App\Domains\Pim\Exceptions\NotElevatedException;
+use App\Domains\Pim\Exceptions\UnknownPlayerException;
 use App\Domains\Pim\Notifications\OpGrantedNotification;
 use App\Domains\Pim\Notifications\OpRevokedNotification;
 use App\Models\MinecraftPlayer;
@@ -18,7 +19,7 @@ class OpElevationService
     public function elevate(MinecraftUUID $playerUuid, string $reason): PlayerOpElevation
     {
         $player = MinecraftPlayer::whereUuid($playerUuid)->first();
-        throw_if($player === null, 'Cannot OP elevate null player');
+        throw_if($player === null, UnknownPlayerException::class);
 
         $existing = PlayerOpElevation::where('player_id', $player->id)
             ->whereActive()
@@ -52,7 +53,7 @@ class OpElevationService
     public function end(MinecraftUUID $playerUuid): PlayerOpElevation
     {
         $player = MinecraftPlayer::whereUuid($playerUuid)->first();
-        throw_if($player === null, 'Cannot OP elevate null player');
+        throw_if($player === null, UnknownPlayerException::class);
 
         $elevation = PlayerOpElevation::where('player_id', $player->id)
             ->whereActive()

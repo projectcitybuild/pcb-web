@@ -120,14 +120,15 @@ it('rejects a second revoke with 404 after the elevation has ended', function ()
     Notification::assertSentOnDemandTimes(OpRevokedNotification::class, 1);
 });
 
-it('fails with a server error for an unknown player', function () {
+it('rejects an unknown player with 404', function () {
     Notification::fake();
 
     $this->withServerToken()
         ->postJson('http://api.localhost/v3/server/pim/op/revoke', [
             'uuid' => MinecraftUUID::random()->trimmed(),
         ])
-        ->assertInternalServerError();
+        ->assertNotFound()
+        ->assertExactJson(['id' => 'unknown_player', 'message' => 'No player has this UUID']);
 
     Notification::assertNothingSent();
 });
