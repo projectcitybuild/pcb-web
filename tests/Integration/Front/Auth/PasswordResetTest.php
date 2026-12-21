@@ -252,6 +252,25 @@ describe('setting a new password', function () {
         expect($otherAccountsReset->refresh()->expires_at)->toBeGreaterThan(now());
     });
 
+    it('resets the account that requested the token even if another account now uses its old email', function () {
+        Notification::fake();
+        $account = Account::factory()->create(['email' => 'shared@example.com']);
+        $reset = PasswordReset::factory()->create(['email' => 'shared@example.com', 'account_id' => $account->id]);
+        $account->update(['email' => 'moved@example.com']);
+        $otherAccount = Account::factory()->create(['email' => 'shared@example.com']);
+        $otherAccountsPassword = $otherAccount->password;
+
+        $this->patch(route(RoutesWebFront::FRONT_PASSWORD_RESET_UPDATE), [
+            'password_token' => $reset->token,
+            'password' => 'new_password_1234',
+            'password_confirm' => 'new_password_1234',
+        ])->assertRedirectToRoute(RoutesWebFront::FRONT_LOGIN);
+
+        expect(Hash::check('new_password_1234', $account->refresh()->password))->toBeTrue();
+        expect($otherAccount->refresh()->password)->toBe($otherAccountsPassword);
+        Notification::assertNotSentTo($otherAccount, AccountPasswordResetCompleteNotification::class);
+    });
+
     it('rejects a token that has expired', function () {
         Notification::fake();
         $account = Account::factory()->create();

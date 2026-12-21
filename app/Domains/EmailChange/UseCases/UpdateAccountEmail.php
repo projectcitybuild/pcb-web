@@ -6,6 +6,7 @@ use App\Core\Data\NotificationChannel;
 use App\Domains\EmailChange\Notifications\EmailChangedNotification;
 use App\Models\Account;
 use App\Models\EmailChange;
+use App\Models\PasswordReset;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
@@ -23,6 +24,11 @@ final class UpdateAccountEmail
             $account->save();
 
             $emailChangeRequest->delete();
+
+            // Reset links were sent to the old address, which no longer controls the account.
+            PasswordReset::where('account_id', $account->id)
+                ->whereActive()
+                ->update(['expires_at' => now()]);
         });
 
         Notification::route(channel: NotificationChannel::MAIL->value, route: $oldEmail)->notify(

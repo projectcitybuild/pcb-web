@@ -8,6 +8,7 @@ use App\Http\Middleware\MfaAuthenticated;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 use App\Models\EmailChange;
+use App\Models\PasswordReset;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
@@ -166,6 +167,36 @@ describe('confirming an email change', function () {
             fn (EmailChangedNotification $notification, array $channels, AnonymousNotifiable $notifiable) => $notifiable->routes['mail'] === 'old@example.com'
                 && str_contains(implode(' ', $notification->toMail($notifiable)->introLines), 'new@example.com'),
         );
+    });
+
+    it('invalidates password reset links sent to the old address', function () {
+        Notification::fake();
+        $this->freezeTime();
+        $account = Account::factory()->create(['email' => 'old@example.com']);
+        $reset = PasswordReset::factory()->create([
+            'email' => 'old@example.com',
+            'account_id' => $account->id,
+            'expires_at' => now()->addMinutes(20),
+        ]);
+        $otherAccountsReset = PasswordReset::factory()->create([
+            'account_id' => Account::factory()->create()->id,
+            'expires_at' => now()->addMinutes(20),
+        ]);
+        $emailChange = EmailChange::factory()->create([
+            'account_id' => $account->id,
+            'email' => 'new@example.com',
+            'expires_at' => now()->addMinutes(20),
+        ]);
+
+        $this->actingAs($account)
+            ->get(emailChangeConfirmUrl($emailChange->token))
+            ->assertSessionHas('success', 'Your email address has been updated');
+
+        $this->assertDatabaseHas(PasswordReset::tableName(), ['id' => $reset->id, 'expires_at' => now()->toDateTimeString()]);
+        $this->assertDatabaseHas(PasswordReset::tableName(), [
+            'id' => $otherAccountsReset->id,
+            'expires_at' => now()->addMinutes(20)->toDateTimeString(),
+        ]);
     });
 
     it('rejects a link that has expired', function () {
