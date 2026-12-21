@@ -1225,7 +1225,26 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object"
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "processing"
+                                        }
+                                    },
+                                    "required": [
+                                        "status"
+                                    ]
                                 }
                             }
                         }
@@ -1250,7 +1269,8 @@
                                 "type": "object",
                                 "properties": {
                                     "command": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "maxLength": 190
                                     },
                                     "actor": {
                                         "type": "string",
@@ -4702,9 +4722,6 @@
                     "account_id": {
                         "type": "integer"
                     },
-                    "token": {
-                        "type": "string"
-                    },
                     "email": {
                         "type": "string"
                     },
@@ -4727,7 +4744,6 @@
                 "required": [
                     "id",
                     "account_id",
-                    "token",
                     "email",
                     "created_at",
                     "updated_at",

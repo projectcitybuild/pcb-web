@@ -884,7 +884,6 @@ export interface components {
         AdminEmailChangeData: {
             id: number;
             account_id: number;
-            token: string;
             email: string;
             created_at: string | null;
             updated_at: string | null;
@@ -1886,7 +1885,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": string;
+                };
+            };
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: "processing";
+                    };
                 };
             };
             422: components["responses"]["ValidationException"];
