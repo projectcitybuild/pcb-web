@@ -6,6 +6,7 @@ use App\Core\Domains\Auditing\AuditEventRecorder;
 use App\Domains\StaffApplications\Data\StaffApplicationStatus;
 use App\Domains\StaffApplications\Notifications\StaffAppDeclinedNotification;
 use App\Models\StaffApplication;
+use Illuminate\Support\Facades\DB;
 
 final class DenyStaffApplication
 {
@@ -15,13 +16,20 @@ final class DenyStaffApplication
 
     public function execute(StaffApplication $application, string $denyReason): StaffApplication
     {
-        abort_if($application->isReviewed(), 409);
+        // The application is locked while it is checked and decided, so two reviewers deciding at once cannot both
+        // succeed.
+        $application = DB::transaction(function () use ($application, $denyReason): StaffApplication {
+            $application = StaffApplication::lockForUpdate()->findOrFail($application->getKey());
+            abort_if($application->isReviewed(), 409);
 
-        $application->update([
-            'status' => StaffApplicationStatus::DENIED,
-            'denied_reason' => $denyReason,
-            'closed_at' => now(),
-        ]);
+            $application->update([
+                'status' => StaffApplicationStatus::DENIED,
+                'denied_reason' => $denyReason,
+                'closed_at' => now(),
+            ]);
+
+            return $application;
+        });
 
         $application->account->notify(new StaffAppDeclinedNotification($application));
 

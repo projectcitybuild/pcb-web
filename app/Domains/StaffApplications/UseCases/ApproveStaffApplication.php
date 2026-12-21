@@ -6,6 +6,7 @@ use App\Core\Domains\Auditing\AuditEventRecorder;
 use App\Domains\StaffApplications\Data\StaffApplicationStatus;
 use App\Domains\StaffApplications\Notifications\StaffAppApprovedNotification;
 use App\Models\StaffApplication;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Closes the application as successful. Staff roles are assigned separately once onboarding is complete.
@@ -18,12 +19,19 @@ final class ApproveStaffApplication
 
     public function execute(StaffApplication $application): StaffApplication
     {
-        abort_if($application->isReviewed(), 409);
+        // The application is locked while it is checked and decided, so two reviewers deciding at once cannot both
+        // succeed.
+        $application = DB::transaction(function () use ($application): StaffApplication {
+            $application = StaffApplication::lockForUpdate()->findOrFail($application->getKey());
+            abort_if($application->isReviewed(), 409);
 
-        $application->update([
-            'status' => StaffApplicationStatus::APPROVED,
-            'closed_at' => now(),
-        ]);
+            $application->update([
+                'status' => StaffApplicationStatus::APPROVED,
+                'closed_at' => now(),
+            ]);
+
+            return $application;
+        });
 
         $application->account->notify(new StaffAppApprovedNotification($application));
 
