@@ -18,6 +18,7 @@ import './server-address-copy'
 import './mfa-code-input'
 import './vote-countdown'
 import './mail-minimessage'
+import './mail-recipient-lookup'
 
 document.querySelectorAll<HTMLElement>('[data-session-activity-scroll]').forEach(scrollContainer => {
     scrollContainer.scrollLeft = scrollContainer.scrollWidth

@@ -291,6 +291,10 @@ Route::group([
             ->whereNumber('mail')
             ->name(RoutesWebFront::FRONT_ACCOUNT_MAIL_SENT_SHOW);
 
+        Route::get('recipient', [AccountMailController::class, 'findRecipient'])
+            ->name(RoutesWebFront::FRONT_ACCOUNT_MAIL_RECIPIENT)
+            ->middleware('throttle:60,1');
+
         Route::post('/', [AccountMailController::class, 'store'])
             ->name(RoutesWebFront::FRONT_ACCOUNT_MAIL_STORE)
             ->middleware('throttle:5,1');

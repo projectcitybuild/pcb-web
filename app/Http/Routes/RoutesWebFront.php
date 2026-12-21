@@ -64,6 +64,7 @@ enum RoutesWebFront: string
     case FRONT_ACCOUNT_MAIL_SENT = 'front.account.mail.sent';
     case FRONT_ACCOUNT_MAIL_SENT_SHOW = 'front.account.mail.sent.show';
     case FRONT_ACCOUNT_MAIL_STORE = 'front.account.mail.store';
+    case FRONT_ACCOUNT_MAIL_RECIPIENT = 'front.account.mail.recipient';
     case FRONT_ACCOUNT_MAIL_SHOW = 'front.account.mail.show';
     case FRONT_ACCOUNT_MAIL_READ = 'front.account.mail.read';
     case FRONT_ACCOUNT_MAIL_UNREAD = 'front.account.mail.unread';

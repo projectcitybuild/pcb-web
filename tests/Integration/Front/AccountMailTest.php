@@ -193,6 +193,44 @@ it('rejects mail to a player that has never joined', function () {
     expect(PlayerMail::count())->toBe(0);
 });
 
+it('finds a recipient by their Minecraft name while the mail is written', function () {
+    $player = SocialPlayers::linked();
+    MinecraftPlayer::factory()->create(['alias' => 'Steve']);
+
+    $this->actingAs($player->account)
+        ->getJson(route(RoutesWebFront::FRONT_ACCOUNT_MAIL_RECIPIENT, ['name' => 'steve']))
+        ->assertOk()
+        ->assertExactJson(['found' => true, 'alias' => 'Steve', 'message' => null]);
+});
+
+it('checks the recipient name on the write mail page', function () {
+    $player = SocialPlayers::linked();
+
+    $this->actingAs($player->account)
+        ->get(route(RoutesWebFront::FRONT_ACCOUNT_MAIL_CREATE, ['to' => 'Steve']))
+        ->assertOk()
+        ->assertSee('data-mail-recipient-lookup="'.route(RoutesWebFront::FRONT_ACCOUNT_MAIL_RECIPIENT).'"', false)
+        ->assertSee('value="Steve"', false);
+});
+
+it('tells the writer when a recipient has never joined', function () {
+    $player = SocialPlayers::linked();
+
+    $this->actingAs($player->account)
+        ->getJson(route(RoutesWebFront::FRONT_ACCOUNT_MAIL_RECIPIENT, ['name' => 'Nobody']))
+        ->assertOk()
+        ->assertExactJson([
+            'found' => false,
+            'alias' => null,
+            'message' => 'No player with this name has joined the server.',
+        ]);
+});
+
+it('requires login to find a recipient', function () {
+    $this->getJson(route(RoutesWebFront::FRONT_ACCOUNT_MAIL_RECIPIENT, ['name' => 'Steve']))
+        ->assertUnauthorized();
+});
+
 it('rejects mail sent as a player of another account', function () {
     $player = SocialPlayers::linked();
     $otherPlayer = SocialPlayers::linked();

@@ -36,7 +36,17 @@
             @endif
 
             <x-front::form-field for="recipient" label="To" hint="The Minecraft name of the player.">
-                <x-front::form-input id="recipient" name="recipient" maxlength="16" autocomplete="off" required :value="old('recipient', $recipient)" />
+                <x-front::form-input
+                    id="recipient"
+                    name="recipient"
+                    maxlength="16"
+                    autocomplete="off"
+                    required
+                    :value="old('recipient', $recipient)"
+                    aria-describedby="recipient-status"
+                    data-mail-recipient-lookup="{{ route(RoutesWebFront::FRONT_ACCOUNT_MAIL_RECIPIENT) }}"
+                />
+                <p id="recipient-status" class="mt-2 text-sm" aria-live="polite" data-mail-recipient-status hidden></p>
             </x-front::form-field>
 
             <x-front::form-field for="subject" label="Subject">

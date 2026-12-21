@@ -17,6 +17,7 @@ use App\Models\MinecraftPlayer;
 use App\Models\PlayerMail;
 use App\Models\PlayerMailRecipient;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -28,6 +29,7 @@ use Illuminate\Validation\ValidationException;
 final class AccountMailController extends WebController
 {
     private const PER_PAGE = 20;
+    private const RECIPIENT_NOT_FOUND = 'No player with this name has joined the server.';
 
     public function index(Request $request, GetAccountMailInbox $getInbox): View
     {
@@ -90,6 +92,27 @@ final class AccountMailController extends WebController
         ]);
     }
 
+    /**
+     * Checks a recipient name while the mail is written, so that a wrong name
+     * shows before the whole message is typed.
+     */
+    public function findRecipient(Request $request): JsonResponse
+    {
+        $this->account($request);
+
+        $input = $request->validate([
+            'name' => ['required', 'string', 'max:16'],
+        ]);
+
+        $recipient = $this->findRecipientByName($input['name']);
+
+        return response()->json([
+            'found' => $recipient !== null,
+            'alias' => $recipient?->alias,
+            'message' => $recipient === null ? self::RECIPIENT_NOT_FOUND : null,
+        ]);
+    }
+
     public function store(AccountSendMailRequest $request, SendPlayerMail $sendPlayerMail): RedirectResponse
     {
         $account = $this->account($request);
@@ -105,14 +128,11 @@ final class AccountMailController extends WebController
             ]);
         }
 
-        $recipient = MinecraftPlayer::query()
-            ->where('alias', $input['recipient'])
-            ->orderByDesc('last_seen_at')
-            ->first();
+        $recipient = $this->findRecipientByName($input['recipient']);
 
         if ($recipient === null) {
             throw ValidationException::withMessages([
-                'recipient' => 'No player with this name has joined the server.',
+                'recipient' => self::RECIPIENT_NOT_FOUND,
             ]);
         }
 
@@ -183,6 +203,18 @@ final class AccountMailController extends WebController
             ->whereIn('player_id', $account->minecraftAccount()->select('id'))
             ->with('player')
             ->firstOrFail();
+    }
+
+    /**
+     * Finds the player with this Minecraft name. When several players have used the
+     * name, the one seen most recently gets the mail.
+     */
+    private function findRecipientByName(string $name): ?MinecraftPlayer
+    {
+        return MinecraftPlayer::query()
+            ->where('alias', $name)
+            ->orderByDesc('last_seen_at')
+            ->first();
     }
 
     /**
