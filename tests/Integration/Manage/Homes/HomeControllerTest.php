@@ -131,6 +131,32 @@ describe('store', function () {
         expect(MinecraftHome::count())->toBe(0);
     });
 
+    it('allows a name another player already uses', function () {
+        $editor = $this->createStaffAccountWithPermissions([WebManagePermission::HOMES_EDIT->value]);
+        MinecraftHome::factory()->for(MinecraftPlayer::factory(), 'player')->create(['name' => 'base']);
+        $owner = MinecraftPlayer::factory()->create();
+
+        $this->actingAs($editor)
+            ->post(route(RoutesWebAdmin::MANAGE_HOMES_STORE), adminHomePayload(['player_uuid' => $owner->uuid]))
+            ->assertSessionHasNoErrors();
+
+        expect(MinecraftHome::where('player_id', $owner->id)->pluck('name')->all())->toBe(['base']);
+    });
+
+    it('rejects a name the same player already uses', function () {
+        $editor = $this->createStaffAccountWithPermissions([WebManagePermission::HOMES_EDIT->value]);
+        $owner = MinecraftPlayer::factory()->create();
+        MinecraftHome::factory()->for($owner, 'player')->create(['name' => 'base']);
+
+        $this->actingAs($editor)
+            ->post(route(RoutesWebAdmin::MANAGE_HOMES_STORE), adminHomePayload([
+                'player_uuid' => MinecraftUUID::tryParse($owner->uuid)->full(),
+            ]))
+            ->assertSessionHasErrors(['name' => 'The name has already been taken.']);
+
+        expect(MinecraftHome::where('player_id', $owner->id)->count())->toBe(1);
+    });
+
     it('reports the home limit as a validation error', function () {
         $editor = $this->createStaffAccountWithPermissions([WebManagePermission::HOMES_EDIT->value]);
         $player = MinecraftPlayer::factory()->create();
