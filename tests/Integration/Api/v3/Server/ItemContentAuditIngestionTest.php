@@ -138,8 +138,9 @@ describe('ingestion', function () {
             'server_id' => $serverToken->server_id,
             'event_type' => 'minecraft.item_content_audit',
             'event_id' => $payload['event_id'],
-            'processing_payload' => json_encode(['audit_id' => $audit->id]),
-            'response_body' => null,
+            'processing_payload' => null,
+            'response_body' => '{"status":"accepted"}',
+            'response_status' => 202,
         ]);
         Queue::assertNothingPushed();
     })->with([
@@ -283,17 +284,26 @@ describe('ingestion', function () {
 });
 
 describe('idempotency', function () {
-    it('reports a retried event as processing without storing it again', function () {
+    it('replays a retried event as accepted without storing it again', function () {
         Queue::fake([ScanItemContentAuditJob::class]);
         $serverToken = ServerToken::factory()->create();
         $payload = ItemContentModeration::payload();
-        $this->withServerToken($serverToken)->postJson(ItemContentModeration::ENDPOINT, $payload)->assertAccepted();
+        $this->withServerToken($serverToken)
+            ->postJson(ItemContentModeration::ENDPOINT, $payload)
+            ->assertAccepted()
+            ->assertHeaderMissing('X-Server-Event-Replayed');
 
         $this->withServerToken($serverToken)
             ->postJson(ItemContentModeration::ENDPOINT, $payload)
             ->assertAccepted()
-            ->assertExactJson(['status' => 'processing'])
-            ->assertHeader('X-Server-Event-Processing', 'true');
+            ->assertExactJson(['status' => 'accepted'])
+            ->assertHeader('X-Server-Event-Replayed', 'true');
+
+        $this->assertDatabaseHas('event_receipts', [
+            'event_type' => 'minecraft.item_content_audit',
+            'response_status' => 202,
+            'processing_payload' => null,
+        ]);
 
         $this->assertDatabaseCount('item_content_audits', 1);
         $this->assertDatabaseCount('item_content_moderation_outbox', 1);
