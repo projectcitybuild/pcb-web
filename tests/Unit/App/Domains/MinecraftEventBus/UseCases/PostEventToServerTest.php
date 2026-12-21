@@ -4,6 +4,7 @@ use App\Domains\MinecraftEventBus\UseCases\PostEventToServer;
 use App\Models\Server;
 use App\Models\ServerToken;
 use Illuminate\Http\Client\Request;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -56,3 +57,20 @@ it('skips sending an event and warns when the server has no token', function () 
         ])
         ->once();
 });
+
+it('throws when the server responds with an error so the job is retried', function (int $status) {
+    $server = Server::factory()->create(['ip' => '192.168.0.1', 'web_port' => '8080']);
+    ServerToken::factory()->create(['server_id' => $server->id]);
+    Http::fake([
+        'http://192.168.0.1:8080/events/player/sync' => Http::response(status: $status),
+    ]);
+
+    expect(fn () => (new PostEventToServer)->send(
+        server: $server,
+        path: 'events/player/sync',
+        payload: [],
+    ))->toThrow(RequestException::class);
+})->with([
+    'client error' => [401],
+    'server error' => [503],
+]);

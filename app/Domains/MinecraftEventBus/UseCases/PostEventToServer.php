@@ -35,11 +35,14 @@ class PostEventToServer
             ->post($url, $payload);
 
         Log::debug('Received response', ['response' => $response]);
+
+        // Fail the job on an error response so the queue retries the event instead of treating it as delivered.
+        $response->throw();
     }
 
     private function getServerAddress(Server $server): string
     {
-        $address = $server->ip;
+        $address = 'http://'.$server->ip;
         if (! empty($server->web_port)) {
             $address .= ':'.$server->web_port;
         }
