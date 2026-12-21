@@ -152,11 +152,13 @@ describe('idempotency', function () {
         $serverToken = ServerToken::factory()->create();
         $this->withServerToken($serverToken)
             ->postJson('http://api.localhost/v3/server/stats/kills', minecraftPlayerKillEnvelope($attacker, $victim))
-            ->assertNoContent();
+            ->assertNoContent()
+            ->assertHeaderMissing('X-Server-Event-Replayed');
 
         $this->withServerToken($serverToken)
             ->postJson('http://api.localhost/v3/server/stats/kills', minecraftPlayerKillEnvelope($attacker, $victim))
-            ->assertNoContent();
+            ->assertNoContent()
+            ->assertHeader('X-Server-Event-Replayed', 'true');
 
         $this->assertDatabaseCount(MinecraftPlayerKill::class, 1);
         $this->assertDatabaseCount('event_receipts', 1);
