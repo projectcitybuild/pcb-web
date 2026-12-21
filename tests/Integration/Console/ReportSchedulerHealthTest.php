@@ -61,4 +61,4 @@ it('does not ping when the scheduler monitor is not configured', function () {
     $this->artisan('healthcheck:scheduler')->assertSuccessful();
 
     Http::assertNothingSent();
-})->skip('Production bug: ReportSchedulerHealth never checks SchedulerHealthCheck::enabled(), so with HEALTHCHECK_URL_SCHEDULER unset url() returns null into a string return type and the command fails every 15 minutes with "Healthchecks.io ping failed."');
+});

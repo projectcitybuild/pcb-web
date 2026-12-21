@@ -9,8 +9,13 @@ final class ReportSchedulerHealth
 {
     public function execute(): void
     {
+        $healthCheck = new SchedulerHealthCheck;
+        if (! $healthCheck->enabled()) {
+            return;
+        }
+
         (new HealthCheckReporter(
-            healthCheck: new SchedulerHealthCheck,
+            healthCheck: $healthCheck,
         ))->success();
     }
 }
