@@ -105,7 +105,7 @@ class MinecraftPlayerController extends WebController
                 'uuid' => $uuid->trimmed(),
             ], [
                 'alias' => $validated['alias'],
-                'account_id' => $request->request->get(key: 'account_id'),
+                'account_id' => $validated['account_id'] ?? null,
             ],
         );
 
@@ -125,6 +125,8 @@ class MinecraftPlayerController extends WebController
     public function update(PlayerRequest $request, MinecraftPlayer $player)
     {
         $validated = $request->validated();
+        // Players are stored and looked up by trimmed UUID, so a dashed UUID would no longer match the player.
+        $validated['uuid'] = (new MinecraftUUID($validated['uuid']))->trimmed();
 
         $player->update($validated);
 

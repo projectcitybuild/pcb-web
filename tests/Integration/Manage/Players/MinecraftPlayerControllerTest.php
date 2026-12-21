@@ -114,6 +114,20 @@ it('rejects changing a player uuid to one that belongs to another player', funct
     expect($player->fresh()->alias)->toBe('Original');
 });
 
+it('stores a dashed uuid in its trimmed form when updating a player', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_EDIT->value]);
+    $player = MinecraftPlayer::factory()->create();
+
+    $this->actingAs($manager)
+        ->put(route(RoutesWebAdmin::MANAGE_PLAYERS_UPDATE, $player), [
+            'uuid' => '069a79f4-44e9-4726-a5be-fca90e38aaf5',
+            'alias' => 'Notch',
+        ])
+        ->assertRedirect(route(RoutesWebAdmin::MANAGE_PLAYERS_SHOW, $player));
+
+    expect($player->fresh()->uuid)->toBe('069a79f444e94726a5befca90e38aaf5');
+});
+
 it('forbids updating a player without the player edit permission', function () {
     $viewer = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_VIEW->value]);
     $player = MinecraftPlayer::factory()->create(['alias' => 'Original']);
