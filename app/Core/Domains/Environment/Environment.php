@@ -6,11 +6,14 @@ final class Environment
 {
     private function __construct() {}
 
+    /**
+     * An unrecognised APP_ENV is treated as production, so a misconfigured server never enables development behaviour.
+     */
     public static function getLevel(): EnvironmentLevel
     {
         $rawValue = config('app.env', default: EnvironmentLevel::DEVELOPMENT->value);
 
-        return EnvironmentLevel::tryFrom($rawValue);
+        return EnvironmentLevel::tryFrom((string) $rawValue) ?? EnvironmentLevel::PRODUCTION;
     }
 
     public static function isLocalDev(): bool
