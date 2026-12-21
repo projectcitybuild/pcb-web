@@ -193,6 +193,53 @@ describe('unversioned ban.create', function () {
         Event::assertDispatched(MinecraftUuidBanned::class, fn (MinecraftUuidBanned $event) => $event->ban->is($ban));
     });
 
+    it('bans a player again after their previous ban was lifted', function () {
+        $serverToken = ServerToken::factory()->create();
+        $banned = MinecraftPlayer::factory()->create();
+        Event::fake([MinecraftUuidBanned::class]);
+        $this->postBanState($serverToken, 'ban.create', [
+            'banned_uuid' => $banned->uuid,
+            'banned_alias' => $banned->alias,
+            'reason' => 'First ban',
+        ])->assertOk();
+        $firstBan = GamePlayerBan::query()->sole();
+        app(PlayerBanService::class)->delete($firstBan->id);
+
+        $this->postBanState($serverToken, 'ban.create', [
+            'banned_uuid' => $banned->uuid,
+            'banned_alias' => $banned->alias,
+            'reason' => 'Second ban',
+        ])
+            ->assertOk()
+            ->assertJsonPath('reason', 'Second ban');
+
+        expect(GamePlayerBan::whereBannedPlayer($banned)->active()->sole()->reason)->toBe('Second ban')
+            ->and((bool) banState($serverToken, $banned->uuid)->is_banned)->toBeTrue();
+    });
+
+    it('bans a player again after a lifted ban with a different payload', function () {
+        $serverToken = ServerToken::factory()->create();
+        $banned = MinecraftPlayer::factory()->create();
+        Event::fake([MinecraftUuidBanned::class]);
+        $this->postBanState($serverToken, 'ban.create', [
+            'banned_uuid' => $banned->uuid,
+            'banned_alias' => $banned->alias,
+            'reason' => 'Imported ban',
+            'created_at' => '2026-01-01T10:00:00+00:00',
+            'unbanned_at' => '2026-01-02T10:00:00+00:00',
+        ])->assertOk();
+
+        $this->postBanState($serverToken, 'ban.create', [
+            'banned_uuid' => $banned->uuid,
+            'banned_alias' => $banned->alias,
+            'reason' => 'New ban',
+        ])
+            ->assertOk()
+            ->assertJsonPath('reason', 'New ban');
+
+        expect(GamePlayerBan::whereBannedPlayer($banned)->active()->sole()->reason)->toBe('New ban');
+    });
+
     it('defaults the ban time to now and allows an anonymous banner', function () {
         $this->travelTo('2026-03-01 12:00:00');
         $banned = MinecraftPlayer::factory()->create();
