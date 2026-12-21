@@ -6,6 +6,7 @@
     $account = Auth::user();
     $primaryMinecraftUuid = $account->minecraftAccount->first()?->uuid;
     $isSettingsPage = request()->routeIs(RoutesWebFront::FRONT_ACCOUNT_SETTINGS->value.'*');
+    $unreadMailCount = app(\App\Domains\PlayerMail\UseCases\CountUnreadAccountMail::class)->execute($account);
     $settingsGroups = [
         'Profile' => [
             ['route' => RoutesWebFront::FRONT_ACCOUNT_SETTINGS_USERNAME, 'icon' => 'user', 'label' => 'Username'],
@@ -63,6 +64,14 @@
 
             <nav aria-label="Account sections" class="mt-8 flex gap-1 overflow-x-auto border-b border-white/10">
                 <x-front::account-tab href="{{ route(RoutesWebFront::FRONT_ACCOUNT_PROFILE) }}" :active="request()->routeIs(RoutesWebFront::FRONT_ACCOUNT_PROFILE->value)">Overview</x-front::account-tab>
+                <x-front::account-tab href="{{ route(RoutesWebFront::FRONT_ACCOUNT_MAIL) }}" :active="request()->routeIs(RoutesWebFront::FRONT_ACCOUNT_MAIL->value.'*')">
+                    Mail
+                    @if ($unreadMailCount > 0)
+                        <x-front::account-badge tone="warning" class="ml-2 px-2 text-[10px]">
+                            {{ $unreadMailCount }}<span class="sr-only"> unread</span>
+                        </x-front::account-badge>
+                    @endif
+                </x-front::account-tab>
                 <x-front::account-tab href="{{ route(RoutesWebFront::FRONT_ACCOUNT_DONATIONS) }}" :active="request()->routeIs(RoutesWebFront::FRONT_ACCOUNT_DONATIONS->value)">Donations</x-front::account-tab>
                 <x-front::account-tab href="{{ route(RoutesWebFront::FRONT_ACCOUNT_RECORDS) }}" :active="request()->routeIs(RoutesWebFront::FRONT_ACCOUNT_RECORDS->value)">Records</x-front::account-tab>
                 <x-front::account-tab href="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS) }}" :active="$isSettingsPage">Settings</x-front::account-tab>

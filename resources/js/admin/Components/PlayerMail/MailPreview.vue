@@ -17,9 +17,10 @@ const props = defineProps<Props>()
         </div>
         <div class="p-5 font-mono">
             <h3 class="mb-3 break-words text-base font-semibold text-white">
-                <MiniMessageRenderer tag="span" :text="props.subject" placeholder="Announcement subject" />
+                <MiniMessageRenderer tag="span" mail-tags :text="props.subject" placeholder="Announcement subject" />
             </h3>
             <MiniMessageRenderer
+                mail-tags
                 :text="props.body"
                 placeholder="Your announcement message will appear here."
                 class="min-h-24 whitespace-pre-wrap break-words text-sm leading-6 text-gray-200"

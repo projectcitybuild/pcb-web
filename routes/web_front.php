@@ -3,6 +3,7 @@
 use App\Http\Controllers\Front\Account\AccountBillingController;
 use App\Http\Controllers\Front\Account\AccountDonationController;
 use App\Http\Controllers\Front\Account\AccountGameAccountController;
+use App\Http\Controllers\Front\Account\AccountMailController;
 use App\Http\Controllers\Front\Account\AccountProfileController;
 use App\Http\Controllers\Front\Account\AccountRecordsController;
 use App\Http\Controllers\Front\Account\Settings\DiscordAccountController;
@@ -275,6 +276,42 @@ Route::group([
 
     Route::get('records', [AccountRecordsController::class, 'index'])
         ->name(RoutesWebFront::FRONT_ACCOUNT_RECORDS);
+
+    Route::prefix('mail')->group(function () {
+        Route::get('/', [AccountMailController::class, 'index'])
+            ->name(RoutesWebFront::FRONT_ACCOUNT_MAIL);
+
+        Route::get('create', [AccountMailController::class, 'create'])
+            ->name(RoutesWebFront::FRONT_ACCOUNT_MAIL_CREATE);
+
+        Route::get('sent', [AccountMailController::class, 'sent'])
+            ->name(RoutesWebFront::FRONT_ACCOUNT_MAIL_SENT);
+
+        Route::get('sent/{mail}', [AccountMailController::class, 'showSent'])
+            ->whereNumber('mail')
+            ->name(RoutesWebFront::FRONT_ACCOUNT_MAIL_SENT_SHOW);
+
+        Route::post('/', [AccountMailController::class, 'store'])
+            ->name(RoutesWebFront::FRONT_ACCOUNT_MAIL_STORE)
+            ->middleware('throttle:5,1');
+
+        Route::get('{recipient}', [AccountMailController::class, 'show'])
+            ->whereNumber('recipient')
+            ->name(RoutesWebFront::FRONT_ACCOUNT_MAIL_SHOW);
+
+        Route::patch('{recipient}/read', [AccountMailController::class, 'markRead'])
+            ->whereNumber('recipient')
+            ->name(RoutesWebFront::FRONT_ACCOUNT_MAIL_READ);
+
+        Route::patch('{recipient}/unread', [AccountMailController::class, 'markUnread'])
+            ->whereNumber('recipient')
+            ->name(RoutesWebFront::FRONT_ACCOUNT_MAIL_UNREAD);
+
+        Route::post('{recipient}/reply', [AccountMailController::class, 'reply'])
+            ->whereNumber('recipient')
+            ->name(RoutesWebFront::FRONT_ACCOUNT_MAIL_REPLY)
+            ->middleware('throttle:5,1');
+    });
 
     Route::prefix('games')->group(function () {
         Route::get('/', [AccountGameAccountController::class, 'index'])

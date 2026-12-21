@@ -59,6 +59,15 @@ enum RoutesWebFront: string
     case FRONT_ACCOUNT_DONATIONS = 'front.account.donations';
     case FRONT_ACCOUNT_RECORDS = 'front.account.records';
     case FRONT_ACCOUNT_GAMES = 'front.account.games';
+    case FRONT_ACCOUNT_MAIL = 'front.account.mail';
+    case FRONT_ACCOUNT_MAIL_CREATE = 'front.account.mail.create';
+    case FRONT_ACCOUNT_MAIL_SENT = 'front.account.mail.sent';
+    case FRONT_ACCOUNT_MAIL_SENT_SHOW = 'front.account.mail.sent.show';
+    case FRONT_ACCOUNT_MAIL_STORE = 'front.account.mail.store';
+    case FRONT_ACCOUNT_MAIL_SHOW = 'front.account.mail.show';
+    case FRONT_ACCOUNT_MAIL_READ = 'front.account.mail.read';
+    case FRONT_ACCOUNT_MAIL_UNREAD = 'front.account.mail.unread';
+    case FRONT_ACCOUNT_MAIL_REPLY = 'front.account.mail.reply';
     case FRONT_ACCOUNT_GAMES_DELETE = 'front.account.games.delete';
     case FRONT_ACCOUNT_SETTINGS_DISCORD = 'front.account.settings.discord';
     case FRONT_ACCOUNT_SETTINGS_DISCORD_CONNECT = 'front.account.settings.discord.connect';

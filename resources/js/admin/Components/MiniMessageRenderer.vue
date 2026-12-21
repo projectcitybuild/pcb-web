@@ -2,15 +2,22 @@
 import type { MiniMessage as MiniMessageApi } from 'minimessage-js'
 import miniMessageModuleUrl from 'minimessage-js/dist/minimessage.esm.js?url'
 import { onMounted, ref, watch } from 'vue'
+import { loadMailMiniMessage } from '../../lib/mail-minimessage'
 
 interface Props {
     text: string,
     placeholder: string,
     tag?: 'span' | 'div',
+    /**
+     * Only allows the tags that player mail supports, so the preview matches
+     * how players see the mail on the website and in-game.
+     */
+    mailTags?: boolean,
 }
 
 const props = withDefaults(defineProps<Props>(), {
     tag: 'div',
+    mailTags: false,
 })
 
 const preview = ref<HTMLElement>()
@@ -37,8 +44,12 @@ function renderPreview(): void {
 
 onMounted(async () => {
     try {
-        const { MiniMessage } = await import(/* @vite-ignore */ miniMessageModuleUrl)
-        miniMessage = MiniMessage.miniMessage()
+        if (props.mailTags) {
+            miniMessage = await loadMailMiniMessage()
+        } else {
+            const { MiniMessage } = await import(/* @vite-ignore */ miniMessageModuleUrl)
+            miniMessage = MiniMessage.miniMessage()
+        }
     } catch {
         miniMessage = undefined
     }
