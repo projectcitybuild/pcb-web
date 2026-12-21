@@ -50,20 +50,23 @@ it('renders an empty appeal form', function () {
         ->assertDontSee('name="ban_id"', false);
 });
 
-it('renders the appeal form prefilled with the selected ban', function () {
+it('renders the appeal form prefilled with the selected ban', function (RoutesWebFront $route) {
     $player = MinecraftPlayer::factory()->create([
         'alias' => 'BannedAlias',
         'uuid' => '069a79f444e94726a5befca90e38aaf5',
     ]);
     $ban = GamePlayerBan::factory()->bannedPlayer($player)->create(['reason' => 'Prefilled reason']);
 
-    $this->get(route(RoutesWebFront::FRONT_APPEAL_FORM_PREFILLED, $ban))
+    $this->get(route($route, $ban))
         ->assertOk()
         ->assertSeeText('Selected Ban')
         ->assertSeeText('BannedAlias')
         ->assertSee('name="ban_id" type="hidden" value="'.$ban->id.'"', false)
         ->assertSeeText('Prefilled reason');
-});
+})->with([
+    'appeal form route' => [RoutesWebFront::FRONT_APPEAL_FORM_PREFILLED],
+    'ban details appeal route' => [RoutesWebFront::FRONT_APPEAL_CREATE],
+]);
 
 it('returns not found when prefilling an unknown ban', function () {
     $this->get(route(RoutesWebFront::FRONT_APPEAL_FORM_PREFILLED, 999999))
