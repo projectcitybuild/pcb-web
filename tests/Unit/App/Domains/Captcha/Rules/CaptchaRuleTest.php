@@ -65,3 +65,15 @@ it('fails without calling the captcha validator when the token is falsy', functi
     expect($validator->errors()->get('captcha-response'))->toBe(['Captcha must be completed'])
         ->and($captchaValidator->calls)->toBe([]);
 });
+
+it('fails without calling the captcha validator when the token is not a string', function () {
+    $captchaValidator = recordingCaptchaValidator(passes: true);
+
+    $validator = Validator::make(
+        ['captcha-response' => ['client-token']],
+        ['captcha-response' => ['required', captchaRuleFor($captchaValidator)]],
+    );
+
+    expect($validator->errors()->get('captcha-response'))->toBe(['Captcha must be completed'])
+        ->and($captchaValidator->calls)->toBe([]);
+});
