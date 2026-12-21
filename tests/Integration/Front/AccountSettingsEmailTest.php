@@ -219,6 +219,17 @@ describe('confirming an email change', function () {
         Notification::assertNothingSent();
     });
 
+    it('rejects a signed link without a token', function () {
+        $account = Account::factory()->create(['email' => 'old@example.com']);
+
+        $this->actingAs($account)
+            ->get(URL::signedRoute(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_EMAIL_UPDATE))
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_EMAIL)
+            ->assertSessionHasErrors(['error' => 'Invalid or expired link']);
+
+        expect($account->refresh()->email)->toBe('old@example.com');
+    });
+
     it('rejects a link that has expired', function () {
         Notification::fake();
         $this->travelTo('2026-01-01 12:00:00');

@@ -44,9 +44,9 @@ final class UpdateEmailController extends WebController
         $token = $request->query->get('token');
         $account = $request->user();
 
-        $changeRequest = EmailChange::whereToken($token)
-            ->whereActive()
-            ->first();
+        $changeRequest = is_string($token)
+            ? EmailChange::whereToken($token)->whereActive()->first()
+            : null;
 
         if ($changeRequest === null) {
             return redirect()
