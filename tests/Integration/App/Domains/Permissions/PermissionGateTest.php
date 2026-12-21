@@ -128,6 +128,14 @@ describe('area gates', function () {
         'holder of an unrelated permission' => [fn () => permissionGateTestAccount(['minecraft.chat']), false, false, false],
     ]);
 
+    it('decides area access for the account asked about rather than the signed-in account', function () {
+        $this->actingAs(permissionGateTestAccount([], isAdmin: true));
+        $reviewer = permissionGateTestAccount([WebReviewPermission::BAN_APPEALS_VIEW->value]);
+
+        expect(Gate::forUser($reviewer)->allows('access-manage'))->toBeFalse();
+        expect(Gate::forUser($reviewer)->allows('access-review'))->toBeTrue();
+    });
+
     it('refuses guests every admin area', function () {
         expect(Gate::allows('access-manage'))->toBeFalse();
         expect(Gate::allows('access-review'))->toBeFalse();

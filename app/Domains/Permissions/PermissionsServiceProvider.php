@@ -32,8 +32,9 @@ class PermissionsServiceProvider extends ServiceProvider
                 $account,
             ),
         );
-        Gate::define('access-manage', fn () => Gate::allows('permission', 'web.manage.*'));
-        Gate::define('access-review', fn () => Gate::allows('permission', 'web.review.*'));
+        // Checked for the account the gate is asked about, which is not always the signed-in account.
+        Gate::define('access-manage', fn (Account $account): bool => Gate::forUser($account)->allows('permission', 'web.manage.*'));
+        Gate::define('access-review', fn (Account $account): bool => Gate::forUser($account)->allows('permission', 'web.review.*'));
         Gate::define('access-audit', fn (Account $account): bool => $account->isAdmin());
     }
 
