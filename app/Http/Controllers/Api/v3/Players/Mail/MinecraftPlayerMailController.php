@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\v3\Players\Mail;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
 use App\Domains\PlayerMail\Data\MailCategory;
+use App\Domains\PlayerMail\Exceptions\MailToSelfException;
 use App\Domains\PlayerMail\UseCases\DeletePlayerMail;
 use App\Domains\PlayerMail\UseCases\GetPlayerMail;
 use App\Domains\PlayerMail\UseCases\GetPlayerMailInbox;
@@ -20,6 +21,7 @@ use Dedoc\Scramble\Attributes\Response as OpenApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class MinecraftPlayerMailController extends ApiController
 {
@@ -89,12 +91,16 @@ class MinecraftPlayerMailController extends ApiController
         $sender = MinecraftPlayer::whereUuid($minecraftUUID)->firstOrFail();
         $recipientUUID = new MinecraftUUID($validated['recipient_uuid']);
         $recipient = MinecraftPlayer::whereUuid($recipientUUID)->firstOrFail();
-        $mailRecipient = $sendPlayerMail->execute(
-            sender: $sender,
-            recipient: $recipient,
-            subject: $validated['subject'],
-            body: $validated['body'],
-        );
+        try {
+            $mailRecipient = $sendPlayerMail->execute(
+                sender: $sender,
+                recipient: $recipient,
+                subject: $validated['subject'],
+                body: $validated['body'],
+            );
+        } catch (MailToSelfException $e) {
+            throw ValidationException::withMessages(['recipient_uuid' => $e->getMessage()]);
+        }
         $mailRecipient->load('mail');
 
         return response()->json(PlayerMailApiData::fromRecipient($mailRecipient)->toArray(), 201);

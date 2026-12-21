@@ -2,6 +2,7 @@
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\PlayerMail\Data\MailCategory;
+use App\Models\Account;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerMail;
 use App\Models\PlayerMailRecipient;
@@ -350,3 +351,25 @@ it('deletes mail only from the recipient inbox', function () {
     $this->getJson("http://api.localhost/v3/players/{$player->uuid}/mail/unread-count")
         ->assertJsonPath('count', 0);
 });
+
+it('rejects mail to the sender or to another player of the same account', function (bool $sameAccountAlt) {
+    $account = Account::factory()->create();
+    $sender = MinecraftPlayer::factory()->create(['account_id' => $account->id]);
+    $recipient = $sameAccountAlt
+        ? MinecraftPlayer::factory()->create(['account_id' => $account->id])
+        : $sender;
+
+    $this->withServerToken()
+        ->postJson("http://api.localhost/v3/players/{$sender->uuid}/mail", [
+            'recipient_uuid' => $recipient->uuid,
+            'subject' => 'Note to self',
+            'body' => 'Remember the diamonds',
+        ])
+        ->assertInvalid(['recipient_uuid' => "You can't send mail to yourself."]);
+
+    $this->assertDatabaseCount('player_mails', 0);
+    $this->assertDatabaseCount('player_mail_recipients', 0);
+})->with([
+    'same player' => false,
+    'alt of the same account' => true,
+]);

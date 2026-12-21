@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Front\Account;
 
 use App\Domains\PlayerMail\Data\MailCategory;
+use App\Domains\PlayerMail\Exceptions\MailToSelfException;
 use App\Domains\PlayerMail\UseCases\GetAccountMailInbox;
 use App\Domains\PlayerMail\UseCases\GetAccountSentMail;
 use App\Domains\PlayerMail\UseCases\MarkPlayerMailRead;
@@ -136,12 +137,16 @@ final class AccountMailController extends WebController
             ]);
         }
 
-        $sendPlayerMail->execute(
-            sender: $sender,
-            recipient: $recipient,
-            subject: $input['subject'],
-            body: $input['body'],
-        );
+        try {
+            $sendPlayerMail->execute(
+                sender: $sender,
+                recipient: $recipient,
+                subject: $input['subject'],
+                body: $input['body'],
+            );
+        } catch (MailToSelfException $e) {
+            throw ValidationException::withMessages(['recipient' => $e->getMessage()]);
+        }
 
         return to_route(RoutesWebFront::FRONT_ACCOUNT_MAIL_SENT)
             ->with('success', "Mail sent to {$recipient->alias}.");
@@ -224,7 +229,8 @@ final class AccountMailController extends WebController
     private function canReply(PlayerMailRecipient $recipient): bool
     {
         return $recipient->mail->category === MailCategory::DIRECT
-            && $recipient->mail->sender !== null;
+            && $recipient->mail->sender !== null
+            && ! app(SendPlayerMail::class)->isMailToSelf($recipient->player, $recipient->mail->sender);
     }
 
     private function replySubject(string $subject): string

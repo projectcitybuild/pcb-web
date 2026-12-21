@@ -321,3 +321,42 @@ it('tells the game servers that the recipient received mail', function () {
             && $event->senderName === $player->alias,
     );
 });
+
+it('rejects mail to the sender or to another player of the same account', function (bool $sameAccountAlt) {
+    $player = SocialPlayers::linked();
+    $recipient = $sameAccountAlt
+        ? SocialPlayers::linked($player->account)
+        : $player;
+    $recipient->update(['alias' => 'MyAlt']);
+
+    $this->actingAs($player->account)
+        ->post(route(RoutesWebFront::FRONT_ACCOUNT_MAIL_STORE), [
+            'sender_player_id' => $player->id,
+            'recipient' => 'MyAlt',
+            'subject' => 'Note to self',
+            'body' => 'Remember the diamonds',
+        ])
+        ->assertSessionHasErrors(['recipient' => "You can't send mail to yourself."]);
+
+    expect(PlayerMail::count())->toBe(0);
+})->with([
+    'same player' => false,
+    'alt of the same account' => true,
+]);
+
+it('does not allow a reply to mail that the player sent to themselves', function () {
+    $player = SocialPlayers::linked();
+    $recipient = mailTo($player, ['sender_player_id' => $player->id, 'subject' => 'Old note']);
+
+    $this->actingAs($player->account)
+        ->get(route(RoutesWebFront::FRONT_ACCOUNT_MAIL_SHOW, $recipient->id))
+        ->assertOk()
+        ->assertDontSee('Send reply');
+
+    $this->actingAs($player->account)
+        ->post(route(RoutesWebFront::FRONT_ACCOUNT_MAIL_REPLY, $recipient->id), [
+            'subject' => 'Re: Old note',
+            'body' => 'Thanks',
+        ])
+        ->assertNotFound();
+});
