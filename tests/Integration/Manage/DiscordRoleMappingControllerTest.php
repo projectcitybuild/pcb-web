@@ -125,7 +125,7 @@ it('forbids creating a mapping without the role edit permission', function () {
     expect(DiscordRoleMapping::count())->toBe(0);
 });
 
-it('does not resync Discord roles when the enabled state is unchanged', function () {
+it('does not resync Discord roles when the enabled state is unchanged', function (mixed $enabled) {
     config(['services.discord.guild_id' => '987654321098765432']);
     Bus::fake([SyncDiscordRoleJob::class]);
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ROLES_EDIT->value]);
@@ -136,13 +136,17 @@ it('does not resync Discord roles when the enabled state is unchanged', function
     ]);
 
     $this->actingAs($manager)
-        ->put(route(RoutesWebAdmin::MANAGE_DISCORD_ROLE_MAPPINGS_UPDATE, $mapping), ['enabled' => true])
+        ->put(route(RoutesWebAdmin::MANAGE_DISCORD_ROLE_MAPPINGS_UPDATE, $mapping), ['enabled' => $enabled])
         ->assertRedirect(route(RoutesWebAdmin::MANAGE_DISCORD_ROLE_MAPPINGS_INDEX))
         ->assertSessionHas('success', 'Discord role mapping updated successfully.');
 
     expect($mapping->fresh()->enabled)->toBeTrue();
     Bus::assertNotDispatched(SyncDiscordRoleJob::class);
-});
+})->with([
+    'boolean' => [true],
+    'form string' => ['1'],
+    'integer' => [1],
+]);
 
 it('requires an enabled flag when updating a mapping', function () {
     config(['services.discord.guild_id' => '987654321098765432']);
