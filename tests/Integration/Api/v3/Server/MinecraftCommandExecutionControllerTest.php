@@ -157,7 +157,7 @@ describe('recording', function () {
             ->assertJsonPath('accepted', 1);
 
         expect(CommandExecution::query()->findOrFail('0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d')->outcome)->toBeNull();
-    })->skip('Known defect: outcome is NOT NULL, so insertOrIgnore stores an empty string and reading the model throws a ValueError.');
+    });
 
     it('converts the execution time to UTC and resolves dashed player UUIDs', function () {
         $player = MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5']);
