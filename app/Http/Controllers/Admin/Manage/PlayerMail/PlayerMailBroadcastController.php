@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Manage\PlayerMail;
 
+use App\Core\Utilities\LikePattern;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Domains\PlayerMail\Data\PlayerMailBroadcastStatus;
@@ -57,7 +58,7 @@ class PlayerMailBroadcastController extends WebController
             ->select('player_mail_broadcasts.*')
             ->with(['mail.createdByAccount'])
             ->when($filters['search'] ?? null, function (Builder $query, string $search): void {
-                $query->whereHas('mail', fn (Builder $mailQuery) => $mailQuery->where('subject', 'like', '%'.$search.'%'));
+                $query->whereHas('mail', fn (Builder $mailQuery) => $mailQuery->where('subject', 'like', LikePattern::contains($search)));
             })
             ->when($filters['status'] ?? null, fn (Builder $query, string $status): Builder => $query->where('status', $status));
 

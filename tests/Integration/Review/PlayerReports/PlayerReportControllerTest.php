@@ -216,6 +216,27 @@ it('searches eligible accounts by linked player alias', function () {
         ]);
 });
 
+it('matches an underscore in the alias search literally', function () {
+    $reviewer = createPlayerReportReviewer([
+        WebReviewPermission::PLAYER_REPORTS_VIEW,
+        WebReviewPermission::PLAYER_REPORTS_UPDATE,
+    ]);
+    $staffRole = Role::factory()->staff()->create();
+    $underscoreAccount = Account::factory()->create();
+    $underscoreAccount->roles()->attach($staffRole->id);
+    MinecraftPlayer::factory()->for($underscoreAccount)->create(['alias' => 'Mod_One']);
+    $lookalikeAccount = Account::factory()->create();
+    $lookalikeAccount->roles()->attach($staffRole->id);
+    MinecraftPlayer::factory()->for($lookalikeAccount)->create(['alias' => 'ModXOne']);
+    $report = PlayerReport::factory()->create();
+
+    $this->actingAs($reviewer)
+        ->getJson(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_ASSIGNABLE_ACCOUNTS_SEARCH, $report).'?search=Mod_One')
+        ->assertOk()
+        ->assertJsonCount(1)
+        ->assertJsonPath('0.id', $underscoreAccount->id);
+});
+
 it('does not expose administrator-only account suggestions to staff', function () {
     $reviewer = createPlayerReportReviewer([
         WebReviewPermission::PLAYER_REPORTS_VIEW,

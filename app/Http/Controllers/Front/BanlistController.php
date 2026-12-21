@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Front;
 
+use App\Core\Utilities\LikePattern;
 use App\Http\Controllers\WebController;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\GamePlayerBan;
@@ -24,7 +25,7 @@ final class BanlistController extends WebController
         $bans = GamePlayerBan::query()
             ->when($query !== '', function (Builder $bans) use ($query): void {
                 $bans->where(function (Builder $bans) use ($query): void {
-                    $likeQuery = "%{$query}%";
+                    $likeQuery = LikePattern::contains($query);
 
                     $bans->where('banned_alias_at_time', 'like', $likeQuery)
                         ->orWhereHas('bannedPlayer', function (Builder $player) use ($likeQuery): void {

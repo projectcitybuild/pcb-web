@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Auditing\ItemContentAudits;
 
+use App\Core\Utilities\LikePattern;
 use App\Domains\ItemContentModeration\Data\ItemContentScanStatus;
 use App\Domains\ItemContentModeration\Data\ItemContentType;
 use App\Domains\SecurityAlerts\Data\SecurityAlertSeverity;
@@ -50,7 +51,7 @@ final class ItemContentAuditController extends WebController
             ->when($filters['player'] !== '', function (Builder $query) use ($filters): void {
                 $query->where(function (Builder $query) use ($filters): void {
                     $query->where('item_content_audits.player_uuid', $filters['player'])
-                        ->orWhere('item_content_audits.player_name', 'like', '%'.$filters['player'].'%');
+                        ->orWhere('item_content_audits.player_name', 'like', LikePattern::contains($filters['player']));
                 });
             })
             ->when($filters['from'] !== '', fn (Builder $query) => $query->where(
@@ -83,8 +84,8 @@ final class ItemContentAuditController extends WebController
             ))
             ->when($filters['content'] !== '', function (Builder $query) use ($filters): void {
                 $query->where(function (Builder $query) use ($filters): void {
-                    $query->where('versions.content', 'like', '%'.$filters['content'].'%')
-                        ->orWhereRaw('CAST(versions.content_fields AS CHAR) LIKE ?', ['%'.$filters['content'].'%']);
+                    $query->where('versions.content', 'like', LikePattern::contains($filters['content']))
+                        ->orWhereRaw('CAST(versions.content_fields AS CHAR) LIKE ?', [LikePattern::contains($filters['content'])]);
                 });
             })
             ->with('contentVersion')

@@ -2,6 +2,7 @@
 
 namespace App\Domains\SecurityAlerts\Queries;
 
+use App\Core\Utilities\LikePattern;
 use App\Domains\SecurityAlerts\Data\SecurityAlertStatus;
 use App\Models\Account;
 use App\Models\SecurityAlert;
@@ -23,7 +24,7 @@ final class SecurityAlertListQuery
             ->when($filters['player'] !== '', function (Builder $query) use ($filters): void {
                 $query->where(function (Builder $query) use ($filters): void {
                     $query->where('player_uuid', $filters['player'])
-                        ->orWhere('player_name', 'like', '%'.$filters['player'].'%');
+                        ->orWhere('player_name', 'like', LikePattern::contains($filters['player']));
                 });
             })
             ->when($filters['assigned_to'] !== '', fn (Builder $query) => $query->where('assigned_to', $filters['assigned_to']))

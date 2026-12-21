@@ -34,6 +34,18 @@ it('filters the player list by alias', function () {
         ->assertJsonPath('data.0.id', $matching->id);
 });
 
+it('matches LIKE wildcards in the alias filter literally', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_VIEW->value]);
+    $matching = MinecraftPlayer::factory()->create(['alias' => 'Under_Score']);
+    MinecraftPlayer::factory()->create(['alias' => 'UnderXScore']);
+
+    $this->actingAs($manager)
+        ->getJson(route(RoutesWebAdmin::MANAGE_PLAYERS_INDEX, ['alias' => 'Under_Score']))
+        ->assertOk()
+        ->assertJsonPath('total', 1)
+        ->assertJsonPath('data.0.id', $matching->id);
+});
+
 it('forbids listing players without the player view permission', function () {
     $staff = $this->createStaffAccountWithPermissions([WebManagePermission::BADGES_VIEW->value]);
 
