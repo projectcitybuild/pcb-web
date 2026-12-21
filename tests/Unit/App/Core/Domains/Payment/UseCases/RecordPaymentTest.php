@@ -3,6 +3,7 @@
 use App\Core\Domains\Payment\UseCases\RecordPayment;
 use App\Models\Account;
 use App\Models\Payment;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Money\Money;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -63,6 +64,29 @@ it('returns the existing payment for a Stripe reference that was already recorde
 
     expect($payment->is($existing))->toBeTrue();
     $this->assertDatabaseCount(Payment::tableName(), 1);
+});
+
+it('returns the payment a concurrent event recorded between the lookup and the insert', function () {
+    $concurrentPayment = null;
+    Payment::creating(function () use (&$concurrentPayment): void {
+        if ($concurrentPayment === null) {
+            $concurrentPayment = Payment::factory()->createQuietly(['stripe_reference' => 'cs_test_reference']);
+        }
+    });
+
+    $payment = recordTestPayment();
+
+    expect($payment->is($concurrentPayment))->toBeTrue();
+    $this->assertDatabaseCount(Payment::tableName(), 1);
+});
+
+it('rethrows a unique violation that is not on the Stripe reference', function () {
+    $otherPayment = Payment::factory()->create(['stripe_reference' => 'cs_other_reference']);
+    Payment::creating(function (Payment $payment) use ($otherPayment): void {
+        $payment->id = $otherPayment->id;
+    });
+
+    expect(fn () => recordTestPayment())->toThrow(UniqueConstraintViolationException::class);
 });
 
 it('rejects a payment with an invalid amount or quantity', function (array $overrides, string $message) {
