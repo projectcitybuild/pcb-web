@@ -160,17 +160,20 @@ describe('opening the emailed link', function () {
         ]);
 
         $this->get(passwordResetLink($reset->token, '+1 hour'))
-            ->assertRedirectToRoute(RoutesWebFront::FRONT_PASSWORD_RESET_CREATE);
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_PASSWORD_RESET_CREATE)
+            ->assertSessionHasErrors(['error' => 'URL is invalid or has expired. Please try again']);
     });
 
     it('redirects to the request form when the token is unknown', function () {
         $this->get(passwordResetLink('unknown-token'))
-            ->assertRedirectToRoute(RoutesWebFront::FRONT_PASSWORD_RESET_CREATE);
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_PASSWORD_RESET_CREATE)
+            ->assertSessionHasErrors(['error' => 'URL is invalid or has expired. Please try again']);
     });
 
     it('redirects to the request form when the signed link has no token', function () {
         $this->get(URL::temporarySignedRoute(RoutesWebFront::FRONT_PASSWORD_RESET_EDIT, now()->addMinutes(20)))
-            ->assertRedirectToRoute(RoutesWebFront::FRONT_PASSWORD_RESET_CREATE);
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_PASSWORD_RESET_CREATE)
+            ->assertSessionHasErrors(['error' => 'Invalid URL. Please try again']);
     });
 
     it('rejects a link whose token was altered after signing', function () {

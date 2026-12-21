@@ -38,7 +38,7 @@ final class PasswordResetController extends WebController
         if ($token === null) {
             return redirect()
                 ->route(RoutesWebFront::FRONT_PASSWORD_RESET_CREATE)
-                ->withErrors('error', 'Invalid URL. Please try again');
+                ->withErrors(['error' => 'Invalid URL. Please try again']);
         }
 
         $passwordReset = PasswordReset::whereToken($token)
@@ -48,7 +48,7 @@ final class PasswordResetController extends WebController
         if ($passwordReset === null) {
             return redirect()
                 ->route(RoutesWebFront::FRONT_PASSWORD_RESET_CREATE)
-                ->withErrors('error', 'URL is invalid or has expired. Please try again');
+                ->withErrors(['error' => 'URL is invalid or has expired. Please try again']);
         }
 
         return view('front.pages.auth.password-reset.set-password', [
