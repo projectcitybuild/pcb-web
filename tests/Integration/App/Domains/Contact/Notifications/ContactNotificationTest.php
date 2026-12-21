@@ -71,7 +71,7 @@ it('labels a missing name in the mail', function () {
     $mail = contactNotification(['name' => null])->toMail(new AnonymousNotifiable);
 
     expect($mail->introLines[0])->toBe('Name: Not given');
-})->skip('Production bug: ContactNotification::toMail() evaluates `\'Name: \'.$this->name ?: \'Not given\'` as `(\'Name: \'.$this->name) ?: ...`, so the fallback never applies and the mail shows "Name: ".');
+});
 
 it('posts the inquiry to Discord as an embed with the sender details', function () {
     $message = contactNotification()->toDiscord(new AnonymousNotifiable)->toJson();
