@@ -173,6 +173,21 @@ describe('resending the activation email', function () {
         expect($account->refresh()->activated)->toBeTrue();
     });
 
+    it('stops an earlier activation link from working', function () {
+        Notification::fake();
+        $account = Account::factory()->unactivated()->create();
+        $earlierActivation = AccountActivation::factory()->create(['account_id' => $account->id]);
+
+        $this->actingAs($account)->post(route(RoutesWebFront::FRONT_ACTIVATE_RESEND));
+
+        $this->assertModelMissing($earlierActivation);
+        $this->actingAs($account)
+            ->get(activationLink($earlierActivation->token))
+            ->assertNotFound();
+        expect($account->refresh()->activated)->toBeFalse()
+            ->and(AccountActivation::where('account_id', $account->id)->count())->toBe(1);
+    });
+
     it('does not send an email to an activated account', function () {
         Notification::fake();
         $account = Account::factory()->create();

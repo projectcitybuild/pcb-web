@@ -22,6 +22,9 @@ class SendActivationEmail
             throw new AccountAlreadyActivatedException;
         }
 
+        // Only the newest link may activate the account, so earlier ones stop working.
+        AccountActivation::where('account_id', $account->id)->delete();
+
         $activation = AccountActivation::create([
             'account_id' => $account->id,
             'token' => $this->tokenGenerator->make(),
