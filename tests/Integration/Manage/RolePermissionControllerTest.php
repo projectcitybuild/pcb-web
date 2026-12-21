@@ -51,6 +51,21 @@ it('replaces the role permissions and audits the change', function () {
         ->and($audit->new_values)->toBe(['permission_names' => ['web.manage.added']]);
 });
 
+it('rejects permission ids that do not exist without changing the role', function () {
+    $assigner = $this->createStaffAccountWithPermissions([WebManagePermission::PERMISSIONS_ASSIGN->value]);
+    $role = Role::factory()->create();
+    $kept = Permission::create(['name' => 'web.manage.kept']);
+    $role->permissions()->attach($kept);
+
+    $this->actingAs($assigner)
+        ->put(route(RoutesWebAdmin::MANAGE_ROLES_PERMISSIONS_UPDATE, $role), [
+            'role_permission_ids' => [$kept->id, 999999],
+        ])
+        ->assertSessionHasErrors('role_permission_ids.1');
+
+    expect($role->permissions()->pluck('permissions.id')->all())->toBe([$kept->id]);
+});
+
 it('forbids viewing or changing role permissions without the permission assign permission', function () {
     $editor = $this->createStaffAccountWithPermissions([WebManagePermission::ROLES_EDIT->value]);
     $role = Role::factory()->create();

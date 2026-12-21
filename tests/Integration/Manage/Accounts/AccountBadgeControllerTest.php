@@ -70,6 +70,22 @@ it('replaces the account badges and notifies the server about each linked player
     Event::assertDispatched(MinecraftPlayerUpdated::class, fn (MinecraftPlayerUpdated $event) => $event->player->is($secondPlayer));
 });
 
+it('rejects badge ids that do not exist without changing the account badges', function (mixed $badgeIds, string $invalidField) {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $account = Account::factory()->create();
+    $badge = Badge::factory()->create();
+    $account->badges()->attach($badge);
+
+    $this->actingAs($manager)
+        ->put(route(RoutesWebAdmin::MANAGE_ACCOUNTS_BADGES_UPDATE, $account), ['account_badge_ids' => $badgeIds])
+        ->assertSessionHasErrors($invalidField);
+
+    expect($account->badges()->pluck('badges.id')->all())->toBe([$badge->id]);
+})->with([
+    'unknown id' => [[999999], 'account_badge_ids.0'],
+    'not a list' => ['1', 'account_badge_ids'],
+]);
+
 it('removes every badge when no badge ids are submitted', function () {
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
     $account = Account::factory()->create();

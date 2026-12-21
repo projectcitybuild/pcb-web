@@ -11,6 +11,7 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Permission;
 use App\Models\Role;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class RolePermissionController extends WebController
 {
@@ -46,6 +47,7 @@ class RolePermissionController extends WebController
 
         $validated = collect($request->validate([
             'role_permission_ids' => ['array'],
+            'role_permission_ids.*' => ['integer', 'distinct', Rule::exists(Permission::tableName(), 'id')],
         ]));
 
         $role->auditSync(
