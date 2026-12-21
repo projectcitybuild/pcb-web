@@ -375,7 +375,7 @@ it('shows pending email changes to managers with email permission', function () 
             ->where('account.email_change_requests.0.email', 'pending@example.test')
             ->where('account.email_change_requests.0.expires_at', '2026-12-23T10:00:00.000000Z')
         );
-})->skip('Production bug: EmailChange has no expires_at datetime cast, so AdminEmailChangeData throws a TypeError and the page returns 500.');
+});
 
 it('hides pending email changes from managers without email permission', function () {
     config(['inertia.ssr.enabled' => false]);
