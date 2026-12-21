@@ -68,3 +68,45 @@ it('forbids viewing or changing role permissions without the permission assign p
 
     expect($role->permissions()->count())->toBe(0);
 });
+
+it('forbids a non-admin from changing the permissions of an admin role', function () {
+    $assigner = $this->createStaffAccountWithPermissions([WebManagePermission::PERMISSIONS_ASSIGN->value]);
+    $adminRole = Role::factory()->administrator()->create();
+    $permission = Permission::create(['name' => 'web.manage.anything']);
+
+    $this->actingAs($assigner)
+        ->put(route(RoutesWebAdmin::MANAGE_ROLES_PERMISSIONS_UPDATE, $adminRole), [
+            'role_permission_ids' => [$permission->id],
+        ])
+        ->assertForbidden();
+
+    expect($adminRole->permissions()->count())->toBe(0);
+});
+
+it('forbids a non-admin from granting permissions to a role they hold', function () {
+    $assigner = $this->createStaffAccountWithPermissions([WebManagePermission::PERMISSIONS_ASSIGN->value]);
+    $ownRole = $assigner->roles()->firstOrFail();
+    $permission = Permission::create(['name' => 'web.manage.anything']);
+
+    $this->actingAs($assigner)
+        ->put(route(RoutesWebAdmin::MANAGE_ROLES_PERMISSIONS_UPDATE, $ownRole), [
+            'role_permission_ids' => [$permission->id],
+        ])
+        ->assertForbidden();
+
+    expect($ownRole->permissions()->pluck('name')->all())->toBe([WebManagePermission::PERMISSIONS_ASSIGN->value]);
+});
+
+it('lets an administrator change the permissions of their own admin role', function () {
+    $administrator = $this->adminAccount();
+    $adminRole = $administrator->roles()->firstOrFail();
+    $permission = Permission::create(['name' => 'web.manage.anything']);
+
+    $this->actingAs($administrator)
+        ->put(route(RoutesWebAdmin::MANAGE_ROLES_PERMISSIONS_UPDATE, $adminRole), [
+            'role_permission_ids' => [$permission->id],
+        ])
+        ->assertRedirect(route(RoutesWebAdmin::MANAGE_ROLES_INDEX));
+
+    expect($adminRole->permissions()->pluck('name')->all())->toBe(['web.manage.anything']);
+});

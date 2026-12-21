@@ -474,3 +474,37 @@ it('forbids updating an account without the account edit permission', function (
 
     expect($account->fresh()->email)->toBe('original@example.test');
 });
+
+it('forbids a non-admin from changing an administrator\'s account', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $administrator = $this->adminAccount();
+    $originalEmail = $administrator->email;
+
+    $this->actingAs($manager)
+        ->put(route(RoutesWebAdmin::MANAGE_ACCOUNTS_UPDATE, $administrator), [
+            'email' => 'attacker@example.test',
+            'username' => $administrator->username,
+            'password' => 'Another-Passphrase-417!',
+            'created_at' => '2025-01-02T03:04:05.000Z',
+        ])
+        ->assertForbidden();
+
+    expect($administrator->refresh()->email)->toBe($originalEmail)
+        ->and(Hash::check('Another-Passphrase-417!', $administrator->password))->toBeFalse();
+});
+
+it('lets an administrator change another administrator\'s account', function () {
+    $administrator = $this->adminAccount();
+    $otherAdministrator = Account::factory()->create();
+    $otherAdministrator->roles()->attach($administrator->roles);
+
+    $this->actingAs($administrator)
+        ->put(route(RoutesWebAdmin::MANAGE_ACCOUNTS_UPDATE, $otherAdministrator), [
+            'email' => 'renamed@example.test',
+            'username' => $otherAdministrator->username,
+            'created_at' => '2025-01-02T03:04:05.000Z',
+        ])
+        ->assertRedirect(route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $otherAdministrator));
+
+    expect($otherAdministrator->refresh()->email)->toBe('renamed@example.test');
+});

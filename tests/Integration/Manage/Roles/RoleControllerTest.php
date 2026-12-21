@@ -171,3 +171,24 @@ it('deletes a role that has no Discord mapping', function () {
 
     $this->assertModelMissing($role);
 });
+
+it('forbids a non-admin from changing or deleting an admin role', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ROLES_EDIT->value]);
+    $adminRole = Role::factory()->administrator()->create();
+
+    $this->actingAs($manager)
+        ->put(route(RoutesWebAdmin::MANAGE_ROLES_UPDATE, $adminRole), [
+            'name' => 'Renamed',
+            'minecraft_name' => 'renamed',
+            'additional_homes' => 1,
+            'display_priority' => null,
+        ])
+        ->assertForbidden();
+
+    $this->actingAs($manager)
+        ->delete(route(RoutesWebAdmin::MANAGE_ROLES_DESTROY, $adminRole))
+        ->assertForbidden();
+
+    $this->assertModelExists($adminRole);
+    expect($adminRole->fresh()->name)->toBe('administrator');
+});

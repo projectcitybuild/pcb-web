@@ -49,3 +49,16 @@ it('describes the disabled two factor authentication in the notification email',
             'If this wasn\'t you, please speak to a member of PCB staff immediately.',
         ]);
 });
+
+it('forbids a non-admin from disabling an administrator\'s two factor authentication', function () {
+    Notification::fake();
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $administrator = $this->adminAccount();
+
+    $this->actingAs($manager)
+        ->delete(route(RoutesWebAdmin::MANAGE_ACCOUNTS_MFA_DESTROY, $administrator))
+        ->assertForbidden();
+
+    expect($administrator->refresh()->is_totp_enabled)->toBeTrue();
+    Notification::assertNothingSent();
+});

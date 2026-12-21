@@ -37,6 +37,13 @@ class RolePermissionController extends WebController
     {
         $this->requires(WebManagePermission::PERMISSIONS_ASSIGN);
 
+        // A non-admin may not change an admin role, or grant permissions to a role they hold themselves.
+        $actor = $request->user();
+        abort_if(
+            ! $actor->isAdmin() && ($role->is_admin || $actor->roles->contains($role)),
+            403,
+        );
+
         $validated = collect($request->validate([
             'role_permission_ids' => ['array'],
         ]));
