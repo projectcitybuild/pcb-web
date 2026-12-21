@@ -1,0 +1,13 @@
+@import "../../../resources/css/admin/admin.css";
+
+/* Also generate utilities used by the visual test stories. */
+@source "..";
+
+/*
+ * Frames each mounted component so screenshots include shadows and focus rings that render
+ * outside the component's own box.
+ */
+#root[data-layout="component"] {
+    display: flow-root;
+    padding: 16px;
+}

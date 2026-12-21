@@ -106,6 +106,25 @@ services:
     networks:
       app: {}
 
+  # Browser for the visual regression tests. Screenshots depend on the OS, fonts and browser
+  # build, so both local runs and CI render in this one pinned image. The version must match
+  # @playwright/experimental-ct-vue in package.json.
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.62.1-noble
+    profiles:
+      - visual
+    init: true
+    working_dir: /home/pwuser
+    user: pwuser
+    command: npx --yes playwright@1.62.1 run-server --port 3000 --host 0.0.0.0
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/3000'"]
+      interval: 2s
+      timeout: 2s
+      retries: 60
+    networks:
+      app: {}
+
   stripe-cli:
     image: stripe/stripe-cli:v1.37.1
     profiles:

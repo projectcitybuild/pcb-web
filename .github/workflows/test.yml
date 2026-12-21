@@ -25,12 +25,13 @@ jobs:
       - name: Start devcontainer
         uses: $/.github/actions/start-devcontainer
         with:
-          services: cli mariadb redis
+          services: cli mariadb redis playwright
 
       - name: Install Composer dependencies
         uses: $/.github/actions/install-composer-deps
 
       - name: Install npm dependencies
+        id: npm-deps
         uses: $/.github/actions/install-npm-deps
 
       - name: Run Pint
@@ -116,6 +117,36 @@ jobs:
           use_oidc: true
           files: coverage.xml
           report_type: coverage
+
+      # Runs even when the PHP tests fail, so both results are reported.
+      - name: Run visual regression tests
+        id: visual-tests
+        if: ${{ !cancelled() && steps.npm-deps.outcome == 'success' }}
+        uses: $/.github/actions/run-in-devcontainer
+        with:
+          command: CI=true npm run test:visual
+
+      - name: Upload visual regression report
+        id: visual-report
+        if: ${{ failure() && steps.visual-tests.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: visual-regression-report
+          path: storage/playwright/report
+          retention-days: 14
+
+      - name: Link visual regression report
+        if: ${{ failure() && steps.visual-report.outcome == 'success' }}
+        env:
+          REPORT_URL: ${{ steps.visual-report.outputs.artifact-url }}
+        run: |
+          {
+            echo "### Visual regression tests failed"
+            echo
+            echo "Download the [visual regression report]($REPORT_URL), unzip it and open \`index.html\` to compare each screenshot with its baseline (diff, side by side and slider views)."
+            echo
+            echo "If the change is intended, re-record the baselines with \`just test-visual-update\` and commit them."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Stop devcontainer
         if: always()

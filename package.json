@@ -6,9 +6,12 @@
         "typecheck": "vue-tsc --noEmit",
         "generate:contracts": "php artisan scramble:export --api=v3 --path=docs/openapi/v3.json && php artisan typescript:transform && npm run generate:openapi-types",
         "generate:openapi-types": "openapi-typescript docs/openapi/v3.json -o resources/js/generated/openapi.d.ts && node scripts/generate-openapi-enums.mjs",
-        "test:openapi-enums": "node --test scripts/generate-openapi-enums.test.mjs"
+        "test:openapi-enums": "node --test scripts/generate-openapi-enums.test.mjs",
+        "test:visual": "playwright test -c playwright-ct.config.ts",
+        "test:visual:update": "playwright test -c playwright-ct.config.ts --update-snapshots"
     },
     "devDependencies": {
+        "@playwright/experimental-ct-vue": "1.62.1",
         "@tailwindcss/vite": "^4.3.5",
         "@types/node": "^26.6.12",
         "axios": "^1.22.0",
