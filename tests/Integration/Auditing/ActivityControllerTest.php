@@ -204,6 +204,7 @@ it('attributes audits without an actor to the system and keeps subjects that no 
             ->where('audits.data.0.id', $audit->id)
             ->where('audits.data.0.actor', 'System')
             ->where('audits.data.0.subject', 'Server #999')
+            ->where('audits.data.0.action', 'Server deleted')
         );
 
     $this->get(route(RoutesWebAdmin::AUDITING_ACTIVITY_AUDIT_SHOW, $audit))

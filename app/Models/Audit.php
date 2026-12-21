@@ -6,6 +6,7 @@ use App\Core\Domains\Auditing\Changes\Change;
 use App\Core\Domains\Auditing\Changes\Tokens\NotInAudit;
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
 use OwenIt\Auditing\Models\Audit as BaseAudit;
 
@@ -25,9 +26,10 @@ class Audit extends BaseAudit
 
     public function getHumanActionAttribute(): string
     {
+        // A deleted subject only has its morph alias, such as "server", so it is mapped back to its class name.
         $subjectType = $this->auditable
             ? class_basename($this->auditable)
-            : class_basename($this->auditable_type);
+            : class_basename(Relation::getMorphedModel($this->auditable_type) ?? $this->auditable_type);
 
         return $subjectType.' '.$this->event;
     }
