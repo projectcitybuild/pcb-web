@@ -1,11 +1,24 @@
 <?php
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
+use App\Domains\ItemContentModeration\Data\ItemContentScanStatus;
+use App\Domains\ItemContentModeration\Data\ItemContentType;
+use App\Domains\ItemContentModeration\Jobs\ScanItemContentAuditJob;
+use App\Domains\ItemContentModeration\Services\ItemContentModerationOutboxDispatcher;
+use App\Domains\ItemContentModeration\Services\ItemContentModerationService;
 use App\Domains\PlayerMail\Data\MailCategory;
+use App\Domains\SecurityAlerts\Services\SecurityAlertService;
 use App\Models\Account;
+use App\Models\ItemContentAudit;
+use App\Models\ItemContentVersion;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerMail;
 use App\Models\PlayerMailRecipient;
+use App\Models\SecurityAlert;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
+use Tests\Support\ItemContentModeration;
 
 it('requires a server token to access the inbox', function () {
     $player = MinecraftPlayer::factory()->create();
@@ -369,7 +382,116 @@ it('rejects mail to the sender or to another player of the same account', functi
 
     $this->assertDatabaseCount('player_mails', 0);
     $this->assertDatabaseCount('player_mail_recipients', 0);
+    $this->assertDatabaseCount('item_content_audits', 0);
 })->with([
     'same player' => false,
     'alt of the same account' => true,
 ]);
+
+describe('content moderation', function () {
+    it('queues the subject and body of sent mail for moderation', function () {
+        Queue::fake([ScanItemContentAuditJob::class]);
+        $sender = MinecraftPlayer::factory()->create(['account_id' => null, 'alias' => 'SenderAlias']);
+        $recipient = MinecraftPlayer::factory()->create(['account_id' => null, 'alias' => 'RecipientAlias']);
+
+        $mailId = $this->withServerToken()
+            ->postJson("http://api.localhost/v3/players/{$sender->uuid}/mail", [
+                'recipient_uuid' => $recipient->uuid,
+                'subject' => 'Hello',
+                'body' => 'Are you online?',
+            ])
+            ->assertCreated()
+            ->json('id');
+
+        $audit = ItemContentAudit::query()->sole();
+        expect($audit)
+            ->server_id->toBeNull()
+            ->object_type->toBe('mail')
+            ->player_uuid->toBe((new MinecraftUUID($sender->uuid))->full())
+            ->player_name->toBe('SenderAlias')
+            ->moderation_status->toBe(ItemContentScanStatus::PENDING)
+            ->metadata->toBe([
+                'mail_id' => $mailId,
+                'recipient_uuid' => (new MinecraftUUID($recipient->uuid))->full(),
+                'recipient_name' => 'RecipientAlias',
+            ]);
+        expect($audit->contentVersion)
+            ->server_id->toBeNull()
+            ->content_type->toBe(ItemContentType::MAIL)
+            ->scan_status->toBe(ItemContentScanStatus::PENDING)
+            ->content_fields->toBe(['mail.body' => 'Are you online?', 'mail.subject' => 'Hello']);
+        expect(ItemContentModeration::outbox($audit->id))->status->toBe('pending');
+    });
+
+    it('alerts staff when sent mail matches moderation rules', function () {
+        Queue::fake([ScanItemContentAuditJob::class]);
+        ItemContentModeration::fakeBlaspDetections(['Offensive body' => 'extreme']);
+        $sender = MinecraftPlayer::factory()->create(['account_id' => null]);
+        $recipient = MinecraftPlayer::factory()->create(['account_id' => null]);
+
+        $this->withServerToken()
+            ->postJson("http://api.localhost/v3/players/{$sender->uuid}/mail", [
+                'recipient_uuid' => $recipient->uuid,
+                'subject' => 'Hello',
+                'body' => 'Offensive body',
+            ])
+            ->assertCreated();
+        app(ItemContentModerationOutboxDispatcher::class)->dispatchDue();
+        foreach (Queue::pushed(ScanItemContentAuditJob::class) as $job) {
+            $job->handle(app(ItemContentModerationService::class), app(SecurityAlertService::class));
+        }
+
+        $alert = SecurityAlert::query()->sole();
+        expect($alert)
+            ->type->toBe('minecraft.content_moderation')
+            ->title->toBe('Player mail matched moderation rules');
+        expect($alert->evidence)
+            ->content_type->toBe('mail')
+            ->and($alert->evidence['findings'])->toHaveCount(1)
+            ->and($alert->evidence['findings'][0]['field_path'])->toBe('mail.body');
+        expect(ItemContentAudit::query()->sole())
+            ->moderation_status->toBe(ItemContentScanStatus::FLAGGED)
+            ->security_alert_id->toBe($alert->id);
+    });
+
+    it('scans identical mail once while keeping an audit of every send', function () {
+        Queue::fake([ScanItemContentAuditJob::class]);
+        $sender = MinecraftPlayer::factory()->create(['account_id' => null]);
+        $recipients = MinecraftPlayer::factory()->count(2)->create(['account_id' => null]);
+
+        foreach ($recipients as $recipient) {
+            $this->withServerToken()
+                ->postJson("http://api.localhost/v3/players/{$sender->uuid}/mail", [
+                    'recipient_uuid' => $recipient->uuid,
+                    'subject' => 'Hello',
+                    'body' => 'Same message',
+                ])
+                ->assertCreated();
+        }
+
+        expect(ItemContentVersion::query()->sole())->occurrence_count->toBe(2);
+        $this->assertDatabaseCount('item_content_audits', 2);
+        $this->assertDatabaseCount('item_content_moderation_outbox', 2);
+    });
+
+    it('does not send the mail when it cannot be queued for moderation', function () {
+        $sender = MinecraftPlayer::factory()->create(['account_id' => null]);
+        $recipient = MinecraftPlayer::factory()->create(['account_id' => null]);
+        DB::listen(function (QueryExecuted $query): void {
+            if (str_starts_with($query->sql, 'insert into `item_content_moderation_outbox`')) {
+                throw new RuntimeException('Outbox unavailable.');
+            }
+        });
+
+        $this->withServerToken()
+            ->postJson("http://api.localhost/v3/players/{$sender->uuid}/mail", [
+                'recipient_uuid' => $recipient->uuid,
+                'subject' => 'Hello',
+                'body' => 'Are you online?',
+            ])
+            ->assertInternalServerError();
+
+        $this->assertDatabaseCount('player_mails', 0);
+        $this->assertDatabaseCount('item_content_audits', 0);
+    });
+});

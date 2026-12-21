@@ -4,6 +4,7 @@ namespace App\Domains\ItemContentModeration\Jobs;
 
 use App\Core\Data\JobQueue;
 use App\Domains\ItemContentModeration\Data\ItemContentScanStatus;
+use App\Domains\ItemContentModeration\Data\ItemContentType;
 use App\Domains\ItemContentModeration\Services\ItemContentModerationOutboxDispatcher;
 use App\Domains\ItemContentModeration\Services\ItemContentModerationService;
 use App\Domains\SecurityAlerts\Data\SecurityAlertData;
@@ -159,8 +160,8 @@ final class ScanItemContentAuditJob implements ShouldQueue
                             occurredAt: $audit->occurred_at->utc(),
                             playerUuid: $audit->player_uuid,
                             playerName: $audit->player_name,
-                            title: 'Item content matched moderation rules',
-                            description: 'Item content matched '.count($findings).' moderation rule(s).',
+                            title: $this->contentLabel($version).' matched moderation rules',
+                            description: $this->contentLabel($version).' matched '.count($findings).' moderation rule(s).',
                             deduplicationKey: $this->activeDeduplicationKey($version)
                                 ?? $this->deduplicationKey($version, $findings),
                             evidence: [
@@ -215,6 +216,13 @@ final class ScanItemContentAuditJob implements ShouldQueue
         }
 
         return $highest;
+    }
+
+    private function contentLabel(ItemContentVersion $version): string
+    {
+        return $version->content_type === ItemContentType::MAIL
+            ? 'Player mail'
+            : 'Item content';
     }
 
     /**

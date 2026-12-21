@@ -5018,15 +5018,6 @@
                 ],
                 "title": "GameIPBan"
             },
-            "ItemContentType": {
-                "type": "string",
-                "enum": [
-                    "sign",
-                    "book",
-                    "item_rename"
-                ],
-                "title": "ItemContentType"
-            },
             "MailCategory": {
                 "type": "string",
                 "enum": [
@@ -6111,7 +6102,13 @@
                         ]
                     },
                     "content_type": {
-                        "$ref": "#/components/schemas/ItemContentType"
+                        "type": "string",
+                        "description": "Mail is scanned when it is sent, so servers cannot report it.",
+                        "enum": [
+                            "sign",
+                            "book",
+                            "item_rename"
+                        ]
                     },
                     "content": {
                         "type": "string"

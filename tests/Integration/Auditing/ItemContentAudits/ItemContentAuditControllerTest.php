@@ -86,7 +86,7 @@ it('lists retained content newest first and hides events whose body has expired'
             ->where('records.data.0.findings.0.category', 'hate')
             ->where('records.data.1.id', $older->id)
             ->where('records.data.1.severity', null)
-            ->where('contentTypes', ['sign', 'book', 'item_rename'])
+            ->where('contentTypes', ['sign', 'book', 'item_rename', 'mail'])
         );
 });
 

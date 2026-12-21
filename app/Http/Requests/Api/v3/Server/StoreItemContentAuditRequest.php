@@ -30,7 +30,8 @@ final class StoreItemContentAuditRequest extends FormRequest
             'player' => ['required', 'array:uuid,name'],
             'player.uuid' => ['required', new MinecraftUUIDRule],
             'player.name' => ['required', 'string', 'max:64'],
-            'content_type' => ['required', Rule::enum(ItemContentType::class)],
+            // Mail is scanned when it is sent, so servers cannot report it.
+            'content_type' => ['required', Rule::enum(ItemContentType::class)->except(ItemContentType::MAIL)],
             'content' => ['present'],
             'text_fields' => ['sometimes', 'array'],
             'metadata' => ['required', 'array'],
@@ -165,6 +166,7 @@ final class StoreItemContentAuditRequest extends FormRequest
                 ItemContentType::SIGN => preg_match('/\Asign\.lines\[[0-3]\]\z/', $path) === 1,
                 ItemContentType::BOOK => preg_match('/\Abook\.(?:title|author|pages\[(?:[0-9]|[1-9][0-9])\])\z/', $path) === 1,
                 ItemContentType::ITEM_RENAME => $path === 'item.custom_name',
+                ItemContentType::MAIL => false,
             };
 
             if (! $validPath) {
@@ -206,6 +208,7 @@ final class StoreItemContentAuditRequest extends FormRequest
             ItemContentType::SIGN => $this->validateSignMetadata($values, $validator),
             ItemContentType::BOOK => $this->validateBookMetadata($values, $validator),
             ItemContentType::ITEM_RENAME => $this->validateItemRenameMetadata($values, $validator),
+            ItemContentType::MAIL => null,
         };
     }
 

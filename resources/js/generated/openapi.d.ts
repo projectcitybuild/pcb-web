@@ -976,11 +976,6 @@ export interface components {
             unban_type: string | null;
         };
         /**
-         * ItemContentType
-         * @enum {string}
-         */
-        ItemContentType: "sign" | "book" | "item_rename";
-        /**
          * MailCategory
          * @enum {string}
          */
@@ -1229,7 +1224,11 @@ export interface components {
                 uuid: string;
                 name: string;
             };
-            content_type: components["schemas"]["ItemContentType"];
+            /**
+             * @description Mail is scanned when it is sent, so servers cannot report it.
+             * @enum {string}
+             */
+            content_type: "sign" | "book" | "item_rename";
             content: string;
             text_fields?: string[];
             metadata: string[];

@@ -64,6 +64,7 @@ describe('authentication and validation', function () {
         'player without a name' => [fn (array $p) => [...$p, 'player' => ['uuid' => $p['player']['uuid']]], 'player.name', 'field is required'],
         'invalid player UUID' => [fn (array $p) => [...$p, 'player' => ['uuid' => 'invalid', 'name' => 'ExamplePlayer']], 'player.uuid', 'valid Minecraft UUID'],
         'unknown content type' => [fn (array $p) => [...$p, 'content_type' => 'map'], 'content_type', 'is invalid'],
+        'mail content type' => [fn (array $p) => [...$p, 'content_type' => 'mail', 'text_fields' => ['mail.body' => 'Hello']], 'content_type', 'is invalid'],
         'missing content' => [fn (array $p) => array_diff_key($p, ['content' => true]), 'content', 'must be a string'],
         'non-string content' => [fn (array $p) => [...$p, 'content' => 123], 'content', 'must be a string'],
         'content over the byte limit' => [fn (array $p) => [...$p, 'content' => str_repeat('x', 32769)], 'content', 'exceeds the maximum size'],

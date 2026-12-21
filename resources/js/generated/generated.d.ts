@@ -63,7 +63,8 @@ declare namespace App {
             export namespace Data {
                 export type ItemContentScanStatus =
                     "pending" | "clean" | "flagged" | "failed";
-                export type ItemContentType = "sign" | "book" | "item_rename";
+                export type ItemContentType =
+                    "sign" | "book" | "item_rename" | "mail";
             }
         }
         export namespace MinecraftStats {
@@ -1067,6 +1068,7 @@ declare namespace App {
                 | "front.account.mail.sent"
                 | "front.account.mail.sent.show"
                 | "front.account.mail.store"
+                | "front.account.mail.recipient"
                 | "front.account.mail.show"
                 | "front.account.mail.read"
                 | "front.account.mail.unread"

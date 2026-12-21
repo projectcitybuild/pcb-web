@@ -63,6 +63,7 @@ export const ItemContentType = {
     "sign": "sign",
     "book": "book",
     "itemRename": "item_rename",
+    "mail": "mail",
 } as const
 
 export const JobQueue = {
@@ -195,6 +196,12 @@ export const StaffTeam = {
     "technical": "technical",
     "events": "events",
     "marketing": "marketing",
+} as const
+
+export const StoreItemContentAuditRequestContent_type = {
+    "sign": "sign",
+    "book": "book",
+    "itemRename": "item_rename",
 } as const
 
 export const StoreMinecraftPlayerWorldTimesRequestEvent_type = {
