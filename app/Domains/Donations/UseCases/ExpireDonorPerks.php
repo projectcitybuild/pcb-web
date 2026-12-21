@@ -23,7 +23,7 @@ final class ExpireDonorPerks
             DB::transaction(function () {
                 $now = now();
                 $expiredPerks = DonationPerk::where('is_active', true)
-                    ->whereDate('expires_at', '<=', $now)
+                    ->where('expires_at', '<=', $now)
                     ->get() ?? collect();
 
                 if ($expiredPerks->count() === 0) {
@@ -53,14 +53,14 @@ final class ExpireDonorPerks
                 foreach ($affectedAccounts as $account) {
                     // Only remove accounts from the donor role and notify them if they don't
                     // have any other existing perks
-                    $perks = DonationPerk::where('account_id', $account->id)
+                    // A perk without an expiry never ends, and one still inside its grace period has not ended yet.
+                    $hasRemainingPerk = DonationPerk::where('account_id', $account->id)
                         ->where('is_active', true)
-                        ->whereDate('expires_at', '>', $now)
-                        ->get();
-
-                    // Also apply grace period here
-                    $exists = $perks->first(fn ($perk) => $perk->expires_at->copy()->addHours(12)->gt($now));
-                    if ($exists) {
+                        ->where(fn ($query) => $query
+                            ->whereNull('expires_at')
+                            ->orWhere('expires_at', '>', $now->copy()->subHours(12)))
+                        ->exists();
+                    if ($hasRemainingPerk) {
                         continue;
                     }
 

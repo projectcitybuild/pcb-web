@@ -94,6 +94,24 @@ it('keeps the donor role and sends nothing while the donor has another active pe
     Notification::assertNothingSent();
 });
 
+it('keeps the donor role while another perk is still valid', function (?string $otherPerkExpiresAt) {
+    $expiredPerk = ($this->perkExpiringAt)('2026-05-08 12:00:00');
+    ($this->perkExpiringAt)($otherPerkExpiresAt);
+
+    $this->useCase->execute();
+
+    expect($expiredPerk->refresh()->is_active)->toBeFalse();
+    $this->assertDatabaseHas('roles_accounts', [
+        'account_id' => $this->account->id,
+        'role_id' => $this->donorRole->id,
+    ]);
+    Notification::assertNothingSent();
+})->with([
+    'ends later today' => ['2026-05-10 20:00:00'],
+    'ended earlier today but still in its grace period' => ['2026-05-10 06:00:00'],
+    'never expires' => [null],
+]);
+
 it('notifies a donor once when several of their perks expire together', function () {
     $firstPerk = ($this->perkExpiringAt)('2026-05-08 12:00:00');
     $secondPerk = ($this->perkExpiringAt)('2026-05-01 12:00:00');
