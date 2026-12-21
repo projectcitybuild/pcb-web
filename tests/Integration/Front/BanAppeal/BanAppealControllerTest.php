@@ -49,6 +49,14 @@ it('shows the appeal through a signed link', function () {
         ->assertSeeText('I was wrongly banned');
 });
 
+it('emails a link that opens the appeal without signing in', function () {
+    $banAppeal = BanAppeal::factory()->for(Account::factory())->create(['unban_reason' => 'I was wrongly banned']);
+
+    $this->get($banAppeal->showLink())
+        ->assertOk()
+        ->assertSeeText('I was wrongly banned');
+});
+
 it('shows the appeal to the account that submitted it', function () {
     $account = Account::factory()->create();
     $banAppeal = BanAppeal::factory()->for($account)->create(['unban_reason' => 'My own appeal']);
