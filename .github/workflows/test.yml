@@ -151,3 +151,95 @@ jobs:
       - name: Stop devcontainer
         if: always()
         run: docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml down --volumes
+
+  # Donates through the running app and Stripe's hosted Checkout in test mode, then waits for the
+  # webhook (forwarded by stripe-cli) to record the donation. See tests/E2E.
+  e2e-test:
+    name: End-to-end tests (Stripe test mode)
+    # Fork and Dependabot pull requests don't get the Stripe secret.
+    if: >-
+      github.event_name == 'push'
+      || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      COMPOSE: docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+            persist-credentials: false
+
+      - name: Start devcontainer
+        uses: $/.github/actions/start-devcontainer
+        with:
+          services: cli mariadb redis playwright
+
+      - name: Install Composer dependencies
+        uses: $/.github/actions/install-composer-deps
+
+      - name: Install npm dependencies
+        uses: $/.github/actions/install-npm-deps
+
+      - name: Build front-end assets
+        uses: $/.github/actions/run-in-devcontainer
+        with:
+          command: npm run build
+
+      # The app containers run as 1000:1000 and must write logs and compiled views.
+      - name: Prepare Laravel
+        uses: $/.github/actions/run-in-devcontainer
+        with:
+          command: php artisan key:generate && php artisan migrate --force && chmod -R a+rwX storage bootstrap/cache
+
+      # The app containers read .env when they start, so the Stripe settings go in first. The webhook
+      # signing secret is the one stripe-cli signs forwarded events with.
+      - name: Configure Stripe test mode
+        env:
+          STRIPE_SECRET: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
+        run: |
+          if [ -z "$STRIPE_SECRET" ]; then
+            echo "::error::The STRIPE_TEST_SECRET_KEY secret (a Stripe test-mode secret key) is not set."
+            exit 1
+          fi
+          sed -i -e '/^STRIPE_SECRET=/d' -e '/^STRIPE_WEBHOOK_SECRET=/d' -e '/^STRIPE_CLI_DEVICE_NAME=/d' .env
+          {
+            echo "STRIPE_SECRET=$STRIPE_SECRET"
+            echo "STRIPE_CLI_DEVICE_NAME=github-actions"
+          } >> .env
+          webhook_secret=$($COMPOSE --profile stripe run --rm --no-deps stripe-cli listen --api-key "$STRIPE_SECRET" --print-secret | tr -d '\r\n')
+          if [ -z "$webhook_secret" ]; then
+            echo "::error::stripe-cli did not print a webhook signing secret."
+            exit 1
+          fi
+          echo "::add-mask::$webhook_secret"
+          echo "STRIPE_WEBHOOK_SECRET=$webhook_secret" >> .env
+
+      - name: Start app and Stripe webhook forwarding
+        run: $COMPOSE up --detach --build --wait --wait-timeout 300 nginx fpm queue-critical stripe-cli
+
+      - name: Run end-to-end tests
+        id: e2e-tests
+        uses: $/.github/actions/run-in-devcontainer
+        with:
+          command: CI=true npm run test:e2e
+
+      - name: Show app logs
+        if: ${{ failure() && steps.e2e-tests.outcome == 'failure' }}
+        run: |
+          tail -n 200 storage/logs/laravel.log || true
+          $COMPOSE logs --tail 200 queue-critical stripe-cli
+
+      - name: Upload end-to-end report
+        if: ${{ failure() && steps.e2e-tests.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: e2e-report
+          path: |
+            storage/playwright/e2e-report
+            storage/playwright/e2e-results
+          retention-days: 14
+
+      - name: Stop devcontainer
+        if: always()
+        run: $COMPOSE down --volumes

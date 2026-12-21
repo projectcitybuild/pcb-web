@@ -20,7 +20,9 @@
         "resources/js/**/*.d.ts",
         "tests/Visual/**/*.ts",
         "tests/Visual/**/*.vue",
-        "playwright-ct.config.ts"
+        "tests/E2E/**/*.ts",
+        "playwright-ct.config.ts",
+        "playwright-e2e.config.ts"
     ],
     "exclude": [
         "node_modules",

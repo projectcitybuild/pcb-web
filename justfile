@@ -38,3 +38,9 @@ test-visual-update *args:
 [group('testing')]
 test-visual-report:
     {{ if os() == "macos" { "open" } else { "xdg-open" } }} storage/playwright/report/index.html
+
+# Run the end-to-end tests against the local app and Stripe test mode (extra args go to Playwright)
+[group('testing')]
+test-e2e *args:
+    {{compose}} up --detach --wait playwright stripe-cli
+    {{compose}} exec cli npm run test:e2e -- {{args}}
