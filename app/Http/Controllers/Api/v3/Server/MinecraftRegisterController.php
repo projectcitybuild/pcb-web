@@ -47,9 +47,11 @@ final class MinecraftRegisterController extends ApiController
                 minecraftUuid: new MinecraftUUID($validated->get('uuid')),
             );
         } catch (MinecraftRegistrationExpiredException $e) {
+            // The request and registration carry the email address and registration code, so only identifiers are logged.
             Log::info('Attempted to complete registration for Minecraft UUID, but registration already expired', [
-                'request' => $request->all(),
-                'registration' => $e->registration,
+                'registration_id' => $e->registration->getKey(),
+                'minecraft_uuid' => $e->registration->minecraft_uuid->trimmed(),
+                'expired_at' => $e->registration->expires_at?->toIso8601String(),
             ]);
             abort(410);
         }

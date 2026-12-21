@@ -7,6 +7,7 @@ use App\Models\Account;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftRegistration;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 
@@ -95,6 +96,27 @@ describe('validity check', function () {
         $this->assertModelExists($registration);
         $this->assertDatabaseMissing(Account::tableName(), ['email' => $registration->email]);
         Notification::assertNothingSent();
+    });
+
+    it('logs an expired registration attempt without the email or code', function () {
+        Log::spy();
+        $this->travelTo('2026-11-15 12:00:00');
+        $registration = MinecraftRegistration::factory()->create([
+            'email' => 'player@example.com',
+            'code' => 'SECRET',
+            'expires_at' => '2026-11-15 12:00:00',
+        ]);
+
+        completeRegistration($registration)->assertGone();
+
+        Log::shouldHaveReceived('info')->once()->with(
+            'Attempted to complete registration for Minecraft UUID, but registration already expired',
+            [
+                'registration_id' => $registration->id,
+                'minecraft_uuid' => $registration->minecraft_uuid->trimmed(),
+                'expired_at' => '2026-11-15T12:00:00+00:00',
+            ],
+        );
     });
 });
 
