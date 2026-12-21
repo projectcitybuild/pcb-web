@@ -427,6 +427,21 @@ it('rejects creating an account with an email that is already registered', funct
     expect(Account::where('username', 'new-account')->exists())->toBeFalse();
 });
 
+it('requires a password when creating an account', function (?string $password) {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+
+    $this->actingAs($manager)
+        ->post(route(RoutesWebAdmin::MANAGE_ACCOUNTS_STORE), [
+            'email' => 'new@example.test',
+            'username' => 'new-account',
+            'password' => $password,
+            'created_at' => '2025-01-02T03:04:05.000Z',
+        ])
+        ->assertSessionHasErrors(['password' => 'The password field is required.']);
+
+    expect(Account::where('username', 'new-account')->exists())->toBeFalse();
+})->with(['missing' => null, 'empty' => '']);
+
 it('forbids creating an account without the account edit permission', function () {
     $viewer = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_VIEW->value]);
 
