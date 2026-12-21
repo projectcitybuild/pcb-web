@@ -6,6 +6,7 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerWarning;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\Fluent\AssertableJson as Assert;
 use Tests\Support\StaffAccountFactory;
 
@@ -188,4 +189,8 @@ describe('destroy', function () {
 
         $this->assertModelMissing($warning);
     });
+});
+
+it('has no warning detail route', function () {
+    expect(Route::has('manage.warnings.show'))->toBeFalse();
 });

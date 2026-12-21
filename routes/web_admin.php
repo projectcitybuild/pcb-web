@@ -152,6 +152,7 @@ Route::prefix('manage')
                 ->name(RoutesWebAdmin::MANAGE_MINECRAFT_CONFIG_STORE);
 
             Route::resource('warps', MinecraftWarpController::class)
+                ->except(['show'])
                 ->names(RoutesWebAdmin::MANAGE_MINECRAFT_WARPS->value);
         });
 
@@ -247,6 +248,7 @@ Route::prefix('manage')
             ->name(RoutesWebAdmin::MANAGE_PASSPORT_CLIENTS_REGENERATE_SECRET);
 
         Route::resource('warnings', PlayerWarningController::class)
+            ->except(['show'])
             ->names(RoutesWebAdmin::MANAGE_WARNINGS->value);
 
         Route::resource('ip-bans', GameIPBanController::class)
