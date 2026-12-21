@@ -137,8 +137,8 @@ describe('dispatchDue', function () {
             ->and($outbox->attempt_token)->toBeNull()
             ->and($outbox->next_attempt_at)->toBe($expectedNextAttemptAt)
             ->and($outbox->last_error)->toBe('Queue dispatch failed: RuntimeException');
-        $this->assertDatabaseHas('item_content_audits', ['id' => $audit->id, 'moderation_status' => 'failed']);
-        $this->assertDatabaseHas('item_content_versions', ['id' => $audit->content_version_id, 'scan_status' => 'failed']);
+        $this->assertDatabaseHas('item_content_audits', ['id' => $audit->id, 'moderation_status' => 'pending']);
+        $this->assertDatabaseHas('item_content_versions', ['id' => $audit->content_version_id, 'scan_status' => 'pending']);
         Log::shouldHaveReceived('warning')->with('Item content moderation will be retried.', [
             'audit_id' => $audit->id,
             'attempt_count' => $previousAttempts + 1,
@@ -163,6 +163,7 @@ describe('dispatchDue', function () {
         expect($outbox->status)->toBe('failed')
             ->and($outbox->attempt_count)->toBe(3);
         $this->assertDatabaseHas('item_content_audits', ['id' => $audit->id, 'moderation_status' => 'failed']);
+        $this->assertDatabaseHas('item_content_versions', ['id' => $audit->content_version_id, 'scan_status' => 'failed']);
     });
 
     it('keeps a completed scan result when a later dispatch fails', function () {
