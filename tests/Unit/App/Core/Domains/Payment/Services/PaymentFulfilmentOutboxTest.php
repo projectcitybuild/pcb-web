@@ -213,7 +213,7 @@ describe('dispatchDue', function () {
         $due = pendingFulfilment(['next_attempt_at' => '2026-03-01 09:59:59']);
         $dueNow = pendingFulfilment(['next_attempt_at' => '2026-03-01 10:00:00']);
         $notDue = pendingFulfilment(['next_attempt_at' => '2026-03-01 10:00:01']);
-        $delivered = pendingFulfilment(['delivered_at' => '2026-03-01 09:00:00']);
+        $delivered = pendingFulfilment(['delivered_at' => '2026-03-01 09:30:00']);
 
         $count = app(PaymentFulfilmentOutbox::class)->dispatchDue();
 
@@ -221,7 +221,7 @@ describe('dispatchDue', function () {
         $dispatchedIds = Event::dispatched(PaymentCreated::class)->map(fn (array $args): int => $args[0]->payment->id)->all();
         expect($dispatchedIds)->toEqualCanonicalizing([$due->id, $dueNow->id]);
         $this->assertDatabaseHas(OUTBOX_TABLE, ['payment_id' => $notDue->id, 'delivered_at' => null]);
-        $this->assertDatabaseHas(OUTBOX_TABLE, ['payment_id' => $delivered->id, 'delivered_at' => '2026-03-01 09:00:00']);
+        $this->assertDatabaseHas(OUTBOX_TABLE, ['payment_id' => $delivered->id, 'delivered_at' => '2026-03-01 09:30:00']);
     });
 
     it('does not count a fulfilment whose dispatch failed', function () {
@@ -260,6 +260,33 @@ describe('dispatchDue', function () {
 
         expect($secondRun)->toBe(1);
         $this->assertDatabaseHas(OUTBOX_TABLE, ['payment_id' => $newest->id, 'delivered_at' => '2026-03-01 10:00:00']);
+    });
+
+    it('redispatches a delivered fulfilment that has gone unfulfilled for an hour', function () {
+        $this->travelTo('2026-03-01 10:00:00');
+        Event::fake([PaymentCreated::class]);
+        $lostPayment = pendingFulfilment([
+            'delivered_at' => '2026-03-01 09:00:00',
+            'attempt_count' => 1,
+        ]);
+        $recentPayment = pendingFulfilment(['delivered_at' => '2026-03-01 09:00:01']);
+        $fulfilledPayment = pendingFulfilment([
+            'delivered_at' => '2026-03-01 08:00:00',
+            'fulfilled_at' => '2026-03-01 08:00:05',
+        ]);
+
+        $dispatched = app(PaymentFulfilmentOutbox::class)->dispatchDue();
+
+        expect($dispatched)->toBe(1);
+        Event::assertDispatchedTimes(PaymentCreated::class, 1);
+        Event::assertDispatched(PaymentCreated::class, fn (PaymentCreated $event) => $event->payment->is($lostPayment));
+        $this->assertDatabaseHas(OUTBOX_TABLE, [
+            'payment_id' => $lostPayment->id,
+            'delivered_at' => '2026-03-01 10:00:00',
+            'attempt_count' => 2,
+        ]);
+        $this->assertDatabaseHas(OUTBOX_TABLE, ['payment_id' => $recentPayment->id, 'delivered_at' => '2026-03-01 09:00:01']);
+        $this->assertDatabaseHas(OUTBOX_TABLE, ['payment_id' => $fulfilledPayment->id, 'delivered_at' => '2026-03-01 08:00:00']);
     });
 
     it('returns zero when nothing is due', function () {

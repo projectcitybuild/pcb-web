@@ -12,7 +12,8 @@ use Throwable;
  * Makes sure every recorded payment eventually dispatches PaymentCreated and is fulfilled by its listeners.
  *
  * `delivered_at` means the event was queued. `fulfilled_at` means a listener finished successfully. A listener that
- * fails permanently reopens the payment via markFulfilmentFailed(), so it is dispatched again.
+ * fails permanently reopens the payment via markFulfilmentFailed(), so it is dispatched again. A queued event that is
+ * lost without reaching failed() is reopened by dispatchDue() once it has gone unfulfilled for too long.
  *
  * Downstream listeners must be idempotent, because a dispatch can be repeated after a lost acknowledgement.
  */
@@ -23,6 +24,9 @@ final class PaymentFulfilmentOutbox
 
     /** Seconds a claimed row is reserved for one dispatcher before another may retry it. */
     private const int LEASE_SECONDS = 300;
+
+    /** Seconds a delivered payment may stay unfulfilled before its queued event is presumed lost. */
+    private const int UNFULFILLED_DELIVERY_SECONDS = 3600;
 
     private const int RETRY_BASE_SECONDS = 5;
     private const int RETRY_MAX_SECONDS = 900;
@@ -46,6 +50,8 @@ final class PaymentFulfilmentOutbox
      */
     public function dispatchDue(): int
     {
+        $this->reopenLostDeliveries();
+
         $paymentIds = DB::table(self::TABLE)
             ->whereNull('delivered_at')
             ->where('next_attempt_at', '<=', now())
@@ -104,6 +110,31 @@ final class PaymentFulfilmentOutbox
             ]);
 
         return true;
+    }
+
+    /**
+     * Reopens delivered payments whose listener has not finished within the allowed time, so they are dispatched
+     * again. This covers queued events that were lost, for example with a cleared queue, before failed() could run.
+     */
+    private function reopenLostDeliveries(): void
+    {
+        $reopened = DB::table(self::TABLE)
+            ->whereNotNull('delivered_at')
+            ->whereNull('fulfilled_at')
+            ->where('delivered_at', '<=', now()->subSeconds(self::UNFULFILLED_DELIVERY_SECONDS))
+            ->update([
+                'delivered_at' => null,
+                'next_attempt_at' => now(),
+                'attempt_count' => DB::raw('attempt_count + 1'),
+                'last_error' => 'Delivered but not fulfilled within '.self::UNFULFILLED_DELIVERY_SECONDS.' seconds.',
+                'updated_at' => now(),
+            ]);
+
+        if ($reopened > 0) {
+            Log::warning('Reopened payment fulfilments that were delivered but never fulfilled.', [
+                'count' => $reopened,
+            ]);
+        }
     }
 
     public function markFulfilled(int $paymentId): void
