@@ -5,6 +5,8 @@ use App\Core\Data\NotificationChannel;
 use App\Domains\BanAppeals\Notifications\BanAppealConfirmationNotification;
 use App\Domains\BanAppeals\Notifications\BanAppealUpdatedNotification;
 use App\Models\BanAppeal;
+use App\Models\GamePlayerBan;
+use App\Models\MinecraftPlayer;
 
 it('emails the appellant a confirmation on the interactive queue', function () {
     $banAppeal = BanAppeal::factory()->create();
@@ -31,6 +33,19 @@ it('opens a seven day unban poll in the Discord thread', function () {
         'duration' => 168,
     ])
         ->and(array_column(array_column($poll['answers'], 'poll_media'), 'text'))->toBe(['Yes', 'No']);
+});
+
+it('describes the appeal with the appellant\'s reason in the Discord embed', function () {
+    $ban = GamePlayerBan::factory()->bannedPlayer(MinecraftPlayer::factory())->create(['banner_player_id' => null]);
+    $banAppeal = BanAppeal::factory()->create([
+        'game_ban_id' => $ban->id,
+        'unban_reason' => 'I was wrongly banned',
+    ]);
+
+    $embed = (new BanAppealConfirmationNotification($banAppeal))->toDiscord($banAppeal)->embeds[0]->toJson();
+
+    expect($embed['description'])->toBe('I was wrongly banned')
+        ->and(collect($embed['fields'])->firstWhere('name', 'Banning Staff')['value'])->toBe('No Alias');
 });
 
 it('emails the appellant a link to the decision on the interactive queue', function () {

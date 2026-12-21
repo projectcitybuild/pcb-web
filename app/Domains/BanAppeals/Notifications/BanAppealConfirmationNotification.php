@@ -91,7 +91,7 @@ class BanAppealConfirmationNotification extends Notification implements ShouldQu
             embeds: [
                 new DiscordEmbed(
                     title: 'Ban Appeal',
-                    description: Str::limit($this->banAppeal->explanation, 500),
+                    description: Str::limit($this->banAppeal->unban_reason, 500),
                     url: route(RoutesWebAdmin::REVIEW_BAN_APPEALS_SHOW, $this->banAppeal),
                     author: new DiscordAuthor(
                         name: $this->banAppeal->gamePlayerBan?->bannedPlayer->alias ?? 'No Alias',
@@ -99,7 +99,7 @@ class BanAppealConfirmationNotification extends Notification implements ShouldQu
                     fields: [
                         new DiscordEmbedField(
                             name: 'Banning Staff',
-                            value: $this->banAppeal->gamePlayerBan?->bannerPlayer->alias ?? 'No Alias',
+                            value: $this->banAppeal->gamePlayerBan?->bannerPlayer?->alias ?? 'No Alias',
                         ),
                         new DiscordEmbedField(
                             name: 'Ban Reason',
