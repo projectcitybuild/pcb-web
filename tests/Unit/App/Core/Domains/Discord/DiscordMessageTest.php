@@ -43,6 +43,7 @@ describe('json', function () {
         'exactly 100 characters' => [str_repeat('a', 100), str_repeat('a', 100)],
         '101 characters' => [str_repeat('a', 101), str_repeat('a', 97).'...'],
         'multibyte characters' => [str_repeat('é', 101), str_repeat('é', 97).'...'],
+        'multibyte name within 100 characters' => [str_repeat('é', 60), str_repeat('é', 60)],
     ]);
 
     it('only restricts mentions when allowed mentions are given', function () {

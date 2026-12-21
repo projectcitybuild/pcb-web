@@ -35,13 +35,7 @@ class DiscordMessage
             'content' => DiscordTextLimit::apply($this->content, DiscordTextLimit::CONTENT),
             'username' => $this->username,
             'avatar_url' => $this->avatarUrl,
-            // Thread names cannot exceed 100 chars
-            'thread_name' => optional($this->threadName, function ($threadName) {
-                if (strlen($threadName) > 100) {
-                    return mb_substr($threadName, 0, 100 - 3, 'UTF-8').'...';
-                }
-                return $threadName;
-            }),
+            'thread_name' => DiscordTextLimit::apply($this->threadName, DiscordTextLimit::THREAD_NAME),
             'timestamp' => $this->timestamp,
             'tts' => $this->tts,
             'embeds' => array_map(fn ($embed) => $embed->toJson(), $this->embeds),
