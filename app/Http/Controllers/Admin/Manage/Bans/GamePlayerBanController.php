@@ -6,6 +6,7 @@ use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\Bans\Data\CreatePlayerBan;
 use App\Domains\Bans\Data\UnbanType;
 use App\Domains\Bans\Data\UpdatePlayerBan;
+use App\Domains\Bans\Exceptions\AlreadyBannedException;
 use App\Domains\Bans\Services\PlayerBanService;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
@@ -25,6 +26,7 @@ use App\Models\GamePlayerBan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Pipeline;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class GamePlayerBanController extends WebController
@@ -99,21 +101,28 @@ class GamePlayerBanController extends WebController
     {
         $validated = collect($request->validated());
 
-        $this->playerBanService->store(
-            new CreatePlayerBan(
-                bannedUuid: new MinecraftUUID($validated->get('banned_uuid')),
-                bannedAlias: $validated->get('banned_alias'),
-                bannerUuid: optional($validated->get('banner_uuid'), fn ($it) => new MinecraftUUID($it)),
-                bannerAlias: $validated->get('banner_alias'),
-                reason: $validated->get('reason'),
-                additionalInfo: $validated->get('additional_info'),
-                expiresAt: optional($validated->get('expires_at'), fn ($it) => Carbon::parse($it)),
-                createdAt: optional($validated->get('created_at'), fn ($it) => Carbon::parse($it), now()),
-                unbannedAt: optional($validated->get('unbanned_at'), fn ($it) => Carbon::parse($it)),
-                unbannerUuid: optional($validated->get('unbanner_uuid'), fn ($it) => new MinecraftUUID($it)),
-                unbannerAlias: $validated->get('unbanner_alias'),
-            ),
-        );
+        try {
+            $this->playerBanService->store(
+                new CreatePlayerBan(
+                    bannedUuid: new MinecraftUUID($validated->get('banned_uuid')),
+                    bannedAlias: $validated->get('banned_alias'),
+                    bannerUuid: optional($validated->get('banner_uuid'), fn ($it) => new MinecraftUUID($it)),
+                    bannerAlias: $validated->get('banner_alias'),
+                    reason: $validated->get('reason'),
+                    additionalInfo: $validated->get('additional_info'),
+                    expiresAt: optional($validated->get('expires_at'), fn ($it) => Carbon::parse($it)),
+                    createdAt: optional($validated->get('created_at'), fn ($it) => Carbon::parse($it), now()),
+                    unbannedAt: optional($validated->get('unbanned_at'), fn ($it) => Carbon::parse($it)),
+                    unbannerUuid: optional($validated->get('unbanner_uuid'), fn ($it) => new MinecraftUUID($it)),
+                    unbannerAlias: $validated->get('unbanner_alias'),
+                ),
+            );
+        } catch (AlreadyBannedException $exception) {
+            // The API renders this as a JSON 409, which an Inertia form cannot show.
+            throw ValidationException::withMessages([
+                'banned_uuid' => $exception->getMessage() ?: 'This player is already banned.',
+            ]);
+        }
 
         return to_route(RoutesWebAdmin::MANAGE_PLAYER_BANS_INDEX)
             ->with(['success' => 'Ban created successfully.']);

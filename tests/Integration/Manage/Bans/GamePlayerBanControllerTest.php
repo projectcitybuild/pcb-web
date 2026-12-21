@@ -223,7 +223,7 @@ describe('store', function () {
         Event::assertDispatched(MinecraftUuidBanned::class, fn (MinecraftUuidBanned $event) => $event->ban->is($ban));
     });
 
-    it('returns 409 when the player already has an active ban', function () {
+    it('reports an existing active ban as a form error', function () {
         $manager = $this->createStaffAccountWithPermissions([WebManagePermission::UUID_BANS_EDIT->value]);
         $player = MinecraftPlayer::factory()->create();
         GamePlayerBan::factory()->bannedPlayer($player)->create();
@@ -236,8 +236,7 @@ describe('store', function () {
                 'reason' => 'Second ban',
                 'created_at' => '2026-03-01 12:00:00',
             ])
-            ->assertConflict()
-            ->assertJsonPath('id', 'already_banned');
+            ->assertSessionHasErrors('banned_uuid');
 
         $this->assertDatabaseCount(GamePlayerBan::tableName(), 1);
         Event::assertNotDispatched(MinecraftUuidBanned::class);
