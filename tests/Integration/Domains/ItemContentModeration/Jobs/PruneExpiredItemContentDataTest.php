@@ -5,6 +5,7 @@ use App\Domains\ItemContentModeration\Jobs\PruneExpiredItemContentData;
 use App\Models\ItemContentAudit;
 use App\Models\ItemContentVersion;
 use App\Models\SecurityAlert;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     config([
@@ -127,3 +128,44 @@ it('keeps high-severity content and events while their alert is unresolved', fun
     'high with a closed alert' => ['high', 'closed', true],
     'medium without a linked alert' => ['medium', null, true],
 ]);
+
+it('prunes expired rows that come after a full batch of rows held by unresolved alerts', function () {
+    $this->travelTo('2026-12-08 14:00:00');
+    config([
+        'item_content_moderation.retention.flagged_content_days' => 0,
+        'item_content_moderation.retention.flagged_audit_event_days' => 0,
+    ]);
+    $alert = SecurityAlert::factory()->create(['status' => 'open']);
+    $heldVersions = ItemContentVersion::factory()->count(251)->create([
+        'id' => fn () => '00000000-'.substr((string) Str::uuid(), 9),
+        'scan_status' => 'flagged',
+        'severity' => 'high',
+        'last_seen_at' => now()->subDay(),
+    ]);
+    $heldVersions->each(fn (ItemContentVersion $version) => ItemContentAudit::factory()->create([
+        'id' => '00000000-'.substr((string) Str::uuid(), 9),
+        'server_id' => $version->server_id,
+        'content_version_id' => $version->id,
+        'security_alert_id' => $alert->id,
+        'created_at' => now()->subDay(),
+    ]));
+    $expiredVersion = ItemContentVersion::factory()->create([
+        'id' => 'ffffffff-'.substr((string) Str::uuid(), 9),
+        'scan_status' => 'flagged',
+        'severity' => 'low',
+        'last_seen_at' => now()->subDay(),
+    ]);
+    $expiredAudit = ItemContentAudit::factory()->create([
+        'id' => 'ffffffff-'.substr((string) Str::uuid(), 9),
+        'server_id' => $expiredVersion->server_id,
+        'content_version_id' => $expiredVersion->id,
+        'created_at' => now()->subDay(),
+    ]);
+
+    (new PruneExpiredItemContentData)->handle();
+
+    expect($expiredVersion->fresh()->content)->toBeNull();
+    $this->assertModelMissing($expiredAudit);
+    expect(ItemContentVersion::query()->whereKey($heldVersions->modelKeys())->whereNotNull('content')->count())->toBe(251);
+    $this->assertDatabaseCount('item_content_audits', 251);
+});
