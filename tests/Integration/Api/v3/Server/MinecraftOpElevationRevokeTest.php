@@ -2,33 +2,30 @@
 
 use App\Core\Data\NotificationChannel;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\MinecraftStats\Data\PlayerStatIncrement;
 use App\Domains\Pim\Notifications\OpRevokedNotification;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerOpElevation;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Queue;
 
 beforeEach(function () {
+    config(['discord.webhook_op_elevation_channel' => 'https://discord.example.test/op-elevations']);
+});
+
+it('rejects requests without a server token', function () {
     Notification::fake();
-    Config::set('discord.webhook_op_elevation_channel', 'foo_bar');
+    $player = MinecraftPlayer::factory()->create();
+    $elevation = PlayerOpElevation::factory()->for($player, 'player')->active()->create();
+
+    $this->postJson('http://api.localhost/v3/server/pim/op/revoke', [
+        'uuid' => $player->uuid,
+    ])->assertUnauthorized();
+
+    expect($elevation->fresh()->ended_at->isFuture())->toBeTrue();
+    Notification::assertNothingSent();
 });
 
-it('requires server token', function () {
-    $this->postJson('http://api.localhost/v3/server/pim/op/revoke')
-        ->assertUnauthorized();
-
-    $status = $this
-        ->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/revoke')
-        ->status();
-
-    expect($status)->not->toEqual(401);
-});
-
-it('throws exception for invalid Minecraft UUID', function () {
-    $stats = PlayerStatIncrement::random();
+it('rejects an invalid Minecraft UUID with 422', function () {
+    Notification::fake();
 
     $this->withServerToken()
         ->postJson('http://api.localhost/v3/server/pim/op/revoke', [
@@ -36,89 +33,101 @@ it('throws exception for invalid Minecraft UUID', function () {
         ])
         ->assertInvalid(['uuid']);
 
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/revoke', [
-            'uuid' => MinecraftUUID::random()->trimmed(),
-        ])
-        ->assertValid(['uuid']);
+    Notification::assertNothingSent();
 });
 
-it('updates op elevation record', function () {
-    $this->freezeTime(function ($now) {
-        $now->setMicroseconds(0);
-
-        $player = MinecraftPlayer::factory()->create();
-        $elevation = PlayerOpElevation::factory()->active()->create([
-            'player_id' => $player->id,
-        ]);
-
-        $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/pim/op/revoke', [
-                'uuid' => $player->uuid,
-            ])
-            ->assertOk();
-
-        $elevation->refresh();
-        expect($elevation->ended_at->equalTo($now))->toBeTrue();
-    });
-});
-
-it('sends discord message when the player has no alias', function () {
-    Queue::fake();
-    $player = MinecraftPlayer::factory()->create([
-        'alias' => null,
-    ]);
-    PlayerOpElevation::factory()->active()->create([
-        'player_id' => $player->id,
+it('ends the active elevation now and notifies Discord', function () {
+    Notification::fake();
+    $this->travelTo('2026-12-21 10:00:00');
+    $player = MinecraftPlayer::factory()->create();
+    $elevation = PlayerOpElevation::factory()->for($player, 'player')->create([
+        'started_at' => '2026-12-21 09:00:00',
+        'ended_at' => '2026-12-21 12:00:00',
     ]);
 
     $this->withServerToken()
         ->postJson('http://api.localhost/v3/server/pim/op/revoke', [
             'uuid' => $player->uuid,
-        ]);
+        ])
+        ->assertOk()
+        ->assertJsonPath('id', $elevation->id)
+        ->assertJsonPath('ended_at', '2026-12-21T10:00:00.000000Z');
 
+    $this->assertDatabaseHas(PlayerOpElevation::tableName(), [
+        'id' => $elevation->id,
+        'started_at' => '2026-12-21 09:00:00',
+        'ended_at' => '2026-12-21 10:00:00',
+    ]);
     Notification::assertSentOnDemand(
         OpRevokedNotification::class,
-        function (OpRevokedNotification $notification, array $channels, object $notifiable) use ($player): bool {
-            $message = $notification->toDiscord($notifiable);
-
-            return $channels === [NotificationChannel::DISCORD->value]
-                && $message->embeds[0]->author?->name === $player->uuid;
-        },
+        fn (OpRevokedNotification $notification, array $channels, object $notifiable): bool => $channels === [NotificationChannel::DISCORD->value]
+            && $notifiable->routes[NotificationChannel::DISCORD->value] === 'https://discord.example.test/op-elevations',
     );
 });
 
-it('throws if not currently elevated', function () {
+it('only ends the requesting player\'s elevation', function () {
+    Notification::fake();
     $player = MinecraftPlayer::factory()->create();
+    PlayerOpElevation::factory()->for($player, 'player')->active()->create();
+    $otherElevation = PlayerOpElevation::factory()->active()->create();
 
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/revoke', [
-            'uuid' => $player->uuid,
-            'reason' => 'foo bar',
-        ])
-        ->assertNotFound();
-});
-
-it('checks ended_at to determine active elevation', function () {
-    $player = MinecraftPlayer::factory()->create();
-    PlayerOpElevation::factory()->active()->create([
-        'player_id' => $player->id,
-    ]);
     $this->withServerToken()
         ->postJson('http://api.localhost/v3/server/pim/op/revoke', [
             'uuid' => $player->uuid,
         ])
         ->assertOk();
 
+    expect($otherElevation->fresh()->ended_at->isFuture())->toBeTrue();
+});
+
+it('rejects a revoke with 404 when the player has no active elevation', function () {
+    Notification::fake();
     $player = MinecraftPlayer::factory()->create();
-    PlayerOpElevation::factory()->ended()->create([
-        'player_id' => $player->id,
+    $endedElevation = PlayerOpElevation::factory()->for($player, 'player')->create([
+        'started_at' => '2026-12-20 09:00:00',
+        'ended_at' => '2026-12-20 12:00:00',
     ]);
-    $status = $this->withServerToken()
+
+    $this->withServerToken()
         ->postJson('http://api.localhost/v3/server/pim/op/revoke', [
             'uuid' => $player->uuid,
         ])
-        ->status();
+        ->assertNotFound()
+        ->assertExactJson([
+            'id' => 'not_elevated',
+            'message' => 'You are not currently OP elevated',
+        ]);
 
-    expect($status)->not->toBe(200);
+    $this->assertDatabaseHas(PlayerOpElevation::tableName(), [
+        'id' => $endedElevation->id,
+        'ended_at' => '2026-12-20 12:00:00',
+    ]);
+    Notification::assertNothingSent();
+});
+
+it('rejects a second revoke with 404 after the elevation has ended', function () {
+    Notification::fake();
+    $player = MinecraftPlayer::factory()->create();
+    PlayerOpElevation::factory()->for($player, 'player')->active()->create();
+
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/pim/op/revoke', ['uuid' => $player->uuid])
+        ->assertOk();
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/pim/op/revoke', ['uuid' => $player->uuid])
+        ->assertNotFound();
+
+    Notification::assertSentOnDemandTimes(OpRevokedNotification::class, 1);
+});
+
+it('fails with a server error for an unknown player', function () {
+    Notification::fake();
+
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/pim/op/revoke', [
+            'uuid' => MinecraftUUID::random()->trimmed(),
+        ])
+        ->assertInternalServerError();
+
+    Notification::assertNothingSent();
 });

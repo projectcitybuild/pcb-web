@@ -2,45 +2,69 @@
 
 namespace Tests\Integration\Front;
 
+use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Tests\Support\AccountSettingsTestActions;
 
 uses(AccountSettingsTestActions::class);
 
-it('changes the password', function () {
-    $account = Account::factory()->passwordHashed()->create();
-    $newPassword = 'new_password_1234';
+it('shows the password form', function () {
+    $this->actingAs(Account::factory()->create())
+        ->get(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_PASSWORD))
+        ->assertOk();
+});
 
-    $this->submitPasswordChange($account, 'abcdef123456', $newPassword, $newPassword)
-        ->assertSessionHasNoErrors();
+it('changes the password when the current password is correct', function () {
+    $account = Account::factory()->passwordHashed('current_password_1')->create();
 
-    $this->assertTrue(Auth::attempt([
-        'email' => $account->email,
-        'password' => $newPassword,
-    ]));
+    $this->from(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_PASSWORD))
+        ->submitPasswordChange($account, 'current_password_1', 'new_password_1234', 'new_password_1234')
+        ->assertSessionHasNoErrors()
+        ->assertRedirectToRoute(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_PASSWORD)
+        ->assertSessionHas('success', 'Password successfully updated');
+
+    expect(Hash::check('new_password_1234', $account->refresh()->password))->toBeTrue();
 });
 
 it('rejects an incorrect current password', function () {
-    $account = Account::factory()->passwordHashed()->create();
-    $this->submitPasswordChange($account, 'wrong', 'password', 'password')
-        ->assertSessionHasErrors();
+    $account = Account::factory()->passwordHashed('current_password_1')->create();
+    $originalPassword = $account->password;
+
+    $this->submitPasswordChange($account, 'wrong_password_1', 'new_password_1234', 'new_password_1234')
+        ->assertSessionHasErrors(['old_password' => 'Password is incorrect']);
+
+    expect($account->refresh()->password)->toBe($originalPassword);
 });
 
-it('rejects a mismatched new password confirmation', function () {
-    $account = Account::factory()->passwordHashed()->create();
-    $this->submitPasswordChange($account, 'secret', 'password', 'different')
-        ->assertSessionHasErrors();
+it('rejects an invalid new password', function (string $newPassword, string $confirmation, string $field, string $message) {
+    $account = Account::factory()->passwordHashed('current_password_1')->create();
+    $originalPassword = $account->password;
+
+    $this->submitPasswordChange($account, 'current_password_1', $newPassword, $confirmation)
+        ->assertSessionHasErrors([$field => $message]);
+
+    expect($account->refresh()->password)->toBe($originalPassword);
+})->with([
+    'empty' => ['', '', 'new_password', 'The new password field is required.'],
+    'too short' => ['short', 'short', 'new_password', 'The new password must be at least 12 characters.'],
+    'same as current' => ['current_password_1', 'current_password_1', 'new_password', 'The new password and old password must be different.'],
+    'confirmation mismatch' => ['new_password_1234', 'different_1234', 'new_password_confirm', 'The new password confirm and new password must match.'],
+]);
+
+it('requires the current password', function () {
+    $account = Account::factory()->passwordHashed('current_password_1')->create();
+
+    $this->submitPasswordChange($account, '', 'new_password_1234', 'new_password_1234')
+        ->assertSessionHasErrors(['old_password' => 'The old password field is required.']);
+
+    expect(Hash::check('current_password_1', $account->refresh()->password))->toBeTrue();
 });
 
-it('rejects an empty current password', function () {
-    $account = Account::factory()->passwordHashed()->create();
-    $this->submitPasswordChange($account, '', 'new', 'new')
-        ->assertSessionHasErrors();
-});
-
-it('rejects an empty new password', function () {
-    $account = Account::factory()->passwordHashed()->create();
-    $this->submitPasswordChange($account, 'secret', '', '')
-        ->assertSessionHasErrors();
+it('redirects a guest to login', function () {
+    $this->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_PASSWORD_STORE), [
+        'old_password' => 'anything',
+        'new_password' => 'new_password_1234',
+        'new_password_confirm' => 'new_password_1234',
+    ])->assertRedirectToRoute(RoutesWebFront::FRONT_LOGIN);
 });

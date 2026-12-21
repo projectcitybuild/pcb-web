@@ -1,66 +1,94 @@
 <?php
 
-use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\Players\Jobs\FetchPlayerAliasJob;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftVote;
-use App\Models\Server;
 use App\Models\ServerToken;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Str;
 
-it('requires a server token', function () {
-    $this->postJson('http://api.localhost/v3/server/votes')
-        ->assertUnauthorized();
-});
-
-it('validates vote data', function () {
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/votes', [
-            'event_id' => (string) Str::uuid(),
-            'event_type' => 'minecraft.vote',
-            'payload' => ['unexpected' => 'value'],
-        ])
-        ->assertInvalid(['player_uuid', 'service_name', 'address', 'timestamp']);
-});
-
-it('requires an event envelope', function () {
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/votes', [
-            'event_id' => '8a59bca2-3904-4a12-a146-0f73499e786d',
-            'player_uuid' => MinecraftUUID::random()->trimmed(),
+/**
+ * @return array{event_id: string, event_type: string, payload: array<string, mixed>}
+ */
+function minecraftVoteEnvelope(array $payloadOverrides = [], string $eventId = '8a59bca2-3904-4a12-a146-0f73499e786d'): array
+{
+    return [
+        'event_id' => $eventId,
+        'event_type' => 'minecraft.vote',
+        'payload' => array_replace([
+            'player_uuid' => '069a79f444e94726a5befca90e38aaf5',
             'service_name' => 'ExampleVoteSite',
             'address' => '203.0.113.10',
             'timestamp' => 1735689600123,
-        ])
-        ->assertInvalid(['event_type', 'payload']);
+        ], $payloadOverrides),
+    ];
+}
+
+it('returns 401 without a server token and records no vote', function () {
+    $this->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope())
+        ->assertUnauthorized();
+
+    $this->assertDatabaseCount(MinecraftVote::class, 0);
+    $this->assertDatabaseCount('event_receipts', 0);
 });
 
-it('stores vote data with the authenticated server and associated player', function () {
+it('returns 422 when the event envelope is missing', function () {
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope()['payload'])
+        ->assertInvalid(['event_id', 'event_type', 'payload']);
+
+    $this->assertDatabaseCount(MinecraftVote::class, 0);
+});
+
+it('returns 422 when the envelope names a different event type', function () {
+    $envelope = [...minecraftVoteEnvelope(), 'event_type' => 'minecraft.player_kill'];
+
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/votes', $envelope)
+        ->assertInvalid(['event_type']);
+
+    $this->assertDatabaseCount(MinecraftVote::class, 0);
+});
+
+it('returns 422 when required vote fields are missing', function () {
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/votes', [
+            ...minecraftVoteEnvelope(),
+            'payload' => ['unexpected' => 'value'],
+        ])
+        ->assertInvalid(['player_uuid', 'service_name', 'address', 'timestamp']);
+
+    $this->assertDatabaseCount(MinecraftVote::class, 0);
+    $this->assertDatabaseCount('event_receipts', 0);
+});
+
+it('returns 422 for a non-integer timestamp without recording a vote or receipt', function () {
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope(['timestamp' => 'not-a-timestamp']))
+        ->assertInvalid(['timestamp']);
+
+    $this->assertDatabaseCount(MinecraftVote::class, 0);
+    $this->assertDatabaseCount('event_receipts', 0);
+});
+
+it('stores the vote, updates the player alias and records the response receipt', function () {
     $this->freezeTime(function ($receivedAt) {
-        $server = Server::factory()->create();
-        $serverToken = ServerToken::factory()->create(['server_id' => $server->id]);
+        $serverToken = ServerToken::factory()->create();
         $player = MinecraftPlayer::factory()->create(['alias' => 'PreviousName']);
 
-        $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/votes', [
-                'event_id' => '8a59bca2-3904-4a12-a146-0f73499e786d',
-                'event_type' => 'minecraft.vote',
-                'payload' => [
-                    'player_uuid' => $player->uuid,
-                    'username' => 'PlayerOne',
-                    'service_name' => 'ExampleVoteSite',
-                    'address' => '203.0.113.10',
-                    'timestamp' => 1735689600123,
-                    'additional_data' => 'dm90ZS1tZXRhZGF0YQ==',
-                    'server_id' => 999,
-                ],
-            ])
-            ->assertCreated()
-            ->assertJsonStructure(['id']);
+        $response = $this->withServerToken($serverToken)
+            ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope([
+                'player_uuid' => $player->uuid,
+                'username' => 'PlayerOne',
+                'additional_data' => 'dm90ZS1tZXRhZGF0YQ==',
+            ]));
 
-        $this->assertDatabaseHas(MinecraftVote::tableName(), [
+        $vote = MinecraftVote::query()->sole();
+        $response->assertCreated()
+            ->assertExactJson(['id' => $vote->id])
+            ->assertHeaderMissing('X-Server-Event-Replayed');
+        $this->assertDatabaseHas(MinecraftVote::class, [
+            'id' => $vote->id,
             'player_id' => $player->id,
             'event_id' => '8a59bca2-3904-4a12-a146-0f73499e786d',
             'service_name' => 'ExampleVoteSite',
@@ -70,138 +98,98 @@ it('stores vote data with the authenticated server and associated player', funct
             'additional_data' => 'dm90ZS1tZXRhZGF0YQ==',
             'created_at' => $receivedAt,
         ]);
-
-        $this->assertDatabaseHas(MinecraftPlayer::tableName(), [
-            'id' => $player->id,
-            'alias' => 'PlayerOne',
+        $this->assertDatabaseHas(MinecraftPlayer::class, ['id' => $player->id, 'alias' => 'PlayerOne']);
+        $this->assertDatabaseHas('event_receipts', [
+            'provider' => 'server',
+            'scope' => (string) $serverToken->server_id,
+            'server_id' => $serverToken->server_id,
+            'event_type' => 'minecraft.vote',
+            'event_id' => '8a59bca2-3904-4a12-a146-0f73499e786d',
+            'response_status' => 201,
         ]);
     });
 });
 
-it('creates a player without an alias when username is omitted', function () {
-    $uuid = MinecraftUUID::random()->trimmed();
+it('creates an unknown player without an alias when the username is omitted', function () {
     Queue::fake([FetchPlayerAliasJob::class]);
 
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/votes', [
-            'event_id' => 'f029f4af-386b-4faa-8bed-bd02c16e99fe',
-            'event_type' => 'minecraft.vote',
-            'payload' => [
-                'player_uuid' => $uuid,
-                'service_name' => 'ExampleVoteSite',
-                'address' => '203.0.113.10',
-                'timestamp' => 1735689600123,
-            ],
-        ])
+        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope([
+            'player_uuid' => '069a79f4-44e9-4726-a5be-fca90e38aaf5',
+        ]))
         ->assertCreated();
 
-    $player = MinecraftPlayer::where('uuid', $uuid)->firstOrFail();
-
+    $player = MinecraftPlayer::query()->where('uuid', '069a79f444e94726a5befca90e38aaf5')->sole();
     expect($player->alias)->toBeNull();
-    Queue::assertPushed(FetchPlayerAliasJob::class);
-    $this->assertDatabaseHas(MinecraftVote::tableName(), [
-        'player_id' => $player->id,
-    ]);
-});
-
-it('returns the original vote for a retried event ID', function () {
-    Queue::fake([FetchPlayerAliasJob::class]);
-    $serverToken = ServerToken::factory()->create();
-    $event = [
-        'event_id' => 'e630e862-12e4-4bb7-896c-531959fb1583',
-        'event_type' => 'minecraft.vote',
-        'payload' => [
-            'player_uuid' => MinecraftUUID::random()->trimmed(),
-            'service_name' => 'ExampleVoteSite',
-            'address' => '203.0.113.10',
-            'timestamp' => 1735689600123,
-        ],
-    ];
-
-    $response = $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/votes', $event)
-        ->assertCreated();
-
-    $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/votes', $event)
-        ->assertCreated()
-        ->assertJsonPath('id', $response->json('id'));
-
+    $this->assertDatabaseHas(MinecraftVote::class, ['player_id' => $player->id]);
     Queue::assertPushed(FetchPlayerAliasJob::class, 1);
-    $this->assertDatabaseCount(MinecraftVote::tableName(), 1);
 });
 
-it('processes enveloped vote events idempotently and rejects payload conflicts', function () {
+it('replays the original response for a retried event without recording another vote', function () {
     Queue::fake([FetchPlayerAliasJob::class]);
     $serverToken = ServerToken::factory()->create();
-    $event = [
-        'event_id' => '0ed8b26b-55bc-4c64-853a-ae15f7c3bd91',
-        'event_type' => 'minecraft.vote',
-        'payload' => [
-            'player_uuid' => MinecraftUUID::random()->trimmed(),
-            'service_name' => 'ExampleVoteSite',
-            'address' => '203.0.113.10',
-            'timestamp' => 1735689600123,
-        ],
-    ];
-
-    $response = $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/votes', $event)
+    $first = $this->withServerToken($serverToken)
+        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope())
         ->assertCreated();
 
     $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/votes', $event)
+        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope())
         ->assertCreated()
-        ->assertJsonPath('id', $response->json('id'));
+        ->assertExactJson(['id' => $first->json('id')])
+        ->assertHeader('X-Server-Event-Replayed', 'true');
 
-    $event['payload']['service_name'] = 'DifferentVoteSite';
-    $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/votes', $event)
-        ->assertStatus(409);
-
-    $this->assertDatabaseCount(MinecraftVote::tableName(), 1);
+    $this->assertDatabaseCount(MinecraftVote::class, 1);
+    $this->assertDatabaseCount('event_receipts', 1);
+    Queue::assertPushed(FetchPlayerAliasJob::class, 1);
 });
 
-it('returns service unavailable while the original vote result is still pending', function () {
+it('returns 409 for a retried event ID with a different payload and keeps the original vote', function () {
     Queue::fake([FetchPlayerAliasJob::class]);
-
     $serverToken = ServerToken::factory()->create();
-    $event = [
-        'event_id' => '4c7e0f7a-2d1b-4f0e-9a51-6b2c8d9e0f13',
-        'event_type' => 'minecraft.vote',
-        'payload' => [
-            'player_uuid' => MinecraftUUID::random()->trimmed(),
-            'service_name' => 'ExampleVoteSite',
-            'address' => '203.0.113.10',
-            'timestamp' => 1735689600123,
-        ],
-    ];
-
     $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/votes', $event)
+        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope())
         ->assertCreated();
 
+    $this->withServerToken($serverToken)
+        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope(['service_name' => 'DifferentVoteSite']))
+        ->assertConflict()
+        ->assertJsonPath('message', 'The event ID was already used with a different payload.');
+
+    $this->assertDatabaseCount(MinecraftVote::class, 1);
+    $this->assertDatabaseHas(MinecraftVote::class, ['service_name' => 'ExampleVoteSite']);
+});
+
+it('returns 503 without recording another vote while the original result is not stored', function () {
+    Queue::fake([FetchPlayerAliasJob::class]);
+    $serverToken = ServerToken::factory()->create();
+    $this->withServerToken($serverToken)
+        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope())
+        ->assertCreated();
     DB::table('event_receipts')->update(['response_body' => null, 'response_status' => null]);
 
     $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/votes', $event)
+        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope())
         ->assertServiceUnavailable()
         ->assertJsonPath('message', 'The original event result is not available yet.');
+
+    $this->assertDatabaseCount(MinecraftVote::class, 1);
 });
 
-it('rejects invalid timestamps without recording a vote', function () {
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/votes', [
-            'event_id' => '324e70cb-ad4b-46c3-b9e0-cfc3aa1ac6d5',
-            'event_type' => 'minecraft.vote',
-            'payload' => [
-                'player_uuid' => MinecraftUUID::random()->trimmed(),
-                'service_name' => 'ExampleVoteSite',
-                'address' => '203.0.113.10',
-                'timestamp' => 'not-a-timestamp',
-            ],
-        ])
-        ->assertInvalid(['timestamp']);
+it('returns the existing vote when another server sends the same event ID', function () {
+    Queue::fake([FetchPlayerAliasJob::class]);
+    $firstServerToken = ServerToken::factory()->create();
+    $secondServerToken = ServerToken::factory()->create();
+    $first = $this->withServerToken($firstServerToken)
+        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope())
+        ->assertCreated();
 
-    $this->assertDatabaseCount(MinecraftVote::tableName(), 0);
+    $this->withServerToken($secondServerToken)
+        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope())
+        ->assertOk()
+        ->assertExactJson(['id' => $first->json('id')])
+        ->assertHeaderMissing('X-Server-Event-Replayed');
+
+    $this->assertDatabaseCount(MinecraftVote::class, 1);
+    $this->assertDatabaseHas('event_receipts', ['server_id' => $firstServerToken->server_id, 'response_status' => 201]);
+    $this->assertDatabaseHas('event_receipts', ['server_id' => $secondServerToken->server_id, 'response_status' => 200]);
 });

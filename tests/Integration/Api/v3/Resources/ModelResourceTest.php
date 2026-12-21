@@ -87,6 +87,14 @@ it('creates a warp with the resource response status', function () {
         ->assertCreated()
         ->assertJsonPath('name', 'created-warp')
         ->assertJsonPath('world', 'world');
+
+    $this->assertDatabaseHas(MinecraftWarp::class, [
+        'name' => 'created-warp',
+        'world' => 'world',
+        'x' => 1,
+        'y' => 64,
+        'z' => 2,
+    ]);
 });
 
 it('returns build, warp, and home names with only their identifiers', function () {

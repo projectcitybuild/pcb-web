@@ -209,10 +209,11 @@ it('lists audits performed by the linked account or made to the player', functio
         ->assertJsonMissing(['id' => $unrelatedAudit->id]);
 });
 
-it('forbids non-admins from viewing player audits', function () {
+it('forbids staff who are not administrators from viewing player audits', function () {
+    $staff = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_VIEW->value]);
     $player = MinecraftPlayer::factory()->create();
 
-    $this->actingAs(Account::factory()->create())
+    $this->actingAs($staff)
         ->getJson('/manage/players/'.$player->id.'/audits')
         ->assertForbidden();
 });

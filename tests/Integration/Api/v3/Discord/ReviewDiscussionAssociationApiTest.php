@@ -92,12 +92,14 @@ it('rejects unsupported subject types and invalid identifiers', function () {
     $this->withToken($this->token)
         ->postJson(ASSOCIATION_URL, associationPayload($application, ['discussable_type' => 'account']))
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['discussable_type']);
+        ->assertJsonValidationErrors(['discussable_type' => 'The selected discussable type is invalid.']);
 
     $this->withToken($this->token)
         ->postJson(ASSOCIATION_URL, associationPayload($application, ['thread_id' => 'not-a-snowflake']))
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['thread_id']);
+        ->assertJsonValidationErrors(['thread_id' => 'The thread id format is invalid.']);
+
+    expect(ReviewDiscussion::count())->toBe(0);
 });
 
 it('links an existing Discord thread to a staff application', function () {
@@ -119,4 +121,22 @@ it('links an existing Discord thread to a staff application', function () {
     expect($application->reviewDiscussions()->sole())
         ->status->toBe(ReviewDiscussionStatus::ACTIVE)
         ->external_thread_id->toBe(ASSOCIATION_THREAD);
+});
+
+it('rejects unauthenticated association requests', function () {
+    $application = BuilderRankApplication::factory()->for(Account::factory())->create();
+
+    $this->postJson(ASSOCIATION_URL, associationPayload($application))->assertUnauthorized();
+
+    expect(ReviewDiscussion::count())->toBe(0);
+});
+
+it('returns not found when the subject does not exist', function () {
+    $application = BuilderRankApplication::factory()->for(Account::factory())->create();
+
+    $this->withToken($this->token)
+        ->postJson(ASSOCIATION_URL, associationPayload($application, ['discussable_id' => $application->id + 1]))
+        ->assertNotFound();
+
+    expect(ReviewDiscussion::count())->toBe(0);
 });

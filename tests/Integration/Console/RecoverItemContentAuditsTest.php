@@ -1,71 +1,39 @@
 <?php
 
 use App\Domains\ItemContentModeration\Jobs\ScanItemContentAuditJob;
-use App\Models\ItemContentAudit;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Tests\Support\ItemContentModeration;
 
 it('requeues and dispatches pending scans without requeueing failed scans', function () {
     $this->travelTo('2026-12-08 14:00:00');
     Queue::fake([ScanItemContentAuditJob::class]);
+    $pendingAudit = ItemContentModeration::auditWithOutbox(['attempt_count' => 1, 'next_attempt_at' => now()->addHour()]);
+    $failedAudit = ItemContentModeration::auditWithOutbox(['status' => 'failed', 'attempt_count' => 3]);
 
-    $pendingAudit = ItemContentAudit::factory()->create();
-    $failedAudit = ItemContentAudit::factory()->create();
-    DB::table('item_content_moderation_outbox')->insert([
-        [
-            'audit_id' => $pendingAudit->id,
-            'status' => 'pending',
-            'attempt_count' => 1,
-            'next_attempt_at' => now()->addHour(),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ],
-        [
-            'audit_id' => $failedAudit->id,
-            'status' => 'failed',
-            'attempt_count' => 3,
-            'next_attempt_at' => now(),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ],
-    ]);
-
-    $this->artisan('item-content-audits:recover')->assertSuccessful();
-
-    $this->assertDatabaseHas('item_content_moderation_outbox', [
-        'audit_id' => $pendingAudit->id,
-        'status' => 'dispatched',
-        'attempt_count' => 2,
-    ]);
-    $this->assertDatabaseHas('item_content_moderation_outbox', [
-        'audit_id' => $failedAudit->id,
-        'status' => 'failed',
-        'attempt_count' => 3,
-    ]);
-    Queue::assertPushed(ScanItemContentAuditJob::class, 1);
-});
-
-it('requeues failed scans when the failed option is supplied', function () {
-    $this->travelTo('2026-12-08 14:00:00');
-    Queue::fake([ScanItemContentAuditJob::class]);
-
-    $failedAudit = ItemContentAudit::factory()->create();
-    DB::table('item_content_moderation_outbox')->insert([
-        'audit_id' => $failedAudit->id,
-        'status' => 'failed',
-        'attempt_count' => 3,
-        'next_attempt_at' => now(),
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
-
-    $this->artisan('item-content-audits:recover', ['--failed' => true])
+    $this->artisan('item-content-audits:recover')
+        ->expectsTable(['Recovered stuck', 'Pending requeued', 'Failed requeued', 'Dispatched'], [[0, 1, 0, 1]])
         ->assertSuccessful();
 
-    $this->assertDatabaseHas('item_content_moderation_outbox', [
-        'audit_id' => $failedAudit->id,
-        'status' => 'dispatched',
-        'attempt_count' => 1,
-    ]);
-    Queue::assertPushed(ScanItemContentAuditJob::class, 1);
+    expect(ItemContentModeration::outbox($pendingAudit->id))
+        ->status->toBe('dispatched')
+        ->attempt_count->toBe(2);
+    expect(ItemContentModeration::outbox($failedAudit->id))
+        ->status->toBe('failed')
+        ->attempt_count->toBe(3);
+    Queue::assertPushed(ScanItemContentAuditJob::class, fn (ScanItemContentAuditJob $job): bool => $job->auditId === $pendingAudit->id);
+});
+
+it('requeues failed scans with a fresh attempt count when the failed option is supplied', function () {
+    $this->travelTo('2026-12-08 14:00:00');
+    Queue::fake([ScanItemContentAuditJob::class]);
+    $failedAudit = ItemContentModeration::auditWithOutbox(['status' => 'failed', 'attempt_count' => 3]);
+
+    $this->artisan('item-content-audits:recover', ['--failed' => true])
+        ->expectsTable(['Recovered stuck', 'Pending requeued', 'Failed requeued', 'Dispatched'], [[0, 0, 1, 1]])
+        ->assertSuccessful();
+
+    expect(ItemContentModeration::outbox($failedAudit->id))
+        ->status->toBe('dispatched')
+        ->attempt_count->toBe(1);
+    Queue::assertPushed(ScanItemContentAuditJob::class, fn (ScanItemContentAuditJob $job): bool => $job->auditId === $failedAudit->id);
 });

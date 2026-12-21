@@ -85,7 +85,7 @@ it('requires a server when creating a server token', function () {
             'token' => 'orphan-token',
             'description' => 'No server',
         ])
-        ->assertSessionHasErrors('server_id');
+        ->assertSessionHasErrors(['server_id' => 'The server id field is required.']);
 
     expect(ServerToken::count())->toBe(0);
 });

@@ -41,3 +41,23 @@ it('does not show the supporters list when there are no donations', function () 
         ->assertOk()
         ->assertDontSee('Recent Supporters');
 });
+
+it('lists a public donation without an account as anonymous', function () {
+    $payment = Payment::factory()->create([
+        'account_id' => null,
+        'paid_unit_amount' => 500,
+        'paid_currency' => 'usd',
+        'unit_quantity' => 1,
+    ]);
+    Donation::factory()->public()->for($payment)->create(['account_id' => null, 'created_at' => now()]);
+
+    $this->get(route(RoutesWebFront::FRONT_DONATE))
+        ->assertOk()
+        ->assertSeeInOrder(['Recent Supporters', 'Anonymous', '$5.00']);
+});
+
+it('shows the thank you page after checkout', function () {
+    $this->get(route(RoutesWebFront::FRONT_DONATE_SUCCESS))
+        ->assertOk()
+        ->assertSee('Your payment is being processed by Stripe.');
+});

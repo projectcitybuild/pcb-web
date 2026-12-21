@@ -5,12 +5,20 @@ use Admin9\OidcServer\Services\FreshnessSession;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 
-it('ends session', function () {
+it('ends the session and redirects to login', function () {
     $account = Account::factory()->create();
 
-    $this->actingAs($account);
-    $this->assertAuthenticatedAs($account);
-    $this->get(route(RoutesWebFront::FRONT_LOGOUT));
+    $this->actingAs($account)
+        ->get(route(RoutesWebFront::FRONT_LOGOUT))
+        ->assertRedirectToRoute(RoutesWebFront::FRONT_LOGIN);
+
+    $this->assertGuest();
+});
+
+it('redirects a guest to login', function () {
+    $this->get(route(RoutesWebFront::FRONT_LOGOUT))
+        ->assertRedirectToRoute(RoutesWebFront::FRONT_LOGIN);
+
     $this->assertGuest();
 });
 
@@ -43,12 +51,4 @@ it('ends session when the OIDC freshness state has expired', function () {
         ->assertRedirectToRoute(RoutesWebFront::FRONT_LOGIN);
 
     $this->assertGuest();
-});
-
-it('redirects to login page', function () {
-    $account = Account::factory()->create();
-
-    $this->actingAs($account)
-        ->get(route(RoutesWebFront::FRONT_LOGOUT))
-        ->assertRedirectToRoute(RoutesWebFront::FRONT_LOGIN);
 });

@@ -8,16 +8,13 @@ use App\Models\DonationTier;
 use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
 use App\Models\Role;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
-uses(RefreshDatabase::class);
 
 it('returns 404 when player is not found', function () {
     $uuid = MinecraftUUID::random();
 
     $this->withServerToken()
         ->getJson('http://api.localhost/v3/players/'.$uuid.'/homes/limit')
-        ->assertStatus(404)
+        ->assertNotFound()
         ->assertJson([
             'message' => 'Player not found',
         ]);

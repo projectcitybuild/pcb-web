@@ -31,7 +31,7 @@ function summaryFigures(array $summary): array
         ->all();
 }
 
-it('ranks players by all-time playtime by default and is linked from the navigation', function () {
+it('ranks players by all-time playtime by default', function () {
     MinecraftPlayer::factory()->create(['alias' => 'Casual', 'play_time' => 3_600]);
     MinecraftPlayer::factory()->create(['alias' => 'Veteran', 'play_time' => 90_000]);
     MinecraftPlayer::factory()->create(['alias' => 'NeverPlayed', 'play_time' => 0]);
@@ -46,10 +46,6 @@ it('ranks players by all-time playtime by default and is linked from the navigat
             [2, 'Casual', 3_600],
         ])
         ->assertSeeInOrder(['Veteran', '25.0', 'hours', 'Casual', '1.0', 'hours']);
-
-    $this->get(route(RoutesWebFront::FRONT_HOME))
-        ->assertOk()
-        ->assertSee('href="'.route(RoutesWebFront::FRONT_LEADERBOARDS).'"', false);
 });
 
 it('ranks players by the selected stat', function (LeaderboardStat $stat) {

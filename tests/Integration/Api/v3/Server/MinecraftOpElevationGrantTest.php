@@ -2,141 +2,195 @@
 
 use App\Core\Data\NotificationChannel;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\MinecraftStats\Data\PlayerStatIncrement;
 use App\Domains\Pim\Notifications\OpGrantedNotification;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerOpElevation;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Queue;
 
 beforeEach(function () {
+    config(['discord.webhook_op_elevation_channel' => 'https://discord.example.test/op-elevations']);
+});
+
+it('rejects requests without a server token', function () {
     Notification::fake();
-    Config::set('discord.webhook_op_elevation_channel', 'foo_bar');
+    $player = MinecraftPlayer::factory()->create();
+
+    $this->postJson('http://api.localhost/v3/server/pim/op/grant', [
+        'uuid' => $player->uuid,
+        'reason' => 'Fixing a broken warp',
+    ])->assertUnauthorized();
+
+    $this->assertDatabaseCount(PlayerOpElevation::tableName(), 0);
+    Notification::assertNothingSent();
 });
 
-it('requires server token', function () {
-    $this->postJson('http://api.localhost/v3/server/pim/op/grant')
-        ->assertUnauthorized();
-
-    $status = $this
-        ->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/grant')
-        ->status();
-
-    expect($status)->not->toEqual(401);
-});
-
-it('throws exception for invalid Minecraft UUID', function () {
-    $stats = PlayerStatIncrement::random();
+it('rejects an invalid Minecraft UUID with 422', function () {
+    Notification::fake();
 
     $this->withServerToken()
         ->postJson('http://api.localhost/v3/server/pim/op/grant', [
             'uuid' => 'invalid',
+            'reason' => 'Fixing a broken warp',
         ])
         ->assertInvalid(['uuid']);
 
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
-            'uuid' => MinecraftUUID::random()->trimmed(),
-        ])
-        ->assertValid(['uuid']);
+    $this->assertDatabaseCount(PlayerOpElevation::tableName(), 0);
+    Notification::assertNothingSent();
 });
 
-it('throws exception for missing reason', function () {
-    $stats = PlayerStatIncrement::random();
+it('rejects a missing reason with 422', function () {
+    Notification::fake();
+    $player = MinecraftPlayer::factory()->create();
 
     $this->withServerToken()
         ->postJson('http://api.localhost/v3/server/pim/op/grant', [
-            'uuid' => MinecraftUUID::random()->trimmed(),
+            'uuid' => $player->uuid,
         ])
         ->assertInvalid(['reason']);
 
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
-            'uuid' => MinecraftUUID::random()->trimmed(),
-            'reason' => 'foo bar',
-        ])
-        ->assertValid(['reason']);
+    $this->assertDatabaseCount(PlayerOpElevation::tableName(), 0);
+    Notification::assertNothingSent();
 });
 
-it('creates op elevation record', function () {
-    $player = MinecraftPlayer::factory()->create();
-    $reason = 'foo bar';
+it('creates a three hour elevation and notifies Discord', function () {
+    Notification::fake();
+    $this->travelTo('2026-12-21 10:00:00');
+    $player = MinecraftPlayer::factory()->create(['alias' => 'Builder']);
 
     $this->withServerToken()
         ->postJson('http://api.localhost/v3/server/pim/op/grant', [
             'uuid' => $player->uuid,
-            'reason' => $reason,
+            'reason' => 'Fixing a broken warp',
         ])
-        ->assertCreated();
+        ->assertCreated()
+        ->assertJsonPath('player_id', $player->id)
+        ->assertJsonPath('reason', 'Fixing a broken warp')
+        ->assertJsonPath('started_at', '2026-12-21T10:00:00.000000Z')
+        ->assertJsonPath('ended_at', '2026-12-21T13:00:00.000000Z');
 
     $this->assertDatabaseHas(PlayerOpElevation::tableName(), [
         'player_id' => $player->id,
-        'reason' => $reason,
+        'reason' => 'Fixing a broken warp',
+        'started_at' => '2026-12-21 10:00:00',
+        'ended_at' => '2026-12-21 13:00:00',
     ]);
-});
-
-it('sends discord message when the player has no alias', function () {
-    Queue::fake();
-    $player = MinecraftPlayer::factory()->create([
-        'alias' => null,
-    ]);
-    $reason = 'foo bar';
-
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
-            'uuid' => $player->uuid,
-            'reason' => $reason,
-        ]);
-
     Notification::assertSentOnDemand(
         OpGrantedNotification::class,
-        function (OpGrantedNotification $notification, array $channels, object $notifiable) use ($player): bool {
-            $message = $notification->toDiscord($notifiable);
-
-            return $channels === [NotificationChannel::DISCORD->value]
-                && $message->embeds[0]->author?->name === $player->uuid;
-        },
+        fn (OpGrantedNotification $notification, array $channels, object $notifiable): bool => $channels === [NotificationChannel::DISCORD->value]
+            && $notifiable->routes[NotificationChannel::DISCORD->value] === 'https://discord.example.test/op-elevations',
     );
 });
 
-it('throws if already elevated', function () {
+it('accepts a dashed Minecraft UUID for a player stored with a trimmed UUID', function () {
+    Notification::fake();
     $player = MinecraftPlayer::factory()->create();
-    PlayerOpElevation::factory()->active()->create([
-        'player_id' => $player->id,
-    ]);
 
     $this->withServerToken()
         ->postJson('http://api.localhost/v3/server/pim/op/grant', [
-            'uuid' => $player->uuid,
-            'reason' => 'foo bar',
-        ])
-        ->assertConflict();
-});
-
-it('checks ended_at to determine active elevation', function () {
-    $player = MinecraftPlayer::factory()->create();
-    PlayerOpElevation::factory()->ended()->create([
-        'player_id' => $player->id,
-    ]);
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
-            'uuid' => $player->uuid,
-            'reason' => 'foo bar',
+            'uuid' => (new MinecraftUUID($player->uuid))->full(),
+            'reason' => 'Fixing a broken warp',
         ])
         ->assertCreated();
 
+    $this->assertDatabaseHas(PlayerOpElevation::tableName(), ['player_id' => $player->id]);
+});
+
+it('grants a new elevation when the previous one has ended', function () {
+    Notification::fake();
     $player = MinecraftPlayer::factory()->create();
-    PlayerOpElevation::factory()->active()->create([
-        'player_id' => $player->id,
-    ]);
-    $status = $this->withServerToken()
+    PlayerOpElevation::factory()->for($player, 'player')->ended()->create();
+
+    $this->withServerToken()
         ->postJson('http://api.localhost/v3/server/pim/op/grant', [
             'uuid' => $player->uuid,
-            'reason' => 'foo bar',
+            'reason' => 'Fixing a broken warp',
         ])
-        ->status();
+        ->assertCreated();
 
-    expect($status)->not->toBe(201);
+    $this->assertDatabaseCount(PlayerOpElevation::tableName(), 2);
+    Notification::assertSentOnDemandTimes(OpGrantedNotification::class, 1);
+});
+
+it('rejects a grant with 409 and the remaining time while an elevation is active', function () {
+    Notification::fake();
+    $this->travelTo('2026-12-21 10:00:00');
+    $player = MinecraftPlayer::factory()->create();
+    PlayerOpElevation::factory()->for($player, 'player')->create([
+        'started_at' => '2026-12-21 09:00:00',
+        'ended_at' => '2026-12-21 11:30:00',
+    ]);
+
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
+            'uuid' => $player->uuid,
+            'reason' => 'Fixing a broken warp',
+        ])
+        ->assertConflict()
+        ->assertExactJson([
+            'id' => 'already_elevated',
+            'message' => 'You are already OP elevated (1h 30m remaining)',
+        ]);
+
+    $this->assertDatabaseCount(PlayerOpElevation::tableName(), 1);
+    Notification::assertNothingSent();
+});
+
+it('treats an elevation ending exactly now as inactive', function () {
+    Notification::fake();
+    $this->travelTo('2026-12-21 10:00:00');
+    $player = MinecraftPlayer::factory()->create();
+    PlayerOpElevation::factory()->for($player, 'player')->create([
+        'started_at' => '2026-12-21 07:00:00',
+        'ended_at' => '2026-12-21 10:00:00',
+    ]);
+
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
+            'uuid' => $player->uuid,
+            'reason' => 'Fixing a broken warp',
+        ])
+        ->assertCreated();
+});
+
+it('does not consider another player\'s active elevation', function () {
+    Notification::fake();
+    $player = MinecraftPlayer::factory()->create();
+    PlayerOpElevation::factory()->active()->create();
+
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
+            'uuid' => $player->uuid,
+            'reason' => 'Fixing a broken warp',
+        ])
+        ->assertCreated();
+});
+
+it('fails with a server error for an unknown player without recording an elevation', function () {
+    Notification::fake();
+
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
+            'uuid' => MinecraftUUID::random()->trimmed(),
+            'reason' => 'Fixing a broken warp',
+        ])
+        ->assertInternalServerError();
+
+    $this->assertDatabaseCount(PlayerOpElevation::tableName(), 0);
+    Notification::assertNothingSent();
+});
+
+it('fails with a server error but keeps the elevation when the Discord channel is not configured', function () {
+    Notification::fake();
+    config(['discord.webhook_op_elevation_channel' => '']);
+    $player = MinecraftPlayer::factory()->create();
+
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
+            'uuid' => $player->uuid,
+            'reason' => 'Fixing a broken warp',
+        ])
+        ->assertInternalServerError();
+
+    $this->assertDatabaseHas(PlayerOpElevation::tableName(), ['player_id' => $player->id]);
+    Notification::assertNothingSent();
 });

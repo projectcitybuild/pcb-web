@@ -81,6 +81,11 @@ it('rejects messages whose guild or parent channel does not match the discussion
 
     $this->withToken($this->token)
         ->putJson(messageUrl(), messagePayload(['parent_channel_id' => '999999999999999999']))
+        ->assertUnprocessable()
+        ->assertJsonPath('message', 'Thread does not belong to the given guild or channel.');
+
+    $this->withToken($this->token)
+        ->putJson(messageUrl(), messagePayload(['guild_id' => '999999999999999999']))
         ->assertUnprocessable();
 
     expect(ReviewDiscussionMessage::count())->toBe(0);
@@ -92,10 +97,17 @@ it('rejects invalid message payloads', function () {
     $this->withToken($this->token)
         ->putJson(messageUrl(), messagePayload(['author' => ['discord_user_id' => 'not-a-snowflake']]))
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['author.discord_user_id', 'author.username', 'author.is_bot']);
+        ->assertJsonValidationErrors([
+            'author.discord_user_id' => 'The author.discord user id format is invalid.',
+            'author.username' => 'The author.username field is required.',
+            'author.is_bot' => 'The author.is bot field is required.',
+        ]);
+
+    expect(ReviewDiscussionMessage::count())->toBe(0);
 });
 
 it('stores a message and links it to a PCB account when the author is connected', function () {
+    $this->travelTo('2026-12-18 06:00:00');
     $discussion = activeReviewDiscussion();
     $account = Account::factory()->create();
     ExternalAccount::factory()->for($account)->create([
@@ -104,8 +116,9 @@ it('stores a message and links it to a PCB account when the author is connected'
     ]);
 
     $this->withToken($this->token)
-        ->putJson(messageUrl(), messagePayload(['attachments' => [], 'embeds' => []]))
-        ->assertOk();
+        ->putJson(messageUrl(), messagePayload())
+        ->assertOk()
+        ->assertExactJson(['id' => MESSAGE_ID, 'deleted' => false]);
 
     $message = ReviewDiscussionMessage::sole();
 
@@ -115,7 +128,7 @@ it('stores a message and links it to a PCB account when the author is connected'
         ->and($message->author_account_id)->toBe($account->id)
         ->and($message->content)->toBe('Example discussion message')
         ->and($discussion->refresh()->last_message_at->toIso8601String())->toBe('2026-12-18T04:00:00+00:00')
-        ->and($discussion->last_synced_at)->not->toBeNull();
+        ->and($discussion->last_synced_at->toDateTimeString())->toBe('2026-12-18 06:00:00');
 });
 
 it('does not duplicate a message when Discord delivers it twice', function () {
@@ -164,12 +177,54 @@ it('ignores an older edit that arrives after a newer one', function () {
 it('marks a deleted message as a tombstone without removing it', function () {
     activeReviewDiscussion();
     $this->withToken($this->token)->putJson(messageUrl(), messagePayload())->assertOk();
+    $this->travelTo('2026-12-18 07:00:00');
 
     $this->withToken($this->token)->deleteJson(messageUrl())->assertNoContent();
 
     $message = ReviewDiscussionMessage::sole();
+    expect($message->discord_deleted_at->toDateTimeString())->toBe('2026-12-18 07:00:00')
+        ->and($message->content)->toBe('Example discussion message');
+});
 
-    expect($message->isDeleted())->toBeTrue();
+it('keeps the original deletion time when Discord reports a deletion twice', function () {
+    activeReviewDiscussion();
+    $this->withToken($this->token)->putJson(messageUrl(), messagePayload())->assertOk();
+    $this->travelTo('2026-12-18 07:00:00');
+    $this->withToken($this->token)->deleteJson(messageUrl())->assertNoContent();
+    $this->travelTo('2026-12-18 08:00:00');
+
+    $this->withToken($this->token)->deleteJson(messageUrl())->assertNoContent();
+
+    expect(ReviewDiscussionMessage::sole()->discord_deleted_at->toDateTimeString())->toBe('2026-12-18 07:00:00');
+});
+
+it('returns not found when deleting a message from an unregistered thread', function () {
+    $this->withToken($this->token)
+        ->deleteJson('http://api.localhost/v3/discord/review-discussions/999999999999999999/messages/'.MESSAGE_ID)
+        ->assertNotFound();
+});
+
+it('rejects an embeds payload larger than 64 KiB', function () {
+    activeReviewDiscussion();
+
+    $this->withToken($this->token)
+        ->putJson(messageUrl(), messagePayload(['embeds' => [['description' => str_repeat('a', 65536)]]]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['embeds' => 'The embeds payload is too large.']);
+
+    expect(ReviewDiscussionMessage::count())->toBe(0);
+});
+
+it('keeps the latest message time when an older message arrives late', function () {
+    $discussion = activeReviewDiscussion();
+    $this->withToken($this->token)->putJson(messageUrl(), messagePayload(['created_at' => '2026-12-18T05:00:00Z']))->assertOk();
+
+    $this->withToken($this->token)
+        ->putJson(messageUrl('200000000000000002'), messagePayload(['created_at' => '2026-12-18T04:00:00Z']))
+        ->assertOk();
+
+    expect($discussion->refresh()->last_message_at->toIso8601String())->toBe('2026-12-18T05:00:00+00:00')
+        ->and(ReviewDiscussionMessage::count())->toBe(2);
 });
 
 it('does not resurrect content when an edit arrives after deletion', function () {
@@ -206,7 +261,10 @@ it('rejects a message that already belongs to a different discussion', function 
         'external_message_id' => MESSAGE_ID,
     ]);
 
-    $this->withToken($this->token)->putJson(messageUrl(), messagePayload())->assertConflict();
+    $this->withToken($this->token)->putJson(messageUrl(), messagePayload(['content' => 'Hijacked']))->assertConflict();
+
+    expect(ReviewDiscussionMessage::sole()->review_discussion_id)->toBe($otherDiscussion->id)
+        ->and(ReviewDiscussionMessage::sole()->content)->not->toBe('Hijacked');
 });
 
 it('archives and unarchives a thread without touching its messages', function () {
@@ -252,4 +310,19 @@ it('prevents restoring a deleted discussion', function () {
         ->assertConflict();
 
     expect($discussion->refresh()->status)->toBe(ReviewDiscussionStatus::DELETED);
+});
+
+it('rejects an unknown thread status', function () {
+    $discussion = activeReviewDiscussion();
+
+    $this->withToken($this->token)
+        ->putJson('http://api.localhost/v3/discord/review-discussions/'.THREAD_ID, [
+            'guild_id' => GUILD_ID,
+            'parent_channel_id' => CHANNEL_ID,
+            'status' => 'locked',
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['status' => 'The selected status is invalid.']);
+
+    expect($discussion->refresh()->status)->toBe(ReviewDiscussionStatus::ACTIVE);
 });

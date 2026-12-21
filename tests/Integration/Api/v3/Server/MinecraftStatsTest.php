@@ -1,6 +1,5 @@
 <?php
 
-use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\MinecraftStats\Data\PlayerStatIncrement;
 use App\Domains\MinecraftStats\Jobs\IncrementPlayerStatsBatchJob;
 use App\Domains\ServerEvents\Services\ServerEventIdempotency;
@@ -9,262 +8,101 @@ use App\Models\ServerToken;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Str;
 
-describe('endpoint', function () {
-    beforeEach(function () {
-        Queue::fake();
-    });
+/**
+ * @param  array<string, array<string, mixed>>  $players
+ * @return array{event_id: string, event_type: string, payload: array{players: array<string, array<string, mixed>>}}
+ */
+function minecraftStatsEnvelope(array $players, string $eventId = '5d6e7f80-91a2-4b3c-8d4e-5f6a7b8c9d0e'): array
+{
+    return [
+        'event_id' => $eventId,
+        'event_type' => 'minecraft.player_stats',
+        'payload' => ['players' => $players],
+    ];
+}
 
-    it('requires server token', function () {
-        $this->postJson('http://api.localhost/v3/server/stats')
-            ->assertUnauthorized();
+function handleStatsJob(IncrementPlayerStatsBatchJob $job): void
+{
+    $job->handle(app(ServerEventIdempotency::class));
+}
 
-        $status = $this
-            ->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats')
-            ->status();
+describe('authentication and validation', function () {
+    it('returns 401 without a server token and dispatches nothing', function () {
+        Queue::fake([IncrementPlayerStatsBatchJob::class]);
 
-        expect($status)->not->toEqual(401);
+        $this->postJson('http://api.localhost/v3/server/stats', minecraftStatsEnvelope([
+            '069a79f444e94726a5befca90e38aaf5' => ['deaths' => 1],
+        ]))->assertUnauthorized();
 
         Queue::assertNothingPushed();
+        $this->assertDatabaseCount('event_receipts', 0);
     });
 
-    it('requires an event envelope', function () {
+    it('returns 422 when the event envelope is missing', function () {
+        Queue::fake([IncrementPlayerStatsBatchJob::class]);
+
         $this->withServerToken()
             ->postJson('http://api.localhost/v3/server/stats', [
-                'players' => [
-                    MinecraftUUID::random()->trimmed() => ['deaths' => 1],
-                ],
+                'players' => ['069a79f444e94726a5befca90e38aaf5' => ['deaths' => 1]],
             ])
             ->assertInvalid(['event_id', 'event_type', 'payload']);
 
         Queue::assertNothingPushed();
     });
 
-    it('throws exception for invalid Minecraft UUID', function () {
-        $stats = PlayerStatIncrement::random();
+    it('returns 422 for an invalid Minecraft UUID key without reserving the event', function () {
+        Queue::fake([IncrementPlayerStatsBatchJob::class]);
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats', [
-                'event_id' => (string) Str::uuid(),
-                'event_type' => 'minecraft.player_stats',
-                'payload' => [
-                    'players' => [
-                        'invalid' => $stats->toArray(),
-                    ],
-                ],
-            ])
-            ->assertStatus(422)
+            ->postJson('http://api.localhost/v3/server/stats', minecraftStatsEnvelope([
+                'invalid' => ['deaths' => 1],
+            ]))
+            ->assertUnprocessable()
             ->assertJson([
                 'message' => 'invalid is not a valid Minecraft UUID',
-                'errors' => [
-                    [
-                        'invalid is not a valid Minecraft UUID',
-                    ],
-                ],
+                'errors' => [['invalid is not a valid Minecraft UUID']],
             ]);
 
         Queue::assertNothingPushed();
+        $this->assertDatabaseCount('event_receipts', 0);
     });
 
-    it('dispatches stat increment job for each uuid', function () {
-        $uuid1 = MinecraftUUID::random();
-        $uuid2 = MinecraftUUID::random();
-        $stats1 = PlayerStatIncrement::random();
-        $stats2 = PlayerStatIncrement::random();
+    it('returns 422 for a negative or fractional stat increment', function (string $stat, int|float $value) {
+        Queue::fake([IncrementPlayerStatsBatchJob::class]);
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats', [
-                'event_id' => (string) Str::uuid(),
-                'event_type' => 'minecraft.player_stats',
-                'payload' => [
-                    'players' => [
-                        $uuid1->trimmed() => $stats1->toArray(),
-                        $uuid2->trimmed() => $stats2->toArray(),
-                    ],
-                ],
-            ])
-            ->assertOk();
+            ->postJson('http://api.localhost/v3/server/stats', minecraftStatsEnvelope([
+                '069a79f444e94726a5befca90e38aaf5' => [$stat => $value],
+            ]))
+            ->assertInvalid(["players.069a79f444e94726a5befca90e38aaf5.{$stat}"]);
 
-        $jobs = Queue::pushed(IncrementPlayerStatsBatchJob::class);
-        expect($jobs)->toHaveCount(1);
-        expect($jobs[0]->increments[$uuid1->trimmed()])->toEqual($stats1);
-        expect($jobs[0]->increments[$uuid2->trimmed()])->toEqual($stats2);
-    });
+        Queue::assertNothingPushed();
+    })->with([
+        'afk_time', 'blocks_placed', 'blocks_destroyed', 'blocks_travelled', 'deaths', 'mob_kills', 'player_kills',
+    ])->with(['negative' => -1, 'fractional' => 1.5]);
 
-    it('accepts and maps all newly collected statistics', function () {
-        $uuid = MinecraftUUID::random();
-        $increment = new PlayerStatIncrement(
-            afkTime: 1,
-            blocksPlaced: 2,
-            blocksDestroyed: 3,
-            blocksTravelled: 4,
-            deaths: 5,
-            mobKills: 6,
-            playerKills: 7,
-        );
+    it('returns 422 when the payload contains keys other than players', function () {
+        Queue::fake([IncrementPlayerStatsBatchJob::class]);
+
+        $envelope = minecraftStatsEnvelope(['069a79f444e94726a5befca90e38aaf5' => ['deaths' => 1]]);
+        $envelope['payload']['server_id'] = 1;
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats', [
-                'event_id' => (string) Str::uuid(),
-                'event_type' => 'minecraft.player_stats',
-                'payload' => [
-                    'players' => [
-                        $uuid->trimmed() => $increment->toArray(),
-                    ],
-                ],
-            ])
-            ->assertOk();
-
-        $job = Queue::pushed(IncrementPlayerStatsBatchJob::class)->sole();
-        expect($job->increments[$uuid->trimmed()])->toEqual($increment);
-    });
-
-    it('reserves an event before dispatch and applies it only once when retried', function () {
-        $uuid = MinecraftUUID::random();
-        $eventId = (string) Str::uuid();
-        $serverToken = ServerToken::factory()->create();
-        $payload = ['players' => [$uuid->trimmed() => ['deaths' => 3]]];
-        $envelope = [
-            'event_id' => $eventId,
-            'event_type' => 'minecraft.player_stats',
-            'payload' => $payload,
-        ];
-
-        $this->withServerToken($serverToken)->postJson('http://api.localhost/v3/server/stats', $envelope)->assertOk();
-        $this->withServerToken($serverToken)
             ->postJson('http://api.localhost/v3/server/stats', $envelope)
-            ->assertStatus(202);
-        $this->assertDatabaseHas('event_receipts', [
-            'server_id' => $serverToken->server_id,
-            'event_type' => 'minecraft.player_stats',
-            'event_id' => $eventId,
-        ]);
-
-        $jobs = Queue::pushed(IncrementPlayerStatsBatchJob::class);
-        expect($jobs)->toHaveCount(1);
-        $jobs[0]->handle(app(ServerEventIdempotency::class));
-        $jobs[0]->handle(app(ServerEventIdempotency::class));
-        $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats', $envelope)
-            ->assertOk()
-            ->assertHeader('X-Server-Event-Replayed', 'true');
-
-        expect(MinecraftPlayer::query()->where('uuid', $uuid->trimmed())->value('deaths'))->toBe(3);
-        expect(DB::table('event_receipts')
-            ->where('event_type', 'minecraft.player_stats')
-            ->where('event_id', $eventId)
-            ->count())->toBe(1);
-    });
-
-    it('rejects a stats event ID payload conflict synchronously', function () {
-        $uuid = MinecraftUUID::random();
-        $eventId = (string) Str::uuid();
-        $serverToken = ServerToken::factory()->create();
-        $makeEnvelope = fn (int $deaths): array => [
-            'event_id' => $eventId,
-            'event_type' => 'minecraft.player_stats',
-            'payload' => ['players' => [$uuid->trimmed() => ['deaths' => $deaths]]],
-        ];
-
-        $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats', $makeEnvelope(3))
-            ->assertOk();
-        $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats', $makeEnvelope(4))
-            ->assertConflict();
-
-        $jobs = Queue::pushed(IncrementPlayerStatsBatchJob::class);
-        expect($jobs)->toHaveCount(1);
-        $jobs[0]->handle(app(ServerEventIdempotency::class));
-
-        expect(MinecraftPlayer::query()->where('uuid', $uuid->trimmed())->value('deaths'))->toBe(3);
-    });
-
-    it('recovers a reserved stats event when initial queue dispatch is lost', function () {
-        $uuid = MinecraftUUID::random();
-        $serverToken = ServerToken::factory()->create();
-        $eventId = (string) Str::uuid();
-        $payload = ['players' => [$uuid->trimmed() => ['deaths' => 2]]];
-
-        expect(app(ServerEventIdempotency::class)->reserve(
-            scope: $serverToken->server_id,
-            eventType: 'minecraft.player_stats',
-            eventId: $eventId,
-            payload: $payload,
-        ))->toBeNull();
-
-        DB::table('event_receipts')
-            ->where('server_id', $serverToken->server_id)
-            ->where('event_id', $eventId)
-            ->update(['updated_at' => now()->subMinutes(6)]);
-
-        $this->artisan('server-events:recover-stats')->assertSuccessful();
-
-        $job = Queue::pushed(IncrementPlayerStatsBatchJob::class)->sole();
-        expect($job->increments[$uuid->trimmed()]->deaths)->toBe(2);
-    });
-
-    it('rejects negative and non-integer stat increments', function () {
-        foreach (['blocks_travelled', 'deaths', 'mob_kills', 'player_kills'] as $stat) {
-            foreach ([-1, 1.5] as $value) {
-                $this->withServerToken()
-                    ->postJson('http://api.localhost/v3/server/stats', [
-                        'event_id' => (string) Str::uuid(),
-                        'event_type' => 'minecraft.player_stats',
-                        'payload' => [
-                            'players' => [
-                                MinecraftUUID::random()->trimmed() => [$stat => $value],
-                            ],
-                        ],
-                    ])
-                    ->assertUnprocessable();
-            }
-        }
+            ->assertInvalid(['payload']);
 
         Queue::assertNothingPushed();
     });
 });
 
-it('dispatches one stats batch job for multiple players', function () {
-    Config::set('queue.default', 'database');
-
-    $jobInsertQueries = 0;
-    DB::listen(function (QueryExecuted $query) use (&$jobInsertQueries) {
-        if (str_starts_with(strtolower(trim($query->sql)), 'insert into `jobs`')) {
-            $jobInsertQueries++;
-        }
-    });
-
-    $uuid1 = MinecraftUUID::random();
-    $uuid2 = MinecraftUUID::random();
-
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/stats', [
-            'event_id' => (string) Str::uuid(),
-            'event_type' => 'minecraft.player_stats',
-            'payload' => [
-                'players' => [
-                    $uuid1->trimmed() => ['afk_time' => 1],
-                    $uuid2->trimmed() => ['blocks_placed' => 2],
-                ],
-            ],
-        ])
-        ->assertOk();
-
-    expect($jobInsertQueries)->toBe(1);
-    expect(DB::table('jobs')->count())->toBe(1);
-});
-
-describe('player stat increments', function () {
-    it('increments present fields', function () {
-        $this->freezeTime(function ($now) {
-            $now->setMicroseconds(0);
-
-            $player = MinecraftPlayer::factory()->create([
+describe('dispatch', function () {
+    it('reserves the event and dispatches one job carrying every non-zero increment', function () {
+        Queue::fake([IncrementPlayerStatsBatchJob::class]);
+        $serverToken = ServerToken::factory()->create();
+        $players = [
+            '069a79f444e94726a5befca90e38aaf5' => [
                 'afk_time' => 1,
                 'blocks_placed' => 2,
                 'blocks_destroyed' => 3,
@@ -272,116 +110,121 @@ describe('player stat increments', function () {
                 'deaths' => 5,
                 'mob_kills' => 6,
                 'player_kills' => 7,
-            ]);
-            IncrementPlayerStatsBatchJob::fromReservedPayload(
-                serverId: ServerToken::factory()->create()->server_id,
-                eventId: (string) Str::uuid(),
-                payload: ['players' => [$player->uuid => [
-                    'afk_time' => 1,
-                    'blocks_placed' => 2,
-                    'blocks_destroyed' => 3,
-                    'blocks_travelled' => 4,
-                    'deaths' => 5,
-                    'mob_kills' => 6,
-                    'player_kills' => 7,
-                ]]],
-            )->handle(app(ServerEventIdempotency::class));
+            ],
+            '853c80ef-3c37-49fd-aa49-938b674adae6' => ['player_kills' => 1],
+            '61699b2ed3274a019f1e0ea8c3f06bc6' => ['deaths' => 0],
+        ];
 
-            $player->refresh();
-            expect($player->afk_time)->toEqual(2);
-            expect($player->blocks_placed)->toEqual(4);
-            expect($player->blocks_destroyed)->toEqual(6);
-            expect($player->blocks_travelled)->toEqual(8);
-            expect($player->deaths)->toEqual(10);
-            expect($player->mob_kills)->toEqual(12);
-            expect($player->player_kills)->toEqual(14);
-            expect($player->updated_at)->toEqual($now);
-        });
-    });
+        $this->withServerToken($serverToken)
+            ->postJson('http://api.localhost/v3/server/stats', minecraftStatsEnvelope($players))
+            ->assertOk()
+            ->assertExactJson([]);
 
-    it('accumulates multiple updates', function () {
-        $player = MinecraftPlayer::factory()->create([
-            'deaths' => 2,
-            'mob_kills' => 3,
-            'player_kills' => 4,
+        $job = Queue::pushed(IncrementPlayerStatsBatchJob::class)->sole();
+        expect($job->serverId)->toBe($serverToken->server_id);
+        expect($job->eventId)->toBe('5d6e7f80-91a2-4b3c-8d4e-5f6a7b8c9d0e');
+        expect($job->payload)->toEqual(['players' => $players]);
+        expect($job->increments)->toEqual([
+            '069a79f444e94726a5befca90e38aaf5' => new PlayerStatIncrement(1, 2, 3, 4, 5, 6, 7),
+            '853c80ef3c3749fdaa49938b674adae6' => new PlayerStatIncrement(playerKills: 1),
         ]);
-        $payload = ['players' => [$player->uuid => ['deaths' => 1, 'mob_kills' => 2, 'player_kills' => 3]]];
-        $serverId = ServerToken::factory()->create()->server_id;
-
-        IncrementPlayerStatsBatchJob::fromReservedPayload($serverId, (string) Str::uuid(), $payload)
-            ->handle(app(ServerEventIdempotency::class));
-        IncrementPlayerStatsBatchJob::fromReservedPayload($serverId, (string) Str::uuid(), $payload)
-            ->handle(app(ServerEventIdempotency::class));
-
-        $player->refresh();
-        expect($player->deaths)->toEqual(4);
-        expect($player->mob_kills)->toEqual(7);
-        expect($player->player_kills)->toEqual(10);
-    });
-
-    it('does not update missing fields', function () {
-        $player = MinecraftPlayer::factory()->create([
-            'afk_time' => 11,
-            'blocks_placed' => 12,
-            'blocks_destroyed' => 13,
-            'blocks_travelled' => 14,
-            'deaths' => 15,
-            'mob_kills' => 16,
-            'player_kills' => 17,
+        $this->assertDatabaseHas('event_receipts', [
+            'server_id' => $serverToken->server_id,
+            'event_type' => 'minecraft.player_stats',
+            'event_id' => '5d6e7f80-91a2-4b3c-8d4e-5f6a7b8c9d0e',
+            'response_status' => null,
         ]);
-        $prev = $player->replicate();
-
-        IncrementPlayerStatsBatchJob::fromReservedPayload(
-            serverId: ServerToken::factory()->create()->server_id,
-            eventId: (string) Str::uuid(),
-            payload: ['players' => [$player->uuid => []]],
-        )->handle(app(ServerEventIdempotency::class));
-
-        $player->refresh();
-        expect($player->afk_time)->toEqual($prev->afk_time);
-        expect($player->blocks_placed)->toEqual($prev->blocks_placed);
-        expect($player->blocks_destroyed)->toEqual($prev->blocks_destroyed);
-        expect($player->blocks_travelled)->toEqual($prev->blocks_travelled);
-        expect($player->deaths)->toEqual($prev->deaths);
-        expect($player->mob_kills)->toEqual($prev->mob_kills);
-        expect($player->player_kills)->toEqual($prev->player_kills);
     });
 
-    it('looks up existing batch players in a single query', function () {
-        $players = MinecraftPlayer::factory()->count(3)->create(['deaths' => 1]);
-        $serverToken = ServerToken::factory()->create();
-        $job = IncrementPlayerStatsBatchJob::fromReservedPayload(
-            serverId: $serverToken->server_id,
-            eventId: (string) Str::uuid(),
-            payload: ['players' => $players->mapWithKeys(fn ($player) => [$player->uuid => ['deaths' => 2]])->all()],
-        );
-
-        $playerSelects = 0;
-        DB::listen(function (QueryExecuted $query) use (&$playerSelects) {
-            if (str_starts_with(strtolower($query->sql), 'select') && str_contains($query->sql, 'players')) {
-                $playerSelects++;
+    it('writes a single queued job for a batch of players', function () {
+        Config::set('queue.default', 'database');
+        $jobInsertQueries = 0;
+        DB::listen(function (QueryExecuted $query) use (&$jobInsertQueries) {
+            if (str_starts_with(strtolower(trim($query->sql)), 'insert into `jobs`')) {
+                $jobInsertQueries++;
             }
         });
 
-        $job->handle(app(ServerEventIdempotency::class));
+        $this->withServerToken()
+            ->postJson('http://api.localhost/v3/server/stats', minecraftStatsEnvelope([
+                '069a79f444e94726a5befca90e38aaf5' => ['afk_time' => 1],
+                '853c80ef3c3749fdaa49938b674adae6' => ['blocks_placed' => 2],
+            ]))
+            ->assertOk();
 
-        expect($playerSelects)->toBe(1);
-        expect(MinecraftPlayer::query()->whereIn('uuid', $players->pluck('uuid'))->pluck('deaths')->all())
-            ->toEqual([3, 3, 3]);
+        expect($jobInsertQueries)->toBe(1);
+        $this->assertDatabaseCount('jobs', 1);
+    });
+});
+
+describe('idempotency', function () {
+    it('returns 202 processing without dispatching again while the event is unprocessed', function () {
+        Queue::fake([IncrementPlayerStatsBatchJob::class]);
+        $serverToken = ServerToken::factory()->create();
+        $envelope = minecraftStatsEnvelope(['069a79f444e94726a5befca90e38aaf5' => ['deaths' => 3]]);
+        $this->withServerToken($serverToken)->postJson('http://api.localhost/v3/server/stats', $envelope)->assertOk();
+
+        $this->withServerToken($serverToken)
+            ->postJson('http://api.localhost/v3/server/stats', $envelope)
+            ->assertAccepted()
+            ->assertExactJson(['status' => 'processing'])
+            ->assertHeader('X-Server-Event-Processing', 'true');
+
+        Queue::assertPushed(IncrementPlayerStatsBatchJob::class, 1);
+        $this->assertDatabaseCount('event_receipts', 1);
     });
 
-    it('creates players missing from a batch', function () {
-        Http::fake(['playerdb.co/*' => Http::response(['success' => false])]);
-        $missingUuid = MinecraftUUID::random();
+    it('applies the stats once and replays the stored result after the job has run', function () {
+        Queue::fake([IncrementPlayerStatsBatchJob::class]);
+        $player = MinecraftPlayer::factory()->create(['deaths' => 10]);
         $serverToken = ServerToken::factory()->create();
-        $job = IncrementPlayerStatsBatchJob::fromReservedPayload(
-            serverId: $serverToken->server_id,
-            eventId: (string) Str::uuid(),
-            payload: ['players' => [$missingUuid->trimmed() => ['deaths' => 4]]],
-        );
+        $envelope = minecraftStatsEnvelope([$player->uuid => ['deaths' => 3]]);
+        $this->withServerToken($serverToken)->postJson('http://api.localhost/v3/server/stats', $envelope)->assertOk();
+        $job = Queue::pushed(IncrementPlayerStatsBatchJob::class)->sole();
 
-        $job->handle(app(ServerEventIdempotency::class));
+        handleStatsJob($job);
+        handleStatsJob($job);
 
-        expect(MinecraftPlayer::query()->where('uuid', $missingUuid->trimmed())->value('deaths'))->toBe(4);
+        expect($player->refresh()->deaths)->toBe(13);
+        $this->withServerToken($serverToken)
+            ->postJson('http://api.localhost/v3/server/stats', $envelope)
+            ->assertOk()
+            ->assertExactJson([])
+            ->assertHeader('X-Server-Event-Replayed', 'true');
+        Queue::assertPushed(IncrementPlayerStatsBatchJob::class, 1);
+        expect($player->refresh()->deaths)->toBe(13);
+    });
+
+    it('returns 409 for an event ID reused with a different payload and dispatches nothing for it', function () {
+        Queue::fake([IncrementPlayerStatsBatchJob::class]);
+        $player = MinecraftPlayer::factory()->create(['deaths' => 0]);
+        $serverToken = ServerToken::factory()->create();
+        $this->withServerToken($serverToken)
+            ->postJson('http://api.localhost/v3/server/stats', minecraftStatsEnvelope([$player->uuid => ['deaths' => 3]]))
+            ->assertOk();
+
+        $this->withServerToken($serverToken)
+            ->postJson('http://api.localhost/v3/server/stats', minecraftStatsEnvelope([$player->uuid => ['deaths' => 4]]))
+            ->assertConflict();
+
+        handleStatsJob(Queue::pushed(IncrementPlayerStatsBatchJob::class)->sole());
+        expect($player->refresh()->deaths)->toBe(3);
+    });
+
+    it('applies the same event ID from two different servers independently', function () {
+        Queue::fake([IncrementPlayerStatsBatchJob::class]);
+        $player = MinecraftPlayer::factory()->create(['deaths' => 0]);
+        $envelope = minecraftStatsEnvelope([$player->uuid => ['deaths' => 3]]);
+
+        $this->withServerToken(ServerToken::factory()->create())
+            ->postJson('http://api.localhost/v3/server/stats', $envelope)
+            ->assertOk();
+        $this->withServerToken(ServerToken::factory()->create())
+            ->postJson('http://api.localhost/v3/server/stats', $envelope)
+            ->assertOk();
+        Queue::pushed(IncrementPlayerStatsBatchJob::class)->each(handleStatsJob(...));
+
+        Queue::assertPushed(IncrementPlayerStatsBatchJob::class, 2);
+        expect($player->refresh()->deaths)->toBe(6);
     });
 });

@@ -8,6 +8,7 @@ function requestThroughTrustProxies(string $remoteAddr): Request
     $request = Request::create(uri: 'http://example.com/foo');
     $request->server->set('REMOTE_ADDR', $remoteAddr);
     $request->headers->set('X-Forwarded-Proto', 'https');
+    $request->headers->set('X-Forwarded-For', '198.51.100.23');
 
     $forwarded = null;
     (new TrustProxies)->handle($request, function (Request $request) use (&$forwarded) {
@@ -17,20 +18,29 @@ function requestThroughTrustProxies(string $remoteAddr): Request
     return $forwarded;
 }
 
-it('trusts the configured internal proxy subnet', function () {
+it('trusts forwarded headers from the configured internal proxy subnet', function () {
     config(['trusted_proxies.internal' => ['172.18.0.0/16']]);
 
-    expect(requestThroughTrustProxies('172.18.0.5')->isSecure())->toBeTrue();
+    $request = requestThroughTrustProxies('172.18.0.5');
+
+    expect($request->isSecure())->toBeTrue()
+        ->and($request->ip())->toBe('198.51.100.23');
 });
 
-it('does not trust addresses outside the configured internal subnet', function () {
+it('ignores forwarded headers from addresses outside the trusted ranges', function () {
     config(['trusted_proxies.internal' => ['172.18.0.0/16']]);
 
-    expect(requestThroughTrustProxies('172.19.0.5')->isSecure())->toBeFalse();
+    $request = requestThroughTrustProxies('172.19.0.5');
+
+    expect($request->isSecure())->toBeFalse()
+        ->and($request->ip())->toBe('172.19.0.5');
 });
 
-it('still trusts Cloudflare ranges when no internal subnet is configured', function () {
+it('still trusts forwarded headers from Cloudflare ranges when no internal subnet is configured', function () {
     config(['trusted_proxies.internal' => []]);
 
-    expect(requestThroughTrustProxies('173.245.48.1')->isSecure())->toBeTrue();
+    $request = requestThroughTrustProxies('173.245.48.1');
+
+    expect($request->isSecure())->toBeTrue()
+        ->and($request->ip())->toBe('198.51.100.23');
 });

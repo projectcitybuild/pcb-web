@@ -5,11 +5,13 @@ use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
 use App\Domains\PlayerReports\Data\PlayerReportStatus;
 use App\Domains\PlayerReports\Data\PlayerReportVisibility;
 use App\Domains\ReviewQueue\PendingReviewCounts;
+use App\Domains\StaffApplications\Data\StaffApplicationStatus;
 use App\Models\Account;
 use App\Models\BanAppeal;
 use App\Models\BuilderRankApplication;
 use App\Models\PlayerReport;
 use App\Models\SecurityAlert;
+use App\Models\StaffApplication;
 use Illuminate\Support\Facades\DB;
 
 function countQueriesDuring(Closure $callback): int
@@ -66,6 +68,16 @@ it('refreshes builder rank application counts when the status changes', function
     $application->update(['status' => ApplicationStatus::APPROVED]);
 
     expect($counts->builderRankApplications())->toBe(0);
+});
+
+it('refreshes staff application counts when the status changes', function () {
+    $counts = app(PendingReviewCounts::class);
+    $application = StaffApplication::factory()->create();
+    expect($counts->staffApplications())->toBe(1);
+
+    $application->update(['status' => StaffApplicationStatus::DENIED]);
+
+    expect($counts->staffApplications())->toBe(0);
 });
 
 it('refreshes security alert counts when the status changes', function () {

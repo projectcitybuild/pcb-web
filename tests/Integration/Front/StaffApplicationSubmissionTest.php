@@ -85,7 +85,7 @@ it('requires an explanation only from applicants who have been banned', function
 
     $this->actingAs($account)
         ->post(route(RoutesWebFront::FRONT_STAFF_APPLY_SUBMIT), staffApplicationAnswers(['has_been_banned' => '1']))
-        ->assertSessionHasErrors('ban_explanation');
+        ->assertSessionHasErrors(['ban_explanation' => 'The ban explanation field is required.']);
 
     $this->actingAs($account)
         ->post(route(RoutesWebFront::FRONT_STAFF_APPLY_SUBMIT), staffApplicationAnswers([
@@ -115,7 +115,7 @@ it('stores self-described pronouns when other is chosen', function () {
 
     $this->actingAs($account)
         ->post(route(RoutesWebFront::FRONT_STAFF_APPLY_SUBMIT), staffApplicationAnswers(['pronouns' => 'other']))
-        ->assertSessionHasErrors('pronouns_other');
+        ->assertSessionHasErrors(['pronouns_other' => 'The pronouns field is required.']);
 
     $this->actingAs($account)
         ->post(route(RoutesWebFront::FRONT_STAFF_APPLY_SUBMIT), staffApplicationAnswers([
@@ -125,6 +125,22 @@ it('stores self-described pronouns when other is chosen', function () {
         ->assertSessionHasNoErrors();
 
     expect(StaffApplication::sole()->pronouns)->toBe('Xe/Xem');
+});
+
+it('names every missing answer using the form\'s labels', function () {
+    $this->actingAs(Account::factory()->create())
+        ->post(route(RoutesWebFront::FRONT_STAFF_APPLY_SUBMIT), [])
+        ->assertSessionHasErrors([
+            'minecraft_username' => 'The minecraft username field is required.',
+            'age' => 'The age field is required.',
+            'services_used' => 'The PCB services field is required.',
+            'has_been_banned' => 'The ban history field is required.',
+            'other_server_positions' => 'The disclosure field is required.',
+            'agreement' => 'The agreement must be accepted.',
+        ]);
+
+    expect(StaffApplication::count())->toBe(0);
+    Notification::assertNothingSent();
 });
 
 it('rejects answers outside the offered options and an unaccepted agreement', function () {

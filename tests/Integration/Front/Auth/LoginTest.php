@@ -27,7 +27,7 @@ it('redirects to account settings if logged in', function () {
 });
 
 describe('validation errors', function () {
-    it('throws if credentials are wrong', function () {
+    it('rejects an incorrect password with a generic message', function () {
         $this->validCredentials['password'] = 'wrong';
 
         $this->post($this->submitEndpoint, $this->validCredentials)
@@ -36,14 +36,32 @@ describe('validation errors', function () {
         $this->assertGuest();
     });
 
-    it('throws if email is empty', function () {
+    it('rejects an unknown email with the same generic message', function () {
+        $this->post($this->submitEndpoint, ['email' => 'nobody@example.com', 'password' => 'secret'])
+            ->assertInvalid(['error' => 'Email or password is incorrect']);
+
+        $this->assertGuest();
+    });
+
+    it('limits login attempts to six per minute per IP address', function () {
+        for ($attempt = 0; $attempt < 6; $attempt++) {
+            $this->post($this->submitEndpoint, ['email' => $this->account->email, 'password' => 'wrong']);
+        }
+
+        $this->post($this->submitEndpoint, $this->validCredentials)
+            ->assertTooManyRequests();
+
+        $this->assertGuest();
+    });
+
+    it('requires an email', function () {
         unset($this->validCredentials['email']);
 
         $this->post($this->submitEndpoint, $this->validCredentials)
             ->assertInvalid(['email']);
     });
 
-    it('throws if password is empty', function () {
+    it('requires a password', function () {
         unset($this->validCredentials['password']);
 
         $this->post($this->submitEndpoint, $this->validCredentials)
@@ -52,10 +70,31 @@ describe('validation errors', function () {
 });
 
 describe('successful login', function () {
-    it('starts session', function () {
-        $this->assertGuest();
-        $this->post($this->submitEndpoint, $this->validCredentials);
+    it('starts a session for the account', function () {
+        $this->post($this->submitEndpoint, $this->validCredentials)
+            ->assertSessionHasNoErrors();
+
         $this->assertAuthenticatedAs($this->account);
+    });
+
+    it('remembers the account when asked to', function () {
+        $this->post($this->submitEndpoint, [...$this->validCredentials, 'remember_me' => 'on'])
+            ->assertCookie(auth()->guard('web')->getRecallerName());
+
+        expect($this->account->refresh()->remember_token)->not->toBeNull();
+    });
+
+    it('does not remember the account by default', function () {
+        $this->post($this->submitEndpoint, $this->validCredentials)
+            ->assertCookieMissing(auth()->guard('web')->getRecallerName());
+    });
+
+    it('clears a stale MFA challenge when signing in to an account without MFA', function () {
+        $this->withSession([MfaAuthenticated::NEEDS_MFA_KEY => 'true'])
+            ->post($this->submitEndpoint, $this->validCredentials)
+            ->assertSessionMissing(MfaAuthenticated::NEEDS_MFA_KEY);
+
+        $this->get(route(RoutesWebFront::FRONT_ACCOUNT_PROFILE))->assertOk();
     });
 
     it('records authentication after a non-mfa login', function () {
@@ -69,7 +108,8 @@ describe('successful login', function () {
         $this->app->instance(AuthenticationRecorder::class, $recorder);
 
         $this->post($this->submitEndpoint, $this->validCredentials)
-            ->assertSessionHasNoErrors();
+            ->assertSessionHasNoErrors()
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_ACCOUNT_PROFILE);
     });
 
     it('redirects to original destination', function () {
@@ -111,32 +151,33 @@ describe('successful login', function () {
             ->assertRedirect(route(RoutesWebFront::FRONT_ACCOUNT_PROFILE));
     });
 
-    it('updates last login timestamp', function () {
-        $oldLoginTime = $this->account->last_login_at;
-        $oldLoginIp = $this->account->last_login_ip;
+    it('records the login time and IP address', function () {
+        $this->travelTo('2026-01-01 12:00:00');
 
-        $this->post($this->submitEndpoint, $this->validCredentials)
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.7'])
+            ->post($this->submitEndpoint, $this->validCredentials)
             ->assertSessionHasNoErrors();
 
         $this->account->refresh();
+        expect($this->account->last_login_ip)->toBe('203.0.113.7')
+            ->and($this->account->last_login_at->toDateTimeString())->toBe('2026-01-01 12:00:00');
+    });
 
-        expect($this->account->last_login_ip)
-            ->not
-            ->toBe($oldLoginIp);
+    it('does not record a login for incorrect credentials', function () {
+        $originalLoginAt = $this->account->last_login_at->toDateTimeString();
 
-        expect($this->account->last_login_at)
-            ->not
-            ->toBe($oldLoginTime);
+        $this->post($this->submitEndpoint, ['email' => $this->account->email, 'password' => 'wrong']);
+
+        expect($this->account->refresh()->last_login_at->toDateTimeString())->toBe($originalLoginAt);
     });
 });
 
 describe('mfa', function () {
-    it('sets mfa flag on login', function () {
+    it('holds an MFA account at the MFA prompt without recording authentication', function () {
         $account = Account::factory()
             ->passwordHashed('secret')
             ->hasFinishedTotp()
             ->create();
-
         $recorder = Mockery::mock(AuthenticationRecorder::class);
         $recorder->shouldNotReceive('markAuthenticated');
         $this->app->instance(AuthenticationRecorder::class, $recorder);
@@ -145,5 +186,8 @@ describe('mfa', function () {
             'email' => $account->email,
             'password' => 'secret',
         ])->assertSessionHas(MfaAuthenticated::NEEDS_MFA_KEY);
+
+        $this->get(route(RoutesWebFront::FRONT_ACCOUNT_PROFILE))
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_LOGIN_MFA);
     });
 });

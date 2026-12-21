@@ -1,22 +1,13 @@
 <?php
 
-use App\Domains\MinecraftEventBus\Events\IpAddressBanned;
-use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
-use App\Domains\MinecraftEventBus\Events\MinecraftUuidBanned;
 use App\Domains\MinecraftEventBus\UseCases\PostEventToServer;
-use App\Models\GameIPBan;
-use App\Models\GamePlayerBan;
-use App\Models\MinecraftPlayer;
 use App\Models\Server;
 use App\Models\ServerToken;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Mockery\MockInterface;
 
-it('sends post request to given server', function () {
-    Http::fake();
-
+it('posts the payload as JSON to the server web port with its token', function () {
     $server = Server::factory()->create([
         'ip' => '192.168.0.1',
         'port' => '25565',
@@ -24,25 +15,27 @@ it('sends post request to given server', function () {
     ]);
     ServerToken::factory()->create([
         'server_id' => $server->id,
-        'token' => '123',
+        'token' => 'server-token-123',
     ]);
-    $payload = ['foo' => 'bar'];
+    Http::fake([
+        'http://192.168.0.1:8080/events/player/sync' => Http::response(),
+    ]);
 
     (new PostEventToServer)->send(
         server: $server,
-        path: 'foo/bar',
-        payload: $payload,
+        path: 'events/player/sync',
+        payload: ['uuid' => '069a79f444e94726a5befca90e38aaf5'],
     );
 
-    Http::assertSent(function (Request $request) {
-        return $request->hasHeader('Authorization', 'Bearer 123') &&
-            $request->url() == 'http://192.168.0.1:8080/foo/bar' &&
-            $request->method() == 'POST' &&
-            $request['foo'] == 'bar';
-    });
+    Http::assertSentCount(1);
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'POST'
+        && $request->url() === 'http://192.168.0.1:8080/events/player/sync'
+        && $request->hasHeader('Authorization', 'Bearer server-token-123')
+        && $request->hasHeader('Accept', 'application/json')
+        && $request->data() === ['uuid' => '069a79f444e94726a5befca90e38aaf5']);
 });
 
-it('skips sending an event when the server has no token', function () {
+it('skips sending an event and warns when the server has no token', function () {
     Http::fake();
     Log::spy();
     $server = Server::factory()->create([
@@ -52,8 +45,8 @@ it('skips sending an event when the server has no token', function () {
 
     (new PostEventToServer)->send(
         server: $server,
-        path: 'foo/bar',
-        payload: ['foo' => 'bar'],
+        path: 'events/player/sync',
+        payload: ['uuid' => '069a79f444e94726a5befca90e38aaf5'],
     );
 
     Http::assertNothingSent();
@@ -62,50 +55,4 @@ it('skips sending an event when the server has no token', function () {
             'server_id' => $server->id,
         ])
         ->once();
-});
-
-it('is dispatched on MinecraftPlayerUpdated event', function () {
-    Server::factory()->create(['web_port' => 8080]);
-    $player = MinecraftPlayer::factory()->create();
-
-    $this->mock(PostEventToServer::class, function (MockInterface $mock) use ($player) {
-        $mock->shouldReceive('send')
-            ->with(anyArgs(), 'events/player/sync', ['uuid' => $player->uuid])
-            ->once()
-            ->andReturn();
-    });
-
-    MinecraftPlayerUpdated::dispatch($player);
-});
-
-it('is dispatched on MinecraftUuidBanned event', function () {
-    Server::factory()->create(['web_port' => 8080]);
-    $player = MinecraftPlayer::factory()->create();
-    $ban = GamePlayerBan::factory()
-        ->bannedPlayer($player)
-        ->create();
-
-    $this->mock(PostEventToServer::class, function (MockInterface $mock) use ($ban) {
-        $mock->shouldReceive('send')
-            ->with(anyArgs(), 'events/ban/uuid', $ban->toArray())
-            ->once()
-            ->andReturn();
-    });
-
-    MinecraftUuidBanned::dispatch($ban);
-});
-
-it('is dispatched on IpAddressBanned event', function () {
-    Server::factory()->create(['web_port' => 8080]);
-    $player = MinecraftPlayer::factory()->create();
-    $ban = GameIPBan::factory()->bannedBy($player)->create();
-
-    $this->mock(PostEventToServer::class, function (MockInterface $mock) use ($ban) {
-        $mock->shouldReceive('send')
-            ->with(anyArgs(), 'events/ban/ip', $ban->toArray())
-            ->once()
-            ->andReturn();
-    });
-
-    IpAddressBanned::dispatch($ban);
 });

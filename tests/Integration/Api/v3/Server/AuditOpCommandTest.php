@@ -1,113 +1,103 @@
 <?php
 
+use App\Core\Data\NotificationChannel;
 use App\Domains\Pim\Notifications\OpCommandUsedNotification;
 use App\Models\CommandAudit;
-use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Notification;
 
 beforeEach(function () {
-    Notification::fake();
+    config(['discord.webhook_op_elevation_channel' => 'https://discord.example.test/op-elevations']);
 });
 
-it('stores an op audit and sends a discord notification', function () {
-    Config::set('discord.webhook_op_elevation_channel', 'https://discord.test/webhook');
+it('rejects requests without a server token', function () {
+    Notification::fake();
 
-    $response = $this->withServerToken()
+    $this->postJson('http://api.localhost/v3/server/audit/command/op', [
+        'command' => 'op Notch',
+        'actor' => 'console',
+        'ip' => '127.0.0.1',
+    ])->assertUnauthorized();
+
+    $this->assertDatabaseCount(CommandAudit::tableName(), 0);
+    Notification::assertNothingSent();
+});
+
+it('stores an op audit with a slash-prefixed command and notifies Discord', function () {
+    Notification::fake();
+    $this->travelTo('2026-12-21 10:00:00');
+
+    $this->withServerToken()
         ->postJson('http://api.localhost/v3/server/audit/command/op', [
             'command' => 'op Notch',
             'actor' => 'console',
             'ip' => '127.0.0.1',
             'meta' => '{"foo": "bar"}',
-        ]);
+        ])
+        ->assertCreated();
 
-    $response->assertStatus(Response::HTTP_CREATED);
-
-    $this->assertDatabaseHas(CommandAudit::class, [
+    $this->assertDatabaseHas(CommandAudit::tableName(), [
         'command' => '/op Notch',
         'actor' => 'console',
         'ip' => '127.0.0.1',
         'meta' => '{"foo": "bar"}',
+        'created_at' => '2026-12-21 10:00:00',
     ]);
-
-    Notification::assertSentOnDemand(OpCommandUsedNotification::class);
+    Notification::assertSentOnDemand(
+        OpCommandUsedNotification::class,
+        fn (OpCommandUsedNotification $notification, array $channels, object $notifiable): bool => $notifiable->routes[NotificationChannel::DISCORD->value] === 'https://discord.example.test/op-elevations',
+    );
 });
 
-it('fails if actor is invalid', function () {
-    Config::set('discord.webhook_op_elevation_channel', 'test');
+it('does not double prefix a command that already starts with a slash', function () {
+    Notification::fake();
 
     $this->withServerToken()
         ->postJson('http://api.localhost/v3/server/audit/command/op', [
             'command' => '/op Notch',
-            'actor' => 'player',
-            'ip' => '127.0.0.1',
-        ])
-        ->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY)
-        ->assertJsonValidationErrors(['actor']);
-});
-
-it('fails if meta is invalid json', function () {
-    Config::set('discord.webhook_op_elevation_channel', 'test');
-
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/audit/command/op', [
-            'command' => '/op Notch',
-            'actor' => 'player',
-            'ip' => '127.0.0.1',
-            'meta' => 'invalid',
-        ])
-        ->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY)
-        ->assertJsonValidationErrors(['actor']);
-});
-
-it('fails if ip is invalid', function () {
-    Config::set('discord.webhook_op_elevation_channel', 'test');
-
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/audit/command/op', [
-            'command' => '/op Notch',
-            'actor' => 'console',
-            'ip' => 'invalid-ip',
-        ])
-        ->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY)
-        ->assertJsonValidationErrors(['ip']);
-});
-
-it('fails if required fields are missing', function () {
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/audit/command/op', [])
-        ->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY)
-        ->assertJsonValidationErrors(['command', 'actor', 'ip']);
-});
-
-it('does not double prefix command with slash', function () {
-    Config::set('discord.webhook_op_elevation_channel', 'test');
-
-    $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/audit/command/op', [
-            'command' => '/op Notch',
-            'actor' => 'console',
+            'actor' => 'rcon',
             'ip' => '127.0.0.1',
         ])
         ->assertCreated();
 
-    $this->assertDatabaseHas(CommandAudit::class, [
+    $this->assertDatabaseHas(CommandAudit::tableName(), [
         'command' => '/op Notch',
+        'meta' => null,
     ]);
 });
 
-it('throws if discord webhook channel is missing', function () {
-    Config::set('discord.webhook_op_elevation_channel', '');
-
-    $this->withoutExceptionHandling();
+it('rejects invalid input with 422 without storing an audit', function (array $payload, string $invalidField) {
+    Notification::fake();
 
     $this->withServerToken()
         ->postJson('http://api.localhost/v3/server/audit/command/op', [
             'command' => '/op Notch',
             'actor' => 'console',
             'ip' => '127.0.0.1',
-        ]);
-})->throws(
-    Exception::class,
-    'discord.webhook_op_elevation_channel is missing',
-);
+            ...$payload,
+        ])
+        ->assertInvalid([$invalidField]);
+
+    $this->assertDatabaseCount(CommandAudit::tableName(), 0);
+    Notification::assertNothingSent();
+})->with([
+    'missing command' => [['command' => null], 'command'],
+    'player actor' => [['actor' => 'player'], 'actor'],
+    'invalid ip' => [['ip' => 'invalid-ip'], 'ip'],
+    'invalid json meta' => [['meta' => 'invalid'], 'meta'],
+]);
+
+it('fails with a server error but keeps the audit when the Discord channel is not configured', function () {
+    Notification::fake();
+    config(['discord.webhook_op_elevation_channel' => '']);
+
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/audit/command/op', [
+            'command' => '/op Notch',
+            'actor' => 'console',
+            'ip' => '127.0.0.1',
+        ])
+        ->assertInternalServerError();
+
+    $this->assertDatabaseHas(CommandAudit::tableName(), ['command' => '/op Notch']);
+    Notification::assertNothingSent();
+});

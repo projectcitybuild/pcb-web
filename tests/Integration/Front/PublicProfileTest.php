@@ -132,3 +132,15 @@ test('public player profile returns not found for an unknown UUID', function () 
     $this->get(route(RoutesWebFront::FRONT_PROFILE_SHOW, '00000000000000000000000000000000'))
         ->assertNotFound();
 });
+
+test('public player profile escapes the player-controlled nickname', function () {
+    $player = MinecraftPlayer::factory()->create([
+        'alias' => 'SafeAlias',
+        'nickname' => '<script>alert(1)</script>',
+    ]);
+
+    $this->get(route(RoutesWebFront::FRONT_PROFILE_SHOW, $player->uuid))
+        ->assertOk()
+        ->assertDontSee('<script>alert(1)</script>', false)
+        ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false);
+});

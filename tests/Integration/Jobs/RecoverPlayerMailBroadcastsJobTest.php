@@ -18,13 +18,13 @@ it('schedules recovery for stale player mail broadcasts every minute', function 
         ->and($event->withoutOverlapping)->toBeTrue();
 });
 
-it('dispatches distribution jobs for stale queued and processing broadcasts', function () {
+it('redispatches queued and processing broadcasts idle for at least five minutes from their saved cursor', function () {
     $this->travelTo('2026-11-23 12:00:00');
 
     $queuedBroadcast = PlayerMailBroadcast::factory()->create([
         'status' => PlayerMailBroadcastStatus::QUEUED,
         'last_player_id' => 17,
-        'updated_at' => now()->subMinutes(6),
+        'updated_at' => now()->subMinutes(5),
     ]);
     $processingBroadcast = PlayerMailBroadcast::factory()->create([
         'status' => PlayerMailBroadcastStatus::PROCESSING,
@@ -37,6 +37,10 @@ it('dispatches distribution jobs for stale queued and processing broadcasts', fu
     ]);
     PlayerMailBroadcast::factory()->create([
         'status' => PlayerMailBroadcastStatus::COMPLETED,
+        'updated_at' => now()->subMinutes(6),
+    ]);
+    PlayerMailBroadcast::factory()->create([
+        'status' => PlayerMailBroadcastStatus::FAILED,
         'updated_at' => now()->subMinutes(6),
     ]);
     Queue::fake([DistributePlayerMailJob::class]);
@@ -56,6 +60,10 @@ it('dispatches distribution jobs for stale queued and processing broadcasts', fu
     );
 });
 
-it('uses the maintenance queue', function () {
-    expect((new RecoverPlayerMailBroadcastsJob)->queue)->toBe(JobQueue::BULK->value);
+it('dispatches onto the bulk queue', function () {
+    Queue::fake([RecoverPlayerMailBroadcastsJob::class]);
+
+    RecoverPlayerMailBroadcastsJob::dispatch();
+
+    Queue::assertPushedOn(JobQueue::BULK->value, RecoverPlayerMailBroadcastsJob::class);
 });

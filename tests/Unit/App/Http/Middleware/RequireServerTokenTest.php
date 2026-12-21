@@ -1,153 +1,106 @@
 <?php
 
 use App\Http\Middleware\RequireServerToken;
+use App\Models\Server;
 use App\Models\ServerToken;
-use Illuminate\Support\Facades\Request;
+use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
-describe('Token parsing', function () {
-    it('throws if token not present in header', function () {
-        $request = Request::create(uri: 'foobar');
-        expect($request->headers->has('Authorization'))->toBeFalse();
+/**
+ * @param  array<string, string>  $headers
+ */
+function serverTokenRequest(array $headers = [], string $remoteAddress = '203.0.113.7'): Request
+{
+    $request = Request::create(uri: 'http://api.localhost/v3/server/test', server: ['REMOTE_ADDR' => $remoteAddress]);
+    $request->headers->add($headers);
 
-        $middleware = new RequireServerToken;
-        $middleware->handle(
-            request: $request,
-            next: function () {},
-        );
-    })->expectExceptionObject(
-        new HttpException(statusCode: 401),
-    );
+    return $request;
+}
 
-    it('throws if token malformed', function (string $invalidToken) {
-        $request = Request::create(uri: 'foobar');
-        $request->headers->set(key: 'Authorization', values: $invalidToken);
-        expect($request->headers->get('Authorization'))->toEqual($invalidToken);
+/**
+ * Runs the middleware and returns the request passed to the next handler, or null if it was not called.
+ */
+function passThroughRequireServerToken(Request $request): ?Request
+{
+    $forwarded = null;
 
-        $middleware = new RequireServerToken;
-        $middleware->handle(
-            request: $request,
-            next: function () {},
-        );
-    })->with(['invalid', 'Bearer', ''])
-        ->expectExceptionObject(
-            new HttpException(statusCode: 401, message: 'Invalid authorization header. Must be a bearer token'),
-        );
+    (new RequireServerToken)->handle($request, function (Request $request) use (&$forwarded) {
+        $forwarded = $request;
 
-    it('throws if no matching ServerToken', function () {
-        $request = Request::create(uri: 'foobar');
-        $request->headers->set(key: 'Authorization', values: 'Bearer foobar');
-        expect($request->headers->get('Authorization'))->toEqual('Bearer foobar');
-
-        $this->assertDatabaseMissing('server_tokens', [
-            'token' => 'foobar',
-        ]);
-
-        $middleware = new RequireServerToken;
-        $middleware->handle(
-            request: $request,
-            next: function () {},
-        );
-    })->expectExceptionObject(
-        new HttpException(statusCode: 401),
-    );
-});
-
-describe('IP whitelist', function () {
-    it('throws 401 if client ip undetermined', function () {
-        $token = ServerToken::factory()->create();
-        $request = Request::create(uri: 'foobar');
-        $request->headers->set(key: 'Authorization', values: 'Bearer '.$token->token);
-        $request->server->add(['REMOTE_ADDR' => '']);
-
-        $middleware = new RequireServerToken;
-        $middleware->handle(
-            request: $request,
-            next: function () {},
-        );
-    })->expectExceptionObject(
-        new HttpException(statusCode: 401, message: 'Could not determine IP address'),
-    );
-
-    it('throws 403 if client ip does not match', function () {
-        $allowedIp = '192.168.0.1';
-
-        expect(function () use ($allowedIp) {
-            $token = ServerToken::factory()->create(['allowed_ips' => $allowedIp]);
-            $request = Request::create(uri: 'foobar');
-            $request->headers->set(key: 'Authorization', values: 'Bearer '.$token->token);
-            $request->server->add(['REMOTE_ADDR' => '192.168.0.2']);
-
-            $middleware = new RequireServerToken;
-            $middleware->handle(
-                request: $request,
-                next: function () {},
-            );
-        })->toThrow(
-            new HttpException(statusCode: 401, message: 'IP address is not whitelisted'),
-        );
-
-        expect(function () use ($allowedIp) {
-            $token = ServerToken::factory()->create(['allowed_ips' => $allowedIp]);
-            $request = Request::create(uri: 'foobar');
-            $request->headers->set(key: 'Authorization', values: 'Bearer '.$token->token);
-            $request->server->add(['REMOTE_ADDR' => '192.168.0.1']);
-
-            $middleware = new RequireServerToken;
-            $middleware->handle(
-                request: $request,
-                next: function () {},
-            );
-        })->not()->toThrow(HttpException::class);
+        return response('ok');
     });
 
-    it('throws 403 if client ip not in list of allowed ips', function () {
-        $allowedIps = '192.168.0.1,192.168.1.1';
+    return $forwarded;
+}
 
-        expect(function () use ($allowedIps) {
-            $token = ServerToken::factory()->create(['allowed_ips' => $allowedIps]);
-            $request = Request::create(uri: 'foobar');
-            $request->headers->set(key: 'Authorization', values: 'Bearer '.$token->token);
-            $request->server->add(['REMOTE_ADDR' => '192.168.0.2']);
-
-            $middleware = new RequireServerToken;
-            $middleware->handle(
-                request: $request,
-                next: function () {},
-            );
-        })->toThrow(
-            new HttpException(statusCode: 401, message: 'IP address is not whitelisted'),
-        );
-
-        expect(function () use ($allowedIps) {
-            $token = ServerToken::factory()->create(['allowed_ips' => $allowedIps]);
-            $request = Request::create(uri: 'foobar');
-            $request->headers->set(key: 'Authorization', values: 'Bearer '.$token->token);
-            $request->server->add(['REMOTE_ADDR' => '192.168.1.1']);
-
-            $middleware = new RequireServerToken;
-            $middleware->handle(
-                request: $request,
-                next: function () {},
-            );
-        })->not()->toThrow(HttpException::class);
+function expectHttpException(Closure $callback, int $status, string $message = ''): void
+{
+    expect($callback)->toThrow(function (HttpException $exception) use ($status, $message) {
+        expect($exception->getStatusCode())->toBe($status)
+            ->and($exception->getMessage())->toBe($message);
     });
+}
+
+it('rejects a request without an Authorization header with 401', function () {
+    expectHttpException(fn () => passThroughRequireServerToken(serverTokenRequest()), 401);
 });
 
-it('calls next middleware if matching ServerToken found', function () {
-    $token = ServerToken::factory()->create();
+it('rejects an Authorization header that is not a bearer token with 401', function (string $header) {
+    $request = serverTokenRequest(['Authorization' => $header]);
 
-    $request = Request::create(uri: 'test');
-    $request->headers->set(key: 'Authorization', values: 'Bearer '.$token->token);
-    expect($request->headers->get('Authorization'))->toEqual('Bearer '.$token->token);
-
-    $didPass = false;
-    $middleware = new RequireServerToken;
-    $middleware->handle(
-        request: $request,
-        next: function () use (&$didPass) {
-            $didPass = true;
-        },
+    expectHttpException(
+        fn () => passThroughRequireServerToken($request),
+        401,
+        'Invalid authorization header. Must be a bearer token',
     );
-    expect($didPass)->toBeTrue();
+})->with([
+    'no scheme' => ['invalid'],
+    'scheme without token' => ['Bearer'],
+    'empty header' => [''],
+    'basic credentials' => ['Basic dXNlcjpwYXNz'],
+]);
+
+it('rejects a bearer token that matches no server token with 401', function () {
+    ServerToken::factory()->create(['token' => 'real-server-token']);
+    $request = serverTokenRequest(['Authorization' => 'Bearer guessed-token']);
+
+    expectHttpException(fn () => passThroughRequireServerToken($request), 401);
+});
+
+it('rejects a request whose client IP cannot be determined with 401', function () {
+    ServerToken::factory()->create(['token' => 'real-server-token']);
+    $request = serverTokenRequest(['Authorization' => 'Bearer real-server-token'], remoteAddress: '');
+
+    expectHttpException(fn () => passThroughRequireServerToken($request), 401, 'Could not determine IP address');
+});
+
+it('rejects a client IP outside the token allow list with 403', function (string $allowedIps) {
+    ServerToken::factory()->create(['token' => 'real-server-token', 'allowed_ips' => $allowedIps]);
+    $request = serverTokenRequest(['Authorization' => 'Bearer real-server-token'], remoteAddress: '192.168.0.2');
+
+    expectHttpException(fn () => passThroughRequireServerToken($request), 403, 'IP address is not whitelisted');
+})->with([
+    'single allowed IP' => ['192.168.0.1'],
+    'list of allowed IPs' => ['192.168.0.1,192.168.1.1'],
+]);
+
+it('allows a client IP on the token allow list', function (string $allowedIps, string $clientIp) {
+    ServerToken::factory()->create(['token' => 'real-server-token', 'allowed_ips' => $allowedIps]);
+    $request = serverTokenRequest(['Authorization' => 'Bearer real-server-token'], remoteAddress: $clientIp);
+
+    expect(passThroughRequireServerToken($request))->toBe($request);
+})->with([
+    'single allowed IP' => ['192.168.0.1', '192.168.0.1'],
+    'second IP in the list' => ['192.168.0.1,192.168.1.1', '192.168.1.1'],
+]);
+
+it('passes the request on and records the authenticated server when the token matches', function () {
+    $server = Server::factory()->create();
+    ServerToken::factory()->create(['token' => 'real-server-token', 'server_id' => $server->id]);
+    $request = serverTokenRequest(['Authorization' => 'Bearer real-server-token']);
+
+    $forwarded = passThroughRequireServerToken($request);
+
+    expect($forwarded)->toBe($request)
+        ->and($forwarded->attributes->get(RequireServerToken::SERVER_ID_ATTRIBUTE))->toBe($server->id);
 });

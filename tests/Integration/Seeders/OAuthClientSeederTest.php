@@ -12,8 +12,6 @@ it('creates one active Discord client credentials client with a hashed secret', 
 
     $client = Client::query()->where('name', 'Discord')->sole();
 
-    $this->assertModelExists($client);
-
     expect($client->grant_types)->toBe(['client_credentials'])
         ->and($client->revoked)->toBeFalse()
         ->and(Hash::check('discord-client-secret', $client->secret))->toBeTrue();

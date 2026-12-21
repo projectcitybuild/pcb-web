@@ -6,10 +6,15 @@ use Illuminate\Support\Str;
 
 describe('nickname change ingestion', function () {
     it('requires a server token', function () {
+        $player = MinecraftPlayer::factory()->create(['nickname' => 'OldName']);
+
         $this->postJson('http://api.localhost/v3/server/players/nickname-changes', [
-            'uuid' => '652a2bc4-e8cd-405d-b7b6-98156ee2dc09',
+            'uuid' => $player->uuid,
             'new_nickname' => 'CityBuilder',
         ])->assertUnauthorized();
+
+        expect($player->refresh()->nickname)->toBe('OldName');
+        $this->assertDatabaseCount(MinecraftPlayerNicknameChange::class, 0);
     });
 
     it('updates the current nickname and stores its history', function () {
@@ -47,23 +52,25 @@ describe('nickname change ingestion', function () {
         expect(MinecraftPlayerNicknameChange::query()->firstOrFail()->new_nickname)->toBeNull();
     });
 
-    it('rejects invalid input and unknown players without recording a change', function () {
+    it('rejects invalid input with 422 without recording a change', function (array $payload, string $invalidField) {
         $player = MinecraftPlayer::factory()->create(['nickname' => 'OldName']);
 
         $this->withServerToken()
             ->postJson('http://api.localhost/v3/server/players/nickname-changes', [
-                'uuid' => 'invalid',
-                'new_nickname' => 'CityBuilder',
-            ])
-            ->assertInvalid(['uuid']);
-
-        $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/players/nickname-changes', [
                 'uuid' => $player->uuid,
-                'new_nickname' => str_repeat('x', 192),
+                'new_nickname' => 'CityBuilder',
+                ...$payload,
             ])
-            ->assertInvalid(['new_nickname']);
+            ->assertInvalid([$invalidField]);
 
+        expect($player->refresh()->nickname)->toBe('OldName');
+        $this->assertDatabaseCount(MinecraftPlayerNicknameChange::class, 0);
+    })->with([
+        'invalid uuid' => [['uuid' => 'invalid'], 'uuid'],
+        'nickname over 191 characters' => [['new_nickname' => str_repeat('x', 192)], 'new_nickname'],
+    ]);
+
+    it('returns 404 for an unknown player without recording a change', function () {
         $this->withServerToken()
             ->postJson('http://api.localhost/v3/server/players/nickname-changes', [
                 'uuid' => (string) Str::uuid(),
@@ -71,7 +78,6 @@ describe('nickname change ingestion', function () {
             ])
             ->assertNotFound();
 
-        expect($player->refresh()->nickname)->toBe('OldName');
-        expect(MinecraftPlayerNicknameChange::query()->count())->toBe(0);
+        $this->assertDatabaseCount(MinecraftPlayerNicknameChange::class, 0);
     });
 });

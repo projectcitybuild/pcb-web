@@ -6,18 +6,23 @@ use App\Models\MinecraftPlayerKill;
 it('relates a kill to its attacker and victim', function () {
     $attacker = MinecraftPlayer::factory()->create();
     $victim = MinecraftPlayer::factory()->create();
-    $killedAt = now()->subMinutes(5);
-
     $kill = MinecraftPlayerKill::factory()->create([
         'player_id' => $attacker->id,
         'victim_player_id' => $victim->id,
-        'weapon' => 'diamond_sword',
-        'killed_at' => $killedAt,
+    ]);
+    MinecraftPlayerKill::factory()->create([
+        'player_id' => $victim->id,
+        'victim_player_id' => $attacker->id,
     ]);
 
     expect($kill->player->is($attacker))->toBeTrue();
     expect($kill->victim->is($victim))->toBeTrue();
-    expect($attacker->killsAsAttacker()->first()?->is($kill))->toBeTrue();
-    expect($victim->killsAsVictim()->first()?->is($kill))->toBeTrue();
-    expect($kill->killed_at->toDateTimeString())->toBe($killedAt->toDateTimeString());
+    expect($attacker->killsAsAttacker->modelKeys())->toBe([$kill->id]);
+    expect($victim->killsAsVictim->modelKeys())->toBe([$kill->id]);
+});
+
+it('casts the kill time to a date', function () {
+    $kill = MinecraftPlayerKill::factory()->create(['killed_at' => '2026-12-02 16:30:00']);
+
+    expect($kill->refresh()->killed_at->toDateTimeString())->toBe('2026-12-02 16:30:00');
 });

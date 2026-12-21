@@ -129,3 +129,12 @@ it('pages the latest messages and then older ones in chronological order', funct
         ->and($older->json('messages.9.content'))->toBe('message 10')
         ->and($older->json('next_cursor'))->toBeNull();
 });
+
+it('returns not found for discussion messages when the application has no discussion', function () {
+    $architect = $this->createStaffAccountWithPermissions([WebReviewPermission::BUILD_RANK_APPS_VIEW->value]);
+    $application = BuilderRankApplication::factory()->for(Account::factory())->create();
+
+    $this->actingAs($architect)
+        ->getJson(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS_DISCUSSION_MESSAGES, $application))
+        ->assertNotFound();
+});

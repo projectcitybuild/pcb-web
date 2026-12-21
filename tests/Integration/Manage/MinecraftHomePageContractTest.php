@@ -20,7 +20,7 @@ it('serializes home list and edit pages through the home DTO', function () {
     $home = MinecraftHome::factory()->for($player, 'player')->create(['name' => 'contract_home']);
 
     $this->actingAs($manager)
-        ->get('/manage/homes/'.$home->id.'/edit')
+        ->get(route(RoutesWebAdmin::MANAGE_HOMES_EDIT, $home))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Homes/HomeEdit')

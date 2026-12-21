@@ -5,6 +5,7 @@ use App\Domains\Permissions\WebReviewPermission;
 use App\Domains\PlayerReports\Data\PlayerReportStatus;
 use App\Domains\PlayerReports\Data\PlayerReportVisibility;
 use App\Http\Routes\RoutesWebAdmin;
+use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;
 use App\Models\Permission;
@@ -30,6 +31,71 @@ function createPlayerReportReviewer(array $permissions): Account
 
     return $account;
 }
+
+it('redirects guests to the login page', function () {
+    $this->get(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_INDEX))
+        ->assertRedirect(route(RoutesWebFront::FRONT_LOGIN));
+});
+
+it('forbids reviewers without the player report view permission', function () {
+    $reviewer = createPlayerReportReviewer([WebReviewPermission::BAN_APPEALS_VIEW]);
+    $report = PlayerReport::factory()->create();
+
+    $this->actingAs($reviewer)
+        ->get(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_INDEX))
+        ->assertForbidden();
+    $this->get(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_SHOW, $report))
+        ->assertForbidden();
+});
+
+it('lists attachments with download links and previews only for images', function () {
+    config(['inertia.ssr.enabled' => false]);
+    $reviewer = createPlayerReportReviewer([WebReviewPermission::PLAYER_REPORTS_VIEW]);
+    $report = PlayerReport::factory()->create();
+    $document = $report->attachments()->create([
+        'path' => 'player-reports/evidence.pdf',
+        'original_name' => 'evidence.pdf',
+        'mime_type' => 'application/pdf',
+        'file_size' => 16,
+    ]);
+    $screenshot = $report->attachments()->create([
+        'path' => 'player-reports/screenshot.webp',
+        'original_name' => 'screenshot.webp',
+        'mime_type' => 'image/webp',
+        'file_size' => 16,
+    ]);
+
+    $this->actingAs($reviewer)
+        ->get(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_SHOW, $report))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('report.attachments.0.name', 'evidence.pdf')
+            ->where('report.attachments.0.url', route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_ATTACHMENTS_DOWNLOAD, [$report, $document]))
+            ->where('report.attachments.0.preview_url', null)
+            ->where('report.attachments.1.name', 'screenshot.webp')
+            ->where('report.attachments.1.preview_url', route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_ATTACHMENTS_PREVIEW, [$report, $screenshot]))
+        );
+});
+
+it('does not serve an attachment through a different report', function () {
+    Storage::fake('player-reports');
+    $reviewer = createPlayerReportReviewer([WebReviewPermission::PLAYER_REPORTS_VIEW]);
+    $visibleReport = PlayerReport::factory()->create();
+    $otherReport = PlayerReport::factory()->create();
+    Storage::disk('player-reports')->put('player-reports/other.png', 'image content');
+    $otherAttachment = $otherReport->attachments()->create([
+        'path' => 'player-reports/other.png',
+        'original_name' => 'other.png',
+        'mime_type' => 'image/png',
+        'file_size' => 13,
+    ]);
+
+    $this->actingAs($reviewer)
+        ->get(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_ATTACHMENTS_DOWNLOAD, [$visibleReport, $otherAttachment]))
+        ->assertNotFound();
+    $this->get(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_ATTACHMENTS_PREVIEW, [$visibleReport, $otherAttachment]))
+        ->assertNotFound();
+});
 
 it('hides administrators-only reports from regular reviewers', function () {
     config(['inertia.ssr.enabled' => false]);
@@ -524,4 +590,75 @@ it('escapes report content in completion emails', function () {
         ->toContain('&lt;img')
         ->not->toContain('<script>')
         ->not->toContain('<img src=x onerror=alert(1)>');
+});
+
+it('refuses to complete a report that is already completed', function () {
+    Notification::fake();
+    $reviewer = createPlayerReportReviewer([
+        WebReviewPermission::PLAYER_REPORTS_VIEW,
+        WebReviewPermission::PLAYER_REPORTS_UPDATE,
+    ]);
+    $report = PlayerReport::factory()->create([
+        'status' => PlayerReportStatus::COMPLETED,
+        'completion_message' => 'Original outcome',
+    ]);
+
+    $this->actingAs($reviewer)
+        ->put(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_COMPLETE, $report), [
+            'completion_message' => 'Second outcome',
+        ])
+        ->assertSessionHasErrors(['status' => 'This report has already been completed.']);
+
+    $this->post(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_ASSIGNEES_SELF, $report))
+        ->assertSessionHasErrors(['status' => 'This report has already been completed.']);
+
+    expect($report->fresh()->completion_message)->toBe('Original outcome');
+    $this->assertDatabaseCount('player_report_assignments', 0);
+    Notification::assertNothingSent();
+});
+
+it('rejects a completion message over 5000 characters', function () {
+    Notification::fake();
+    $reviewer = createPlayerReportReviewer([
+        WebReviewPermission::PLAYER_REPORTS_VIEW,
+        WebReviewPermission::PLAYER_REPORTS_UPDATE,
+    ]);
+    $report = PlayerReport::factory()->create();
+
+    $this->actingAs($reviewer)
+        ->put(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_COMPLETE, $report), [
+            'completion_message' => str_repeat('a', 5001),
+        ])
+        ->assertSessionHasErrors(['completion_message' => 'The completion message may not be greater than 5000 characters.']);
+
+    expect($report->fresh()->status)->toBe(PlayerReportStatus::OPEN);
+    Notification::assertNothingSent();
+});
+
+it('forbids completing a report without the update permission', function () {
+    $reviewer = createPlayerReportReviewer([WebReviewPermission::PLAYER_REPORTS_VIEW]);
+    $report = PlayerReport::factory()->create();
+
+    $this->actingAs($reviewer)
+        ->put(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_COMPLETE, $report))
+        ->assertForbidden();
+
+    expect($report->fresh()->status)->toBe(PlayerReportStatus::OPEN);
+});
+
+it('forbids self-assignment by a reviewer who is not on the staff team', function () {
+    $architect = Account::factory()->hasFinishedTotp()->create();
+    $buildRole = Role::factory()->architect()->create();
+    $buildRole->permissions()->attach([
+        Permission::create(['name' => WebReviewPermission::PLAYER_REPORTS_VIEW->value])->id,
+        Permission::create(['name' => WebReviewPermission::PLAYER_REPORTS_UPDATE->value])->id,
+    ]);
+    $architect->roles()->attach($buildRole->id);
+    $report = PlayerReport::factory()->create();
+
+    $this->actingAs($architect)
+        ->post(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_ASSIGNEES_SELF, $report))
+        ->assertForbidden();
+
+    $this->assertDatabaseCount('player_report_assignments', 0);
 });

@@ -1,0 +1,129 @@
+<?php
+
+use App\Domains\Permissions\WebManagePermission;
+use App\Http\Routes\RoutesWebAdmin;
+use App\Models\Account;
+use App\Models\MinecraftPlayer;
+use Illuminate\Support\Facades\Http;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\StaffAccountFactory;
+
+uses(StaffAccountFactory::class);
+
+function fakePlayerDbLookup(string $trimmedUuid, ?string $username): void
+{
+    Http::fake([
+        'playerdb.co/api/player/minecraft/'.$trimmedUuid => $username === null
+            ? Http::response(['success' => false, 'code' => 'minecraft.invalid_username'])
+            : Http::response([
+                'success' => true,
+                'data' => ['player' => ['username' => $username, 'id' => $trimmedUuid]],
+            ]),
+    ]);
+}
+
+it('filters the player list by alias', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_VIEW->value]);
+    $matching = MinecraftPlayer::factory()->create(['alias' => 'FilterTarget']);
+    MinecraftPlayer::factory()->create(['alias' => 'SomeoneElse']);
+
+    $this->actingAs($manager)
+        ->getJson(route(RoutesWebAdmin::MANAGE_PLAYERS_INDEX, ['alias' => 'Target']))
+        ->assertOk()
+        ->assertJsonPath('total', 1)
+        ->assertJsonPath('data.0.id', $matching->id);
+});
+
+it('forbids listing players without the player view permission', function () {
+    $staff = $this->createStaffAccountWithPermissions([WebManagePermission::BADGES_VIEW->value]);
+
+    $this->actingAs($staff)
+        ->getJson(route(RoutesWebAdmin::MANAGE_PLAYERS_INDEX))
+        ->assertForbidden();
+});
+
+it('renders the player creation form', function () {
+    config(['inertia.ssr.enabled' => false]);
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_EDIT->value]);
+
+    $this->actingAs($manager)
+        ->get(route('manage.players.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('Players/PlayerCreate'));
+});
+
+it('creates a player after confirming the uuid exists with Mojang', function () {
+    fakePlayerDbLookup('069a79f444e94726a5befca90e38aaf5', 'Notch');
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_EDIT->value]);
+    $account = Account::factory()->create();
+
+    $response = $this->actingAs($manager)
+        ->post(route('manage.players.store'), [
+            'uuid' => '069a79f4-44e9-4726-a5be-fca90e38aaf5',
+            'alias' => 'Notch',
+            'account_id' => $account->id,
+        ]);
+
+    $player = MinecraftPlayer::where('uuid', '069a79f444e94726a5befca90e38aaf5')->firstOrFail();
+    $response->assertRedirect(route(RoutesWebAdmin::MANAGE_PLAYERS_SHOW, $player))
+        ->assertSessionHas('success', 'Player created successfully.');
+    expect($player->alias)->toBe('Notch')
+        ->and($player->account_id)->toBe($account->id);
+});
+
+it('rejects creating a player whose uuid is unknown to Mojang', function () {
+    fakePlayerDbLookup('069a79f444e94726a5befca90e38aaf5', null);
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_EDIT->value]);
+
+    $this->actingAs($manager)
+        ->post(route('manage.players.store'), [
+            'uuid' => '069a79f444e94726a5befca90e38aaf5',
+            'alias' => 'Ghost',
+        ])
+        ->assertSessionHasErrors(['uuid' => 'Could not find Minecraft account matching this UUID']);
+
+    expect(MinecraftPlayer::count())->toBe(0);
+});
+
+it('rejects creating a player linked to an account that does not exist', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_EDIT->value]);
+
+    $this->actingAs($manager)
+        ->post(route('manage.players.store'), [
+            'uuid' => '069a79f444e94726a5befca90e38aaf5',
+            'alias' => 'Notch',
+            'account_id' => 999999,
+        ])
+        ->assertSessionHasErrors(['account_id' => 'The selected account id is invalid.']);
+
+    expect(MinecraftPlayer::count())->toBe(0);
+});
+
+it('rejects changing a player uuid to one that belongs to another player', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_EDIT->value]);
+    $player = MinecraftPlayer::factory()->create(['alias' => 'Original']);
+    $otherPlayer = MinecraftPlayer::factory()->create();
+
+    $this->actingAs($manager)
+        ->put(route(RoutesWebAdmin::MANAGE_PLAYERS_UPDATE, $player), [
+            'uuid' => $otherPlayer->uuid,
+            'alias' => 'Changed',
+        ])
+        ->assertSessionHasErrors(['uuid' => 'A player already exists with this UUID']);
+
+    expect($player->fresh()->alias)->toBe('Original');
+});
+
+it('forbids updating a player without the player edit permission', function () {
+    $viewer = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_VIEW->value]);
+    $player = MinecraftPlayer::factory()->create(['alias' => 'Original']);
+
+    $this->actingAs($viewer)
+        ->put(route(RoutesWebAdmin::MANAGE_PLAYERS_UPDATE, $player), [
+            'uuid' => $player->uuid,
+            'alias' => 'Changed',
+        ])
+        ->assertForbidden();
+
+    expect($player->fresh()->alias)->toBe('Original');
+});

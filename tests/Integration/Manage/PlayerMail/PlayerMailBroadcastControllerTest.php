@@ -5,6 +5,7 @@ use App\Domains\PlayerMail\Data\MailCategory;
 use App\Domains\PlayerMail\Data\PlayerMailBroadcastStatus;
 use App\Domains\PlayerMail\Jobs\DistributePlayerMailJob;
 use App\Http\Routes\RoutesWebAdmin;
+use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;
 use App\Models\Permission;
@@ -210,7 +211,10 @@ it('submits a confirmed manage form through the existing broadcast use case', fu
         'subject' => 'Server maintenance',
         'created_by_account_id' => $account->id,
     ]);
-    Queue::assertPushed(DistributePlayerMailJob::class);
+    Queue::assertPushed(
+        DistributePlayerMailJob::class,
+        fn (DistributePlayerMailJob $job): bool => $job->broadcastId === $broadcast->id && $job->expectedLastPlayerId === 0,
+    );
 });
 
 it('forbids staff without the player mail permission from viewing or submitting manage pages', function () {
@@ -263,9 +267,78 @@ it('rejects invalid announcement content without creating a broadcast', function
             'subject' => str_repeat('s', 192),
             'body' => str_repeat('m', 5001),
         ])
-        ->assertSessionHasErrors(['subject', 'body']);
+        ->assertSessionHasErrors([
+            'subject' => 'The subject may not be greater than 191 characters.',
+            'body' => 'The body may not be greater than 5000 characters.',
+        ]);
 
     $this->assertDatabaseCount('player_mails', 0);
     $this->assertDatabaseCount('player_mail_broadcasts', 0);
     Queue::assertNotPushed(DistributePlayerMailJob::class);
+});
+
+it('filters broadcasts by subject and status', function () {
+    $account = $this->createStaffAccountWithPermissions([
+        'web.manage.*',
+        WebManagePermission::PLAYER_MAIL_SEND->value,
+    ]);
+    $matching = PlayerMailBroadcast::factory()
+        ->for(PlayerMail::factory()->state(['subject' => 'Server notice']), 'mail')
+        ->create(['status' => PlayerMailBroadcastStatus::QUEUED]);
+    PlayerMailBroadcast::factory()
+        ->for(PlayerMail::factory()->state(['subject' => 'Server notice']), 'mail')
+        ->create(['status' => PlayerMailBroadcastStatus::COMPLETED]);
+    PlayerMailBroadcast::factory()
+        ->for(PlayerMail::factory()->state(['subject' => 'Event schedule']), 'mail')
+        ->create(['status' => PlayerMailBroadcastStatus::QUEUED]);
+
+    $this->actingAs($account)
+        ->get(route(RoutesWebAdmin::MANAGE_PLAYER_MAIL_INDEX, ['search' => 'notice', 'status' => 'queued']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('PlayerMail/Index')
+            ->has('broadcasts.data', 1)
+            ->where('broadcasts.data.0.id', $matching->id)
+        );
+});
+
+it('labels broadcasts whose staff author was deleted', function () {
+    $account = $this->createStaffAccountWithPermissions([
+        'web.manage.*',
+        WebManagePermission::PLAYER_MAIL_SEND->value,
+    ]);
+    $broadcast = PlayerMailBroadcast::factory()
+        ->for(PlayerMail::factory()->state(['created_by_account_id' => null]), 'mail')
+        ->create();
+
+    $this->actingAs($account)
+        ->get(route(RoutesWebAdmin::MANAGE_PLAYER_MAIL_SHOW, $broadcast))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('PlayerMail/Show')
+            ->where('broadcast.sender', 'Deleted staff account')
+        );
+});
+
+it('rejects an unknown status filter on the broadcast list', function () {
+    $account = $this->createStaffAccountWithPermissions([
+        'web.manage.*',
+        WebManagePermission::PLAYER_MAIL_SEND->value,
+    ]);
+
+    $this->actingAs($account)
+        ->get(route(RoutesWebAdmin::MANAGE_PLAYER_MAIL_INDEX, ['status' => 'archived']))
+        ->assertSessionHasErrors(['status' => 'The selected status is invalid.']);
+});
+
+it('redirects guests to the login page', function () {
+    $this->get(route(RoutesWebAdmin::MANAGE_PLAYER_MAIL_INDEX))
+        ->assertRedirect(route(RoutesWebFront::FRONT_LOGIN));
+
+    $this->post(route(RoutesWebAdmin::MANAGE_PLAYER_MAIL_STORE), [
+        'subject' => 'Guest',
+        'body' => 'Must not be queued.',
+    ])->assertRedirect(route(RoutesWebFront::FRONT_LOGIN));
+
+    $this->assertDatabaseCount('player_mail_broadcasts', 0);
 });

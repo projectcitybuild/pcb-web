@@ -14,7 +14,8 @@ it('requires a server token to access the inbox', function () {
 });
 
 it('sends direct mail between players without website accounts', function () {
-    $sender = MinecraftPlayer::factory()->create(['account_id' => null]);
+    $this->travelTo('2026-11-15 12:00:00');
+    $sender = MinecraftPlayer::factory()->create(['account_id' => null, 'alias' => 'SenderAlias']);
     $recipient = MinecraftPlayer::factory()->create(['account_id' => null]);
 
     $response = $this->withServerToken()
@@ -28,16 +29,21 @@ it('sends direct mail between players without website accounts', function () {
     $response
         ->assertCreated()
         ->assertJsonPath('category', 'direct')
-        ->assertJsonPath('sender', $sender->alias)
+        ->assertJsonPath('sender', 'SenderAlias')
         ->assertJsonPath('subject', 'Hello')
-        ->assertJsonPath('body', 'Are you online?');
+        ->assertJsonPath('body', 'Are you online?')
+        ->assertJsonPath('read_at', null)
+        ->assertJsonPath('received_at', '2026-11-15T12:00:00.000000Z');
 
     $mailId = $response->json('id');
 
     $this->assertDatabaseHas('player_mails', [
         'id' => $mailId,
         'sender_player_id' => $sender->id,
+        'sender_name' => 'SenderAlias',
         'category' => MailCategory::DIRECT->value,
+        'subject' => 'Hello',
+        'body' => 'Are you online?',
     ]);
     $this->assertDatabaseHas('player_mail_recipients', [
         'mail_id' => $mailId,
@@ -53,7 +59,11 @@ it('rejects invalid direct mail without creating records', function () {
 
     $response
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['recipient_uuid', 'subject', 'body']);
+        ->assertJsonValidationErrors([
+            'recipient_uuid' => 'The recipient uuid field is required.',
+            'subject' => 'The subject field is required.',
+            'body' => 'The body field is required.',
+        ]);
 
     $this->assertDatabaseCount('player_mails', 0);
     $this->assertDatabaseCount('player_mail_recipients', 0);
@@ -71,7 +81,11 @@ it('validates recipient UUID and message length limits', function () {
 
     $response
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['recipient_uuid', 'subject', 'body']);
+        ->assertJsonValidationErrors([
+            'recipient_uuid' => 'not-a-uuid is not a valid Minecraft UUID',
+            'subject' => 'The subject may not be greater than 191 characters.',
+            'body' => 'The body may not be greater than 5000 characters.',
+        ]);
 
     $this->assertDatabaseCount('player_mails', 0);
     $this->assertDatabaseCount('player_mail_recipients', 0);
@@ -115,6 +129,7 @@ it('returns only inbox metadata belonging to the requested player', function () 
     PlayerMailRecipient::factory()->create([
         'mail_id' => $mail->id,
         'player_id' => $player->id,
+        'received_at' => '2026-11-15 12:00:00',
     ]);
     PlayerMailRecipient::factory()->create([
         'mail_id' => $otherMail->id,
@@ -133,7 +148,7 @@ it('returns only inbox metadata belonging to the requested player', function () 
                 'sender' => $mail->sender_name,
                 'subject' => 'For me',
                 'read_at' => null,
-                'received_at' => $player->mailRecipients()->firstOrFail()->received_at->toISOString(),
+                'received_at' => '2026-11-15T12:00:00.000000Z',
             ]],
             'next_cursor' => null,
         ])
@@ -201,36 +216,120 @@ it('preserves the first read timestamp and supports marking mail unread', functi
     $this->withServerToken()
         ->patchJson("http://api.localhost/v3/players/{$player->uuid}/mail/{$mail->id}/read")
         ->assertOk()
-        ->assertJsonPath('id', $mail->id);
-    $firstReadAt = $recipient->fresh()->read_at;
+        ->assertJsonPath('id', $mail->id)
+        ->assertJsonPath('read_at', '2026-11-15T12:00:00.000000Z');
 
     $this->travel(1)->minute();
     $this->patchJson("http://api.localhost/v3/players/{$player->uuid}/mail/{$mail->id}/read")
-        ->assertOk();
-    expect($recipient->fresh()->read_at->toISOString())
-        ->toBe($firstReadAt->toISOString());
+        ->assertOk()
+        ->assertJsonPath('read_at', '2026-11-15T12:00:00.000000Z');
+    expect($recipient->fresh()->read_at->toDateTimeString())->toBe('2026-11-15 12:00:00');
 
     $this->patchJson("http://api.localhost/v3/players/{$player->uuid}/mail/{$mail->id}/unread")
         ->assertOk()
         ->assertJsonPath('read_at', null);
+    expect($recipient->fresh()->read_at)->toBeNull();
 
     $this->getJson("http://api.localhost/v3/players/{$player->uuid}/mail/unread-count")
         ->assertOk()
         ->assertJsonPath('count', 1);
 });
 
-it('does not expose mail owned by another player', function () {
+it('returns not found and changes nothing when acting on mail owned by another player', function (string $method, string $suffix) {
     $player = MinecraftPlayer::factory()->create();
     $owner = MinecraftPlayer::factory()->create();
     $mail = PlayerMail::factory()->create();
-    PlayerMailRecipient::factory()->create([
+    $recipient = PlayerMailRecipient::factory()->create([
         'mail_id' => $mail->id,
         'player_id' => $owner->id,
+        'read_at' => '2026-11-15 12:00:00',
+    ]);
+
+    $this->withServerToken()
+        ->json($method, "http://api.localhost/v3/players/{$player->uuid}/mail/{$mail->id}{$suffix}")
+        ->assertNotFound();
+
+    $this->assertNotSoftDeleted($recipient);
+    expect($recipient->fresh()->read_at->toDateTimeString())->toBe('2026-11-15 12:00:00');
+})->with([
+    'show' => ['GET', ''],
+    'mark read' => ['PATCH', '/read'],
+    'mark unread' => ['PATCH', '/unread'],
+    'delete' => ['DELETE', ''],
+]);
+
+it('shows the full mail including its body to the recipient', function () {
+    $player = MinecraftPlayer::factory()->create();
+    $mail = PlayerMail::factory()->create([
+        'sender_name' => 'Friend',
+        'category' => MailCategory::DIRECT,
+        'subject' => 'Meet up',
+        'body' => 'Meet at spawn at noon.',
+    ]);
+    PlayerMailRecipient::factory()->create([
+        'mail_id' => $mail->id,
+        'player_id' => $player->id,
+        'received_at' => '2026-11-15 12:00:00',
     ]);
 
     $this->withServerToken()
         ->getJson("http://api.localhost/v3/players/{$player->uuid}/mail/{$mail->id}")
+        ->assertOk()
+        ->assertExactJson([
+            'id' => $mail->id,
+            'category' => 'direct',
+            'sender' => 'Friend',
+            'subject' => 'Meet up',
+            'body' => 'Meet at spawn at noon.',
+            'read_at' => null,
+            'received_at' => '2026-11-15T12:00:00.000000Z',
+        ]);
+});
+
+it('returns not found without creating mail when the sender or recipient has never joined', function (bool $senderExists) {
+    $knownPlayer = MinecraftPlayer::factory()->create();
+    $unknownUuid = '069a79f444e94726a5befca90e38aaf5';
+    $senderUuid = $senderExists ? $knownPlayer->uuid : $unknownUuid;
+    $recipientUuid = $senderExists ? $unknownUuid : $knownPlayer->uuid;
+
+    $this->withServerToken()
+        ->postJson("http://api.localhost/v3/players/{$senderUuid}/mail", [
+            'recipient_uuid' => $recipientUuid,
+            'subject' => 'Hello',
+            'body' => 'Anyone there?',
+        ])
         ->assertNotFound();
+
+    $this->assertDatabaseCount('player_mails', 0);
+    $this->assertDatabaseCount('player_mail_recipients', 0);
+})->with([
+    'unknown recipient' => true,
+    'unknown sender' => false,
+]);
+
+it('counts only the requested player\'s unread mail', function () {
+    $player = MinecraftPlayer::factory()->create();
+    $otherPlayer = MinecraftPlayer::factory()->create();
+    PlayerMailRecipient::factory()->create(['player_id' => $player->id]);
+    PlayerMailRecipient::factory()->create(['player_id' => $player->id, 'read_at' => now()]);
+    PlayerMailRecipient::factory()->create(['player_id' => $otherPlayer->id]);
+
+    $this->withServerToken()
+        ->getJson("http://api.localhost/v3/players/{$player->uuid}/mail/unread-count")
+        ->assertOk()
+        ->assertExactJson(['count' => 1]);
+});
+
+it('rejects inbox requests with an unknown category or oversized page', function () {
+    $player = MinecraftPlayer::factory()->create();
+
+    $this->withServerToken()
+        ->getJson("http://api.localhost/v3/players/{$player->uuid}/mail?category=spam&per_page=101")
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([
+            'category' => 'The selected category is invalid.',
+            'per_page' => 'The per page may not be greater than 100.',
+        ]);
 });
 
 it('deletes mail only from the recipient inbox', function () {
@@ -243,7 +342,8 @@ it('deletes mail only from the recipient inbox', function () {
 
     $this->withServerToken()
         ->deleteJson("http://api.localhost/v3/players/{$player->uuid}/mail/{$mail->id}")
-        ->assertOk();
+        ->assertOk()
+        ->assertExactJson([]);
 
     $this->assertSoftDeleted($recipient);
     $this->assertModelExists($mail);
