@@ -43,6 +43,13 @@ it('mails the inquiry with the sender details', function () {
         ]);
 });
 
+it('sends the mail from the site and lets staff reply to the visitor', function () {
+    $mail = contactNotification()->toMail(new AnonymousNotifiable);
+
+    expect($mail->from)->toBe([])
+        ->and($mail->replyTo)->toBe([['builder@example.test', 'Builder']]);
+});
+
 it('escapes visitor-provided content in the mail', function () {
     $html = (string) contactNotification([
         'name' => '<b>Builder</b>',
