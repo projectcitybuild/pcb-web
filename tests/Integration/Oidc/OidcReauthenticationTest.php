@@ -227,6 +227,7 @@ describe('password step', function () {
 
 describe('TOTP step', function () {
     it('does not complete the challenge until a valid TOTP code is given', function () {
+        $this->freezeTime();
         $account = Account::factory()->passwordHashed('secret')->hasFinishedTotp()->create();
         $challenge = reauthChallenge();
         bindReauthenticationService($challenge, expectCompletion: true);
@@ -242,7 +243,7 @@ describe('TOTP step', function () {
             ->assertRedirect('/oauth/authorize/continue')
             ->assertSessionMissing(MfaAuthenticated::NEEDS_MFA_KEY);
 
-        expect($account->refresh()->totp_last_used)->not->toBeNull();
+        expect($account->refresh()->totp_last_used)->toBe(intdiv(now()->getTimestamp(), 30));
     });
 
     it('rejects an incorrect code and keeps MFA pending', function () {

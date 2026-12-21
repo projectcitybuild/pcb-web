@@ -98,6 +98,7 @@ describe('starting TOTP setup', function () {
 describe('finishing TOTP setup', function () {
     it('enables TOTP with a valid code and notifies the account', function () {
         Notification::fake();
+        $this->freezeTime();
         $account = Account::factory()->hasStartedTotp()->create();
 
         $this->actingAs($account)
@@ -111,7 +112,7 @@ describe('finishing TOTP setup', function () {
 
         $account->refresh();
         expect($account->is_totp_enabled)->toBeTrue()
-            ->and($account->totp_last_used)->not->toBeNull();
+            ->and($account->totp_last_used)->toBe(intdiv(now()->getTimestamp(), 30));
         Notification::assertSentTo($account, MfaEnabledNotification::class);
     });
 

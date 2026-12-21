@@ -115,6 +115,22 @@ it('rejects a code that has already been used', function () {
         ->assertSessionHas(MfaAuthenticated::NEEDS_MFA_KEY);
 });
 
+it('records the time step of the first code an account uses so it cannot be replayed', function () {
+    $this->freezeTime();
+    $account = Account::factory()->hasFinishedTotp()->create(['totp_last_used' => null]);
+    $code = app(Google2FA::class)->getCurrentOtp(Crypt::decryptString($account->totp_secret));
+    $this->actingAs($account)
+        ->withSession(pendingMfaSession())
+        ->post(route(RoutesWebFront::FRONT_LOGIN_MFA_SUBMIT), ['code' => $code])
+        ->assertSessionHasNoErrors();
+    expect($account->refresh()->totp_last_used)->toBe(intdiv(now()->getTimestamp(), 30));
+
+    $this->actingAs($account)
+        ->withSession(pendingMfaSession())
+        ->post(route(RoutesWebFront::FRONT_LOGIN_MFA_SUBMIT), ['code' => $code])
+        ->assertSessionHasErrors(['code' => 'This 2FA code isn\'t valid. Please try again.']);
+});
+
 it('rejects an incorrect code', function () {
     $account = Account::factory()->hasFinishedTotp()->create();
     expectNoAuthenticationRecorded();
