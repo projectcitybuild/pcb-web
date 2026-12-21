@@ -61,7 +61,7 @@ it('saves the web port used to push events to the server', function () {
         'name' => 'Survival',
         'web_port' => '8123',
     ]);
-})->skip('Production bug: Server::$fillable omits web_port, so the validated web_port is silently discarded on create and update.');
+});
 
 it('rejects a server with a non-numeric port', function () {
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::SERVERS_EDIT->value]);

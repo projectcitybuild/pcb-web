@@ -23,6 +23,7 @@ final class Server extends Model implements AuditableContract, LinkableAuditMode
         'ip',
         'ip_alias',
         'port',
+        'web_port',
     ];
     protected $auditInclude = [
         'name',
