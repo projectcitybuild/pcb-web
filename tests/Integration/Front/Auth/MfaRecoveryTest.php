@@ -72,6 +72,19 @@ it('rejects an incorrect backup code and keeps MFA enabled', function () {
     Notification::assertNothingSent();
 });
 
+it('rejects a backup code that is not a string', function () {
+    $account = Account::factory()->hasFinishedTotp()->create();
+
+    $this->actingAs($account)
+        ->withSession([MfaAuthenticated::NEEDS_MFA_KEY => 'true'])
+        ->delete(route(RoutesWebFront::FRONT_LOGIN_MFA_RECOVER_SUBMIT), [
+            'backup_code' => [Crypt::decryptString($account->totp_backup_code)],
+        ])
+        ->assertSessionHasErrors(['backup_code' => 'The backup code must be a string.']);
+
+    expect($account->refresh()->is_totp_enabled)->toBeTrue();
+});
+
 it('requires a backup code', function () {
     Notification::fake();
     $account = Account::factory()->hasFinishedTotp()->create();
