@@ -21,7 +21,6 @@ final class GamePlayerBan extends Model implements AuditableContract, LinkableAu
     use Auditable;
     use HasFactory;
     use HasStaticTable;
-    use HasStaticTable;
 
     protected $table = 'game_player_bans';
     protected $auditInclude = [
