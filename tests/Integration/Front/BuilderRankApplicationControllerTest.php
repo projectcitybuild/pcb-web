@@ -60,6 +60,20 @@ describe('create', function () {
             ->assertRedirect(route(RoutesWebFront::FRONT_RANK_UP_STATUS, $pendingApplication->id));
     });
 
+    it('keeps the chosen builder rank selected after a failed submission', function () {
+        $account = Account::factory()->create();
+
+        $this->actingAs($account)
+            ->from(route(RoutesWebFront::FRONT_RANK_UP))
+            ->followingRedirects()
+            ->post(route(RoutesWebFront::FRONT_RANK_UP_SUBMIT), builderRankAnswers([
+                'current_builder_rank' => (string) BuilderRank::BUILDER->value,
+                'build_location' => '',
+            ]))
+            ->assertOk()
+            ->assertSee('<option value="'.BuilderRank::BUILDER->value.'" selected>', false);
+    });
+
     it('shows the form again once every previous application is closed', function () {
         $account = Account::factory()->create();
         BuilderRankApplication::factory()->for($account)->denied()->create();
