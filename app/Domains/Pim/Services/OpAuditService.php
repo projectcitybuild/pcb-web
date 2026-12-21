@@ -6,6 +6,7 @@ use App\Core\Data\NotificationChannel;
 use App\Domains\Pim\Notifications\OpCommandUsedNotification;
 use App\Models\CommandAudit;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
@@ -29,11 +30,17 @@ class OpAuditService
             'created_at' => now(),
         ]);
 
-        $channel = config('discord.webhook_op_elevation_channel', default: '');
-        throw_if($channel === '', 'discord.webhook_op_elevation_channel is missing');
-        Notification::route(NotificationChannel::DISCORD->value, $channel)->notify(
-            new OpCommandUsedNotification($audit),
-        );
+        // The command has already run, so the audit is kept and a missing channel is logged instead of failing.
+        $channel = config('discord.webhook_op_elevation_channel');
+        if (blank($channel)) {
+            Log::error('OP command audited without a Discord notification: discord.webhook_op_elevation_channel is missing.', [
+                'command_audit_id' => $audit->id,
+            ]);
+        } else {
+            Notification::route(NotificationChannel::DISCORD->value, $channel)->notify(
+                new OpCommandUsedNotification($audit),
+            );
+        }
 
         return response(null, status: Response::HTTP_CREATED);
     }

@@ -182,9 +182,9 @@ it('rejects an unknown player with 404 without recording an elevation', function
     Notification::assertNothingSent();
 });
 
-it('fails with a server error but keeps the elevation when the Discord channel is not configured', function () {
+it('refuses the grant without recording an elevation when the Discord channel is not configured', function (?string $channel) {
     Notification::fake();
-    config(['discord.webhook_op_elevation_channel' => '']);
+    config(['discord.webhook_op_elevation_channel' => $channel]);
     $player = MinecraftPlayer::factory()->create();
 
     $this->withServerToken()
@@ -194,9 +194,9 @@ it('fails with a server error but keeps the elevation when the Discord channel i
         ])
         ->assertInternalServerError();
 
-    $this->assertDatabaseHas(PlayerOpElevation::tableName(), ['player_id' => $player->id]);
+    $this->assertDatabaseCount(PlayerOpElevation::tableName(), 0);
     Notification::assertNothingSent();
-});
+})->with(['empty' => '', 'unset' => null]);
 
 it('locks the player row while checking for an active elevation so simultaneous grants are serialised', function () {
     Notification::fake();

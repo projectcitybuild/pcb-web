@@ -13,12 +13,18 @@ use App\Models\MinecraftPlayer;
 use App\Models\PlayerOpElevation;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use RuntimeException;
 
 class OpElevationService
 {
     public function elevate(MinecraftUUID $playerUuid, string $reason): PlayerOpElevation
     {
+        // Checked before anything is stored, so OP is never granted without staff being told about it.
+        $channel = config('discord.webhook_op_elevation_channel');
+        throw_if(blank($channel), RuntimeException::class, 'discord.webhook_op_elevation_channel is missing');
+
         // The player row is locked so two simultaneous grants cannot both find no active elevation.
         $elevation = DB::transaction(function () use ($playerUuid, $reason): PlayerOpElevation {
             $player = MinecraftPlayer::whereUuid($playerUuid)->lockForUpdate()->first();
@@ -45,8 +51,6 @@ class OpElevationService
             ]);
         });
 
-        $channel = config('discord.webhook_op_elevation_channel', default: '');
-        throw_if($channel === '', 'discord.webhook_op_elevation_channel is missing');
         Notification::route(NotificationChannel::DISCORD->value, $channel)->notify(
             new OpGrantedNotification($elevation),
         );
@@ -68,11 +72,17 @@ class OpElevationService
         $elevation->ended_at = now();
         $elevation->save();
 
-        $channel = config('discord.webhook_op_elevation_channel', default: '');
-        throw_if($channel === '', 'discord.webhook_op_elevation_channel is missing');
-        Notification::route(NotificationChannel::DISCORD->value, $channel)->notify(
-            new OpRevokedNotification($elevation),
-        );
+        // Ending an elevation must never fail, so a missing channel is logged instead.
+        $channel = config('discord.webhook_op_elevation_channel');
+        if (blank($channel)) {
+            Log::error('OP elevation ended without a Discord notification: discord.webhook_op_elevation_channel is missing.', [
+                'elevation_id' => $elevation->id,
+            ]);
+        } else {
+            Notification::route(NotificationChannel::DISCORD->value, $channel)->notify(
+                new OpRevokedNotification($elevation),
+            );
+        }
 
         return $elevation;
     }

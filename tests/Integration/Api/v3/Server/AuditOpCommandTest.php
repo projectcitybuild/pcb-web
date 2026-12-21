@@ -3,6 +3,7 @@
 use App\Core\Data\NotificationChannel;
 use App\Domains\Pim\Notifications\OpCommandUsedNotification;
 use App\Models\CommandAudit;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 
 beforeEach(function () {
@@ -86,9 +87,10 @@ it('rejects invalid input with 422 without storing an audit', function (array $p
     'invalid json meta' => [['meta' => 'invalid'], 'meta'],
 ]);
 
-it('fails with a server error but keeps the audit when the Discord channel is not configured', function () {
+it('keeps the audit and logs an error when the Discord channel is not configured', function (?string $channel) {
     Notification::fake();
-    config(['discord.webhook_op_elevation_channel' => '']);
+    Log::spy();
+    config(['discord.webhook_op_elevation_channel' => $channel]);
 
     $this->withServerToken()
         ->postJson('http://api.localhost/v3/server/audit/command/op', [
@@ -96,8 +98,11 @@ it('fails with a server error but keeps the audit when the Discord channel is no
             'actor' => 'console',
             'ip' => '127.0.0.1',
         ])
-        ->assertInternalServerError();
+        ->assertCreated();
 
     $this->assertDatabaseHas(CommandAudit::tableName(), ['command' => '/op Notch']);
     Notification::assertNothingSent();
-});
+    Log::shouldHaveReceived('error')
+        ->with('OP command audited without a Discord notification: discord.webhook_op_elevation_channel is missing.', Mockery::type('array'))
+        ->once();
+})->with(['empty' => '', 'unset' => null]);

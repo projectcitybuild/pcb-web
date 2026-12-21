@@ -5,6 +5,7 @@ use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\Pim\Notifications\OpRevokedNotification;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerOpElevation;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 
 beforeEach(function () {
@@ -132,3 +133,24 @@ it('rejects an unknown player with 404', function () {
 
     Notification::assertNothingSent();
 });
+
+it('ends the elevation and logs an error when the Discord channel is not configured', function (?string $channel) {
+    Notification::fake();
+    Log::spy();
+    config(['discord.webhook_op_elevation_channel' => $channel]);
+    $player = MinecraftPlayer::factory()->create();
+    $elevation = PlayerOpElevation::factory()->for($player, 'player')->create([
+        'started_at' => now()->subHour(),
+        'ended_at' => now()->addHour(),
+    ]);
+
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/pim/op/revoke', ['uuid' => $player->uuid])
+        ->assertOk();
+
+    expect($elevation->fresh()->ended_at->isFuture())->toBeFalse();
+    Notification::assertNothingSent();
+    Log::shouldHaveReceived('error')
+        ->with('OP elevation ended without a Discord notification: discord.webhook_op_elevation_channel is missing.', ['elevation_id' => $elevation->id])
+        ->once();
+})->with(['empty' => '', 'unset' => null]);
