@@ -15,7 +15,8 @@ final class GetBadges
             return collect();
         }
 
-        $badges = $account->badges ?: collect();
+        // A copy, so the age badge is not added to the account's loaded badges relation.
+        $badges = collect($account->badges);
         $accountAgeInYears = $account->created_at->diffInYears(now());
         $accountAgeInYears = number_format((float) $accountAgeInYears, decimals: 2);
 

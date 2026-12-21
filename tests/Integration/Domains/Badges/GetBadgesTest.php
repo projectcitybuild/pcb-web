@@ -38,3 +38,15 @@ it('shows a brand new account as zero years old', function () {
 
     expect($badges->pluck('display_name')->all())->toBe(['0.00 years on PCB']);
 });
+
+it('adds a single age badge without changing the account badges when called again', function () {
+    $account = Account::factory()->create();
+    $account->badges()->attach(Badge::factory()->create()->id);
+    $player = MinecraftPlayer::factory()->create(['account_id' => $account->id]);
+
+    app(GetBadges::class)->execute($player);
+    $badges = app(GetBadges::class)->execute($player);
+
+    expect($badges)->toHaveCount(2)
+        ->and($player->account->badges)->toHaveCount(1);
+});
