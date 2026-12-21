@@ -14,14 +14,28 @@ class BanAppealController extends WebController
 
     public function show(BanAppeal $banAppeal, Request $request)
     {
-        // Allow access via magic link, otherwise authorize normally
-        if (
-            ! $request->hasValidSignature() &&
-            $request->user()?->id !== $banAppeal->account_id &&
-            ! $this->can(WebReviewPermission::BAN_APPEALS_VIEW)
-        ) {
+        if (! $this->canView($banAppeal, $request)) {
             abort(403);
         }
+
         return view('front.pages.ban-appeal.show', compact('banAppeal'));
+    }
+
+    /**
+     * An appeal is visible through its signed magic link, to the account that submitted it, or to reviewers.
+     * Guest appeals have no owning account, so they are only reachable through the signed link.
+     */
+    private function canView(BanAppeal $banAppeal, Request $request): bool
+    {
+        if ($request->hasValidSignature()) {
+            return true;
+        }
+
+        $user = $request->user();
+        if ($user !== null && $banAppeal->account_id !== null && $user->getKey() === $banAppeal->account_id) {
+            return true;
+        }
+
+        return $this->can(WebReviewPermission::BAN_APPEALS_VIEW);
     }
 }

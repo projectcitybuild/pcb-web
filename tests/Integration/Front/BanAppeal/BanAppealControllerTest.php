@@ -30,7 +30,7 @@ it('forbids guests without a signed link to a guest appeal', function () {
 
     $this->get(route(RoutesWebFront::FRONT_APPEAL_SHOW, $banAppeal))
         ->assertForbidden();
-})->skip('Production bug: BanAppealController::show compares a null guest id with a null account_id, so any guest can read any guest appeal by id.');
+});
 
 it('forbids a signed-in account that does not own the appeal', function () {
     $banAppeal = BanAppeal::factory()->for(Account::factory())->create();
