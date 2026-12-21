@@ -11,7 +11,6 @@ use App\Models\ItemContentAudit;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Response;
 
@@ -76,10 +75,11 @@ final class ItemContentAuditController extends WebController
                 'versions.severity',
                 $filters['severity'],
             ))
-            ->when($filters['category'] !== '', fn (Builder $query) => $query->where(
-                DB::raw('CAST(versions.findings AS CHAR)'),
-                'like',
-                '%"category":"'.$filters['category'].'"%',
+            // JSON_SEARCH reads the decoded value, because stored findings escape "/" and a text match would miss it.
+            // Its pattern treats % and _ as wildcards, so they are escaped with "!".
+            ->when($filters['category'] !== '', fn (Builder $query) => $query->whereRaw(
+                "JSON_SEARCH(versions.findings, 'one', ?, '!', '$[*].category') IS NOT NULL",
+                [str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filters['category'])],
             ))
             ->when($filters['content'] !== '', function (Builder $query) use ($filters): void {
                 $query->where(function (Builder $query) use ($filters): void {

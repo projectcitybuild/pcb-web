@@ -132,6 +132,49 @@ it('filters retained content by each search field', function (array $filters) {
     'content field' => [['content' => 'Searchable title']],
 ]);
 
+it('filters by a finding category that contains a slash', function () {
+    $matching = createItemContentAuditRecord(
+        'Threatening text',
+        'flagged',
+        ['item.custom_name' => 'Threatening text'],
+        [['field_path' => 'item.custom_name', 'category' => 'harassment/threatening', 'severity' => 'high']],
+    );
+    createItemContentAuditRecord(
+        'Harassing text',
+        'flagged',
+        ['item.custom_name' => 'Harassing text'],
+        [['field_path' => 'item.custom_name', 'category' => 'harassment', 'severity' => 'high']],
+    );
+    createItemContentAuditRecord(
+        'Similar category text',
+        'flagged',
+        ['item.custom_name' => 'Similar category text'],
+        [['field_path' => 'item.custom_name', 'category' => 'harassment/threateningXextra', 'severity' => 'high']],
+    );
+
+    $this->actingAs($this->adminAccount())
+        ->get(route(RoutesWebAdmin::AUDITING_ITEM_CONTENT_AUDITS_INDEX, ['category' => 'harassment/threatening']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('records.total', 1)
+            ->where('records.data.0.id', $matching->id)
+        );
+});
+
+it('treats an underscore in the category filter literally', function () {
+    createItemContentAuditRecord(
+        'Self harm text',
+        'flagged',
+        ['item.custom_name' => 'Self harm text'],
+        [['field_path' => 'item.custom_name', 'category' => 'self-harm', 'severity' => 'high']],
+    );
+
+    $this->actingAs($this->adminAccount())
+        ->get(route(RoutesWebAdmin::AUDITING_ITEM_CONTENT_AUDITS_INDEX, ['category' => 'self_harm']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('records.total', 0));
+});
+
 it('derives content fields for legacy versions without stored fields', function (
     string $contentType,
     string $content,
