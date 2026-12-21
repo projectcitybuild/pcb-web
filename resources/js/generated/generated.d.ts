@@ -348,7 +348,6 @@ declare namespace App {
             export type AdminEmailChangeData = {
                 id: number;
                 account_id: number;
-                token: string;
                 email: string;
                 created_at: string | null;
                 updated_at: string | null;

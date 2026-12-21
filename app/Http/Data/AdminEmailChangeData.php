@@ -13,7 +13,6 @@ class AdminEmailChangeData extends Data
     public function __construct(
         public int $id,
         public int $account_id,
-        public string $token,
         public string $email,
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: 'Y-m-d\\TH:i:s.u\\Z', setTimeZone: 'UTC')]
         public ?CarbonInterface $created_at,
@@ -28,7 +27,6 @@ class AdminEmailChangeData extends Data
         return new self(
             id: $emailChange->id,
             account_id: $emailChange->account_id,
-            token: $emailChange->token,
             email: $emailChange->email,
             created_at: $emailChange->created_at,
             updated_at: $emailChange->updated_at,

@@ -374,6 +374,7 @@ it('shows pending email changes to managers with email permission', function () 
             ->where('account.email_change_requests.0.id', $emailChange->id)
             ->where('account.email_change_requests.0.email', 'pending@example.test')
             ->where('account.email_change_requests.0.expires_at', '2026-12-23T10:00:00.000000Z')
+            ->missing('account.email_change_requests.0.token')
         );
 });
 
