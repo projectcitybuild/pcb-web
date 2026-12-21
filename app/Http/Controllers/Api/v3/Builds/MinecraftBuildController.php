@@ -96,14 +96,13 @@ final class MinecraftBuildController extends ApiController
     {
         $validated = $request->validate([
             'player_uuid' => ['required', new MinecraftUUIDRule],
-            'name' => [Rule::unique(MinecraftBuild::tableName())->ignore($build)],
+            'name' => ['sometimes', 'required', 'string', Rule::unique(MinecraftBuild::tableName())->ignore($build)],
         ]);
 
         $this->assertHasWriteAccess(build: $build, uuid: $validated['player_uuid']);
 
-        if ($request->request->has('name')) {
-            $name = $request->request->get('name');
-            $build->name = empty($name) ? null : $name;
+        if (array_key_exists('name', $validated)) {
+            $build->name = $validated['name'];
         }
         if ($request->request->has('description')) {
             $description = $request->request->get('description');

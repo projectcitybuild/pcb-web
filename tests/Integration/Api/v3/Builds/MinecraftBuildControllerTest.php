@@ -238,6 +238,21 @@ describe('update', function () {
             ->assertOk();
     });
 
+    it('rejects clearing the build name', function () {
+        $owner = MinecraftPlayer::factory()->create();
+        $build = MinecraftBuild::factory()->for($owner, 'player')->create(['name' => 'castle']);
+
+        $this->withServerToken()
+            ->patchJson("http://api.localhost/v3/builds/{$build->id}/set", [
+                'player_uuid' => $owner->uuid,
+                'name' => '',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['name' => 'The name field is required.']);
+
+        expect($build->refresh()->name)->toBe('castle');
+    });
+
     it('rejects a name used by another build', function () {
         $owner = MinecraftPlayer::factory()->create();
         $build = MinecraftBuild::factory()->for($owner, 'player')->create(['name' => 'castle']);
