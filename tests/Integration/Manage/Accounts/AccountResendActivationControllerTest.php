@@ -35,3 +35,17 @@ it('forbids resending an activation email without the account edit permission', 
     expect($account->activations()->count())->toBe(0);
     Notification::assertNothingSent();
 });
+
+it('does not send an activation email to an account that is already activated', function () {
+    Notification::fake();
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $account = Account::factory()->create();
+
+    $this->actingAs($manager)
+        ->post(route(RoutesWebAdmin::MANAGE_ACCOUNTS_ACTIVATE_SEND, $account))
+        ->assertRedirect(route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account))
+        ->assertSessionMissing('success');
+
+    expect($account->activations()->count())->toBe(0);
+    Notification::assertNothingSent();
+});
