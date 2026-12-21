@@ -35,7 +35,7 @@ it('stores allowed ips from separate lines as a comma separated list', function 
         ->post(route(RoutesWebAdmin::MANAGE_SERVER_TOKENS_STORE), [
             'token' => 'restricted-token',
             'description' => 'Restricted credential',
-            'allowed_ips' => "192.0.2.1\n\n192.0.2.2",
+            'allowed_ips' => "192.0.2.1\r\n\r\n 192.0.2.2 \r\n",
             'server_id' => $server->id,
         ])
         ->assertRedirect(route(RoutesWebAdmin::MANAGE_SERVER_TOKENS_INDEX))
@@ -64,6 +64,35 @@ it('updates a token without changing its secret', function () {
         ->and($token->allowed_ips)->toBe('198.51.100.1,198.51.100.2')
         ->and($token->server_id)->toBe($newServer->id);
     expect(ServerToken::findByToken('original-secret')?->id)->toBe($token->id);
+});
+
+it('keeps a token\'s allowed ips when the update does not include them', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::SERVER_TOKENS_EDIT->value]);
+    $token = ServerToken::factory()->create(['allowed_ips' => '198.51.100.1']);
+
+    $this->actingAs($manager)
+        ->put(route('manage.server-tokens.update', $token), [
+            'description' => 'Renamed credential',
+            'server_id' => $token->server_id,
+        ])
+        ->assertRedirect(route(RoutesWebAdmin::MANAGE_SERVER_TOKENS_INDEX));
+
+    expect($token->refresh()->allowed_ips)->toBe('198.51.100.1');
+});
+
+it('removes the ip restriction when the allowed ips are cleared', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::SERVER_TOKENS_EDIT->value]);
+    $token = ServerToken::factory()->create(['allowed_ips' => '198.51.100.1']);
+
+    $this->actingAs($manager)
+        ->put(route('manage.server-tokens.update', $token), [
+            'description' => 'Renamed credential',
+            'allowed_ips' => "\r\n",
+            'server_id' => $token->server_id,
+        ])
+        ->assertRedirect(route(RoutesWebAdmin::MANAGE_SERVER_TOKENS_INDEX));
+
+    expect($token->refresh()->allowed_ips)->toBeNull();
 });
 
 it('deletes a token', function () {

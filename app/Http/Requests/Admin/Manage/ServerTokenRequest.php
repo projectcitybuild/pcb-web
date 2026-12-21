@@ -20,7 +20,7 @@ class ServerTokenRequest extends ManageFormRequest
         return [
             ...($this->route('server_token') === null ? ['token' => ['required', 'string']] : []),
             'description' => ['required', 'string'],
-            'allowed_ips' => 'nullable',
+            'allowed_ips' => ['nullable', 'string'],
             'server_id' => ['required', 'integer', 'exists:servers,id'],
         ];
     }
