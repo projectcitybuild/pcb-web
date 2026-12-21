@@ -213,6 +213,22 @@ describe('unversioned ban.create', function () {
         ]);
     });
 
+    it('records the unban type of a ban that was already lifted', function () {
+        $banned = MinecraftPlayer::factory()->create();
+        Event::fake([MinecraftUuidBanned::class]);
+
+        $this->postBan([
+            'banned_uuid' => $banned->uuid,
+            'banned_alias' => $banned->alias,
+            'reason' => 'Imported ban',
+            'created_at' => '2026-01-01T10:00:00+00:00',
+            'unbanned_at' => '2026-01-02T10:00:00+00:00',
+            'unban_type' => UnbanType::MANUAL->value,
+        ])->assertOk();
+
+        expect(GamePlayerBan::whereBannedPlayer($banned)->sole()->unban_type)->toBe(UnbanType::MANUAL);
+    });
+
     it('creates unknown banned and banner players with their aliases', function () {
         $bannedUuid = MinecraftUUID::random();
         $bannerUuid = MinecraftUUID::random();

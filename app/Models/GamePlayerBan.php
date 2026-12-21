@@ -103,6 +103,9 @@ final class GamePlayerBan extends Model implements AuditableContract, LinkableAu
 
                 return null;
             },
+            set: fn (UnbanType|string|null $unbanType): ?string => $unbanType instanceof UnbanType
+                ? $unbanType->value
+                : $unbanType,
         );
     }
 
