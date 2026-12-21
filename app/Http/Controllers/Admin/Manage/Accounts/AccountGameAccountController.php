@@ -15,7 +15,7 @@ class AccountGameAccountController
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
 
-        if (! $minecraftPlayer->account->is($account)) {
+        if ($minecraftPlayer->account_id !== $account->id) {
             abort(422);
         }
 

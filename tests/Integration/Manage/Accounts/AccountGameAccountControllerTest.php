@@ -35,6 +35,18 @@ it('rejects detaching a game account that belongs to a different account', funct
     expect($player->fresh()->account_id)->toBe($owner->id);
 });
 
+it('rejects detaching a game account that has no account', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $account = Account::factory()->create();
+    $player = MinecraftPlayer::factory()->create(['account_id' => null]);
+
+    $this->actingAs($manager)
+        ->delete(route(RoutesWebAdmin::MANAGE_ACCOUNTS_PLAYER_DESTROY, [$account, $player]))
+        ->assertUnprocessable();
+
+    expect($player->fresh()->account_id)->toBeNull();
+});
+
 it('forbids detaching a game account without the account edit permission', function () {
     $viewer = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_VIEW->value]);
     $account = Account::factory()->create();
