@@ -26,6 +26,9 @@ use Illuminate\Validation\ValidationException;
 use League\OAuth2\Server\Exception\OAuthServerException;
 use Sentry\Laravel\Integration;
 use Stripe\Exception\OAuth\UnsupportedGrantTypeException;
+use Symfony\Component\Console\Exception\CommandNotFoundException;
+use Symfony\Component\Console\Exception\InvalidOptionException;
+use Symfony\Component\Console\Exception\RuntimeException as ConsoleRuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -83,6 +86,11 @@ return Application::configure(basePath: dirname(__DIR__))
             ValidationException::class,
             UnsupportedGrantTypeException::class,
             OAuthServerException::class,
+
+            // Mistyped artisan commands, arguments and options
+            CommandNotFoundException::class,
+            InvalidOptionException::class,
+            ConsoleRuntimeException::class,
         ]);
         $exceptions->render(function (BaseHttpException $e, Request $request) {
             // Convert all exceptions to a consistent JSON format
