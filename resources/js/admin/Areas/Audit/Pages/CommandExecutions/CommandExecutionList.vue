@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/vue3'
 import { computed, reactive, watch } from 'vue'
 import Badge from '../../../../Components/Badge.vue'
 import DataTable from '../../../../Components/DataTable.vue'
+import { Icons } from '../../../../Components/SvgIcon.vue'
 import ListPage from '../../../../Components/ListPage.vue'
 import OutlinedButton from '../../../../Components/OutlinedButton.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
@@ -175,6 +176,7 @@ function readableValue(value: string): string {
                 :direction="props.direction"
                 :on-sort="onSort"
                 empty-message="No command executions match these filters."
+                :empty-icon="Icons.prompt"
             >
                 <template #player="{ item }">
                     <span class="font-medium text-foreground">{{ item.player ?? '—' }}</span>

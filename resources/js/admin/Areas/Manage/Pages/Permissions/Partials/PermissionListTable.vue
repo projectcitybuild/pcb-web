@@ -21,7 +21,7 @@ const fields = [
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="props.permissions" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.permissions" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort" :empty-icon="Icons.permissions">
         <template #actions="{ item }" v-if="can('web.manage.permissions.edit')">
             <LinkButton
                 variant="outline"

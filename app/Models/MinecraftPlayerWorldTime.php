@@ -38,4 +38,16 @@ final class MinecraftPlayerWorldTime extends Model
             foreignKey: 'player_id',
         );
     }
+
+    /**
+     * The staff-managed name for this world, if one has been mapped to its UUID.
+     */
+    public function world(): BelongsTo
+    {
+        return $this->belongsTo(
+            related: MinecraftWorld::class,
+            foreignKey: 'world_uuid',
+            ownerKey: 'uuid',
+        );
+    }
 }

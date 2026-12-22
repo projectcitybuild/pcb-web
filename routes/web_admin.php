@@ -28,6 +28,7 @@ use App\Http\Controllers\Admin\Manage\HomeController as HomeIndexController;
 use App\Http\Controllers\Admin\Manage\Homes\HomeController;
 use App\Http\Controllers\Admin\Manage\Minecraft\MinecraftConfigController;
 use App\Http\Controllers\Admin\Manage\Minecraft\MinecraftWarpController;
+use App\Http\Controllers\Admin\Manage\Minecraft\MinecraftWorldController;
 use App\Http\Controllers\Admin\Manage\PassportClients\PassportClientController;
 use App\Http\Controllers\Admin\Manage\Permissions\PermissionsController;
 use App\Http\Controllers\Admin\Manage\PlayerMail\PlayerMailBroadcastController;
@@ -154,6 +155,10 @@ Route::prefix('manage')
             Route::resource('warps', MinecraftWarpController::class)
                 ->except(['show'])
                 ->names(RoutesWebAdmin::MANAGE_MINECRAFT_WARPS->value);
+
+            Route::resource('worlds', MinecraftWorldController::class)
+                ->except(['show'])
+                ->names(RoutesWebAdmin::MANAGE_MINECRAFT_WORLDS->value);
         });
 
         Route::get('roles', [RoleController::class, 'index'])->name(RoutesWebAdmin::MANAGE_ROLES_INDEX);

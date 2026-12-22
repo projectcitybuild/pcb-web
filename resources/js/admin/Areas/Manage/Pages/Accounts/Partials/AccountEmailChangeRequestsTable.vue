@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import ConfirmDialog from '../../../../../Components/ConfirmDialog.vue'
 import { router } from '@inertiajs/vue3'
 import DataTable from '../../../../../Components/DataTable.vue'
+import { Icons } from '../../../../../Components/SvgIcon.vue'
 import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
 interface Props {
@@ -41,7 +42,7 @@ function forceApprove() {
             :on-confirm="forceApprove"
         />
 
-        <DataTable :fields="fields" :rows="requests" empty-message="No pending email changes">
+        <DataTable :fields="fields" :rows="requests" empty-message="No pending email changes" :empty-icon="Icons.email">
             <template #created_at="{ item }">
                 <RelativeTime :value="item.created_at" />
             </template>

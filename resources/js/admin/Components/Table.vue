@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { provide, toRef, useAttrs } from 'vue'
+import { provide, toRef, useAttrs, type Component } from 'vue'
 import EmptyState from './EmptyState.vue'
 import { tableDensityKey, type TableDensity } from './tableDensity'
 
@@ -8,6 +8,7 @@ interface Props {
     empty?: boolean,
     emptyMessage?: string,
     emptyDescription?: string,
+    emptyIcon?: Component,
     columns?: number,
 }
 
@@ -18,6 +19,7 @@ const props = withDefaults(defineProps<Props>(), {
     empty: false,
     emptyMessage: 'No results found',
     emptyDescription: undefined,
+    emptyIcon: undefined,
     columns: 1,
 })
 
@@ -40,7 +42,7 @@ const attrs = useAttrs()
                 <tr v-if="empty">
                     <td :colspan="columns">
                         <slot name="empty">
-                            <EmptyState :title="emptyMessage" :description="emptyDescription" size="sm" />
+                            <EmptyState :title="emptyMessage" :description="emptyDescription" :icon="emptyIcon" size="sm" />
                         </slot>
                     </td>
                 </tr>

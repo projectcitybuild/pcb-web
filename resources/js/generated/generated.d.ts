@@ -101,6 +101,8 @@ declare namespace App {
                 | "web.manage.badges.edit"
                 | "web.manage.warps.view"
                 | "web.manage.warps.edit"
+                | "web.manage.worlds.view"
+                | "web.manage.worlds.edit"
                 | "web.manage.homes.view"
                 | "web.manage.homes.edit"
                 | "web.manage.servers.view"
@@ -774,6 +776,13 @@ declare namespace App {
                 created_at: string | null;
                 updated_at: string | null;
             };
+            export type MinecraftWorldData = {
+                id: number;
+                name: string;
+                uuid: string;
+                created_at: string | null;
+                updated_at: string | null;
+            };
             export type PlayerMailApiData = {
                 id: number;
                 category: App.Domains.PlayerMail.Data.MailCategory;
@@ -870,6 +879,8 @@ declare namespace App {
                 | "manage.minecraft.config.store"
                 | "manage.minecraft.warps"
                 | "manage.minecraft.warps.index"
+                | "manage.minecraft.worlds"
+                | "manage.minecraft.worlds.index"
                 | "manage.passport-clients.edit"
                 | "manage.passport-clients"
                 | "manage.passport-clients.index"
@@ -930,6 +941,7 @@ declare namespace App {
                 | "manage.ip-bans.edit"
                 | "manage.ip-bans"
                 | "manage.minecraft.warps.edit"
+                | "manage.minecraft.worlds.edit"
                 | "manage.passport-clients.create"
                 | "manage.passport-clients.destroy"
                 | "manage.passport-clients.regenerate-secret"

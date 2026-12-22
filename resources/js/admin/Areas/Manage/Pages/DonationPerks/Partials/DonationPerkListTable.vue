@@ -34,7 +34,7 @@ const { can } = usePermissions()
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="rows" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="rows" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort" :empty-icon="Icons.gift">
         <template #account_username="{ item }">
             {{ item.account_username || `Account #${item.account_id}` }}
         </template>

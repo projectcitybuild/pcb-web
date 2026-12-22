@@ -160,101 +160,6 @@
                         @endif
                     </section>
 
-                    <section aria-labelledby="player-stats-heading" class="rounded-2xl border border-white/10 bg-slate-950/60 p-5 shadow-xl shadow-black/20 backdrop-blur-lg sm:p-6">
-                        <div class="mb-5">
-                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-amber-200/80">Time well spent</p>
-                            <h2 id="player-stats-heading" class="mt-1 text-lg font-bold text-white">Player stats</h2>
-                        </div>
-                        <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                            @foreach ([
-                                ['label' => 'Total sessions', 'value' => $playerStats['sessions'], 'icon' => 'calendar'],
-                                ['label' => 'Play time', 'value' => $playerStats['playTime'], 'icon' => 'clock-hour-4'],
-                                ['label' => 'AFK time', 'value' => $playerStats['afkTime'], 'icon' => 'coffee'],
-                                ['label' => 'Player kills', 'value' => $playerStats['playerKills'], 'icon' => 'swords'],
-                                ['label' => 'Mob kills', 'value' => $playerStats['mobKills'], 'icon' => 'ghost-2'],
-                                ['label' => 'Deaths', 'value' => $playerStats['deaths'], 'icon' => 'skull'],
-                                ['label' => 'Blocks placed', 'value' => $playerStats['blocksPlaced'], 'icon' => 'box'],
-                                ['label' => 'Blocks destroyed', 'value' => $playerStats['blocksDestroyed'], 'icon' => 'hammer'],
-                                ['label' => 'Blocks travelled', 'value' => $playerStats['blocksTravelled'], 'icon' => 'route'],
-                            ] as $stat)
-                                <div class="min-w-0 rounded-xl border border-white/10 bg-white/5 p-3 sm:p-4">
-                                    <div class="flex items-start justify-between gap-2">
-                                        <dt class="text-xs leading-5 text-gray-400">{{ $stat['label'] }}</dt>
-                                        <span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-lg border border-amber-200/10 bg-amber-200/5 text-amber-100/80">
-                                            <svg
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="2"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                class="icon icon-tabler icons-tabler-outline icon-tabler-{{ $stat['icon'] }} size-5"
-                                            >
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                @switch ($stat['icon'])
-                                                    @case('calendar')
-                                                        <path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" />
-                                                        <path d="M16 3v4" />
-                                                        <path d="M8 3v4" />
-                                                        <path d="M4 11h16" />
-                                                        @break
-                                                    @case('clock-hour-4')
-                                                        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
-                                                        <path d="M12 12l3 2" />
-                                                        <path d="M12 7v5" />
-                                                        @break
-                                                    @case('coffee')
-                                                        <path d="M3 14c.83 .642 2.077 1.017 3.5 1c1.423 .017 2.67 -.358 3.5 -1c.83 -.642 2.077 -1.017 3.5 -1c1.423 -.017 2.67 .358 3.5 1" />
-                                                        <path d="M8 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2" />
-                                                        <path d="M12 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2" />
-                                                        <path d="M3 10h14v5a6 6 0 0 1 -6 6h-2a6 6 0 0 1 -6 -6v-5" />
-                                                        <path d="M16.746 16.726a3 3 0 1 0 .252 -5.555" />
-                                                        @break
-                                                    @case('swords')
-                                                        <path d="M21 3v5l-11 9l-4 4l-3 -3l4 -4l9 -11l5 0" />
-                                                        <path d="M5 13l6 6" />
-                                                        <path d="M14.32 17.32l3.68 3.68l3 -3l-3.365 -3.365" />
-                                                        <path d="M10 5.5l-2 -2.5h-5v5l3 2.5" />
-                                                        @break
-                                                    @case('ghost-2')
-                                                        <path d="M10 9h.01" />
-                                                        <path d="M14 9h.01" />
-                                                        <path d="M12 3a7 7 0 0 1 7 7v1l1 0a2 2 0 1 1 0 4l-1 0v3l2 3h-10a6 6 0 0 1 -6 -5.775l0 -.226l-1 0a2 2 0 0 1 0 -4l1 0v-1a7 7 0 0 1 7 -7l0 .001" />
-                                                        <path d="M11 14h2a1 1 0 0 0 -2 0" />
-                                                        @break
-                                                    @case('skull')
-                                                        <path d="M12 4c4.418 0 8 3.358 8 7.5c0 1.901 -.755 3.637 -2 4.96l0 2.54a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1v-2.54c-1.245 -1.322 -2 -3.058 -2 -4.96c0 -4.142 3.582 -7.5 8 -7.5" />
-                                                        <path d="M10 17v3" />
-                                                        <path d="M14 17v3" />
-                                                        <path d="M8 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-                                                        <path d="M14 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-                                                        @break
-                                                    @case('box')
-                                                        <path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
-                                                        <path d="M12 12l8 -4.5" />
-                                                        <path d="M12 12l0 9" />
-                                                        <path d="M12 12l-8 -4.5" />
-                                                        @break
-                                                    @case('hammer')
-                                                        <path d="M11.414 10l-7.383 7.418a2.091 2.091 0 0 0 0 2.967a2.11 2.11 0 0 0 2.976 0l7.407 -7.385" />
-                                                        <path d="M18.121 15.293l2.586 -2.586a1 1 0 0 0 0 -1.414l-7.586 -7.586a1 1 0 0 0 -1.414 0l-2.586 2.586a1 1 0 0 0 0 1.414l7.586 7.586a1 1 0 0 0 1.414 0" />
-                                                        @break
-                                                    @case('route')
-                                                        <path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
-                                                        <path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4" />
-                                                        <path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" />
-                                                        @break
-                                                @endswitch
-                                            </svg>
-                                        </span>
-                                    </div>
-                                    <dd class="mt-1 break-words text-lg font-bold tabular-nums text-white sm:text-xl">{{ $stat['value'] }}</dd>
-                                </div>
-                            @endforeach
-                        </dl>
-                    </section>
-
                     <section aria-labelledby="sessions-heading" class="min-w-0 rounded-2xl border border-white/10 bg-slate-950/60 p-5 shadow-xl shadow-black/20 backdrop-blur-lg sm:p-6">
                         <div class="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-5">
                             <div>
@@ -331,6 +236,133 @@
                             </span>
                         </div>
                     </section>
+
+                    <section aria-labelledby="player-stats-heading" class="rounded-2xl border border-white/10 bg-slate-950/60 p-5 shadow-xl shadow-black/20 backdrop-blur-lg sm:p-6">
+                        <div class="mb-5">
+                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-amber-200/80">Time well spent</p>
+                            <h2 id="player-stats-heading" class="mt-1 text-lg font-bold text-white">Player stats</h2>
+                        </div>
+                        <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                            @foreach ([
+                                ['label' => 'Total sessions', 'value' => $playerStats['sessions'], 'icon' => 'calendar'],
+                                ['label' => 'Play time', 'value' => $playerStats['playTime'], 'icon' => 'clock-hour-4'],
+                                ['label' => 'AFK time', 'value' => $playerStats['afkTime'], 'icon' => 'coffee'],
+                                ['label' => 'Player kills', 'value' => $playerStats['playerKills'], 'icon' => 'swords'],
+                                ['label' => 'Mob kills', 'value' => $playerStats['mobKills'], 'icon' => 'ghost-2'],
+                                ['label' => 'Deaths', 'value' => $playerStats['deaths'], 'icon' => 'skull'],
+                                ['label' => 'Blocks placed', 'value' => $playerStats['blocksPlaced'], 'icon' => 'box'],
+                                ['label' => 'Blocks destroyed', 'value' => $playerStats['blocksDestroyed'], 'icon' => 'hammer'],
+                                ['label' => 'Blocks travelled', 'value' => $playerStats['blocksTravelled'], 'icon' => 'route'],
+                                ['label' => 'Avg. session', 'value' => $playerStats['averageSession'], 'icon' => 'hourglass'],
+                                ['label' => 'Kills per death', 'value' => $playerStats['killDeathRatio'], 'icon' => 'target'],
+                                ['label' => 'Favourite mode', 'value' => $playerStats['favouriteGameMode'], 'icon' => 'device-gamepad-2'],
+                            ] as $stat)
+                                <div class="min-w-0 rounded-xl border border-white/10 bg-white/5 p-3 sm:p-4">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <dt class="text-xs leading-5 text-gray-400">{{ $stat['label'] }}</dt>
+                                        <span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-lg border border-amber-200/10 bg-amber-200/5 text-amber-100/80">
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                class="icon icon-tabler icons-tabler-outline icon-tabler-{{ $stat['icon'] }} size-5"
+                                            >
+                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                                @switch ($stat['icon'])
+                                                    @case('calendar')
+                                                        <path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" />
+                                                        <path d="M16 3v4" />
+                                                        <path d="M8 3v4" />
+                                                        <path d="M4 11h16" />
+                                                        @break
+                                                    @case('clock-hour-4')
+                                                        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+                                                        <path d="M12 12l3 2" />
+                                                        <path d="M12 7v5" />
+                                                        @break
+                                                    @case('coffee')
+                                                        <path d="M3 14c.83 .642 2.077 1.017 3.5 1c1.423 .017 2.67 -.358 3.5 -1c.83 -.642 2.077 -1.017 3.5 -1c1.423 -.017 2.67 .358 3.5 1" />
+                                                        <path d="M8 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2" />
+                                                        <path d="M12 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2" />
+                                                        <path d="M3 10h14v5a6 6 0 0 1 -6 6h-2a6 6 0 0 1 -6 -6v-5" />
+                                                        <path d="M16.746 16.726a3 3 0 1 0 .252 -5.555" />
+                                                        @break
+                                                    @case('swords')
+                                                        <path d="M21 3v5l-11 9l-4 4l-3 -3l4 -4l9 -11l5 0" />
+                                                        <path d="M5 13l6 6" />
+                                                        <path d="M14.32 17.32l3.68 3.68l3 -3l-3.365 -3.365" />
+                                                        <path d="M10 5.5l-2 -2.5h-5v5l3 2.5" />
+                                                        @break
+                                                    @case('ghost-2')
+                                                        <path d="M10 9h.01" />
+                                                        <path d="M14 9h.01" />
+                                                        <path d="M12 3a7 7 0 0 1 7 7v1l1 0a2 2 0 1 1 0 4l-1 0v3l2 3h-10a6 6 0 0 1 -6 -5.775l0 -.226l-1 0a2 2 0 0 1 0 -4l1 0v-1a7 7 0 0 1 7 -7l0 .001" />
+                                                        <path d="M11 14h2a1 1 0 0 0 -2 0" />
+                                                        @break
+                                                    @case('skull')
+                                                        <path d="M12 4c4.418 0 8 3.358 8 7.5c0 1.901 -.755 3.637 -2 4.96l0 2.54a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1v-2.54c-1.245 -1.322 -2 -3.058 -2 -4.96c0 -4.142 3.582 -7.5 8 -7.5" />
+                                                        <path d="M10 17v3" />
+                                                        <path d="M14 17v3" />
+                                                        <path d="M8 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+                                                        <path d="M14 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+                                                        @break
+                                                    @case('box')
+                                                        <path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
+                                                        <path d="M12 12l8 -4.5" />
+                                                        <path d="M12 12l0 9" />
+                                                        <path d="M12 12l-8 -4.5" />
+                                                        @break
+                                                    @case('hammer')
+                                                        <path d="M11.414 10l-7.383 7.418a2.091 2.091 0 0 0 0 2.967a2.11 2.11 0 0 0 2.976 0l7.407 -7.385" />
+                                                        <path d="M18.121 15.293l2.586 -2.586a1 1 0 0 0 0 -1.414l-7.586 -7.586a1 1 0 0 0 -1.414 0l-2.586 2.586a1 1 0 0 0 0 1.414l7.586 7.586a1 1 0 0 0 1.414 0" />
+                                                        @break
+                                                    @case('route')
+                                                        <path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+                                                        <path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4" />
+                                                        <path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" />
+                                                        @break
+                                                    @case('hourglass')
+                                                        <path d="M6.5 7h11" />
+                                                        <path d="M6.5 17h11" />
+                                                        <path d="M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1" />
+                                                        <path d="M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1" />
+                                                        @break
+                                                    @case('target')
+                                                        <path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+                                                        <path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" />
+                                                        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+                                                        @break
+                                                    @case('device-gamepad-2')
+                                                        <path d="M12 5h3.5a5 5 0 0 1 0 10h-5.5l-4.015 4.227a2.3 2.3 0 0 1 -3.923 -2.035l1.634 -8.173a5 5 0 0 1 4.904 -4.019h3.4" />
+                                                        <path d="M14 15l4.07 4.284a2.3 2.3 0 0 0 3.925 -2.023l-1.6 -8.232" />
+                                                        <path d="M8 9v2" />
+                                                        <path d="M7 10h2" />
+                                                        <path d="M14 10h2" />
+                                                        @break
+                                                @endswitch
+                                            </svg>
+                                        </span>
+                                    </div>
+                                    <dd class="mt-1 break-words text-lg font-bold tabular-nums text-white sm:text-xl">{{ $stat['value'] }}</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    </section>
+
+                    <div class="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2">
+                        <x-front::profile-game-mode-chart
+                            :breakdown="$gameModeBreakdown"
+                            :total-seconds="$gameModeTotalSeconds"
+                        />
+
+                        <x-front::profile-weekday-chart :weekdays="$weekdayPlayTime" />
+                    </div>
+
+                    <x-front::profile-world-chart :worlds="$worldPlayTime" />
                 </div>
             </div>
         </div>

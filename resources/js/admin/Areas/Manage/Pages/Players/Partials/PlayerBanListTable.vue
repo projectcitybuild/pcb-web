@@ -23,7 +23,7 @@ const fields = [
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="bans">
+    <DataTable :fields="fields" :rows="bans" :empty-icon="Icons.playerBan">
         <template #status="{ item }">
             <PlayerBanStatus :ban="item" />
         </template>

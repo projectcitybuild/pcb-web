@@ -5,6 +5,7 @@ import ManageFormPage from '../../../../Components/ManageFormPage.vue'
 import ErrorAlert from '../../../../Components/ErrorAlert.vue'
 import FilledButton from '../../../../Components/FilledButton.vue'
 import DataTable from '../../../../Components/DataTable.vue'
+import { Icons } from '../../../../Components/SvgIcon.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Accounts/AccountRoleSelect']>()
 
@@ -59,7 +60,7 @@ function submit() {
 
             <section class="grow">
                 <Card padding="none">
-                    <DataTable :fields="fields" :rows="roles" :on-select="toggleRole">
+                    <DataTable :fields="fields" :rows="roles" :on-select="toggleRole" :empty-icon="Icons.roles">
                         <template #select="{ item }">
                             <input
                                 v-model="form.account_role_ids"

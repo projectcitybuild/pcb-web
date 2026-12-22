@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T">
-import { useSlots } from 'vue'
+import { useSlots, type Component } from 'vue'
 import type { TableSortDirection } from '../Composables/useTableSorting'
 import RelativeTime from './RelativeTime.vue'
 import Table from './Table.vue'
@@ -28,6 +28,8 @@ interface Props {
     onSort?: (key: string) => void,
     emptyMessage?: string,
     emptyDescription?: string,
+    /** Represents the kind of record listed, e.g. the section's sidebar icon. */
+    emptyIcon: Component,
 }
 const props = withDefaults(defineProps<Props>(), {
     showIndex: false,
@@ -64,6 +66,7 @@ const slots = useSlots()
         :empty="props.rows.length === 0"
         :empty-message="props.emptyMessage"
         :empty-description="props.emptyDescription"
+        :empty-icon="props.emptyIcon"
         :columns="props.fields.length + (props.showIndex ? 1 : 0) + (slots.actions ? 1 : 0)"
     >
         <template #header>

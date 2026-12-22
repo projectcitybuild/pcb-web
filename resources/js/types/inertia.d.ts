@@ -283,6 +283,21 @@ declare global {
         'manage/Warps/WarpEdit': {
             warp: App.Http.Data.MinecraftWarpData
         }
+        'manage/Worlds/WorldList': {
+            sort: string | null
+            direction: 'asc' | 'desc' | null
+            worlds?: {
+                data: App.Http.Data.MinecraftWorldData[]
+                current_page: number
+                total: number
+                path: string
+                next_page_url: string | null
+            }
+        }
+        'manage/Worlds/WorldCreate': {}
+        'manage/Worlds/WorldEdit': {
+            world: App.Http.Data.MinecraftWorldData
+        }
         'manage/Servers/ServerList': {
             servers: App.Http.Data.AdminServerData[]
             sort: string | null

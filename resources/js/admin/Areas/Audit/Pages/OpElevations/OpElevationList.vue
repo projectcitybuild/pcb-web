@@ -3,6 +3,7 @@ import { Routes } from '../../../../Navigation/Routes'
 import { Head, Link } from '@inertiajs/vue3'
 import Badge from '../../../../Components/Badge.vue'
 import DataTable from '../../../../Components/DataTable.vue'
+import { Icons } from '../../../../Components/SvgIcon.vue'
 import ListPage from '../../../../Components/ListPage.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import { distance } from '../../../../Utilities/DateFormatter'
@@ -55,6 +56,7 @@ function paginationLabel(label: string): string {
                 :direction="props.direction"
                 :on-sort="onSort"
                 empty-message="No operator elevations have been recorded."
+                :empty-icon="Icons.sword"
             >
                 <template #status="{ item }">
                     <Badge v-if="item.isActive" variant="danger" size="sm">Active</Badge>

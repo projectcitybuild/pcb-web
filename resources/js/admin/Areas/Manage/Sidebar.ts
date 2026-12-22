@@ -59,6 +59,12 @@ export const sidebarMenu: SidebarSection[] = [
             permission: 'web.manage.warps.view',
         },
         {
+            title: 'Worlds',
+            icon: 'world',
+            route: Routes.manage.worlds.list,
+            permission: 'web.manage.worlds.view',
+        },
+        {
             title: 'Remote Config',
             icon: 'config',
             route: Routes.manage.minecraftConfig,

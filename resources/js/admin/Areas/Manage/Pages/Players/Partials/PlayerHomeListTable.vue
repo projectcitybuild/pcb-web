@@ -30,7 +30,7 @@ const fields = [
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="props.homes">
+    <DataTable :fields="fields" :rows="props.homes" :empty-icon="Icons.home">
         <template #x="{ item }">
             {{ Math.round(item.x) }}
         </template>

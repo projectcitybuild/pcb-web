@@ -1,6 +1,7 @@
 @import "tailwindcss" source(none);
 @import "./front/forms.css";
 @import "./front/profile-playtime.css";
+@import "./front/profile-game-mode-chart.css";
 @import "./front/vote-podium.css";
 @import "./front/vote-clock.css";
 @import "./front/leaderboard.css";

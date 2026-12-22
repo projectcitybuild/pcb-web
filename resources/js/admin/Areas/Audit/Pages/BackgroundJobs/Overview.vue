@@ -8,6 +8,7 @@ import PageHeader from '../../../../Components/PageHeader.vue'
 import RelativeTime from '../../../../Components/RelativeTime.vue'
 import StackedColumnGraph from '../../../../Components/StackedColumnGraph.vue'
 import Table from '../../../../Components/Table.vue'
+import { Icons } from '../../../../Components/SvgIcon.vue'
 import TableCell from '../../../../Components/TableCell.vue'
 import TableHead from '../../../../Components/TableHead.vue'
 import TableRow from '../../../../Components/TableRow.vue'
@@ -305,6 +306,7 @@ onBeforeUnmount(() => {
                     :empty="dashboard.queues.length === 0"
                     empty-message="No queue activity in this range"
                     :columns="7"
+                    :empty-icon="Icons.clock"
                 >
                     <template #header>
                         <tr>

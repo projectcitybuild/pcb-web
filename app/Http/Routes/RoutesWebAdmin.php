@@ -27,6 +27,8 @@ enum RoutesWebAdmin: string
     case MANAGE_MINECRAFT_CONFIG_STORE = 'manage.minecraft.config.store';
     case MANAGE_MINECRAFT_WARPS = 'manage.minecraft.warps';
     case MANAGE_MINECRAFT_WARPS_INDEX = 'manage.minecraft.warps.index';
+    case MANAGE_MINECRAFT_WORLDS = 'manage.minecraft.worlds';
+    case MANAGE_MINECRAFT_WORLDS_INDEX = 'manage.minecraft.worlds.index';
     case MANAGE_PASSPORT_CLIENTS_EDIT = 'manage.passport-clients.edit';
     case MANAGE_PASSPORT_CLIENTS = 'manage.passport-clients';
     case MANAGE_PASSPORT_CLIENTS_INDEX = 'manage.passport-clients.index';
@@ -87,6 +89,7 @@ enum RoutesWebAdmin: string
     case MANAGE_IP_BANS_EDIT = 'manage.ip-bans.edit';
     case MANAGE_IP_BANS = 'manage.ip-bans';
     case MANAGE_MINECRAFT_WARPS_EDIT = 'manage.minecraft.warps.edit';
+    case MANAGE_MINECRAFT_WORLDS_EDIT = 'manage.minecraft.worlds.edit';
     case MANAGE_PASSPORT_CLIENTS_CREATE = 'manage.passport-clients.create';
     case MANAGE_PASSPORT_CLIENTS_DESTROY = 'manage.passport-clients.destroy';
     case MANAGE_PASSPORT_CLIENTS_REGENERATE_SECRET = 'manage.passport-clients.regenerate-secret';

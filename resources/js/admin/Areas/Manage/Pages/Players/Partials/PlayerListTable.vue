@@ -3,6 +3,7 @@ import { Routes } from '../../../../../Navigation/Routes'
 import { Link } from '@inertiajs/vue3'
 import MinecraftAvatar from '../../../../../Components/MinecraftAvatar.vue'
 import DataTable from '../../../../../Components/DataTable.vue'
+import { Icons } from '../../../../../Components/SvgIcon.vue'
 import usePermissions from '../../../../../Composables/usePermissions'
 import type { SortableTableProps } from '../../../../../Composables/useTableSorting'
 
@@ -26,7 +27,7 @@ const fields = [
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="props.players" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.players" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort" :empty-icon="Icons.users">
         <template #skin="{ item }">
             <MinecraftAvatar :uuid="item.uuid" :size="32"/>
         </template>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import DataTable from '../../../../../Components/DataTable.vue'
+import { Icons } from '../../../../../Components/SvgIcon.vue'
 import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
 interface Props {
@@ -15,7 +16,7 @@ const fields = [
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="activations" empty-message="No pending activations">
+    <DataTable :fields="fields" :rows="activations" empty-message="No pending activations" :empty-icon="Icons.permissions">
         <template #created_at="{ item }">
             <RelativeTime :value="item.created_at" />
         </template>

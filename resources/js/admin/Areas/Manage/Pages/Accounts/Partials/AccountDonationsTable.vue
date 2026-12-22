@@ -5,6 +5,7 @@ import { Link } from '@inertiajs/vue3'
 import FilledButton from '../../../../../Components/FilledButton.vue'
 import OutlinedButton from '../../../../../Components/OutlinedButton.vue'
 import DataTable from '../../../../../Components/DataTable.vue'
+import { Icons } from '../../../../../Components/SvgIcon.vue'
 import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
 interface Props {
@@ -20,7 +21,7 @@ const fields = [
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="donations" empty-message="No donations">
+    <DataTable :fields="fields" :rows="donations" empty-message="No donations" :empty-icon="Icons.cash">
         <template #created_at="{ item }">
             <RelativeTime :value="item.created_at" />
         </template>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import DataTable from '../../../../../Components/DataTable.vue'
+import { Icons } from '../../../../../Components/SvgIcon.vue'
 
 interface Props {
     roles: App.Http.Data.AdminAccountRoleData[],
@@ -18,5 +19,6 @@ const fields = [
         :fields="fields"
         :rows="roles"
         empty-message="No roles assigned"
+        :empty-icon="Icons.roles"
     />
 </template>

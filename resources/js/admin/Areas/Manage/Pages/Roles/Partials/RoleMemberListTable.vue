@@ -2,6 +2,7 @@
 import { Routes } from '../../../../../Navigation/Routes'
 import { Link } from '@inertiajs/vue3'
 import DataTable from '../../../../../Components/DataTable.vue'
+import { Icons } from '../../../../../Components/SvgIcon.vue'
 import type { SortableTableProps } from '../../../../../Composables/useTableSorting'
 
 interface Props extends SortableTableProps {
@@ -17,7 +18,7 @@ const fields = [
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="props.accounts" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.accounts" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort" :empty-icon="Icons.users">
         <template #username="{ item }">
             <Link
                 prefetch

@@ -7,6 +7,7 @@ import Card from '../../../../Components/Card.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import RelativeTime from '../../../../Components/RelativeTime.vue'
 import Table from '../../../../Components/Table.vue'
+import { Icons } from '../../../../Components/SvgIcon.vue'
 import TableCell from '../../../../Components/TableCell.vue'
 import TableHead from '../../../../Components/TableHead.vue'
 import TableRow from '../../../../Components/TableRow.vue'
@@ -158,6 +159,7 @@ function durationLabel(milliseconds: number | null): string {
                 :empty="visibleJobs.length === 0"
                 :empty-message="jobs.length === 0 ? 'No job runs recorded yet' : 'No jobs match your search'"
                 :columns="columns.length"
+                :empty-icon="Icons.cube"
             >
                 <template #header>
                     <tr>

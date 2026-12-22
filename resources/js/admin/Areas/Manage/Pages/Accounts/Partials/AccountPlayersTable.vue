@@ -4,6 +4,7 @@ import { Link } from '@inertiajs/vue3'
 import MinecraftAvatar from '../../../../../Components/MinecraftAvatar.vue'
 import FilledButton from '../../../../../Components/FilledButton.vue'
 import DataTable from '../../../../../Components/DataTable.vue'
+import { Icons } from '../../../../../Components/SvgIcon.vue'
 
 interface Props {
     players: App.Http.Data.MinecraftPlayerData[],
@@ -21,7 +22,7 @@ const fields = [
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="players" empty-message="No players linked to this account">
+    <DataTable :fields="fields" :rows="players" empty-message="No players linked to this account" :empty-icon="Icons.users">
         <template #skin="{ item }">
             <MinecraftAvatar :uuid="item.uuid" :size="64" />
         </template>

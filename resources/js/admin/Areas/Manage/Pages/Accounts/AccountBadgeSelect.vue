@@ -6,6 +6,7 @@ import ErrorAlert from '../../../../Components/ErrorAlert.vue'
 import BooleanCheck from '../../../../Components/BooleanCheck.vue'
 import FilledButton from '../../../../Components/FilledButton.vue'
 import DataTable from '../../../../Components/DataTable.vue'
+import { Icons } from '../../../../Components/SvgIcon.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Accounts/AccountBadgeSelect']>()
 
@@ -48,7 +49,7 @@ function toggleBadge(badge: App.Http.Data.AdminAccountBadgeData): void {
             <Card padding="none">
             <ErrorAlert v-if="form.hasErrors" :errors="form.errors" class="mb-4"/>
 
-            <DataTable :fields="fields" :rows="badges" :on-select="toggleBadge">
+            <DataTable :fields="fields" :rows="badges" :on-select="toggleBadge" :empty-icon="Icons.badges">
                 <template #select="{ item }">
                     <input
                         v-model="form.account_badge_ids"

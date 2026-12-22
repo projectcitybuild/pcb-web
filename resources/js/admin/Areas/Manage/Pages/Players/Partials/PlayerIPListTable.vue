@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import DataTable from '../../../../../Components/DataTable.vue'
+import { Icons } from '../../../../../Components/SvgIcon.vue'
 import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
 interface Props {
@@ -16,7 +17,7 @@ const fields = [
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="ips">
+    <DataTable :fields="fields" :rows="ips" :empty-icon="Icons.servers">
         <template #updated_at="{ item }">
             <RelativeTime :value="item.updated_at" />
         </template>

@@ -4,6 +4,7 @@ import { watchDebounced } from '@vueuse/core'
 import { computed, reactive, ref, watch } from 'vue'
 import { Routes } from '../../../../Navigation/Routes'
 import DataTable from '../../../../Components/DataTable.vue'
+import { Icons } from '../../../../Components/SvgIcon.vue'
 import ListPage from '../../../../Components/ListPage.vue'
 import LinkButton from '../../../../Components/LinkButton.vue'
 import OutlinedButton from '../../../../Components/OutlinedButton.vue'
@@ -277,6 +278,7 @@ function durationLabel(milliseconds: number | null): string {
                 :direction="props.direction"
                 :on-sort="onSort"
                 empty-message="No job runs match these filters."
+                :empty-icon="Icons.clockSearch"
             >
                 <template #header-select>
                     <input

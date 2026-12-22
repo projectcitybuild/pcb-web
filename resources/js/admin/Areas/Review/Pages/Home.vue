@@ -99,6 +99,7 @@ const description = computed(() => {
             <EmptyState
                 title="No review queues"
                 description="Your account can't review any queues yet. Ask an administrator for access."
+                :icon="Icons.gavel"
             />
         </Card>
     </div>

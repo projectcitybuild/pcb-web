@@ -21,7 +21,7 @@ const fields = [
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="warnings">
+    <DataTable :fields="fields" :rows="warnings" :empty-icon="Icons.warning">
         <template #created_at="{ item }">
             <RelativeTime :value="item.created_at" />
         </template>

@@ -23,6 +23,7 @@ use App\Models\MinecraftBuild;
 use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftWarp;
+use App\Models\MinecraftWorld;
 use App\Models\PlayerOpElevation;
 use App\Models\PlayerWarning;
 use App\Models\Role;
@@ -122,6 +123,7 @@ final class AppServiceProvider extends ServiceProvider
             'minecraft_build' => MinecraftBuild::class,
             'minecraft_home' => MinecraftHome::class,
             'minecraft_warp' => MinecraftWarp::class,
+            'minecraft_world' => MinecraftWorld::class,
             'player_op_elevation' => PlayerOpElevation::class,
             'role' => Role::class,
             'server' => Server::class,

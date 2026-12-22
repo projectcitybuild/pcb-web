@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/vue3'
 import Card from '../../../Components/Card.vue'
 import PageHeader from '../../../Components/PageHeader.vue'
 import EmptyState from '../../../Components/EmptyState.vue'
+import { Icons } from '../../../Components/SvgIcon.vue'
 import MinecraftAvatar from '../../../Components/MinecraftAvatar.vue'
 import RelativeTime from '../../../Components/RelativeTime.vue'
 
@@ -65,6 +66,7 @@ function eventClass(event: string): string {
                     v-else
                     title="No changes yet"
                     description="Changes made in the admin panel will be listed here as they happen."
+                    :icon="Icons.auditLogs"
                 />
             </Card>
         </section>

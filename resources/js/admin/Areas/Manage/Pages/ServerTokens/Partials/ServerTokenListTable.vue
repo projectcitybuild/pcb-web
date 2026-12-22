@@ -28,7 +28,7 @@ const fields = [
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="props.tokens" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.tokens" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort" :empty-icon="Icons.tokens">
         <template #token>
             <span class="font-mono">***</span>
         </template>

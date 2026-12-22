@@ -5,6 +5,7 @@ import { computed, ref } from 'vue'
 import usePermissions from '../../../../Composables/usePermissions'
 import BroadcastStatus from '../../../../Components/PlayerMail/BroadcastStatus.vue'
 import Table from '../../../../Components/Table.vue'
+import { Icons } from '../../../../Components/SvgIcon.vue'
 import TableCell from '../../../../Components/TableCell.vue'
 import TableHead from '../../../../Components/TableHead.vue'
 import TableRow from '../../../../Components/TableRow.vue'
@@ -128,6 +129,7 @@ function broadcastUrl(id: number): string {
                 v-if="broadcasts.data.length === 0"
                 :title="broadcasts.total === 0 && !hasFilters ? 'No announcements yet' : 'No announcements match these filters'"
                 :description="broadcasts.total === 0 && !hasFilters ? 'Your sent and processing announcements will appear here.' : 'Try a different subject or status.'"
+                :icon="Icons.inbox"
             >
                 <template v-if="broadcasts.total === 0 && !hasFilters && can('web.manage.player_mail.send')" #actions>
                     <LinkButton :href="Routes.manage.playerMail.create" variant="primary">

@@ -28,7 +28,7 @@ const { can } = usePermissions()
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="props.bans" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.bans" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort" :empty-icon="Icons.playerBan">
         <template #status="{ item }">
             <PlayerBanStatus :ban="item" />
         </template>

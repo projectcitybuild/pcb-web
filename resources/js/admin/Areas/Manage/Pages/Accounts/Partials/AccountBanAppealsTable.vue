@@ -5,6 +5,7 @@ import OutlinedButton from '../../../../../Components/OutlinedButton.vue'
 import { BanAppealStatus } from '../../../../../../generated/openapi-enums'
 import Pill from '../../../../../Components/Pill.vue'
 import DataTable from '../../../../../Components/DataTable.vue'
+import { Icons } from '../../../../../Components/SvgIcon.vue'
 import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
 interface Props {
@@ -26,7 +27,7 @@ const fields = [
         v-slot="source"
         class="overflow-x-auto"
     >
-        <DataTable :fields="fields" :rows="source.data">
+        <DataTable :fields="fields" :rows="source.data" :empty-icon="Icons.gavel">
             <template #status="{ item }">
                 <Pill dot v-if="item.status === BanAppealStatus.pending">Pending</Pill>
                 <Pill dot v-if="item.status === BanAppealStatus.denied" variant="danger">Denied</Pill>

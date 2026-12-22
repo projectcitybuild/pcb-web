@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Badge from '../../../../../Components/Badge.vue'
 import DataTable from '../../../../../Components/DataTable.vue'
+import { Icons } from '../../../../../Components/SvgIcon.vue'
 import LinkButton from '../../../../../Components/LinkButton.vue'
 import type { SortableTableProps } from '../../../../../Composables/useTableSorting'
 import RelativeTime from '../../../../../Components/RelativeTime.vue'
@@ -34,7 +35,7 @@ function eventVariant(event: string): 'default' | 'success' | 'info' | 'warning'
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="props.audits" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort" empty-message="No system logs match these filters.">
+    <DataTable :fields="fields" :rows="props.audits" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort" empty-message="No system logs match these filters." :empty-icon="Icons.auditLogs">
         <template #actor="{ item }">
             <span class="font-medium text-foreground">{{ item.actor }}</span>
         </template>

@@ -24,7 +24,7 @@ const fields = [
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="props.servers" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.servers" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort" :empty-icon="Icons.servers">
         <template #actions="{ item }" v-if="can('web.manage.servers.edit')">
             <LinkButton
                 :href="Routes.manage.servers.edit(item.id)"

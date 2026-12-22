@@ -28,7 +28,7 @@ const fields = [
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="props.badges" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort">
+    <DataTable :fields="fields" :rows="props.badges" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort" :empty-icon="Icons.badges">
         <template #accounts_count="{ item }">
             <Link
                 prefetch

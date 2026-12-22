@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import DataTable from '../../../../../Components/DataTable.vue'
+import { Icons } from '../../../../../Components/SvgIcon.vue'
 import { formatDuration } from '../../../../../Utilities/DateFormatter'
 import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
@@ -17,7 +18,7 @@ const fields = [
 </script>
 
 <template>
-    <DataTable :fields="fields" :rows="sessions" show-index>
+    <DataTable :fields="fields" :rows="sessions" show-index :empty-icon="Icons.clock">
         <template #starts_at="{ item }">
             <RelativeTime :value="item.starts_at" fallback="Unknown" />
         </template>

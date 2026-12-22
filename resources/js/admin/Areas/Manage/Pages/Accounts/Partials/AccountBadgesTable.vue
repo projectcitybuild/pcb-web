@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import BooleanCheck from '../../../../../Components/BooleanCheck.vue'
 import DataTable from '../../../../../Components/DataTable.vue'
+import { Icons } from '../../../../../Components/SvgIcon.vue'
 
 interface Props {
     badges: App.Http.Data.AdminAccountBadgeData[],
@@ -19,5 +20,6 @@ const fields = [
         :fields="fields"
         :rows="badges"
         empty-message="No badges assigned"
+        :empty-icon="Icons.badges"
     />
 </template>

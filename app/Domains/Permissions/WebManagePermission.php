@@ -26,6 +26,8 @@ enum WebManagePermission: string
     case BADGES_EDIT = 'web.manage.badges.edit';
     case WARPS_VIEW = 'web.manage.warps.view';
     case WARPS_EDIT = 'web.manage.warps.edit';
+    case WORLDS_VIEW = 'web.manage.worlds.view';
+    case WORLDS_EDIT = 'web.manage.worlds.edit';
     case HOMES_VIEW = 'web.manage.homes.view';
     case HOMES_EDIT = 'web.manage.homes.edit';
     case SERVERS_VIEW = 'web.manage.servers.view';

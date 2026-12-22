@@ -115,6 +115,11 @@ export const Routes = {
             create: manage('minecraft/warps/create'),
             edit: (id: RouteParameter) => manage(`minecraft/warps/${id}/edit`),
         },
+        worlds: {
+            list: manage('minecraft/worlds'),
+            create: manage('minecraft/worlds/create'),
+            edit: (id: RouteParameter) => manage(`minecraft/worlds/${id}/edit`),
+        },
     },
     review: {
         overview: review(),

@@ -5,7 +5,10 @@ use App\Models\Account;
 use App\Models\Badge;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerSession;
+use App\Models\MinecraftPlayerWorldTime;
+use App\Models\MinecraftWorld;
 use App\Models\Role;
+use Carbon\Carbon;
 
 test('public player profile shows session days, roles, visible badges, stats, account age, and skin preview', function () {
     $this->travelTo('2026-05-10 12:00:00');
@@ -143,4 +146,144 @@ test('public player profile escapes the player-controlled nickname', function ()
         ->assertOk()
         ->assertDontSee('<script>alert(1)</script>', false)
         ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false);
+});
+
+test('public player profile shows game mode breakdown totalled across worlds', function () {
+    $player = MinecraftPlayer::factory()->create();
+    MinecraftPlayerWorldTime::factory()->for($player, 'player')->create([
+        'survival_time' => 9 * 3600,
+        'creative_time' => 2 * 3600,
+        'adventure_time' => 0,
+        'spectator_time' => 0,
+    ]);
+    MinecraftPlayerWorldTime::factory()->for($player, 'player')->create([
+        'survival_time' => 3 * 3600,
+        'creative_time' => 0,
+        'adventure_time' => 4 * 3600,
+        'spectator_time' => 0,
+    ]);
+    MinecraftPlayerWorldTime::factory()->create([
+        'survival_time' => 100 * 3600,
+    ]);
+
+    $response = $this->get(route(RoutesWebFront::FRONT_PROFILE_SHOW, $player->uuid));
+
+    $response->assertOk()
+        ->assertSeeInOrder([
+            'Game modes',
+            'Survival', '66.7%', '12 hrs',
+            'Creative', '11.1%', '2.0 hrs',
+            'Adventure', '22.2%', '4.0 hrs',
+            'Spectator', '0%', '0.0 hrs',
+        ])
+        ->assertSeeInOrder(['Favourite mode', 'Survival']);
+});
+
+test('public player profile shows an empty game mode state without recorded world time', function () {
+    $player = MinecraftPlayer::factory()->create();
+
+    $this->get(route(RoutesWebFront::FRONT_PROFILE_SHOW, $player->uuid))
+        ->assertOk()
+        ->assertSee('No game mode time recorded yet.')
+        ->assertDontSee('data-game-mode-point=', false);
+});
+
+test('public player profile shows play time by weekday for the past year', function () {
+    $this->travelTo('2026-05-10 12:00:00');
+
+    $player = MinecraftPlayer::factory()->create();
+    $otherPlayer = MinecraftPlayer::factory()->create();
+
+    foreach ([
+        [$player, '2026-05-04 10:00:00', 3600],
+        [$player, '2026-05-06 10:00:00', 1800],
+        [$player, '2026-04-29 10:00:00', 5400],
+        [$player, '2025-04-29 10:00:00', 36_000],
+        [$otherPlayer, '2026-05-05 10:00:00', 36_000],
+    ] as [$sessionPlayer, $startsAt, $seconds]) {
+        MinecraftPlayerSession::query()->create([
+            'player_id' => $sessionPlayer->id,
+            'seconds' => $seconds,
+            'starts_at' => $startsAt,
+            'ends_at' => Carbon::parse($startsAt)->addSeconds($seconds),
+        ]);
+    }
+
+    $this->get(route(RoutesWebFront::FRONT_PROFILE_SHOW, $player->uuid))
+        ->assertOk()
+        ->assertSee('Most active on <span class="font-medium text-gray-200">Wednesdays</span>', false)
+        ->assertSeeInOrder([
+            'Monday', '1.0 hrs',
+            'Tuesday', '0.0 hrs',
+            'Wednesday', '2.0 hrs',
+        ]);
+});
+
+test('public player profile shows derived average session and kills per death', function () {
+    $player = MinecraftPlayer::factory()->create([
+        'sessions' => 4,
+        'play_time' => (5 * 3600) + 1800,
+        'player_kills' => 3,
+        'mob_kills' => 4,
+        'deaths' => 2,
+    ]);
+
+    $this->get(route(RoutesWebFront::FRONT_PROFILE_SHOW, $player->uuid))
+        ->assertOk()
+        ->assertSeeInOrder(['Avg. session', '1h 22m'])
+        ->assertSeeInOrder(['Kills per death', '3.50']);
+});
+
+test('public player profile shows time by named world with unnamed worlds combined last', function () {
+    $player = MinecraftPlayer::factory()->create();
+    $creative = MinecraftWorld::factory()->create(['name' => 'Creative World']);
+    $survival = MinecraftWorld::factory()->create(['name' => 'Survival World']);
+    $unvisited = MinecraftWorld::factory()->create(['name' => 'Unvisited World']);
+    $noTime = [
+        'survival_time' => 0,
+        'creative_time' => 0,
+        'adventure_time' => 0,
+        'spectator_time' => 0,
+    ];
+    $unnamedWorldTimes = MinecraftPlayerWorldTime::factory()
+        ->for($player, 'player')
+        ->count(2)
+        ->create([...$noTime, 'survival_time' => 6 * 3600]);
+    MinecraftPlayerWorldTime::factory()->for($player, 'player')->create([
+        ...$noTime,
+        'world_uuid' => $creative->uuid,
+        'creative_time' => 2 * 3600,
+    ]);
+    MinecraftPlayerWorldTime::factory()->for($player, 'player')->create([
+        'world_uuid' => $survival->uuid,
+        'survival_time' => 3 * 3600,
+        'creative_time' => 3600,
+        'adventure_time' => 3600,
+        'spectator_time' => 3600,
+    ]);
+    MinecraftPlayerWorldTime::factory()->for($player, 'player')->create([
+        ...$noTime,
+        'world_uuid' => $unvisited->uuid,
+    ]);
+    MinecraftPlayerWorldTime::factory()->create(['world_uuid' => $creative->uuid]);
+
+    $this->get(route(RoutesWebFront::FRONT_PROFILE_SHOW, $player->uuid))
+        ->assertOk()
+        ->assertSeeInOrder([
+            'Time by world',
+            'Survival World', '6.0 hrs', '30%',
+            'Creative World', '2.0 hrs', '10%',
+            'Other worlds', '12 hrs', '60%',
+        ])
+        ->assertDontSee('Unvisited World')
+        ->assertDontSee($unnamedWorldTimes->first()->world_uuid);
+});
+
+test('public player profile shows an empty world state without recorded world time', function () {
+    $player = MinecraftPlayer::factory()->create();
+
+    $this->get(route(RoutesWebFront::FRONT_PROFILE_SHOW, $player->uuid))
+        ->assertOk()
+        ->assertSee('No world time recorded yet.')
+        ->assertDontSee('data-world-bar', false);
 });

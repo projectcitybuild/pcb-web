@@ -159,6 +159,8 @@ class RoleSeeder extends Seeder
                 WebManagePermission::BADGES_EDIT,
                 WebManagePermission::WARPS_VIEW,
                 WebManagePermission::WARPS_EDIT,
+                WebManagePermission::WORLDS_VIEW,
+                WebManagePermission::WORLDS_EDIT,
                 WebManagePermission::HOMES_VIEW,
                 WebManagePermission::HOMES_EDIT,
                 WebReviewPermission::BAN_APPEALS_VIEW,
