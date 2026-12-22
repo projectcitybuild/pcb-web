@@ -2,7 +2,7 @@
 
 @section('title', 'Vote For Us - Project City Build')
 @section('meta_title', 'Vote For Project City Build')
-@section('meta_description', 'Vote for Project City Build on Minecraft server lists to help us grow and earn in-game currency for every vote.')
+@section('meta_description', 'Vote for Project City Build on Minecraft server lists to help us grow.')
 
 @section('body')
     <div class="relative isolate">
@@ -24,8 +24,7 @@
                         Help us climb the server list rankings so more builders can find us.
                     </p>
                     <p class="mt-4 max-w-xl leading-7 text-gray-100 drop-shadow">
-                        Every vote rewards you with <strong class="text-amber-200">in-game currency</strong>,
-                        and you don't even need to be on the server to vote.
+                        Every vote helps, and you don't even need to be on the server to vote.
                     </p>
                 </div>
 
