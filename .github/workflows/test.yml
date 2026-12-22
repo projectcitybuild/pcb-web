@@ -37,7 +37,7 @@ jobs:
       - name: Run Pint
         uses: $/.github/actions/run-in-devcontainer
         with:
-          command: vendor/bin/pint
+          command: vendor/bin/pint --test --parallel
 
       - name: Typecheck frontend
         uses: $/.github/actions/run-in-devcontainer
@@ -100,7 +100,7 @@ jobs:
         uses: $/.github/actions/run-in-devcontainer
         with:
           command: |
-            XDEBUG_MODE=coverage php artisan test \
+            XDEBUG_MODE=coverage php artisan test --parallel \
               --log-junit junit.xml \
               --coverage-clover=coverage.xml
 
@@ -207,16 +207,43 @@ jobs:
             echo "STRIPE_SECRET=$STRIPE_SECRET"
             echo "STRIPE_CLI_DEVICE_NAME=github-actions"
           } >> .env
-          webhook_secret=$($COMPOSE --profile stripe run --rm --no-deps stripe-cli listen --api-key "$STRIPE_SECRET" --print-secret | tr -d '\r\n')
-          if [ -z "$webhook_secret" ]; then
-            echo "::error::stripe-cli did not print a webhook signing secret."
+          # stripe-cli prints errors to stdout too, so check that this really is a signing secret.
+          if ! webhook_secret=$($COMPOSE --profile stripe run --rm --no-deps stripe-cli listen --api-key "$STRIPE_SECRET" --print-secret) \
+            || [[ "$webhook_secret" != whsec_* ]]; then
+            echo "$webhook_secret"
+            echo "::error::stripe-cli could not get a webhook signing secret. Is STRIPE_TEST_SECRET_KEY a valid test-mode secret key?"
             exit 1
           fi
+          webhook_secret=$(tr -d '\r\n' <<< "$webhook_secret")
           echo "::add-mask::$webhook_secret"
           echo "STRIPE_WEBHOOK_SECRET=$webhook_secret" >> .env
 
+      # Tagged with the names Compose expects. The queue worker uses the fpm image.
+      - name: Build fpm image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          file: .docker/images/php/fpm.Dockerfile
+          target: dev-fpm
+          tags: pcb-web:local-fpm
+          load: true
+          cache-from: type=gha,scope=development-fpm
+          cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=development-fpm' || '' }}
+
+      - name: Build nginx image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          file: .docker/images/php/fpm.Dockerfile
+          target: dev-nginx
+          tags: pcb-web:local-nginx
+          load: true
+          cache-from: type=gha,scope=development-nginx
+          cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=development-nginx' || '' }}
+
       - name: Start app and Stripe webhook forwarding
-        run: $COMPOSE up --detach --build --wait --wait-timeout 300 nginx fpm queue-critical stripe-cli
+        id: start-app
+        run: $COMPOSE up --detach --no-build --wait --wait-timeout 300 nginx fpm queue-critical stripe-cli
 
       - name: Run end-to-end tests
         id: e2e-tests
@@ -225,10 +252,10 @@ jobs:
           command: CI=true npm run test:e2e
 
       - name: Show app logs
-        if: ${{ failure() && steps.e2e-tests.outcome == 'failure' }}
+        if: ${{ failure() && (steps.start-app.outcome == 'failure' || steps.e2e-tests.outcome == 'failure') }}
         run: |
           tail -n 200 storage/logs/laravel.log || true
-          $COMPOSE logs --tail 200 queue-critical stripe-cli
+          $COMPOSE logs --tail 200 nginx fpm queue-critical stripe-cli
 
       - name: Upload end-to-end report
         if: ${{ failure() && steps.e2e-tests.outcome == 'failure' }}

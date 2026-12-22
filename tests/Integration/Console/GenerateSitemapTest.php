@@ -1,6 +1,5 @@
 <?php
 
-use Closure;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Log;
 use Spatie\Sitemap\SitemapGenerator;

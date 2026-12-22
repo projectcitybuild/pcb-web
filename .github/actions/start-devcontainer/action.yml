@@ -19,10 +19,26 @@ runs:
           -e 's/^DB_DATABASE=.*/DB_DATABASE=testing/' \
           .env
 
-    - name: Build and start services
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v4.4.1
+
+    # Compiling the PHP extensions takes minutes, so the layers are cached. Only main writes the
+    # cache, as every pull request can read main's but not each other's.
+    - name: Build CLI image
+      uses: docker/build-push-action@v7.4.0
+      with:
+        context: .
+        file: .docker/images/php/cli.Dockerfile
+        # The name Compose gives the cli service's image
+        tags: docker-cli
+        load: true
+        cache-from: type=gha,scope=dev-container-cli
+        cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=dev-container-cli' || '' }}
+
+    - name: Start services
       shell: bash
       env:
         SERVICES: ${{ inputs.services }}
       run: |
         read -r -a services <<< "$SERVICES"
-        docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml up --detach --build --wait --wait-timeout 120 "${services[@]}"
+        docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml up --detach --no-build --wait --wait-timeout 120 "${services[@]}"

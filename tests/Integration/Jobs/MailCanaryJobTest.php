@@ -9,8 +9,6 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Sleep;
-use Mockery;
-use RuntimeException;
 
 it('schedules the mail canary once daily at 09:00 UTC on one scheduler', function () {
     $event = collect(app(Schedule::class)->events())

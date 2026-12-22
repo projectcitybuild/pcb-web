@@ -28,3 +28,6 @@ updates:
   cooldown:
     default-days: 7
   open-pull-requests-limit: 10
+  ignore:
+  # Must match the Playwright image in .docker/compose.dev.yaml, so upgrade them together by hand
+  - dependency-name: "@playwright/*"

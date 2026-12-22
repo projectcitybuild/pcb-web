@@ -12,7 +12,7 @@ uses(DiscordIntegrationPassport::class);
 
 const THREAD_ID = '100000000000000001';
 const MESSAGE_ID = '200000000000000001';
-const GUILD_ID = '100000000000000000';
+const REVIEW_API_GUILD_ID = '100000000000000000';
 const CHANNEL_ID = '100000000000000002';
 const AUTHOR_ID = '400000000000000004';
 
@@ -38,7 +38,7 @@ function activeReviewDiscussion(): ReviewDiscussion
 function messagePayload(array $overrides = []): array
 {
     return array_merge([
-        'guild_id' => GUILD_ID,
+        'guild_id' => REVIEW_API_GUILD_ID,
         'parent_channel_id' => CHANNEL_ID,
         'author' => [
             'discord_user_id' => AUTHOR_ID,
@@ -271,7 +271,7 @@ it('archives and unarchives a thread without touching its messages', function ()
     $discussion = activeReviewDiscussion();
     $this->withToken($this->token)->putJson(messageUrl(), messagePayload())->assertOk();
     $threadUrl = 'http://api.localhost/v3/discord/review-discussions/'.THREAD_ID;
-    $threadPayload = ['guild_id' => GUILD_ID, 'parent_channel_id' => CHANNEL_ID];
+    $threadPayload = ['guild_id' => REVIEW_API_GUILD_ID, 'parent_channel_id' => CHANNEL_ID];
 
     $this->withToken($this->token)->putJson($threadUrl, [...$threadPayload, 'status' => 'archived'])->assertOk();
     expect($discussion->refresh()->status)->toBe(ReviewDiscussionStatus::ARCHIVED);
@@ -287,7 +287,7 @@ it('keeps website data when the Discord thread is deleted', function () {
 
     $this->withToken($this->token)
         ->putJson('http://api.localhost/v3/discord/review-discussions/'.THREAD_ID, [
-            'guild_id' => GUILD_ID,
+            'guild_id' => REVIEW_API_GUILD_ID,
             'parent_channel_id' => CHANNEL_ID,
             'status' => 'deleted',
         ])
@@ -303,7 +303,7 @@ it('prevents restoring a deleted discussion', function () {
 
     $this->withToken($this->token)
         ->putJson('http://api.localhost/v3/discord/review-discussions/'.THREAD_ID, [
-            'guild_id' => GUILD_ID,
+            'guild_id' => REVIEW_API_GUILD_ID,
             'parent_channel_id' => CHANNEL_ID,
             'status' => 'active',
         ])
@@ -317,7 +317,7 @@ it('rejects an unknown thread status', function () {
 
     $this->withToken($this->token)
         ->putJson('http://api.localhost/v3/discord/review-discussions/'.THREAD_ID, [
-            'guild_id' => GUILD_ID,
+            'guild_id' => REVIEW_API_GUILD_ID,
             'parent_channel_id' => CHANNEL_ID,
             'status' => 'locked',
         ])

@@ -4,7 +4,6 @@ use App\Models\CommandExecution;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerOpElevation;
 use Database\Seeders\CommandExecutionSeeder;
-use RuntimeException;
 
 it('seeds a varied paginated history once for the latest active elevation', function () {
     $this->travelTo(now()->startOfSecond());
