@@ -1,7 +1,7 @@
 @extends('front.layouts.root-layout')
 
 @section('title', 'Contact Us')
-@section('meta_description', 'General inquiries and questions')
+@section('meta_description', 'Contact the Project City Build administration team with general inquiries and questions about our Minecraft server and community.')
 
 @section('body')
     <x-front::form-page

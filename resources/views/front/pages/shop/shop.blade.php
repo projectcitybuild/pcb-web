@@ -1,11 +1,7 @@
 @extends('front.layouts.root-layout')
 
-@section('title', 'Shop - Project City Build')
+@section('title', 'Shop')
 @section('meta_description', 'Buy extra perks for your Project City Build account.')
-
-@push('meta')
-    <meta name="robots" content="noindex">
-@endpush
 
 @section('body')
     <div class="relative isolate">

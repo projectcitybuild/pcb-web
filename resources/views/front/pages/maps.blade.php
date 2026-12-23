@@ -1,7 +1,7 @@
 @extends('front.layouts.root-layout')
 
-@section('title', 'Live Maps')
-@section('meta_description', 'Explore live maps of Project City Build’s Minecraft worlds.')
+@section('title', 'Live Minecraft World Maps')
+@section('meta_description', 'Explore live, interactive maps of Project City Build’s Minecraft worlds in your browser.')
 
 @push('head')
     <style>
@@ -20,7 +20,10 @@
     <div class="flex flex-col bg-black size-full">
         <x-front::navbar />
 
+        <h1 class="sr-only">Live Minecraft world maps</h1>
+
         <iframe
+            title="Live map of the Project City Build Minecraft worlds"
             class="size-full grow"
             src="https://maps.pcbmc.co"
             style="grow: 1; border: 0">

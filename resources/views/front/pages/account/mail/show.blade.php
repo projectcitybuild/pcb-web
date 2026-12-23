@@ -1,6 +1,6 @@
 @extends('front.layouts.account-layout')
 
-@section('title', 'Mail')
+@section('title', 'Read Mail')
 @section('meta_description', 'Read mail sent to you on Project City Build.')
 
 @use('App\Http\Routes\RoutesWebFront')

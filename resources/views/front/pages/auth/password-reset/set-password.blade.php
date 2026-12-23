@@ -1,7 +1,11 @@
 @extends('front.layouts.auth-layout')
 
-@section('title', 'Forgot Your Password?')
-@section('meta_description', "If you've forgotten your PCB password but remember your email address, use this form to reset your password.")
+@section('title', 'Set a New Password')
+@section('meta_description', 'Set a new password for your Project City Build account.')
+
+@push('meta')
+    <meta name="robots" content="noindex">
+@endpush
 
 @section('content')
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-16">

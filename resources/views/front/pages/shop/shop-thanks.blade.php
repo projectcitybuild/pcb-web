@@ -1,6 +1,6 @@
 @extends('front.layouts.root-layout')
 
-@section('title', 'Thank you!')
+@section('title', 'Thank You for Your Purchase')
 @section('meta_description', 'Thank you for your purchase from Project City Build.')
 
 @push('meta')

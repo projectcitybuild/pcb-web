@@ -1,7 +1,11 @@
 @extends('front.layouts.root-layout')
 
 @section('title', 'Player Ban Details')
-@section('meta_description', 'Review the details of a player ban')
+@section('meta_description', 'Review the details of a player ban on the Project City Build Minecraft server.')
+
+@push('meta')
+    <meta name="robots" content="noindex">
+@endpush
 
 @section('body')
     <x-front::form-page

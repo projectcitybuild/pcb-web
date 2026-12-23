@@ -1,3 +1,14 @@
+@php
+    // Section contents are already escaped by Blade, so these are echoed raw to avoid escaping them twice
+    $siteName = 'Project City Build';
+    $title = rtrim($__env->yieldContent('title', $siteName), '.');
+    $documentTitle = str_contains($title, $siteName) ? $title : "{$title} - {$siteName}";
+    $description = $__env->yieldContent('meta_description', 'Project City Build is a creative Minecraft community for city builders and players.');
+    $canonicalUrl = $__env->yieldContent('canonical', request()->url());
+    $hasCustomImage = $__env->hasSection('meta_image');
+    $image = $__env->yieldContent('meta_image', url(Vite::asset('resources/images/hero.webp')));
+    $imageAlt = $__env->yieldContent('meta_image_alt', 'Project City Build, a creative Minecraft community');
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +17,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="google-site-verification" content="Sp9E55tVkNph_ttvggLD52MY-ACeGfeivQbmWp7CWfo">
-    <meta name="description" content="{{ $__env->yieldContent('meta_description', 'Project City Build is a creative Minecraft community for city builders and players.') }}">
+    <meta name="description" content="{!! $description !!}">
     <meta name="theme-color" content="#030712">
     <meta name="apple-mobile-web-app-title" content="PCB">
     @stack('meta')
@@ -21,25 +32,30 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('static/favicon/favicon-32x32.png') }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('static/favicon/favicon-16x16.png') }}">
     <link rel="icon" type="image/x-icon" href="{{ asset('static/favicon/favicon.ico') }}">
-    <link rel="canonical" href="{{ request()->url() }}">
+    <link rel="canonical" href="{!! $canonicalUrl !!}">
 
-    <meta property="og:url" content="{{ request()->url() }}">
-    <meta property="og:title" content="{{ $__env->yieldContent('title', 'Project City Build') }}">
-    <meta property="og:description" content="{{ $__env->yieldContent('meta_description', 'Project City Build is a creative Minecraft community for city builders and players.') }}">
-    <meta property="og:image" content="{{ Vite::asset('resources/images/hero.webp') }}">
-    <meta property="og:image:alt" content="Project City Build, a creative Minecraft community">
+    <meta property="og:url" content="{!! $canonicalUrl !!}">
+    <meta property="og:title" content="{!! $title !!}">
+    <meta property="og:description" content="{!! $description !!}">
+    <meta property="og:image" content="{!! $image !!}">
+    @unless ($hasCustomImage)
+        <meta property="og:image:type" content="image/webp">
+        <meta property="og:image:width" content="1559">
+        <meta property="og:image:height" content="897">
+    @endunless
+    <meta property="og:image:alt" content="{!! $imageAlt !!}">
     <meta property="og:site_name" content="Project City Build">
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:locale" content="en_US">
 
-    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:card" content="{{ $hasCustomImage ? 'summary' : 'summary_large_image' }}">
     <meta name="twitter:site" content="@PCB_Minecraft">
-    <meta name="twitter:title" content="{{ $__env->yieldContent('title', 'Project City Build') }}">
-    <meta name="twitter:description" content="{{ $__env->yieldContent('meta_description', 'Project City Build is a creative Minecraft community for city builders and players.') }}">
-    <meta name="twitter:image" content="{{ Vite::asset('resources/images/hero.webp') }}">
-    <meta name="twitter:image:alt" content="Project City Build, a creative Minecraft community">
+    <meta name="twitter:title" content="{!! $title !!}">
+    <meta name="twitter:description" content="{!! $description !!}">
+    <meta name="twitter:image" content="{!! $image !!}">
+    <meta name="twitter:image:alt" content="{!! $imageAlt !!}">
 
-    <title>{{ $__env->yieldContent('title', 'Project City Build') }}</title>
+    <title>{!! $documentTitle !!}</title>
 
     @vite([
         'resources/css/front.css',

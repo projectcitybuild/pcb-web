@@ -1,7 +1,11 @@
 @extends('front.layouts.root-layout')
 
-@section('title', 'Thank you!')
+@section('title', 'Thank You for Donating')
 @section('meta_description', 'Thank you for supporting Project City Build and helping keep our Minecraft community running.')
+
+@push('meta')
+    <meta name="robots" content="noindex">
+@endpush
 
 @section('body')
     <x-front::navbar />

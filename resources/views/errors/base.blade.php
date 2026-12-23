@@ -1,5 +1,11 @@
 @extends('front.layouts.root-layout')
 
+@section('meta_description')@yield('description')@endsection
+
+@push('meta')
+    <meta name="robots" content="noindex">
+@endpush
+
 @section('body')
     <main class="relative isolate flex min-h-screen items-center overflow-hidden bg-gray-950 px-4 py-10 text-gray-100 sm:px-6 lg:px-8">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">

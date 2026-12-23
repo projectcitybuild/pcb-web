@@ -3,6 +3,10 @@
 @section('title', 'Confirm Your Identity')
 @section('meta_description', 'Confirm your identity to continue with your Project City Build account.')
 
+@push('meta')
+    <meta name="robots" content="noindex">
+@endpush
+
 @section('content')
     <form method="post" action="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_OIDC_REAUTH_SUBMIT) }}" class="flex flex-col">
         @csrf

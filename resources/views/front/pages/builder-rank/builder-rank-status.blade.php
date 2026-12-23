@@ -4,7 +4,7 @@
     use App\Domains\MinecraftBuilderRankApplications\Data\ApplicationStatus;
 @endphp
 
-@section('title', 'Status - Apply for Build Rank')
+@section('title', 'Build Rank Application Status')
 @section('meta_description', 'Check the review status of your Project City Build builder rank application.')
 
 @section('body')

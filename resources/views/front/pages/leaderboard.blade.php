@@ -4,9 +4,9 @@
 @use('App\Domains\MinecraftStats\Data\LeaderboardStat')
 @use('App\Http\Routes\RoutesWebFront')
 
-@section('title', $stat->label().' Leaderboard - Project City Build')
-@section('meta_title', 'Leaderboards - Project City Build')
-@section('meta_description', 'See the top players on Project City Build, ranked by playtime, blocks placed, blocks destroyed and distance travelled.')
+@section('title', $stat->label().' Leaderboard')
+@section('meta_description', 'See the top players on the Project City Build Minecraft server, ranked by '.strtolower($stat->label()).'. '.$stat->description())
+@section('canonical', route(RoutesWebFront::FRONT_LEADERBOARDS, $stat === LeaderboardStat::PLAYTIME ? [] : ['stat' => $stat->value]))
 
 @section('body')
     @php

@@ -5,7 +5,7 @@
     use App\Domains\StaffApplications\Data\StaffApplicationStatus;
 @endphp
 
-@section('title', 'Status - Staff Application')
+@section('title', 'Staff Application Status')
 @section('meta_description', 'Check the review status of your Project City Build staff application.')
 
 @section('body')

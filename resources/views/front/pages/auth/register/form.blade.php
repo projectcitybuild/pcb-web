@@ -1,7 +1,7 @@
 @extends('front.layouts.auth-layout')
 
 @section('title', 'Create an Account')
-@section('meta_description', 'Create a PCB account to create forum posts, access personal player statistics and more.')
+@section('meta_description', 'Create a free Project City Build account to post on the forums, access your personal player statistics and more.')
 
 @section('content')
     <form

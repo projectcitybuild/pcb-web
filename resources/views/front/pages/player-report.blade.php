@@ -1,7 +1,7 @@
 @extends('front.layouts.root-layout')
 
 @section('title', 'Report a Player')
-@section('meta_description', 'Submit a confidential report about a player.')
+@section('meta_description', 'Submit a confidential report about a player on the Project City Build Minecraft server for our staff team to review.')
 
 @section('body')
     <x-front::form-page

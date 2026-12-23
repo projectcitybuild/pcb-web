@@ -6,7 +6,11 @@
 
 @section('title', 'Your Ban Appeal')
 @section('heading', 'Ban Appeal')
-@section('meta_description', 'Check the status of your ban appeal')
+@section('meta_description', 'Check the status of your Project City Build ban appeal.')
+
+@push('meta')
+    <meta name="robots" content="noindex">
+@endpush
 
 @section('body')
     <x-front::form-page

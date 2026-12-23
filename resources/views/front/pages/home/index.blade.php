@@ -1,8 +1,42 @@
 @extends('front.layouts.root-layout')
 
 @section('title', 'Project City Build - Creative Minecraft Community')
-@section('meta_title', 'Project City Build - Creative Minecraft Community')
-@section('meta_description', 'One of the world\'s longest-running Minecraft servers; we\'re a community of creative players and city builders')
+@section('meta_description', 'Project City Build is one of the world\'s longest-running Minecraft servers. Join our community of creative players and city builders, established in 2010.')
+
+@push('meta')
+    @php
+        $structuredData = [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                [
+                    '@type' => 'Organization',
+                    '@id' => url('/').'#organization',
+                    'name' => 'Project City Build',
+                    'alternateName' => 'PCB',
+                    'url' => url('/'),
+                    'logo' => url('static/favicon/android-icon-192x192.png'),
+                    'foundingDate' => '2010-10',
+                    'sameAs' => [
+                        'https://www.facebook.com/ProjectCityBuild',
+                        'https://www.instagram.com/projectcitybuild',
+                        'https://www.youtube.com/user/PCBMinecraft',
+                        'https://x.com/PCB_Minecraft',
+                        'https://github.com/projectcitybuild',
+                    ],
+                ],
+                [
+                    '@type' => 'WebSite',
+                    '@id' => url('/').'#website',
+                    'name' => 'Project City Build',
+                    'alternateName' => 'PCB',
+                    'url' => url('/'),
+                    'publisher' => ['@id' => url('/').'#organization'],
+                ],
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($structuredData, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) !!}</script>
+@endpush
 
 @section('body')
     <x-front::hero />

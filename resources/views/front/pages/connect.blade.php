@@ -1,8 +1,7 @@
 @extends('front.layouts.root-layout')
 
 @section('title', 'Connect to Project City Build')
-@section('meta_title', 'Connect to Project City Build')
-@section('meta_description', 'Join Project City Build on Minecraft: Java Edition using the server address pcbmc.co.')
+@section('meta_description', 'Join Project City Build on Minecraft: Java Edition. Add the server address pcbmc.co and start building with our creative community.')
 
 @section('body')
     <x-navbar />

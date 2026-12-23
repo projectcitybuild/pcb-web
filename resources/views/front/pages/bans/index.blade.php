@@ -1,7 +1,7 @@
 @extends('front.layouts.root-layout')
 
 @section('title', 'Player Ban List')
-@section('meta_description', 'Players listed on this page are currently banned on one or more servers on our game network')
+@section('meta_description', 'Search the players currently banned from the Project City Build Minecraft server, and find out how to appeal a ban.')
 
 @section('body')
     <x-front::form-page

@@ -1,8 +1,12 @@
 @extends('front.layouts.root-layout')
 
-@section('title', 'Appeal Ban')
+@section('title', 'Find a Ban to Appeal')
 @section('heading', 'Appeal Ban')
-@section('meta_description', 'Use the below form to submit a ban appeal')
+@section('meta_description', 'Search for a ban on the Project City Build Minecraft server to start your appeal.')
+
+@push('meta')
+    <meta name="robots" content="noindex">
+@endpush
 
 @section('body')
     <x-front::form-page

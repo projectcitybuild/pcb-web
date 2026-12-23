@@ -1,8 +1,8 @@
 @extends('front.layouts.root-layout')
 
-@section('title', 'Appeal Ban')
+@section('title', 'Appeal a Ban')
 @section('heading', 'Appeal Ban')
-@section('meta_description', 'Use the below form to submit a ban appeal')
+@section('meta_description', 'Banned from the Project City Build Minecraft server? Find your ban and submit an appeal for our staff team to review.')
 
 @section('body')
     <x-front::form-page

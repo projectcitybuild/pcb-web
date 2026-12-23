@@ -1,8 +1,8 @@
 @extends('front.layouts.root-layout')
 
-@section('title', 'Appeal Ban')
+@section('title', 'Submit a Ban Appeal')
 @section('heading', 'Appeal Ban')
-@section('meta_description', 'Use the below form to submit a ban appeal')
+@section('meta_description', 'Submit an appeal against a ban on the Project City Build Minecraft server.')
 
 @push('meta')
     @isset ($ban)

@@ -1,6 +1,6 @@
 @extends('front.layouts.root-layout')
 
-@section('title', 'Donate - Project City Build')
+@section('title', 'Donate')
 @section('meta_description', 'Support Project City Build and help cover the costs of running our Minecraft servers and community website.')
 
 @php

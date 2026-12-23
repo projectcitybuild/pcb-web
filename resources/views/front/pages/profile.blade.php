@@ -1,8 +1,10 @@
 @extends('front.layouts.root-layout')
 
-@section('title', ($player->alias ?: 'Player').' - Project City Build')
-@section('meta_title', ($player->alias ?: 'Player').' - Project City Build')
-@section('meta_description', 'View '.$player->alias.'’s public Project City Build player profile, badges, stats, and server activity.')
+@section('title', $player->alias ?: 'Player')
+@section('meta_description', 'View '.($player->alias ? $player->alias.'’s' : 'this player’s').' Project City Build player profile, including badges, Minecraft stats and server activity.')
+@section('og_type', 'profile')
+@section('meta_image', "https://minotar.net/helm/{$player->uuid}/300.png")
+@section('meta_image_alt', 'Minecraft avatar for '.($player->alias ?: 'this player'))
 
 @section('body')
     <x-navbar />
