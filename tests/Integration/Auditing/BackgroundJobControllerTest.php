@@ -368,6 +368,40 @@ it('excludes stuck runs when filtering the run list by running', function () {
         );
 });
 
+it('allows long-running jobs their full timeout before treating them as stuck', function (array $run, bool $isStuck) {
+    $account = $this->adminAccount();
+    $this->travelTo('2026-11-23 12:00:00');
+    $longRunningRun = BackgroundJobRun::factory()->create([
+        'queue' => JobQueue::LONG_RUNNING->value,
+        ...$run,
+    ]);
+
+    $stuckRuns = $isStuck ? 1 : 0;
+    $this->actingAs($account)
+        ->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_RUNS, ['status' => 'stuck']))
+        ->assertInertia(fn (Assert $page) => $page->has('runs.data', $stuckRuns));
+    $this->get(route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_RUNS, ['status' => $run['status']->value]))
+        ->assertInertia(fn (Assert $page) => $page->has('runs.data', 1 - $stuckRuns));
+    expect($longRunningRun->refresh()->isStuck())->toBe($isStuck);
+})->with([
+    'running within the timeout' => [fn () => [
+        'status' => BackgroundJobRunStatus::RUNNING,
+        'started_at' => Carbon::parse('2026-11-23 10:56:00'),
+    ], false],
+    'running past the timeout' => [fn () => [
+        'status' => BackgroundJobRunStatus::RUNNING,
+        'started_at' => Carbon::parse('2026-11-23 10:54:00'),
+    ], true],
+    'waiting behind a long job' => [fn () => [
+        'status' => BackgroundJobRunStatus::QUEUED,
+        'queued_at' => Carbon::parse('2026-11-23 10:56:00'),
+    ], false],
+    'waiting past the timeout' => [fn () => [
+        'status' => BackgroundJobRunStatus::QUEUED,
+        'queued_at' => Carbon::parse('2026-11-23 10:54:00'),
+    ], true],
+]);
+
 it('counts only failures still held in the failed jobs table as awaiting retry', function () {
     $account = $this->adminAccount();
     $retryableRun = createFailedRunWithFailedJobRecord();

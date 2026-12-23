@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Core\Data\JobQueue;
 use App\Domains\BackgroundJobs\Data\BackgroundJobRunStatus;
 use Database\Factories\BackgroundJobRunFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -28,6 +29,18 @@ class BackgroundJobRun extends Model
      * picked up: either no worker serves its queue or its tracking was lost.
      */
     public const STUCK_QUEUED_AFTER_MINUTES = 30;
+
+    /**
+     * How long after a long job's timeout its run counts as stuck.
+     */
+    private const LONG_RUNNING_GRACE_MINUTES = 5;
+
+    /**
+     * SQL for the cutoff that applies to the queue of each run.
+     *
+     * @see cutoffBindings()
+     */
+    private const CUTOFF_FOR_QUEUE = 'CASE WHEN queue = ? THEN ? ELSE ? END';
 
     public $incrementing = false;
     protected $keyType = 'string';
@@ -75,10 +88,10 @@ class BackgroundJobRun extends Model
         $query->where(fn (Builder $query) => $query
             ->where(fn (Builder $query) => $query
                 ->where('status', BackgroundJobRunStatus::RUNNING)
-                ->where('started_at', '<', self::stuckRunningCutoff()))
+                ->whereRaw('started_at < '.self::CUTOFF_FOR_QUEUE, self::cutoffBindings(self::STUCK_RUNNING_AFTER_MINUTES)))
             ->orWhere(fn (Builder $query) => $query
                 ->where('status', BackgroundJobRunStatus::QUEUED)
-                ->whereRaw('COALESCE(started_at, queued_at) < ?', [self::stuckQueuedCutoff()])));
+                ->whereRaw('COALESCE(started_at, queued_at) < '.self::CUTOFF_FOR_QUEUE, self::cutoffBindings(self::STUCK_QUEUED_AFTER_MINUTES))));
     }
 
     /**
@@ -91,10 +104,13 @@ class BackgroundJobRun extends Model
                 ->where('status', BackgroundJobRunStatus::RUNNING)
                 ->where(fn (Builder $query) => $query
                     ->whereNull('started_at')
-                    ->orWhere('started_at', '>=', self::stuckRunningCutoff())),
+                    ->orWhereRaw('started_at >= '.self::CUTOFF_FOR_QUEUE, self::cutoffBindings(self::STUCK_RUNNING_AFTER_MINUTES))),
             BackgroundJobRunStatus::QUEUED => $query
                 ->where('status', BackgroundJobRunStatus::QUEUED)
-                ->whereRaw('(COALESCE(started_at, queued_at) IS NULL OR COALESCE(started_at, queued_at) >= ?)', [self::stuckQueuedCutoff()]),
+                ->whereRaw(
+                    '(COALESCE(started_at, queued_at) IS NULL OR COALESCE(started_at, queued_at) >= '.self::CUTOFF_FOR_QUEUE.')',
+                    self::cutoffBindings(self::STUCK_QUEUED_AFTER_MINUTES),
+                ),
             default => $query->where('status', $status),
         };
     }
@@ -116,19 +132,34 @@ class BackgroundJobRun extends Model
     {
         return match ($this->status) {
             BackgroundJobRunStatus::RUNNING => $this->started_at !== null
-                && $this->started_at->lt(self::stuckRunningCutoff()),
-            BackgroundJobRunStatus::QUEUED => ($this->started_at ?? $this->queued_at)?->lt(self::stuckQueuedCutoff()) ?? false,
+                && $this->started_at->lt(self::stuckCutoff($this->queue, self::STUCK_RUNNING_AFTER_MINUTES)),
+            BackgroundJobRunStatus::QUEUED => ($this->started_at ?? $this->queued_at)?->lt(self::stuckCutoff($this->queue, self::STUCK_QUEUED_AFTER_MINUTES)) ?? false,
             default => false,
         };
     }
 
-    private static function stuckRunningCutoff(): Carbon
+    /**
+     * Jobs on the long-running queue may run for up to their timeout, and those behind them wait at least as long,
+     * so neither is stuck until that time has passed.
+     */
+    private static function stuckCutoff(?string $queue, int $defaultMinutes): Carbon
     {
-        return now('UTC')->subMinutes(self::STUCK_RUNNING_AFTER_MINUTES);
+        $minutes = $queue === JobQueue::LONG_RUNNING->value
+            ? intdiv(JobQueue::LONG_RUNNING->timeoutSeconds(), 60) + self::LONG_RUNNING_GRACE_MINUTES
+            : $defaultMinutes;
+
+        return now('UTC')->subMinutes($minutes);
     }
 
-    private static function stuckQueuedCutoff(): Carbon
+    /**
+     * @return array{string, Carbon, Carbon}
+     */
+    private static function cutoffBindings(int $defaultMinutes): array
     {
-        return now('UTC')->subMinutes(self::STUCK_QUEUED_AFTER_MINUTES);
+        return [
+            JobQueue::LONG_RUNNING->value,
+            self::stuckCutoff(JobQueue::LONG_RUNNING->value, $defaultMinutes),
+            self::stuckCutoff(null, $defaultMinutes),
+        ];
     }
 }
