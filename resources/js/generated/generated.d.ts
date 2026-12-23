@@ -1627,6 +1627,21 @@ declare namespace App {
                 mob_kills?: number;
                 player_kills?: number;
             };
+            export type MinecraftPlayerTeleportData = {
+                id: string;
+                from: App.Http.Data.MinecraftTeleportLocationData;
+                to: App.Http.Data.MinecraftTeleportLocationData;
+                teleported_at: string;
+            };
+            export type MinecraftTeleportLocationData = {
+                world_uuid: string;
+                world_name: string;
+                x: number;
+                y: number;
+                z: number;
+                pitch: number;
+                yaw: number;
+            };
             export type MinecraftWarpData = {
                 id: number;
                 name: string;

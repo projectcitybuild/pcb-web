@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\v3\Players\Homes\MinecraftPlayerHomeNameController;
 use App\Http\Controllers\Api\v3\Players\Mail\MinecraftPlayerMailController;
 use App\Http\Controllers\Api\v3\Players\MinecraftPlayerBanController;
 use App\Http\Controllers\Api\v3\Players\MinecraftPlayerController;
+use App\Http\Controllers\Api\v3\Players\MinecraftPlayerTeleportController;
 use App\Http\Controllers\Api\v3\Players\Social\MinecraftPlayerBlockController;
 use App\Http\Controllers\Api\v3\Players\Social\MinecraftPlayerFriendController;
 use App\Http\Controllers\Api\v3\Players\Social\MinecraftPlayerFriendRequestController;
@@ -29,6 +30,7 @@ use App\Http\Controllers\Api\v3\Server\MinecraftOpAuditController;
 use App\Http\Controllers\Api\v3\Server\MinecraftOpElevationController;
 use App\Http\Controllers\Api\v3\Server\MinecraftPlayerKillController;
 use App\Http\Controllers\Api\v3\Server\MinecraftPlayerNicknameChangeController;
+use App\Http\Controllers\Api\v3\Server\MinecraftPlayerTeleportIngestController;
 use App\Http\Controllers\Api\v3\Server\MinecraftPlayerWorldTimeController;
 use App\Http\Controllers\Api\v3\Server\MinecraftRegisterController;
 use App\Http\Controllers\Api\v3\Server\MinecraftSecurityAlertController;
@@ -94,6 +96,7 @@ Route::domain(config('app.api_url'))->group(function () {
                 Route::post('stats/kills', [MinecraftPlayerKillController::class, 'store']);
                 Route::post('stats/world-times', [MinecraftPlayerWorldTimeController::class, 'store']);
                 Route::post('players/nickname-changes', [MinecraftPlayerNicknameChangeController::class, 'store']);
+                Route::post('teleports', [MinecraftPlayerTeleportIngestController::class, 'store']);
                 Route::post('votes', [MinecraftVoteController::class, 'store']);
                 Route::post('pim/op/grant', [MinecraftOpElevationController::class, 'grant']);
                 Route::post('pim/op/revoke', [MinecraftOpElevationController::class, 'revoke']);
@@ -197,6 +200,10 @@ Route::domain(config('app.api_url'))->group(function () {
             });
 
             Route::middleware('require-server-token')->group(function () {
+                Route::get('teleports', [MinecraftPlayerTeleportController::class, 'index']);
+                Route::get('teleports/{teleportId}', [MinecraftPlayerTeleportController::class, 'show'])
+                    ->whereUuid('teleportId');
+
                 Route::get('blocks', [MinecraftPlayerBlockController::class, 'index']);
                 Route::post('blocks', [MinecraftPlayerBlockController::class, 'store']);
                 Route::delete('blocks/{targetUuid}', [MinecraftPlayerBlockController::class, 'destroy']);

@@ -590,6 +590,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v3/players/{minecraftUUID}/teleports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["minecraftPlayerTeleport.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v3/players/{minecraftUUID}/teleports/{teleportId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["minecraftPlayerTeleport.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v3/server/teleports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["minecraftPlayerTeleportIngest.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v3/server/stats/world-times": {
         parameters: {
             query?: never;
@@ -1345,6 +1393,24 @@ export interface components {
             mob_kills?: number;
             /** Format: int64 */
             player_kills?: number;
+        };
+        /** MinecraftPlayerTeleportData */
+        MinecraftPlayerTeleportData: {
+            id: string;
+            from: components["schemas"]["MinecraftTeleportLocationData"];
+            to: components["schemas"]["MinecraftTeleportLocationData"];
+            /** Format: date-time */
+            teleported_at: string;
+        };
+        /** MinecraftTeleportLocationData */
+        MinecraftTeleportLocationData: {
+            world_uuid: string;
+            world_name: string;
+            x: number;
+            y: number;
+            z: number;
+            pitch: number;
+            yaw: number;
         };
         /** MinecraftWarpData */
         MinecraftWarpData: {
@@ -3071,6 +3137,127 @@ export interface operations {
                 "application/json": {
                     uuid: string;
                     new_nickname?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "minecraftPlayerTeleport.index": {
+        parameters: {
+            query?: {
+                page_size?: number;
+                page?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The minecraft u u i d ID */
+                minecraftUUID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        current_page: number;
+                        data: components["schemas"]["MinecraftPlayerTeleportData"][];
+                        first_page_url: string | null;
+                        from: number | null;
+                        last_page_url: string | null;
+                        last_page: number;
+                        links: {
+                            url: string | null;
+                            label: string;
+                            active: boolean;
+                        }[];
+                        next_page_url: string | null;
+                        path: string | null;
+                        per_page: number;
+                        prev_page_url: string | null;
+                        to: number | null;
+                        total: number;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "minecraftPlayerTeleport.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The minecraft u u i d ID */
+                minecraftUUID: string;
+                teleportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `MinecraftPlayerTeleportData` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MinecraftPlayerTeleportData"];
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "minecraftPlayerTeleportIngest.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    teleports: {
+                        /** Format: uuid */
+                        id: string;
+                        player_uuid: string;
+                        from: {
+                            /** Format: uuid */
+                            world_uuid: string;
+                            world_name: string;
+                            x: number;
+                            y: number;
+                            z: number;
+                            pitch: number;
+                            yaw: number;
+                        };
+                        to: {
+                            /** Format: uuid */
+                            world_uuid: string;
+                            world_name: string;
+                            x: number;
+                            y: number;
+                            z: number;
+                            pitch: number;
+                            yaw: number;
+                        };
+                        /** Format: date-time */
+                        teleported_at: string;
+                    }[];
                 };
             };
         };
