@@ -381,7 +381,6 @@ declare namespace App {
         export namespace Data {
             export type AccountApiData = {
                 id: number;
-                email: string;
                 last_login_at: string | null;
                 created_at: string | null;
                 updated_at: string | null;

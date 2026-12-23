@@ -558,6 +558,17 @@ it('returns players in a block relationship in either direction', function () {
         ->and($response->json('player.social.incoming_friend_requests'))->toBe(2);
 });
 
+it('does not send the email address of the account', function () {
+    $account = Account::factory()->create(['email' => 'private-player@example.test']);
+    $player = MinecraftPlayer::factory()->for($account)->create();
+
+    $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/connection/authorize', ['uuid' => $player->uuid])
+        ->assertOk()
+        ->assertJsonPath('player.account.id', $account->id)
+        ->assertDontSee('private-player@example.test');
+});
+
 it('returns empty social data for players without an account', function () {
     $player = MinecraftPlayer::factory()->create(['account_id' => null]);
 

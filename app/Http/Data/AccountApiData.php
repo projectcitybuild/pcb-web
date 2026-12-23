@@ -11,14 +11,13 @@ use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
 
 /**
  * An account as sent to the Minecraft servers. PCBridge generates its models from this schema, so its name and fields are a
- * contract: do not rename or remove them.
+ * contract: do not rename or remove them. The email address is left out because the game servers have no use for it.
  */
 #[SchemaName('Account')]
 class AccountApiData extends Data
 {
     public function __construct(
         public int $id,
-        public string $email,
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: 'Y-m-d\\TH:i:s.u\\Z', setTimeZone: 'UTC')]
         public ?CarbonInterface $last_login_at,
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: 'Y-m-d\\TH:i:s.u\\Z', setTimeZone: 'UTC')]
@@ -35,7 +34,6 @@ class AccountApiData extends Data
     {
         return new self(
             id: $account->id,
-            email: $account->email,
             last_login_at: $account->last_login_at,
             created_at: $account->created_at,
             updated_at: $account->updated_at,

@@ -822,7 +822,6 @@ export interface components {
         /** Account */
         Account: {
             id: number;
-            email: string;
             /** Format: date-time */
             last_login_at: string | null;
             /** Format: date-time */
