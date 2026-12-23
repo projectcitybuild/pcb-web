@@ -46,16 +46,19 @@ final class Perk extends Model implements AuditableContract, LinkableAuditModel
         'max_quantity' => 'integer',
     ];
 
+    /** @return HasMany<PerkPermission, $this> */
     public function permissions(): HasMany
     {
         return $this->hasMany(PerkPermission::class);
     }
 
+    /** @return HasMany<PerkGrant, $this> */
     public function grants(): HasMany
     {
         return $this->hasMany(PerkGrant::class);
     }
 
+    /** @return HasMany<ProductPerk, $this> */
     public function products(): HasMany
     {
         return $this->hasMany(ProductPerk::class);

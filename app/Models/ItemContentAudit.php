@@ -40,11 +40,13 @@ final class ItemContentAudit extends Model
         'metadata' => 'array',
     ];
 
+    /** @return BelongsTo<ItemContentVersion, $this> */
     public function contentVersion(): BelongsTo
     {
         return $this->belongsTo(ItemContentVersion::class, 'content_version_id');
     }
 
+    /** @return BelongsTo<SecurityAlert, $this> */
     public function securityAlert(): BelongsTo
     {
         return $this->belongsTo(SecurityAlert::class);

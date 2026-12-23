@@ -77,6 +77,7 @@ final class StaffApplication extends Model implements AuditableContract, Linkabl
         return config('discord.webhook_staff_application_forum_channel');
     }
 
+    /** @return BelongsTo<Account, $this> */
     public function account(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'account_id');

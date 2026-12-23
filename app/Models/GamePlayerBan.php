@@ -108,6 +108,7 @@ final class GamePlayerBan extends Model implements AuditableContract, LinkableAu
         );
     }
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function bannedPlayer(): BelongsTo
     {
         return $this->belongsTo(
@@ -116,6 +117,7 @@ final class GamePlayerBan extends Model implements AuditableContract, LinkableAu
         );
     }
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function bannerPlayer(): BelongsTo
     {
         return $this->belongsTo(
@@ -124,6 +126,7 @@ final class GamePlayerBan extends Model implements AuditableContract, LinkableAu
         );
     }
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function unbannerPlayer(): BelongsTo
     {
         return $this->belongsTo(
@@ -132,6 +135,7 @@ final class GamePlayerBan extends Model implements AuditableContract, LinkableAu
         );
     }
 
+    /** @return HasMany<BanAppeal, $this> */
     public function banAppeals(): HasMany
     {
         return $this->hasMany(

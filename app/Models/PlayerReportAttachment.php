@@ -14,6 +14,7 @@ final class PlayerReportAttachment extends Model
         'file_size',
     ];
 
+    /** @return BelongsTo<PlayerReport, $this> */
     public function playerReport(): BelongsTo
     {
         return $this->belongsTo(PlayerReport::class);

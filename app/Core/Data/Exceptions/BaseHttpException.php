@@ -24,10 +24,8 @@ abstract class BaseHttpException extends \Exception
 
     /**
      * Returns a HTTP code (eg. 400, 404).
-     *
-     * @return void
      */
-    public function getStatusCode()
+    public function getStatusCode(): int
     {
         return $this->status;
     }

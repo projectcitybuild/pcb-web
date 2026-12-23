@@ -1,0 +1,907 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Method App\\Core\\Domains\\Auditing\\Changes\\ArrayDiff\\WrappedArrayEntry\:\:wrapAll\(\) should return Illuminate\\Support\\Collection\<int, App\\Core\\Domains\\Auditing\\Changes\\ArrayDiff\\WrappedArrayEntry\<T\>\> but returns Illuminate\\Support\\Collection\<\(int\|string\), App\\Core\\Domains\\Auditing\\Changes\\ArrayDiff\\WrappedArrayEntry\<mixed\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Core/Domains/Auditing/Changes/ArrayDiff/WrappedArrayEntry.php
+
+		-
+			message: '#^Call to an undefined static method App\\Core\\Domains\\Auditing\\Contracts\\LinkableAuditModel\:\:find\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Core/Domains/Auditing/Changes/RelationshipChange.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Notifications\\Notification\:\:toDiscord\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Core/Domains/Discord/DiscordNotificationChannel.php
+
+		-
+			message: '#^Variable \$message in PHPDoc tag @var does not match assigned variable \$payload\.$#'
+			identifier: varTag.differentVariable
+			count: 1
+			path: app/Core/Domains/Discord/DiscordNotificationChannel.php
+
+		-
+			message: '#^Offset ''scheme'' on array\{scheme\: string, host\: string, port\?\: int\<0, 65535\>, user\?\: string, pass\?\: string, path\?\: string, query\?\: string, fragment\?\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Core/Domains/Discord/Jobs/SyncDiscordRoleJob.php
+
+		-
+			message: '#^Access to an undefined property Stripe\\InvoiceLineItem\:\:\$price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Core/Domains/Payment/Listeners/StripeEventListener.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Core/Domains/Payment/UseCases/RecordPayment.php
+
+		-
+			message: '#^Trait App\\Core\\Utilities\\Traits\\FiltersWithParameters is used zero times and is not analysed\.$#'
+			identifier: trait.unused
+			count: 1
+			path: app/Core/Utilities/Traits/FiltersWithParameters.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BackgroundJobRun\:\:\$bucket\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/BackgroundJobs/BackgroundJobDashboard.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BackgroundJobRun\:\:\$failed\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Domains/BackgroundJobs/BackgroundJobDashboard.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BackgroundJobRun\:\:\$normalized_queue\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domains/BackgroundJobs/BackgroundJobDashboard.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BackgroundJobRun\:\:\$processed\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domains/BackgroundJobs/BackgroundJobDashboard.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BackgroundJobRun\:\:\$succeeded\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domains/BackgroundJobs/BackgroundJobDashboard.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\{succeeded\: int, failed\: int\}\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Domains/BackgroundJobs/BackgroundJobDashboard.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>failed" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domains/BackgroundJobs/BackgroundJobDashboard.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>processed" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domains/BackgroundJobs/BackgroundJobDashboard.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Domains/BackgroundJobs/BackgroundJobRunTracker.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Illuminate\\Contracts\\Queue\\Job and ''hasFailed'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Domains/BackgroundJobs/BackgroundJobRunTracker.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Illuminate\\Contracts\\Queue\\Job and ''isReleased'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Domains/BackgroundJobs/BackgroundJobRunTracker.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Illuminate\\Contracts\\Queue\\Job and ''maxTries'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Domains/BackgroundJobs/BackgroundJobRunTracker.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domains/BackgroundJobs/BackgroundJobRunTracker.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BackgroundJobRun\:\:\$last_failed_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/BackgroundJobs/BackgroundJobStatistics.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BackgroundJobRun\:\:\$last_succeeded_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/BackgroundJobs/BackgroundJobStatistics.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>alias" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domains/BanAppeals/Notifications/BanAppealConfirmationNotification.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>reason" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domains/BanAppeals/Notifications/BanAppealConfirmationNotification.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: app/Domains/Bans/Services/ServerBanStateService.php
+
+		-
+			message: '#^Property App\\Domains\\BuilderRankApplications\\Notifications\\BuilderRankAppApprovedNotification\:\:\$builderRankApplication is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Domains/BuilderRankApplications/Notifications/BuilderRankAppApprovedNotification.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between App\\Domains\\Currency\\Data\\CurrencySource and App\\Domains\\Currency\\Data\\CurrencySource\:\:STAFF will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: app/Domains/Currency/Data/CurrencyEntry.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Domains\\Currency\\Data\\CurrencySource and App\\Domains\\Currency\\Data\\CurrencySource will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: app/Domains/Currency/Services/CurrencyLedger.php
+
+		-
+			message: '#^Access to an undefined property PHPStan\\PhpDocParser\\Ast\\PhpDoc\\PhpDocTagValueNode\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Docs/LaravelDataToSchemaExtension.php
+
+		-
+			message: '#^Method App\\Domains\\Donations\\Components\\DonationCardComponent\:\:remainingDaysThisYear\(\) should return int but returns float\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domains/Donations/Components/DonationCardComponent.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Domains/Donations/UseCases/ExpireDonorPerks.php
+
+		-
+			message: '#^Parameter \$amountRaisedThisYear of class App\\Domains\\Donations\\Data\\AnnualDonations constructor expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/Donations/UseCases/GetAnnualDonationStats.php
+
+		-
+			message: '#^Parameter \$fundingGoalAmount of class App\\Domains\\Donations\\Data\\AnnualDonations constructor expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/Donations/UseCases/GetAnnualDonationStats.php
+
+		-
+			message: '#^Parameter \$remainingAmountToReachGoal of class App\\Domains\\Donations\\Data\\AnnualDonations constructor expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/Donations/UseCases/GetAnnualDonationStats.php
+
+		-
+			message: '#^Method App\\Domains\\Donations\\UseCases\\ProcessDonation\:\:calculateExpiryDate\(\) should return Illuminate\\Support\\Carbon but returns Carbon\\Carbon\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domains/Donations/UseCases/ProcessDonation.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\DonationTier\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domains/Donations/UseCases/ProcessDonation.php
+
+		-
+			message: '#^Parameter \$expiresAt of class App\\Domains\\Entitlements\\Data\\GrantedRole constructor expects Illuminate\\Support\\Carbon\|null, Carbon\\Carbon\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/Entitlements/Sources/DonationTierRoles.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: app/Domains/Instagram/InstagramImageDownloader.php
+
+		-
+			message: '#^Instanceof between Illuminate\\Http\\Client\\Response and Illuminate\\Http\\Client\\Response will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Domains/Instagram/InstagramImageDownloader.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: app/Domains/Instagram/InstagramImageDownloader.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Domains/Instagram/InstagramImageDownloader.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 3
+			path: app/Domains/Instagram/InstagramImageWatermarker.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: mixed, Closure\(App\\Models\\Server\)\: Illuminate\\Foundation\\Bus\\PendingDispatch given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/MinecraftEventBus/MinecraftEventBusServiceProvider.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:filter\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: bool\)\|null, Closure\(App\\Models\\Server\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/MinecraftEventBus/MinecraftEventBusServiceProvider.php
+
+		-
+			message: '#^Parameter \#1 \$server of job class App\\Domains\\MinecraftEventBus\\Jobs\\NotifyIpBannedJob constructor expects App\\Models\\Server in App\\Domains\\MinecraftEventBus\\Jobs\\NotifyIpBannedJob\:\:dispatch\(\), Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/MinecraftEventBus/MinecraftEventBusServiceProvider.php
+
+		-
+			message: '#^Parameter \#1 \$server of job class App\\Domains\\MinecraftEventBus\\Jobs\\NotifyMinecraftConfigUpdatedJob constructor expects App\\Models\\Server in App\\Domains\\MinecraftEventBus\\Jobs\\NotifyMinecraftConfigUpdatedJob\:\:dispatch\(\), Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/MinecraftEventBus/MinecraftEventBusServiceProvider.php
+
+		-
+			message: '#^Parameter \#1 \$server of job class App\\Domains\\MinecraftEventBus\\Jobs\\NotifyMinecraftPlayerUpdatedJob constructor expects App\\Models\\Server in App\\Domains\\MinecraftEventBus\\Jobs\\NotifyMinecraftPlayerUpdatedJob\:\:dispatch\(\), Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/MinecraftEventBus/MinecraftEventBusServiceProvider.php
+
+		-
+			message: '#^Parameter \#1 \$server of job class App\\Domains\\MinecraftEventBus\\Jobs\\NotifyUuidBannedJob constructor expects App\\Models\\Server in App\\Domains\\MinecraftEventBus\\Jobs\\NotifyUuidBannedJob\:\:dispatch\(\), Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/MinecraftEventBus/MinecraftEventBusServiceProvider.php
+
+		-
+			message: '#^Property App\\Domains\\MinecraftRegistration\\Notifications\\MinecraftRegistrationCompleteNotification\:\:\$name is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Domains/MinecraftRegistration/Notifications/MinecraftRegistrationCompleteNotification.php
+
+		-
+			message: '#^Parameter \$uniqueBy of method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\MinecraftPlayer\>\:\:upsert\(\) expects array\<int, string\>\|string, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/MinecraftRegistration/UseCases/VerifyMinecraftRegistration.php
+
+		-
+			message: '#^Method App\\Domains\\Perks\\UseCases\\GrantPerk\:\:startsAt\(\) should return Illuminate\\Support\\Carbon but returns Carbon\\Carbon\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domains/Perks/UseCases/GrantPerk.php
+
+		-
+			message: '#^Method App\\Domains\\PlayerReports\\Queries\\AssignablePlayerReportAccountsQuery\:\:search\(\) should return Illuminate\\Support\\Collection\<int, array\{id\: int, name\: string, alias\: string, uuid\: string\}\> but returns Illuminate\\Support\\Collection\<int, array\{id\: int, name\: string\|null, alias\: string\|null, uuid\: string\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domains/PlayerReports/Queries/AssignablePlayerReportAccountsQuery.php
+
+		-
+			message: '#^Method App\\Domains\\Players\\Services\\MinecraftPlayerPresence\:\:onlinePlayerUuidsByServer\(\) should return Illuminate\\Support\\Collection\<int, list\<string\>\> but returns Illuminate\\Support\\Collection\<\(int\|string\), array\<int, mixed\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domains/Players/Services/MinecraftPlayerPresence.php
+
+		-
+			message: '#^Property App\\Models\\ReviewDiscussionMessage\:\:\$discord_created_at \(Carbon\\Carbon\) does not accept Carbon\\CarbonImmutable\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Domains/ReviewDiscussions/Services/ReviewDiscussionIngestionService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>username" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domains/SecurityAlerts/Notifications/SecurityAlertResolvedNotification.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domains/SecurityAlerts/Notifications/SecurityAlertResolvedNotification.php
+
+		-
+			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Domains/SecurityAlerts/UseCases/CloseSecurityAlert.php
+
+		-
+			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Domains/SecurityAlerts/UseCases/ReopenSecurityAlert.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: null$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Domains/Shop/Listeners/RevokeReversedPurchase.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\StripeProduct\>\:\:loadMissing\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domains/Shop/Services/ProductAvailabilityChecker.php
+
+		-
+			message: '#^Parameter \#2 \$grants of method App\\Domains\\Shop\\Services\\ProductAvailabilityChecker\:\:forProduct\(\) expects Illuminate\\Support\\Collection\<int, Illuminate\\Support\\Collection\<int, App\\Models\\PerkGrant\>\>, Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\PerkGrant\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/Shop/Services/ProductAvailabilityChecker.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable&Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Admin/Auditing/ActivityController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>username" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Admin/Auditing/ActivityController.php
+
+		-
+			message: '#^Variable \$accountBadgeIds on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: app/Http/Controllers/Admin/Manage/Accounts/AccountBadgeController.php
+
+		-
+			message: '#^Variable \$accountRoleIds on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: app/Http/Controllers/Admin/Manage/Accounts/AccountRoleController.php
+
+		-
+			message: '#^Parameter \#1 \$query of method App\\Http\\Controllers\\Admin\\Manage\\Badges\\BadgeAccountsController\:\:applyAdminListSort\(\) expects Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Account\>\|Illuminate\\Database\\Eloquent\\Relations\\Relation\<App\\Models\\Account, Illuminate\\Database\\Eloquent\\Model, mixed\>, Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<App\\Models\\Account, App\\Models\\Badge, Illuminate\\Database\\Eloquent\\Relations\\Pivot, ''pivot''\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Admin/Manage/Badges/BadgeAccountsController.php
+
+		-
+			message: '#^Parameter \$config of class App\\Http\\Data\\MinecraftConfigPageData constructor expects array\<string, mixed\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Admin/Manage/Minecraft/MinecraftConfigController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>version" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Admin/Manage/Minecraft/MinecraftConfigController.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Http/Controllers/Admin/Manage/PassportClients/PassportClientController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>username" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Admin/Manage/PlayerMail/PlayerMailBroadcastController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable&Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Manage/Players/MinecraftPlayerAuditController.php
+
+		-
+			message: '#^Instanceof between \(Illuminate\\Contracts\\Auth\\Authenticatable&Illuminate\\Database\\Eloquent\\Model\)\|null and App\\Models\\MinecraftPlayer will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/Admin/Manage/Players/MinecraftPlayerAuditController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>username" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Admin/Manage/Players/MinecraftPlayerAuditController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Role\:\:\$accounts_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Manage/Roles/RoleController.php
+
+		-
+			message: '#^Relation ''accounts'' is not found in App\\Models\\Role model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/Manage/Roles/RoleController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Pagination\\LengthAwarePaginator\<int, App\\Models\\SecurityAlert\>\:\:through\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Review/SecurityAlerts/SecurityAlertController.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Http/Controllers/Api/v3/Discord/ReviewDiscussionAssociationController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Http/Controllers/Api/v3/Server/MinecraftConnectionAuthController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>permissionGroups" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/v3/Server/MinecraftConnectionAuthController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>permissionNodes" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/v3/Server/MinecraftConnectionAuthController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>roles" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/v3/Server/MinecraftConnectionAuthController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/v3/Server/MinecraftRegisterController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Front\\Auth\\ActivateAccountController\:\:activate\(\) never returns Illuminate\\View\\View so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Http/Controllers/Front/Auth/ActivateAccountController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Front\\Auth\\RegisterController\:\:show\(\) never returns Illuminate\\View\\View so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Http/Controllers/Front/Auth/RegisterController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>alias" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Front/BanlistController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:online\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Front/HomeController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Front\\LeaderboardController\:\:leaderboard\(\) should return Illuminate\\Support\\Collection\<int, array\{rank\: int, player_id\: int, value\: int, formatted_value\: string, unit_label\: string, player\: array\{name\: string, uuid\: string\|null, avatar_url\: string\|null, profile_url\: string\|null\}\}\> but returns Illuminate\\Support\\Collection\<int, array\{rank\: mixed, player_id\: int, value\: int, formatted_value\: string, unit_label\: string, player\: array\{name\: string, uuid\: string\|null, avatar_url\: string\|null, profile_url\: string\|null\}\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Front/LeaderboardController.php
+
+		-
+			message: '#^Parameter \#1 \$leaderboard of method App\\Http\\Controllers\\Front\\LeaderboardController\:\:withAfkTime\(\) expects Illuminate\\Support\\Collection\<int, array\{player_id\: int, value\: int\}\>, Illuminate\\Support\\Collection\<int, array\{rank\: int, player_id\: int, value\: int, formatted_value\: string, unit_label\: string, player\: array\{name\: string, uuid\: string\|null, avatar_url\: string\|null, profile_url\: string\|null\}\}\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Front/LeaderboardController.php
+
+		-
+			message: '#^Parameter \#3 \$leaderboard of method App\\Http\\Controllers\\Front\\LeaderboardController\:\:summary\(\) expects Illuminate\\Support\\Collection\<int, array\{player_id\: int, value\: int\}\>, Illuminate\\Support\\Collection\<int, array\{rank\: int, player_id\: int, value\: int, formatted_value\: string, unit_label\: string, player\: array\{name\: string, uuid\: string\|null, avatar_url\: string\|null, profile_url\: string\|null\}\}\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Front/LeaderboardController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>alias" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Front/LeaderboardController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>badges" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Front/PublicProfileController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Front/PublicProfileController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Front\\VoteController\:\:leaderboard\(\) should return Illuminate\\Support\\Collection\<int, array\{rank\: int, vote_count\: int, player\: array\{name\: string, uuid\: string\|null, avatar_url\: string\|null, profile_url\: string\|null\}\}\> but returns Illuminate\\Support\\Collection\<int, array\{rank\: mixed, vote_count\: int, player\: array\{name\: string, uuid\: string\|null, avatar_url\: string\|null, profile_url\: string\|null\}\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Front/VoteController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Front\\VoteController\:\:recentVotes\(\) should return Illuminate\\Support\\Collection\<int, array\{player\: array\{name\: string, uuid\: string\|null, avatar_url\: string\|null, profile_url\: string\|null\}, service_name\: string, voted_at\: Carbon\\CarbonInterface\}\> but returns Illuminate\\Support\\Collection\<int, array\{player\: array\{name\: string, uuid\: string\|null, avatar_url\: string\|null, profile_url\: string\|null\}, service_name\: string, voted_at\: Carbon\\Carbon\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Front/VoteController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>alias" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Front/VoteController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Badge\:\:\$pivot\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Data/AdminAccountBadgeData.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Relations\\Pivot\:\:\$account_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Data/AdminAccountBadgePivotData.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Relations\\Pivot\:\:\$badge_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Data/AdminAccountBadgePivotData.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Role\:\:\$pivot\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Data/AdminAccountRoleData.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Relations\\Pivot\:\:\$account_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Data/AdminAccountRolePivotData.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Relations\\Pivot\:\:\$role_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Data/AdminAccountRolePivotData.php
+
+		-
+			message: '#^Parameter \$expires_at of class App\\Http\\Data\\AdminEmailChangeData constructor expects Carbon\\CarbonInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Data/AdminEmailChangeData.php
+
+		-
+			message: '#^Instanceof between string\|null and App\\Domains\\Bans\\Data\\UnbanType will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: app/Http/Data/AdminGameIPBanData.php
+
+		-
+			message: '#^Parameter \$unban_type of class App\\Http\\Data\\AdminGamePlayerBanData constructor expects App\\Domains\\Bans\\Data\\UnbanType\|null, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Data/AdminGamePlayerBanData.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Perk\:\:\$grants_exists\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Data/AdminPerkData.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Perk\:\:\$products_exists\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Data/AdminPerkData.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable&Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Data/AdminPlayerOpElevationData.php
+
+		-
+			message: '#^PHPDoc type for property App\\Http\\Data\\MinecraftConfigApiData\:\:\$config with type array\<string, array\<string, array\<int\|string, array\<string, bool\|int\|list\<array\<string, string\|null\>\>\|string\|null\>\|string\>\|float\|int\|string\>\|int\|string\|null\>\|null is not subtype of native type object\|null\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Http/Data/MinecraftConfigApiData.php
+
+		-
+			message: '#^Instanceof between string\|null and App\\Domains\\Bans\\Data\\UnbanType will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: app/Http/Data/MinecraftPlayerBanData.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>alias" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Data/SocialAccountData.php
+
+		-
+			message: '#^Method App\\Http\\Middleware\\Authenticate\:\:redirectTo\(\) should return string\|null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/Http/Middleware/Authenticate.php
+
+		-
+			message: '#^PHPDoc tag @var above a method has no effect\.$#'
+			identifier: varTag.misplaced
+			count: 1
+			path: app/Http/Middleware/HandleInertiaRequests.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Http\\Middleware\\PreventRequestForgery\:\:\$except is not covariant with PHPDoc type array\<int, string\> of overridden property Illuminate\\Foundation\\Http\\Middleware\\PreventRequestForgery\:\:\$except\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Http/Middleware/PreventRequestForgery.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Http\\Middleware\\TrustProxies\:\:\$proxies is not covariant with PHPDoc type array\<int, string\>\|string\|null of overridden property Illuminate\\Http\\Middleware\\TrustProxies\:\:\$proxies\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Http/Middleware/TrustProxies.php
+
+		-
+			message: '#^Method App\\Models\\Account\:\:getActivitySubjectLink\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/Account.php
+
+		-
+			message: '#^Method App\\Models\\Badge\:\:getActivitySubjectLink\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/Badge.php
+
+		-
+			message: '#^Method App\\Models\\Badge\:\:getActivitySubjectName\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/Badge.php
+
+		-
+			message: '#^Method App\\Models\\BuilderRankApplication\:\:getActivitySubjectLink\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/BuilderRankApplication.php
+
+		-
+			message: '#^Method App\\Models\\BuilderRankApplication\:\:getActivitySubjectName\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/BuilderRankApplication.php
+
+		-
+			message: '#^Property App\\Models\\BuilderRankApplication\:\:\$timestamps \(bool\) does not accept default value of type array\<int, string\>\.$#'
+			identifier: property.defaultValue
+			count: 1
+			path: app/Models/BuilderRankApplication.php
+
+		-
+			message: '#^Method App\\Models\\DiscordRoleMapping\:\:getActivitySubjectLink\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/DiscordRoleMapping.php
+
+		-
+			message: '#^Method App\\Models\\DiscordRoleMapping\:\:getActivitySubjectName\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/DiscordRoleMapping.php
+
+		-
+			message: '#^The @use tag of class App\\Models\\DiscordRoleMapping describes Illuminate\\Database\\Eloquent\\Factories\\HasFactory but the class uses OwenIt\\Auditing\\Auditable\.$#'
+			identifier: generics.wrongParent
+			count: 1
+			path: app/Models/DiscordRoleMapping.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/DiscordRoleMapping.php
+
+		-
+			message: '#^Method App\\Models\\Donation\:\:getActivitySubjectLink\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Method App\\Models\\Donation\:\:getActivitySubjectName\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Method App\\Models\\DonationPerk\:\:getActivitySubjectLink\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/DonationPerk.php
+
+		-
+			message: '#^Method App\\Models\\DonationPerk\:\:getActivitySubjectName\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/DonationPerk.php
+
+		-
+			message: '#^Method App\\Models\\DonationTier\:\:getActivitySubjectName\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/DonationTier.php
+
+		-
+			message: '#^Method App\\Models\\GameIPBan\:\:getActivitySubjectLink\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/GameIPBan.php
+
+		-
+			message: '#^Method App\\Models\\GameIPBan\:\:getActivitySubjectName\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/GameIPBan.php
+
+		-
+			message: '#^Method App\\Models\\GamePlayerBan\:\:getActivitySubjectLink\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/GamePlayerBan.php
+
+		-
+			message: '#^Method App\\Models\\GamePlayerBan\:\:getActivitySubjectName\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/GamePlayerBan.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between array and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Models/ItemContentVersion.php
+
+		-
+			message: '#^Method App\\Models\\MinecraftPlayer\:\:getActivitySubjectLink\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/MinecraftPlayer.php
+
+		-
+			message: '#^Method App\\Models\\MinecraftPlayer\:\:getActivitySubjectName\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/MinecraftPlayer.php
+
+		-
+			message: '#^Method App\\Models\\Perk\:\:getActivitySubjectLink\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/Perk.php
+
+		-
+			message: '#^Method App\\Models\\Perk\:\:getActivitySubjectName\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/Perk.php
+
+		-
+			message: '#^Method App\\Models\\PerkGrant\:\:getActivitySubjectName\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/PerkGrant.php
+
+		-
+			message: '#^Method App\\Models\\PlayerOpElevation\:\:getActivitySubjectName\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/PlayerOpElevation.php
+
+		-
+			message: '#^Method App\\Models\\PlayerWarning\:\:getActivitySubjectLink\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/PlayerWarning.php
+
+		-
+			message: '#^Method App\\Models\\PlayerWarning\:\:getActivitySubjectName\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/PlayerWarning.php
+
+		-
+			message: '#^Method App\\Models\\Role\:\:getActivitySubjectLink\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/Role.php
+
+		-
+			message: '#^Method App\\Models\\Role\:\:getActivitySubjectName\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/Role.php
+
+		-
+			message: '#^Method App\\Models\\Server\:\:getActivitySubjectLink\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/Server.php
+
+		-
+			message: '#^Method App\\Models\\Server\:\:getActivitySubjectName\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/Server.php
+
+		-
+			message: '#^Method App\\Models\\ServerToken\:\:getActivitySubjectLink\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/ServerToken.php
+
+		-
+			message: '#^Method App\\Models\\StaffApplication\:\:getActivitySubjectLink\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/StaffApplication.php
+
+		-
+			message: '#^Method App\\Models\\StaffApplication\:\:getActivitySubjectName\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/StaffApplication.php
+
+		-
+			message: '#^Method App\\Models\\StripeProduct\:\:getActivitySubjectName\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Models/StripeProduct.php

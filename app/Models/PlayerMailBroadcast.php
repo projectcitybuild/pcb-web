@@ -31,6 +31,7 @@ class PlayerMailBroadcast extends Model
         'completed_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<PlayerMail, $this> */
     public function mail(): BelongsTo
     {
         return $this->belongsTo(PlayerMail::class, 'mail_id');

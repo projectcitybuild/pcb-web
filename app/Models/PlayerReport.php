@@ -42,16 +42,19 @@ final class PlayerReport extends Model
         'resolved_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Account, $this> */
     public function reporterAccount(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'reporter_account_id');
     }
 
+    /** @return BelongsTo<Account, $this> */
     public function resolver(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'resolved_by_account_id');
     }
 
+    /** @return BelongsToMany<Account, $this> */
     public function assignees(): BelongsToMany
     {
         return $this->belongsToMany(Account::class, 'player_report_assignments')
@@ -59,6 +62,7 @@ final class PlayerReport extends Model
             ->withTimestamps();
     }
 
+    /** @return HasMany<PlayerReportAttachment, $this> */
     public function attachments(): HasMany
     {
         return $this->hasMany(PlayerReportAttachment::class);

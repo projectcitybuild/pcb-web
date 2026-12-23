@@ -111,7 +111,7 @@ class GamePlayerBanController extends WebController
                     reason: $validated->get('reason'),
                     additionalInfo: $validated->get('additional_info'),
                     expiresAt: optional($validated->get('expires_at'), fn ($it) => Carbon::parse($it)),
-                    createdAt: optional($validated->get('created_at'), fn ($it) => Carbon::parse($it), now()),
+                    createdAt: optional($validated->get('created_at'), fn ($it) => Carbon::parse($it)) ?? now(),
                     unbannedAt: optional($validated->get('unbanned_at'), fn ($it) => Carbon::parse($it)),
                     unbannerUuid: optional($validated->get('unbanner_uuid'), fn ($it) => new MinecraftUUID($it)),
                     unbannerAlias: $validated->get('unbanner_alias'),

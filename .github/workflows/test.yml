@@ -39,6 +39,11 @@ jobs:
         with:
           command: vendor/bin/pint --test --parallel
 
+      - name: Run static analysis
+        uses: $/.github/actions/run-in-devcontainer
+        with:
+          command: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
       - name: Typecheck frontend
         uses: $/.github/actions/run-in-devcontainer
         with:

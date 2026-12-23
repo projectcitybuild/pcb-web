@@ -27,21 +27,25 @@ class PlayerMail extends Model
         'category' => MailCategory::class,
     ];
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function sender(): BelongsTo
     {
         return $this->belongsTo(MinecraftPlayer::class, 'sender_player_id');
     }
 
+    /** @return BelongsTo<Account, $this> */
     public function createdByAccount(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'created_by_account_id');
     }
 
+    /** @return HasMany<PlayerMailRecipient, $this> */
     public function recipients(): HasMany
     {
         return $this->hasMany(PlayerMailRecipient::class, 'mail_id');
     }
 
+    /** @return HasOne<PlayerMailBroadcast, $this> */
     public function broadcast(): HasOne
     {
         return $this->hasOne(PlayerMailBroadcast::class, 'mail_id');

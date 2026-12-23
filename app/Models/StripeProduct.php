@@ -51,6 +51,7 @@ final class StripeProduct extends Model implements AuditableContract, LinkableAu
         'is_listed' => 'boolean',
     ];
 
+    /** @return BelongsTo<DonationTier, $this> */
     public function donationTier(): BelongsTo
     {
         return $this->belongsTo(
@@ -61,6 +62,8 @@ final class StripeProduct extends Model implements AuditableContract, LinkableAu
 
     /**
      * Only for shop products. A donation grants its tier instead.
+     *
+     * @return HasMany<ProductPerk, $this>
      */
     public function perks(): HasMany
     {

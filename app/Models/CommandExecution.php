@@ -46,11 +46,13 @@ final class CommandExecution extends Model
     ];
     public $timestamps = false;
 
+    /** @return BelongsTo<PlayerOpElevation, $this> */
     public function elevation(): BelongsTo
     {
         return $this->belongsTo(PlayerOpElevation::class, 'elevation_id');
     }
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function player(): BelongsTo
     {
         return $this->belongsTo(

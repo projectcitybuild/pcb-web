@@ -34,6 +34,7 @@ final class DiscordRoleMapping extends Model implements AuditableContract, Linka
         'enabled' => 'boolean',
     ];
 
+    /** @return BelongsTo<Role, $this> */
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);

@@ -61,16 +61,19 @@ final class PerkGrant extends Model implements AuditableContract, LinkableAuditM
         'revoked_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Account, $this> */
     public function account(): BelongsTo
     {
         return $this->belongsTo(Account::class);
     }
 
+    /** @return BelongsTo<Perk, $this> */
     public function perk(): BelongsTo
     {
         return $this->belongsTo(Perk::class);
     }
 
+    /** @return BelongsTo<Payment, $this> */
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);

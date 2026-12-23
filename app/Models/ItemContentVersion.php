@@ -57,6 +57,7 @@ final class ItemContentVersion extends Model
         'updated_at' => 'immutable_datetime',
     ];
 
+    /** @return HasMany<ItemContentAudit, $this> */
     public function audits(): HasMany
     {
         return $this->hasMany(ItemContentAudit::class, 'content_version_id');

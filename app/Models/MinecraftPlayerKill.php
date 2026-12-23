@@ -27,6 +27,7 @@ final class MinecraftPlayerKill extends Model
     ];
     public $timestamps = false;
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function player(): BelongsTo
     {
         return $this->belongsTo(
@@ -35,6 +36,7 @@ final class MinecraftPlayerKill extends Model
         );
     }
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function victim(): BelongsTo
     {
         return $this->belongsTo(

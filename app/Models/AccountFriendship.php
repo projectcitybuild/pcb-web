@@ -23,11 +23,13 @@ final class AccountFriendship extends Model
         'friend_account_id',
     ];
 
+    /** @return BelongsTo<Account, $this> */
     public function account(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'account_id');
     }
 
+    /** @return BelongsTo<Account, $this> */
     public function friend(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'friend_account_id');

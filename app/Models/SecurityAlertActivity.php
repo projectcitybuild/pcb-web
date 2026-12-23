@@ -23,11 +23,13 @@ final class SecurityAlertActivity extends Model
         'metadata' => 'array',
     ];
 
+    /** @return BelongsTo<SecurityAlert, $this> */
     public function alert(): BelongsTo
     {
         return $this->belongsTo(SecurityAlert::class, 'security_alert_id');
     }
 
+    /** @return BelongsTo<Account, $this> */
     public function account(): BelongsTo
     {
         return $this->belongsTo(Account::class);

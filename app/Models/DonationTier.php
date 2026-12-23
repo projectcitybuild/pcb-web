@@ -28,6 +28,7 @@ final class DonationTier extends Model implements AuditableContract, LinkableAud
     ];
     public $timestamps = false;
 
+    /** @return BelongsTo<Role, $this> */
     public function role(): BelongsTo
     {
         return $this->belongsTo(

@@ -44,6 +44,7 @@ final class Payment extends Model
         'reversal_reason' => PaymentReversalReason::class,
     ];
 
+    /** @return BelongsTo<Account, $this> */
     public function account(): BelongsTo
     {
         return $this->belongsTo(
@@ -52,6 +53,7 @@ final class Payment extends Model
         );
     }
 
+    /** @return HasMany<PerkGrant, $this> */
     public function perkGrants(): HasMany
     {
         return $this->hasMany(PerkGrant::class);

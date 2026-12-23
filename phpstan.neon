@@ -1,0 +1,16 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+    bootstrapFiles:
+        - phpstan-bootstrap.php
+    squashedMigrationsPath:
+        - storage/framework/cache/phpstan-schema
+    ignoreErrors:
+        # Models are never constructed with other arguments.
+        - identifier: new.static
+    tmpDir: storage/framework/cache/phpstan

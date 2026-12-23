@@ -20,11 +20,13 @@ final class AccountBlock extends Model
         'blocked_account_id',
     ];
 
+    /** @return BelongsTo<Account, $this> */
     public function blocker(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'blocker_account_id');
     }
 
+    /** @return BelongsTo<Account, $this> */
     public function blocked(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'blocked_account_id');

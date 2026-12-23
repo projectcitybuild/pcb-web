@@ -87,6 +87,7 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
         'created' => PlayerCreatedEvent::class,
     ];
 
+    /** @return BelongsTo<Account, $this> */
     public function account(): BelongsTo
     {
         return $this->belongsTo(
@@ -95,6 +96,7 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
         );
     }
 
+    /** @return HasMany<GamePlayerBan, $this> */
     public function gamePlayerBans(): HasMany
     {
         return $this->hasMany(
@@ -103,6 +105,7 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
         );
     }
 
+    /** @return HasMany<PlayerWarning, $this> */
     public function warnings(): HasMany
     {
         return $this->hasMany(
@@ -111,6 +114,7 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
         );
     }
 
+    /** @return HasMany<MinecraftPlayerIp, $this> */
     public function ips(): HasMany
     {
         return $this->hasMany(
@@ -119,6 +123,7 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
         );
     }
 
+    /** @return HasMany<MinecraftHome, $this> */
     public function homes(): HasMany
     {
         return $this->hasMany(
@@ -127,6 +132,7 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
         );
     }
 
+    /** @return HasMany<MinecraftPlayerSession, $this> */
     public function sessions(): HasMany
     {
         return $this->hasMany(
@@ -135,6 +141,7 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
         );
     }
 
+    /** @return HasMany<MinecraftPlayerKill, $this> */
     public function killsAsAttacker(): HasMany
     {
         return $this->hasMany(
@@ -143,6 +150,7 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
         );
     }
 
+    /** @return HasMany<MinecraftPlayerKill, $this> */
     public function killsAsVictim(): HasMany
     {
         return $this->hasMany(
@@ -151,6 +159,7 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
         );
     }
 
+    /** @return HasMany<MinecraftPlayerNicknameChange, $this> */
     public function nicknameChanges(): HasMany
     {
         return $this->hasMany(
@@ -159,6 +168,7 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
         );
     }
 
+    /** @return HasMany<MinecraftPlayerWorldTime, $this> */
     public function worldTimes(): HasMany
     {
         return $this->hasMany(
@@ -167,6 +177,7 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
         );
     }
 
+    /** @return HasMany<MinecraftVote, $this> */
     public function votes(): HasMany
     {
         return $this->hasMany(
@@ -180,6 +191,7 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
         return $this->sessions()->one()->latestOfMany('starts_at');
     }
 
+    /** @return HasMany<PlayerMail, $this> */
     public function sentMail(): HasMany
     {
         return $this->hasMany(
@@ -188,6 +200,7 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
         );
     }
 
+    /** @return HasMany<PlayerMailRecipient, $this> */
     public function mailRecipients(): HasMany
     {
         return $this->hasMany(

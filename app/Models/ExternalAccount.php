@@ -25,6 +25,7 @@ final class ExternalAccount extends Model
         'verified_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Account, $this> */
     public function account(): BelongsTo
     {
         return $this->belongsTo(Account::class);

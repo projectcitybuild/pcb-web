@@ -30,6 +30,7 @@ final class MinecraftPlayerSession extends Model
     ];
     public $timestamps = false;
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function player(): BelongsTo
     {
         return $this->belongsTo(
@@ -38,6 +39,7 @@ final class MinecraftPlayerSession extends Model
         );
     }
 
+    /** @return BelongsTo<Server, $this> */
     public function server(): BelongsTo
     {
         return $this->belongsTo(

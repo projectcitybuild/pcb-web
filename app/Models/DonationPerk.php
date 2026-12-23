@@ -53,16 +53,19 @@ final class DonationPerk extends Model implements AuditableContract, LinkableAud
         return $this->is_active;
     }
 
+    /** @return BelongsTo<Account, $this> */
     public function account(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'account_id');
     }
 
+    /** @return BelongsTo<Donation, $this> */
     public function donation(): BelongsTo
     {
         return $this->belongsTo(Donation::class, 'donation_id');
     }
 
+    /** @return BelongsTo<DonationTier, $this> */
     public function donationTier(): BelongsTo
     {
         return $this->belongsTo(DonationTier::class, 'donation_tier_id');

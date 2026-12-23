@@ -6,11 +6,11 @@ trait HasStaticTable
 {
     public static function tableName(): string
     {
-        return with(new static)->getTable();
+        return (new static)->getTable();
     }
 
     public static function primaryKey(): string
     {
-        return with(new static)->primaryKey;
+        return (new static)->primaryKey;
     }
 }

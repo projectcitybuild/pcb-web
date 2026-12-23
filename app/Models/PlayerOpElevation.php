@@ -39,6 +39,7 @@ final class PlayerOpElevation extends Model implements AuditableContract, Linkab
     ];
     public $timestamps = false;
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function player(): BelongsTo
     {
         return $this->belongsTo(
@@ -47,11 +48,13 @@ final class PlayerOpElevation extends Model implements AuditableContract, Linkab
         );
     }
 
+    /** @return HasMany<CommandExecution, $this> */
     public function commandExecutions(): HasMany
     {
         return $this->hasMany(CommandExecution::class, 'elevation_id');
     }
 
+    /** @return MorphOne<Audit, $this> */
     public function creationAudit(): MorphOne
     {
         return $this->morphOne(Audit::class, 'auditable')

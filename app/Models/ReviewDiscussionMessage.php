@@ -37,11 +37,13 @@ final class ReviewDiscussionMessage extends Model
         'discord_deleted_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<ReviewDiscussion, $this> */
     public function reviewDiscussion(): BelongsTo
     {
         return $this->belongsTo(ReviewDiscussion::class);
     }
 
+    /** @return BelongsTo<Account, $this> */
     public function authorAccount(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'author_account_id');

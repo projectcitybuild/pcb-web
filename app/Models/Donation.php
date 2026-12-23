@@ -44,6 +44,7 @@ final class Donation extends Model implements AuditableContract, LinkableAuditMo
         'is_public' => 'boolean',
     ];
 
+    /** @return BelongsTo<Account, $this> */
     public function account(): BelongsTo
     {
         return $this->belongsTo(
@@ -52,6 +53,7 @@ final class Donation extends Model implements AuditableContract, LinkableAuditMo
         );
     }
 
+    /** @return BelongsTo<Payment, $this> */
     public function payment(): BelongsTo
     {
         return $this->belongsTo(
@@ -60,6 +62,7 @@ final class Donation extends Model implements AuditableContract, LinkableAuditMo
         );
     }
 
+    /** @return HasMany<DonationPerk, $this> */
     public function perks(): HasMany
     {
         return $this->hasMany(

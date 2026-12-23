@@ -60,16 +60,19 @@ final class SecurityAlert extends Model
         'closed_at' => 'immutable_datetime',
     ];
 
+    /** @return BelongsTo<Account, $this> */
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'assigned_to');
     }
 
+    /** @return BelongsTo<Account, $this> */
     public function closedBy(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'closed_by');
     }
 
+    /** @return HasMany<SecurityAlertActivity, $this> */
     public function activities(): HasMany
     {
         return $this->hasMany(SecurityAlertActivity::class);

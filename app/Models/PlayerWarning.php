@@ -47,6 +47,7 @@ final class PlayerWarning extends Model implements AuditableContract, LinkableAu
         'is_acknowledged' => 'boolean',
     ];
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function warnedPlayer(): BelongsTo
     {
         return $this->belongsTo(
@@ -55,6 +56,7 @@ final class PlayerWarning extends Model implements AuditableContract, LinkableAu
         );
     }
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function warnerPlayer(): BelongsTo
     {
         return $this->belongsTo(

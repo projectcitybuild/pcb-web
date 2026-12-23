@@ -46,21 +46,25 @@ final class CurrencyTransaction extends Model
         'created_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Account, $this> */
     public function account(): BelongsTo
     {
         return $this->belongsTo(Account::class);
     }
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function player(): BelongsTo
     {
         return $this->belongsTo(MinecraftPlayer::class, 'player_id');
     }
 
+    /** @return BelongsTo<Account, $this> */
     public function actor(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'actor_account_id');
     }
 
+    /** @return MorphTo<Model, $this> */
     public function reference(): MorphTo
     {
         return $this->morphTo();

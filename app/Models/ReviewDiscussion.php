@@ -37,11 +37,13 @@ final class ReviewDiscussion extends Model
         'last_synced_at' => 'datetime',
     ];
 
+    /** @return MorphTo<Model, $this> */
     public function discussable(): MorphTo
     {
         return $this->morphTo();
     }
 
+    /** @return HasMany<ReviewDiscussionMessage, $this> */
     public function messages(): HasMany
     {
         return $this->hasMany(ReviewDiscussionMessage::class)

@@ -24,11 +24,13 @@ final class ProductPerk extends Model
     ];
     public $timestamps = false;
 
+    /** @return BelongsTo<StripeProduct, $this> */
     public function product(): BelongsTo
     {
         return $this->belongsTo(StripeProduct::class, 'stripe_product_id');
     }
 
+    /** @return BelongsTo<Perk, $this> */
     public function perk(): BelongsTo
     {
         return $this->belongsTo(Perk::class);

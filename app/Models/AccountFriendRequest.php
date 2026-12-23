@@ -29,11 +29,13 @@ final class AccountFriendRequest extends Model
         'expires_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Account, $this> */
     public function sender(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'sender_account_id');
     }
 
+    /** @return BelongsTo<Account, $this> */
     public function recipient(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'recipient_account_id');

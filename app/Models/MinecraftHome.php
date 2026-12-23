@@ -46,6 +46,7 @@ class MinecraftHome extends Model implements AuditableContract, LinkableAuditMod
         'yaw' => 'decimal:1',
     ];
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function player(): BelongsTo
     {
         return $this->belongsTo(

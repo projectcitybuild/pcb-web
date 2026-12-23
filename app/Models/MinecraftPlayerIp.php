@@ -21,6 +21,7 @@ class MinecraftPlayerIp extends Model
         'updated_at',
     ];
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function player(): BelongsTo
     {
         return $this->belongsTo(

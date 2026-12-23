@@ -26,6 +26,7 @@ class MinecraftVote extends Model
         'voted_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function player(): BelongsTo
     {
         return $this->belongsTo(MinecraftPlayer::class);

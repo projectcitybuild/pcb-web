@@ -31,6 +31,7 @@ final class MinecraftPlayerWorldTime extends Model
     ];
     public $timestamps = false;
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function player(): BelongsTo
     {
         return $this->belongsTo(
@@ -41,6 +42,8 @@ final class MinecraftPlayerWorldTime extends Model
 
     /**
      * The staff-managed name for this world, if one has been mapped to its UUID.
+     *
+     * @return BelongsTo<MinecraftWorld, $this>
      */
     public function world(): BelongsTo
     {

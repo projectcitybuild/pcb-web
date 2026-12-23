@@ -73,6 +73,7 @@ final class BuilderRankApplication extends Model implements AuditableContract, L
         return config('discord.webhook_architect_forum_channel');
     }
 
+    /** @return BelongsTo<Account, $this> */
     public function account(): BelongsTo
     {
         return $this->belongsTo(

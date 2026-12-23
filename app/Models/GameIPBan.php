@@ -44,6 +44,7 @@ final class GameIPBan extends Model implements AuditableContract, LinkableAuditM
         'unbanned_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function bannerPlayer(): BelongsTo
     {
         return $this->belongsTo(
@@ -52,6 +53,7 @@ final class GameIPBan extends Model implements AuditableContract, LinkableAuditM
         );
     }
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function unbannerPlayer(): BelongsTo
     {
         return $this->belongsTo(

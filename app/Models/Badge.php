@@ -36,6 +36,7 @@ final class Badge extends Model implements AuditableContract, LinkableAuditModel
         'list_hidden' => 'boolean',
     ];
 
+    /** @return BelongsToMany<Account, $this> */
     public function accounts(): BelongsToMany
     {
         return $this->belongsToMany(

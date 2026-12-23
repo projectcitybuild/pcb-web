@@ -32,6 +32,7 @@ final class PerkPermission extends Model
         });
     }
 
+    /** @return BelongsTo<Perk, $this> */
     public function perk(): BelongsTo
     {
         return $this->belongsTo(Perk::class);

@@ -53,6 +53,7 @@ class BanAppeal extends Model implements AuditableContract, LinkableAuditModel
         'status',
     ];
 
+    /** @return BelongsTo<Account, $this> */
     public function account(): BelongsTo
     {
         return $this->belongsTo(
@@ -61,6 +62,7 @@ class BanAppeal extends Model implements AuditableContract, LinkableAuditModel
         );
     }
 
+    /** @return BelongsTo<GamePlayerBan, $this> */
     public function gamePlayerBan(): BelongsTo
     {
         return $this->belongsTo(
@@ -69,6 +71,7 @@ class BanAppeal extends Model implements AuditableContract, LinkableAuditModel
         );
     }
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function deciderPlayer(): BelongsTo
     {
         return $this->belongsTo(

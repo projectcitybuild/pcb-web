@@ -50,6 +50,7 @@ class MinecraftBuild extends Model implements AuditableContract, LinkableAuditMo
         'yaw' => 'decimal:1',
     ];
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function player(): BelongsTo
     {
         return $this->belongsTo(

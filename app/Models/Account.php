@@ -92,6 +92,7 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         };
     }
 
+    /** @return HasMany<MinecraftPlayer, $this> */
     public function minecraftAccount(): HasMany
     {
         return $this->hasMany(
@@ -100,6 +101,7 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         );
     }
 
+    /** @return BelongsToMany<Role, $this> */
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -110,11 +112,13 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         );
     }
 
+    /** @return HasMany<ExternalAccount, $this> */
     public function externalAccounts(): HasMany
     {
         return $this->hasMany(ExternalAccount::class);
     }
 
+    /** @return HasOne<ExternalAccount, $this> */
     public function discordAccount(): HasOne
     {
         return $this->hasOne(ExternalAccount::class)
@@ -126,6 +130,7 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         return $this->roles()->pluck('name');
     }
 
+    /** @return BelongsToMany<Badge, $this> */
     public function badges(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -136,6 +141,7 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         );
     }
 
+    /** @return HasMany<Donation, $this> */
     public function donations(): HasMany
     {
         return $this->hasMany(
@@ -144,6 +150,7 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         );
     }
 
+    /** @return HasMany<CurrencyTransaction, $this> */
     public function currencyTransactions(): HasMany
     {
         return $this->hasMany(
@@ -152,6 +159,7 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         );
     }
 
+    /** @return HasMany<DonationPerk, $this> */
     public function donationPerks(): HasMany
     {
         return $this->hasMany(
@@ -160,6 +168,7 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         );
     }
 
+    /** @return HasMany<EmailChange, $this> */
     public function emailChangeRequests(): HasMany
     {
         return $this->hasMany(
@@ -168,6 +177,7 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         );
     }
 
+    /** @return HasMany<AccountActivation, $this> */
     public function activations(): HasMany
     {
         return $this->hasMany(
@@ -176,6 +186,7 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         );
     }
 
+    /** @return HasManyThrough<GamePlayerBan, MinecraftPlayer, $this> */
     public function gamePlayerBans(): HasManyThrough
     {
         return $this->hasManyThrough(
@@ -187,6 +198,7 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         );
     }
 
+    /** @return HasManyThrough<PlayerWarning, MinecraftPlayer, $this> */
     public function warnings(): HasManyThrough
     {
         return $this->hasManyThrough(
@@ -198,6 +210,7 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         );
     }
 
+    /** @return HasMany<BuilderRankApplication, $this> */
     public function builderRankApplications(): HasMany
     {
         return $this->hasMany(
@@ -206,6 +219,7 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         );
     }
 
+    /** @return HasMany<BanAppeal, $this> */
     public function banAppeals(): HasMany
     {
         return $this->hasMany(

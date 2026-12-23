@@ -52,6 +52,8 @@ final class Role extends Model implements AuditableContract, LinkableAuditModel
 
     /**
      * Web permissions only. Minecraft permissions come from the LuckPerms group and from perks.
+     *
+     * @return HasMany<RoleWebPermission, $this>
      */
     public function permissions(): HasMany
     {
@@ -68,6 +70,7 @@ final class Role extends Model implements AuditableContract, LinkableAuditModel
         );
     }
 
+    /** @return HasMany<DiscordRoleMapping, $this> */
     public function discordRoleMappings(): HasMany
     {
         return $this->hasMany(DiscordRoleMapping::class);

@@ -25,11 +25,13 @@ class PlayerMailRecipient extends Model
         'received_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<PlayerMail, $this> */
     public function mail(): BelongsTo
     {
         return $this->belongsTo(PlayerMail::class, 'mail_id');
     }
 
+    /** @return BelongsTo<MinecraftPlayer, $this> */
     public function player(): BelongsTo
     {
         return $this->belongsTo(MinecraftPlayer::class, 'player_id');
