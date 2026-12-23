@@ -41,6 +41,12 @@ declare global {
         'audit/BackgroundJobs/Jobs': App.Http.Data.AdminBackgroundJobStatisticsPageData
         'audit/BackgroundJobs/Show': App.Http.Data.AdminBackgroundJobRunPageData
         'audit/CommandExecutions/CommandExecutionList': App.Http.Data.AdminCommandExecutionListPageData
+        'analyze/CommandUsage/CommandUsageDashboard': AdminListSort & {
+            filters: App.Http.Data.AdminCommandUsageFiltersData
+            dashboard: App.Http.Data.AdminCommandUsageDashboardData
+            commandOptions: string[]
+            commands: AdminPaginator<App.Http.Data.AdminCommandUsageRowData>
+        }
         'manage/Accounts/AccountShow': App.Http.Data.AdminAccountPageData
         'manage/Accounts/AccountList': AdminListSort & {
             accounts?: AdminPaginator<App.Http.Data.AdminAccountData>

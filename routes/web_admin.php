@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\Analyze\CommandUsageController;
 use App\Http\Controllers\Admin\Auditing\ActivityController;
 use App\Http\Controllers\Admin\Auditing\BackgroundJobController;
 use App\Http\Controllers\Admin\Auditing\CommandExecutionController;
@@ -430,4 +431,22 @@ Route::prefix('audit')
 
         Route::get('item-content-audits', [ItemContentAuditController::class, 'index'])
             ->name(RoutesWebAdmin::AUDITING_ITEM_CONTENT_AUDITS_INDEX);
+    });
+
+Route::prefix('analyze')
+    ->middleware([
+        'auth',
+        'activated',
+        'mfa',
+        'can:access-audit',
+        'require-mfa',
+        EncryptHistoryMiddleware::class,
+        HandlePrecognitiveRequests::class,
+    ])
+    ->group(function () {
+        Route::redirect('/', '/analyze/command-usage')
+            ->name(RoutesWebAdmin::ANALYZE_INDEX);
+
+        Route::get('command-usage', [CommandUsageController::class, 'index'])
+            ->name(RoutesWebAdmin::ANALYZE_COMMAND_USAGE);
     });

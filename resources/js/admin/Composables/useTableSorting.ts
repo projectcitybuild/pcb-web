@@ -25,7 +25,10 @@ export function nextTableSort(current: TableSortState, key: string): TableSortSt
     return { sort: null, direction: null }
 }
 
-export function useServerListSorting(getState: () => TableSortState): (key: string) => void {
+/**
+ * @param only The props to reload, when the page has others that do not depend on the sort order
+ */
+export function useServerListSorting(getState: () => TableSortState, only?: string[]): (key: string) => void {
     return (key: string) => {
         const next = nextTableSort(getState(), key)
         const params = new URLSearchParams(window.location.search)
@@ -43,6 +46,7 @@ export function useServerListSorting(getState: () => TableSortState): (key: stri
             preserveState: true,
             preserveScroll: true,
             replace: true,
+            only,
         })
     }
 }

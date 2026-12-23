@@ -18,6 +18,7 @@ export const areaPages: Record<AreaId, () => Promise<AreaPages>> = {
     manage: () => import('../Areas/Manage/pages'),
     review: () => import('../Areas/Review/pages'),
     audit: () => import('../Areas/Audit/pages'),
+    analyze: () => import('../Areas/Analyze/pages'),
 }
 
 /**

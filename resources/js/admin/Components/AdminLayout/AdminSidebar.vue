@@ -12,6 +12,7 @@ import { filterSidebar } from '../../Areas/Manage/FilterSidebar'
 import { sidebarMenu as manageMenu } from '../../Areas/Manage/Sidebar'
 import { sidebarMenu as reviewMenu } from '../../Areas/Review/Sidebar'
 import { sidebarMenu as auditingMenu } from '../../Areas/Audit/Sidebar.js'
+import { sidebarMenu as analyzeMenu } from '../../Areas/Analyze/Sidebar'
 import useAdminNavigation, { adminAreas } from '../../Navigation/useAdminNavigation'
 import type { SidebarChild } from '../../Navigation/Sidebar'
 
@@ -50,6 +51,10 @@ const activeAreaMenu = computed(() => {
 
     if (currentArea.value === 'audit') {
         return auditingMenu
+    }
+
+    if (currentArea.value === 'analyze') {
+        return analyzeMenu
     }
 
     return []

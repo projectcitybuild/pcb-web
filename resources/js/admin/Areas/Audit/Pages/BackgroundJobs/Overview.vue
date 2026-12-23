@@ -7,15 +7,14 @@ import DateTime from '../../../../Components/DateTime.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import RelativeTime from '../../../../Components/RelativeTime.vue'
 import StackedColumnGraph from '../../../../Components/StackedColumnGraph.vue'
+import StatTile from '../../../../Components/StatTile.vue'
 import Table from '../../../../Components/Table.vue'
 import { Icons } from '../../../../Components/SvgIcon.vue'
 import TableCell from '../../../../Components/TableCell.vue'
 import TableHead from '../../../../Components/TableHead.vue'
 import TableRow from '../../../../Components/TableRow.vue'
+import { percentChange, pointChange } from '../../../../Utilities/PeriodComparison'
 import HealthBanner from './Partials/HealthBanner.vue'
-import StatTile from './Partials/StatTile.vue'
-
-type Comparison = { change: string | null; direction: 'up' | 'down' | 'flat' }
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['audit/BackgroundJobs/Overview']>()
 
@@ -85,30 +84,6 @@ const failureRateTrend = computed(() => trendGroups.value.map(group => {
 
     return processed === 0 ? 0 : (group.failed / processed) * 100
 }))
-
-function direction(difference: number): Comparison['direction'] {
-    return difference > 0 ? 'up' : difference < 0 ? 'down' : 'flat'
-}
-
-function percentChange(currentValue: number | null, previousValue: number | null): Comparison {
-    if (currentValue === null || previousValue === null || previousValue === 0) {
-        return { change: null, direction: 'flat' }
-    }
-
-    const percent = Math.round(((currentValue - previousValue) / previousValue) * 100)
-
-    return { change: `${percent > 0 ? '+' : ''}${percent}%`, direction: direction(percent) }
-}
-
-function pointChange(currentValue: number | null, previousValue: number | null): Comparison {
-    if (currentValue === null || previousValue === null) {
-        return { change: null, direction: 'flat' }
-    }
-
-    const points = Math.round((currentValue - previousValue) * 10) / 10
-
-    return { change: `${points > 0 ? '+' : ''}${points} pts`, direction: direction(points) }
-}
 
 function durationLabel(milliseconds: number | null): string | null {
     if (milliseconds === null) {

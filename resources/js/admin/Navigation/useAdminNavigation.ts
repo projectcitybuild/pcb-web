@@ -5,6 +5,7 @@ export const adminAreas = [
     { id: 'manage', label: 'Manage', href: '/manage' },
     { id: 'review', label: 'Review', href: '/review' },
     { id: 'audit', label: 'Audit', href: '/audit' },
+    { id: 'analyze', label: 'Analyze', href: '/analyze' },
 ] as const
 
 export interface AdminNavigationEntry {
@@ -76,7 +77,7 @@ export function buildAdminBreadcrumbs(
         .filter(entry => entry.route !== areaPath && isAdminPathActive(currentPath, entry.route))
         .sort((left, right) => right.route.length - left.route.length)[0]
 
-    const isRoot = ['manage', 'review', 'audit'].includes(area.id)
+    const isRoot = ['manage', 'review', 'audit', 'analyze'].includes(area.id)
 
     const breadcrumbs: AdminBreadcrumb[] = isRoot ? [] : [{
         label: area.label,

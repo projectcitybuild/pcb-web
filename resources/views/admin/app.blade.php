@@ -36,6 +36,7 @@
             request()->is('manage*') => 'resources/js/admin/Areas/Manage/pages.ts',
             request()->is('review*') => 'resources/js/admin/Areas/Review/pages.ts',
             request()->is('audit*') => 'resources/js/admin/Areas/Audit/pages.ts',
+            request()->is('analyze*') => 'resources/js/admin/Areas/Analyze/pages.ts',
             default => null,
         };
     @endphp

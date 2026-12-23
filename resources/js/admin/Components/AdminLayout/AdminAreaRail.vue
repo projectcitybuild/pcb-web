@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import SvgIcon from '../SvgIcon.vue'
-import { Icons } from '../../Components/SvgIcon.vue'
+import { Icons, type IconComponent } from '../../Components/SvgIcon.vue'
 import { Link } from '@inertiajs/vue3'
 import { Routes } from '../../Navigation/Routes'
-import { preloadAreaPages } from '../../Navigation/areaPages'
+import { preloadAreaPages, type AreaId } from '../../Navigation/areaPages'
 import AdminAccountMenu from './AdminAccountMenu.vue'
 import useAdminNavigation, { adminAreas } from '../../Navigation/useAdminNavigation'
 
@@ -13,6 +13,13 @@ const props = defineProps<{
 }>()
 
 const { currentArea } = useAdminNavigation()
+
+const areaIcons: Record<AreaId, IconComponent> = {
+    manage: Icons.dashboard,
+    review: Icons.gavel,
+    audit: Icons.eyeSearch,
+    analyze: Icons.chart,
+}
 </script>
 
 <template>
@@ -29,10 +36,11 @@ const { currentArea } = useAdminNavigation()
         </div>
 
         <nav class="flex w-full flex-col items-center gap-2.5 py-5" aria-label="Administrative areas">
+            <!-- Analyze runs heavy queries, so it is not prefetched by merely opening another page. -->
             <Link
                 v-for="area in adminAreas"
                 :key="area.id"
-                :prefetch="['mount', 'hover']"
+                :prefetch="area.id === 'analyze' ? 'hover' : ['mount', 'hover']"
                 :href="area.href"
                 :aria-label="area.label"
                 :aria-current="currentArea === area.id ? 'page' : undefined"
@@ -49,11 +57,7 @@ const { currentArea } = useAdminNavigation()
                     aria-hidden="true"
                 />
                 <SvgIcon
-                    :svg="area.id === 'manage'
-                        ? Icons.dashboard
-                        : area.id === 'review'
-                            ? Icons.gavel
-                            : Icons.eyeSearch"
+                    :svg="areaIcons[area.id]"
                     class="size-5"
                     aria-hidden="true"
                 />

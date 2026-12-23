@@ -759,6 +759,45 @@ declare namespace App {
                 };
                 indexUrl: string;
             };
+            export type AdminCommandUsageDashboardData = {
+                summary: {
+                    current: {
+                        executions: number;
+                        commands: number;
+                    };
+                    previous: {
+                        executions: number;
+                        commands: number;
+                    };
+                };
+                interval: "hour" | "day" | "week";
+                timeline: {
+                    start: string;
+                    executions: number;
+                }[];
+                actorTypes: {
+                    actorType: string;
+                    executions: number;
+                }[];
+            };
+            export type AdminCommandUsageFiltersData = {
+                from: string;
+                to: string;
+                command: string;
+                input: string;
+                player: string;
+                actor_type: string;
+                outcome: string;
+                op: string;
+            };
+            export type AdminCommandUsageRowData = {
+                command: string;
+                executions: number;
+                players: number;
+                opExecutions: number;
+                failures: number;
+                lastUsedAt: string;
+            };
             export type AdminDiscordAccountData = {
                 provider_user_id: string;
                 username: string | null;
@@ -1764,6 +1803,8 @@ declare namespace App {
                 | "auditing.item-content-audits.index"
                 | "auditing.op-elevations.index"
                 | "auditing.op-elevations.show"
+                | "analyze.index"
+                | "analyze.command-usage"
                 | "manage.accounts.discord.destroy"
                 | "manage.accounts.discord.sync"
                 | "manage.accounts.edit"

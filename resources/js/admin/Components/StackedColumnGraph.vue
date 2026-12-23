@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { formatDateTime } from '../Utilities/DateFormatter'
+import { formatDate, formatDateTime } from '../Utilities/DateFormatter'
 
 /**
  * Columns over time, each split into stacked series from the baseline up (first series at the bottom).
@@ -15,6 +15,7 @@ type GraphSeries = {
     keyClass: string
 }
 type GraphColumn = {
+    /** An ISO 8601 moment, or a calendar day (yyyy-MM-dd) when the graph's unit is `day`. */
     timestamp: string
     values: Record<string, number>
 }
@@ -24,9 +25,12 @@ const props = withDefaults(defineProps<{
     columns: GraphColumn[]
     /** Accessible name for the chart. */
     label: string
+    /** Whether each column starts at a moment or at a calendar day, which reads the same in every timezone. */
+    unit?: 'moment' | 'day'
     emptyTitle?: string
     emptyDescription?: string
 }>(), {
+    unit: 'moment',
     emptyTitle: 'Nothing to show',
     emptyDescription: '',
 })
@@ -56,6 +60,17 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => resizeObserver?.disconnect())
+
+function columnDate(timestamp: string): Date {
+    // Without a time, a date string is read as UTC, which is the day before in the Americas.
+    return new Date(props.unit === 'day' ? `${timestamp}T00:00:00` : timestamp)
+}
+
+function columnLabel(timestamp: string): string | null {
+    const date = columnDate(timestamp)
+
+    return props.unit === 'day' ? formatDate(date) : formatDateTime(date)
+}
 
 const plot = computed(() => ({ left: 44, right: width.value - 8, top: 12, bottom: height - 28 }))
 const plotHeight = computed(() => plot.value.bottom - plot.value.top)
@@ -145,7 +160,8 @@ const spansSeveralDays = computed(() => {
     const first = props.columns[0]?.timestamp
     const last = props.columns[props.columns.length - 1]?.timestamp
 
-    return Boolean(first && last) && new Date(last).getTime() - new Date(first).getTime() > 2 * 86_400_000
+    return props.unit === 'day'
+        || (Boolean(first && last) && columnDate(last).getTime() - columnDate(first).getTime() > 2 * 86_400_000)
 })
 const tickFormatter = computed(() => new Intl.DateTimeFormat(undefined, spansSeveralDays.value
     ? { month: 'short', day: 'numeric' }
@@ -160,7 +176,7 @@ const xTicks = computed(() => {
     return Array.from(new Set([0, 0.25, 0.5, 0.75, 1].map(fraction => Math.round(lastIndex * fraction))))
         .map(index => ({
             x: plot.value.left + index * slotWidth.value + slotWidth.value / 2,
-            label: tickFormatter.value.format(new Date(props.columns[index].timestamp)),
+            label: tickFormatter.value.format(columnDate(props.columns[index].timestamp)),
             anchor: index === 0 ? 'start' : index === lastIndex ? 'end' : 'middle',
         }))
 })
@@ -179,7 +195,7 @@ const activeColumn = computed(() => {
     const centre = plot.value.left + activeIndex.value * slotWidth.value + slotWidth.value / 2
 
     return {
-        timestamp: formatDateTime(column.timestamp),
+        timestamp: columnLabel(column.timestamp),
         total: columnTotals.value[activeIndex.value],
         rows: [...props.series].reverse().map(series => ({
             key: series.key,
@@ -239,7 +255,7 @@ const tableRows = computed(() => props.columns
 <template>
     <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <ul class="flex flex-wrap items-center gap-4 text-sm text-muted" aria-label="Legend">
+            <ul v-if="series.length > 1" class="flex flex-wrap items-center gap-4 text-sm text-muted" aria-label="Legend">
                 <li v-for="item in [...series].reverse()" :key="item.key" class="inline-flex items-center gap-2">
                     <span class="size-2.5 rounded-xs" :class="item.keyClass" aria-hidden="true" />
                     {{ item.label }}
@@ -248,7 +264,7 @@ const tableRows = computed(() => props.columns
             <button
                 v-if="hasData"
                 type="button"
-                class="rounded-md px-2 py-1 text-sm font-medium text-muted hover:bg-surface-hover hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
+                class="ml-auto rounded-md px-2 py-1 text-sm font-medium text-muted hover:bg-surface-hover hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
                 :aria-expanded="isTableVisible"
                 @click="isTableVisible = !isTableVisible"
             >
@@ -354,16 +370,16 @@ const tableRows = computed(() => props.columns
                     <tr>
                         <th scope="col" class="px-3 py-2 text-left font-medium">Period starting</th>
                         <th v-for="item in series" :key="item.key" scope="col" class="px-3 py-2 text-right font-medium">{{ item.label }}</th>
-                        <th scope="col" class="px-3 py-2 text-right font-medium">Total</th>
+                        <th v-if="series.length > 1" scope="col" class="px-3 py-2 text-right font-medium">Total</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-border">
                     <tr v-for="row in tableRows" :key="row.column.timestamp">
-                        <th scope="row" class="px-3 py-2 text-left font-normal text-foreground">{{ formatDateTime(row.column.timestamp) }}</th>
+                        <th scope="row" class="px-3 py-2 text-left font-normal text-foreground">{{ columnLabel(row.column.timestamp) }}</th>
                         <td v-for="item in series" :key="item.key" class="px-3 py-2 text-right tabular-nums">
                             {{ (row.column.values[item.key] ?? 0).toLocaleString() }}
                         </td>
-                        <td class="px-3 py-2 text-right font-medium tabular-nums">{{ row.total.toLocaleString() }}</td>
+                        <td v-if="series.length > 1" class="px-3 py-2 text-right font-medium tabular-nums">{{ row.total.toLocaleString() }}</td>
                     </tr>
                 </tbody>
             </table>

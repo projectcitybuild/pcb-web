@@ -5,6 +5,7 @@ import useAdminNavigation, { type AdminNavigationEntry } from '../../Navigation/
 import { sidebarMenu as manageNavigation } from '../../Areas/Manage/Sidebar.js'
 import { sidebarMenu as reviewNavigation } from '../../Areas/Review/Sidebar.js'
 import { sidebarMenu as auditingNavigation } from '../../Areas/Audit/Sidebar.js'
+import { sidebarMenu as analyzeNavigation } from '../../Areas/Analyze/Sidebar'
 import { usePage } from '@inertiajs/vue3'
 
 const page = usePage()
@@ -29,6 +30,9 @@ const navigation = computed<AdminNavigationEntry[]>(() => {
     }
     if (currentArea.value === 'audit') {
         return auditingNavigation
+    }
+    if (currentArea.value === 'analyze') {
+        return analyzeNavigation
     }
     return []
 })

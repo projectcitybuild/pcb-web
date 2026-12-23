@@ -3,6 +3,7 @@ type RouteParameter = string | number | null | undefined
 const manage = (path = ''): string => path ? `/manage/${path}` : '/manage'
 const review = (path = ''): string => path ? `/review/${path}` : '/review'
 const audit = (path = ''): string => path ? `/audit/${path}` : '/audit'
+const analyze = (path = ''): string => path ? `/analyze/${path}` : '/analyze'
 
 export const Routes = {
     home: '/',
@@ -221,5 +222,9 @@ export const Routes = {
             scheduledTasks: audit('background-jobs/scheduled-tasks'),
             queueTask: (id: string) => audit(`background-jobs/scheduled-tasks/${id}/queue`),
         },
+    },
+    analyze: {
+        overview: analyze(),
+        commandUsage: analyze('command-usage'),
     },
 } as const

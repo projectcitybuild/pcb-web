@@ -53,6 +53,7 @@ class HandleInertiaRequests extends Middleware
             'manage*',
             'review*',
             'audit*',
+            'analyze*',
         ]);
         if ($isAdminArea) {
             $sharedProps = [

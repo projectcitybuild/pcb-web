@@ -78,6 +78,7 @@ return [
             resource_path('js/admin/Areas/Manage/Pages'),
             resource_path('js/admin/Areas/Review/Pages'),
             resource_path('js/admin/Areas/Audit/Pages'),
+            resource_path('js/admin/Areas/Analyze/Pages'),
 
         ],
 
