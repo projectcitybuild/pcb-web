@@ -23,6 +23,8 @@
         <header class="border-b border-white/10 pb-5">
             @if ($mail->category === MailCategory::ANNOUNCEMENT)
                 <x-front::account-badge tone="warning" class="mb-2">Announcement</x-front::account-badge>
+            @elseif ($mail->category === MailCategory::SYSTEM)
+                <x-front::account-badge class="mb-2">System</x-front::account-badge>
             @endif
             <h2 class="break-words text-xl font-bold text-white sm:text-2xl" data-minimessage="{{ $mail->subject }}">{{ $mail->subject }}</h2>
             <dl class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-400">

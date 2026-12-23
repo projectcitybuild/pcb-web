@@ -145,13 +145,19 @@ it('replies to the sender from the player that received the mail', function () {
         ->and($reply->recipients()->sole()->player_id)->toBe($sender->id);
 });
 
-it('does not allow a reply to an announcement', function () {
+it('does not allow a reply to mail without a sending player', function (MailCategory $category, string $label) {
     $player = SocialPlayers::linked();
-    $recipient = mailTo($player, ['sender_player_id' => null, 'category' => MailCategory::ANNOUNCEMENT]);
+    $recipient = mailTo($player, ['sender_player_id' => null, 'category' => $category]);
+
+    $this->actingAs($player->account)
+        ->get(route(RoutesWebFront::FRONT_ACCOUNT_MAIL))
+        ->assertOk()
+        ->assertSee(">{$label}</span>", false);
 
     $this->actingAs($player->account)
         ->get(route(RoutesWebFront::FRONT_ACCOUNT_MAIL_SHOW, $recipient->id))
         ->assertOk()
+        ->assertSee(">{$label}</span>", false)
         ->assertDontSee('Send reply');
 
     $this->actingAs($player->account)
@@ -160,7 +166,10 @@ it('does not allow a reply to an announcement', function () {
             'body' => 'Thanks',
         ])
         ->assertNotFound();
-});
+})->with([
+    'announcement' => [MailCategory::ANNOUNCEMENT, 'Announcement'],
+    'system' => [MailCategory::SYSTEM, 'System'],
+]);
 
 it('sends mail to a player by their Minecraft name', function () {
     $player = SocialPlayers::linked();

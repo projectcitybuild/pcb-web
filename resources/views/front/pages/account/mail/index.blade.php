@@ -40,6 +40,8 @@
                             >{{ $recipient->mail->subject }}</span>
                             @if ($recipient->mail->category === MailCategory::ANNOUNCEMENT)
                                 <x-front::account-badge tone="warning">Announcement</x-front::account-badge>
+                            @elseif ($recipient->mail->category === MailCategory::SYSTEM)
+                                <x-front::account-badge>System</x-front::account-badge>
                             @endif
                         </span>
                         <span class="mt-0.5 block truncate text-sm text-gray-400">
