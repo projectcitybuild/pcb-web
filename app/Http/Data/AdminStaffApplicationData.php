@@ -44,7 +44,7 @@ class AdminStaffApplicationData extends Data
         public Optional|AdminAccountData|null $account,
     ) {}
 
-    public static function fromModel(StaffApplication $application): self
+    public static function fromModel(StaffApplication $application, bool $canViewEmail): self
     {
         return new self(
             id: $application->id,
@@ -74,7 +74,7 @@ class AdminStaffApplicationData extends Data
             account: match (true) {
                 ! $application->relationLoaded('account') => Optional::create(),
                 $application->account === null => null,
-                default => AdminAccountData::fromModel($application->account, canViewEmail: true),
+                default => AdminAccountData::fromModel($application->account, $canViewEmail),
             },
         );
     }

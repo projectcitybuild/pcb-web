@@ -10,6 +10,7 @@ use App\Core\Domains\Discord\Data\DiscordEmbedField;
 use App\Core\Domains\Discord\Data\DiscordMessage;
 use App\Core\Domains\Discord\Data\DiscordPoll;
 use App\Core\Domains\Discord\Data\DiscordPollMedia;
+use App\Core\Utilities\Redact;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\BanAppeal;
 use Illuminate\Bus\Queueable;
@@ -73,7 +74,7 @@ class BanAppealConfirmationNotification extends Notification implements ShouldQu
         return new DiscordMessage(
             content: 'A new ban appeal has been submitted.',
             threadName: $this->banAppeal->gamePlayerBan?->bannedPlayer->alias
-                ?? 'Guest ('.$this->banAppeal->email.')',
+                ?? 'Guest ('.Redact::email((string) $this->banAppeal->email).')',
             poll: new DiscordPoll(
                 question: 'Unban?',
                 answers: [

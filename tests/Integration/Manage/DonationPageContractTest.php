@@ -19,6 +19,7 @@ it('serializes donation list and edit pages through the donation DTO', function 
     $manager = $this->createStaffAccountWithPermissions([
         WebManagePermission::DONATIONS_VIEW->value,
         WebManagePermission::DONATIONS_EDIT->value,
+        WebManagePermission::ACCOUNTS_VIEW_EMAIL->value,
     ]);
     $account = Account::factory()->create([
         'username' => 'contract-donor',
@@ -231,4 +232,21 @@ it('does not show donations to a manager without the donations permission', func
 
     $this->actingAs($manager)->get(route(RoutesWebAdmin::MANAGE_DONATIONS_INDEX))->assertForbidden();
     $this->get(route(RoutesWebAdmin::MANAGE_DONATIONS_SHOW, $donation))->assertForbidden();
+});
+
+it('hides donor emails from managers without email permission', function () {
+    config(['inertia.ssr.enabled' => false]);
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::DONATIONS_VIEW->value]);
+    $donor = Account::factory()->create(['email' => 'private-donor@example.test']);
+    $donation = Donation::factory()->for($donor)->create();
+    DonationPerk::factory()->for($donor)->for($donation)->create();
+
+    $this->actingAs($manager)
+        ->getJson(route(RoutesWebAdmin::MANAGE_DONATIONS_INDEX))
+        ->assertOk()
+        ->assertJsonPath('data.0.id', $donation->id)
+        ->assertDontSee('private-donor@example.test');
+    $this->get(route(RoutesWebAdmin::MANAGE_DONATIONS_SHOW, $donation))
+        ->assertOk()
+        ->assertDontSee('private-donor@example.test');
 });

@@ -4,7 +4,10 @@ namespace App\Http\Data;
 
 use App\Core\Utilities\Redact;
 use App\Models\Account;
+use App\Models\Donation;
+use App\Models\MinecraftPlayer;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Model;
 use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
@@ -57,13 +60,13 @@ class AdminAccountData extends Data
             updated_at: $account->updated_at,
             roles: self::loadedRelation($account, 'roles', AdminAccountRoleData::fromModel(...)),
             badges: self::loadedRelation($account, 'badges', AdminAccountBadgeData::fromModel(...)),
-            minecraft_account: self::loadedRelation($account, 'minecraftAccount', MinecraftPlayerData::fromModel(...)),
+            minecraft_account: self::loadedRelation($account, 'minecraftAccount', fn (MinecraftPlayer $player) => MinecraftPlayerData::fromModel($player, $canViewEmail)),
             discord_account: match (true) {
                 ! $account->relationLoaded('discordAccount') => Optional::create(),
                 $account->discordAccount === null => null,
                 default => AdminDiscordAccountData::fromModel($account->discordAccount),
             },
-            donations: self::loadedRelation($account, 'donations', AdminDonationData::fromModel(...)),
+            donations: self::loadedRelation($account, 'donations', fn (Donation $donation) => AdminDonationData::fromModel($donation, $canViewEmail)),
             email_change_requests: self::loadedRelation($account, 'emailChangeRequests', AdminEmailChangeData::fromModel(...)),
             activations: self::loadedRelation($account, 'activations', AdminAccountActivationData::fromModel(...)),
         );
@@ -75,6 +78,6 @@ class AdminAccountData extends Data
             return Optional::create();
         }
 
-        return $account->getRelation($relation)?->map($map)->all();
+        return $account->getRelation($relation)?->map(fn (Model $related): mixed => $map($related))->all();
     }
 }

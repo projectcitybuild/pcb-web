@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Review\PlayerReports;
 
 use App\Domains\Permissions\AuthorizesPermissions;
+use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Domains\PlayerReports\Data\PlayerReportStatus;
 use App\Domains\PlayerReports\Data\PlayerReportVisibility;
@@ -42,11 +43,12 @@ final class PlayerReportController extends WebController
 
         /** @var Account $account */
         $account = $request->user();
+        $canViewEmail = $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL);
         $statusFilter = $request->string('status')->toString();
         $status = PlayerReportStatus::tryFrom($statusFilter);
 
         $reports = $reportListQuery->paginate($account, $status)
-            ->through(fn (PlayerReport $report): array => AdminPlayerReportData::fromModel($report)->toArray());
+            ->through(fn (PlayerReport $report): array => AdminPlayerReportData::fromModel($report, $canViewEmail)->toArray());
 
         return $this->inertiaRender('PlayerReports/PlayerReportList', [
             'reports' => $reports,
@@ -69,7 +71,10 @@ final class PlayerReportController extends WebController
         ]);
 
         return $this->inertiaRender('PlayerReports/PlayerReportShow', [
-            'report' => AdminPlayerReportData::fromModel($playerReport),
+            'report' => AdminPlayerReportData::fromModel(
+                $playerReport,
+                $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL),
+            ),
             'currentAccountId' => $request->user()->getAuthIdentifier(),
             'canAssignCurrentAccount' => $assignableAccounts->forReport($playerReport)
                 ->whereKey($request->user()->getAuthIdentifier())

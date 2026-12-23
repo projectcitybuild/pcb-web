@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Review\StaffApplications;
 
 use App\Domains\Permissions\AuthorizesPermissions;
+use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Domains\ReviewDiscussions\Authorization\ReviewDiscussionAccess;
 use App\Domains\ReviewDiscussions\Services\ReviewDiscussionService;
@@ -31,6 +32,7 @@ final class StaffApplicationsController extends WebController
     {
         $this->requires(WebReviewPermission::STAFF_APPS_VIEW);
 
+        $canViewEmail = $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL);
         $statusFilter = $request->string('status')->toString();
 
         $applications = fn () => StaffApplication::query()
@@ -46,7 +48,7 @@ final class StaffApplicationsController extends WebController
             component: 'StaffApplications/StaffApplicationList',
             prop: 'applications',
             paginate: $applications,
-            toData: fn (StaffApplication $application): AdminStaffApplicationData => AdminStaffApplicationData::fromModel($application),
+            toData: fn (StaffApplication $application): AdminStaffApplicationData => AdminStaffApplicationData::fromModel($application, $canViewEmail),
             props: ['filters' => ['status' => $statusFilter]],
         );
     }
@@ -69,7 +71,10 @@ final class StaffApplicationsController extends WebController
             : null;
 
         return $this->inertiaRender('StaffApplications/StaffApplicationShow', [
-            'application' => AdminStaffApplicationData::fromModel($application),
+            'application' => AdminStaffApplicationData::fromModel(
+                $application,
+                $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL),
+            ),
             'canViewDiscussion' => $canViewDiscussion,
             'canDecide' => $this->can(WebReviewPermission::STAFF_APPS_DECIDE),
             'discussion' => $discussion === null

@@ -6,6 +6,7 @@ use App\Domains\StaffApplications\Notifications\StaffAppApprovedNotification;
 use App\Domains\StaffApplications\Notifications\StaffAppDeclinedNotification;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Http\Routes\RoutesWebFront;
+use App\Models\Account;
 use App\Models\ReviewDiscussion;
 use App\Models\ReviewDiscussionMessage;
 use App\Models\StaffApplication;
@@ -236,4 +237,20 @@ it('cannot change the decision on a closed application', function () {
 
     expect($application->refresh()->status)->toBe(StaffApplicationStatus::APPROVED);
     Notification::assertNothingSent();
+});
+
+it('hides applicant emails from staff without email permission', function () {
+    config(['inertia.ssr.enabled' => false]);
+    $reviewer = $this->createStaffAccountWithPermissions([WebReviewPermission::STAFF_APPS_VIEW->value]);
+    $applicant = Account::factory()->create(['email' => 'private-applicant@example.test']);
+    $application = StaffApplication::factory()->for($applicant)->create();
+
+    $this->actingAs($reviewer)
+        ->getJson(route(RoutesWebAdmin::REVIEW_STAFF_APPLICATIONS_INDEX))
+        ->assertOk()
+        ->assertJsonPath('data.0.id', $application->id)
+        ->assertDontSee('private-applicant@example.test');
+    $this->get(route(RoutesWebAdmin::REVIEW_STAFF_APPLICATIONS_SHOW, $application))
+        ->assertOk()
+        ->assertDontSee('private-applicant@example.test');
 });

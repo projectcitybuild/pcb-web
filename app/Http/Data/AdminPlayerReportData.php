@@ -2,6 +2,7 @@
 
 namespace App\Http\Data;
 
+use App\Core\Utilities\Redact;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\PlayerReport;
@@ -31,13 +32,15 @@ final class AdminPlayerReportData extends Data
         public string $created_at,
     ) {}
 
-    public static function fromModel(PlayerReport $report): self
+    public static function fromModel(PlayerReport $report, bool $canViewEmail): self
     {
         return new self(
             id: $report->id,
             reporter_name: $report->reporter_name,
-            reporter_contact: $report->reporter_contact,
-            reporter_email: $report->reporter_email,
+            reporter_contact: $canViewEmail ? $report->reporter_contact : Redact::emailsIn($report->reporter_contact),
+            reporter_email: $canViewEmail || $report->reporter_email === null
+                ? $report->reporter_email
+                : Redact::email($report->reporter_email),
             reporter_account: $report->reporterAccount?->username,
             reported_player_name: $report->reported_player_name,
             subject: $report->subject,

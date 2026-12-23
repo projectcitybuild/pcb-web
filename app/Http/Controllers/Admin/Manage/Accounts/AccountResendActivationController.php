@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Manage\Accounts;
 
+use App\Core\Utilities\Redact;
 use App\Domains\Activation\Exceptions\AccountAlreadyActivatedException;
 use App\Domains\Activation\UseCases\SendActivationEmail;
 use App\Domains\Permissions\AuthorizesPermissions;
@@ -24,7 +25,11 @@ class AccountResendActivationController
             return to_route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account);
         }
 
+        $email = $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL)
+            ? $account->email
+            : Redact::email($account->email);
+
         return to_route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account)
-            ->with(['success' => 'Activation email sent to '.$account->email]);
+            ->with(['success' => 'Activation email sent to '.$email]);
     }
 }

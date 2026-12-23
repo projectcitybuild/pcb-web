@@ -17,7 +17,7 @@ it('sends a new activation email to an unactivated account', function () {
     $this->actingAs($manager)
         ->post(route(RoutesWebAdmin::MANAGE_ACCOUNTS_ACTIVATE_SEND, $account))
         ->assertRedirect(route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account))
-        ->assertSessionHas('success', 'Activation email sent to pending@example.test');
+        ->assertSessionHas('success', 'Activation email sent to p******@example.test');
 
     expect($account->activations()->count())->toBe(1);
     Notification::assertSentTo($account, AccountNeedsActivationNotification::class);

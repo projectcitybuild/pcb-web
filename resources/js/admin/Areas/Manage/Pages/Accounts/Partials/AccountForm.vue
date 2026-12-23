@@ -10,6 +10,7 @@ import FormNotice from '../../../../../Components/Forms/FormNotice.vue'
 import FormSection from '../../../../../Components/Forms/FormSection.vue'
 import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUnsavedChangesWarning'
 import Input from '../../../../../Components/Input.vue'
+import usePermissions from '../../../../../Composables/usePermissions'
 
 interface Props {
     account?: App.Http.Data.AdminAccountData,
@@ -25,17 +26,21 @@ interface AccountFormData {
 }
 
 const props = defineProps<Props>()
+const { can } = usePermissions()
+
+const isEdit = computed(() => props.account != null)
+/** The email in the account is redacted, so it must not be submitted. */
+const isEmailHidden = computed(() => isEdit.value && !can('web.manage.accounts.view_email'))
 
 const form = useForm<AccountFormData>(() => props.method, () => props.url, {
     username: props.account?.username ?? '',
-    email: props.account?.email ?? '',
+    email: isEmailHidden.value ? '' : props.account?.email ?? '',
     password: null,
     created_at: props.account?.created_at
         ? new Date(props.account.created_at)
         : new Date(),
 })
 
-const isEdit = computed(() => props.account != null)
 useUnsavedChangesWarning(form)
 
 function submit(): void {
@@ -65,9 +70,10 @@ function submit(): void {
                 </FormField>
                 <FormField
                     id="email"
-                    label="Email address"
+                    :label="isEmailHidden ? 'New email address' : 'Email address'"
+                    :description="isEmailHidden ? `Leave blank to keep ${props.account?.email}.` : undefined"
                     :error="form.errors.email"
-                    required
+                    :required="!isEmailHidden"
                     v-slot="field"
                 >
                     <Input v-bind="field" v-model="form.email" @change="form.validate('email')" type="email" autocomplete="email" />

@@ -277,7 +277,10 @@ it('serializes loaded account relations as typed objects', function () {
 it('renders account edit data through the account DTO', function () {
     config(['inertia.ssr.enabled' => false]);
 
-    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $manager = $this->createStaffAccountWithPermissions([
+        WebManagePermission::ACCOUNTS_EDIT->value,
+        WebManagePermission::ACCOUNTS_VIEW_EMAIL->value,
+    ]);
     $account = Account::factory()->create(['email' => 'edit@example.com']);
 
     $this->actingAs($manager)
@@ -524,3 +527,53 @@ it('lets an administrator change another administrator\'s account', function () 
 
     expect($otherAdministrator->refresh()->email)->toBe('renamed@example.test');
 });
+
+it('hides the email on the edit page and keeps it when left blank without email permission', function () {
+    config(['inertia.ssr.enabled' => false]);
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $account = Account::factory()->create(['email' => 'private@example.test']);
+
+    $this->actingAs($manager)
+        ->get(route(RoutesWebAdmin::MANAGE_ACCOUNTS_EDIT, $account))
+        ->assertOk()
+        ->assertDontSee('private@example.test');
+    $this->put(route(RoutesWebAdmin::MANAGE_ACCOUNTS_UPDATE, $account), [
+        'email' => '',
+        'username' => 'renamed-account',
+        'created_at' => '2025-01-02T03:04:05.000Z',
+    ])->assertSessionHasNoErrors();
+
+    $updatedAccount = $account->fresh();
+    expect($updatedAccount->username)->toBe('renamed-account')
+        ->and($updatedAccount->email)->toBe('private@example.test');
+});
+
+it('requires the email from managers who can see it', function () {
+    $manager = $this->createStaffAccountWithPermissions([
+        WebManagePermission::ACCOUNTS_EDIT->value,
+        WebManagePermission::ACCOUNTS_VIEW_EMAIL->value,
+    ]);
+    $account = Account::factory()->create();
+
+    $this->actingAs($manager)
+        ->put(route(RoutesWebAdmin::MANAGE_ACCOUNTS_UPDATE, $account), [
+            'email' => '',
+            'username' => $account->username,
+            'created_at' => '2025-01-02T03:04:05.000Z',
+        ])
+        ->assertSessionHasErrors('email');
+});
+
+it('filters accounts by email only for managers with email permission', function (array $permissions, int $matches) {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_VIEW->value, ...$permissions]);
+    Account::factory()->create(['username' => 'filter-one', 'email' => 'alpha@example.test']);
+    Account::factory()->create(['username' => 'filter-two', 'email' => 'zulu@example.test']);
+
+    $this->actingAs($manager)
+        ->getJson(route(RoutesWebAdmin::MANAGE_ACCOUNTS_INDEX, ['username' => 'filter-', 'email' => 'alpha']))
+        ->assertOk()
+        ->assertJsonPath('total', $matches);
+})->with([
+    'with permission' => [[WebManagePermission::ACCOUNTS_VIEW_EMAIL->value], 1],
+    'without permission' => [[], 2],
+]);

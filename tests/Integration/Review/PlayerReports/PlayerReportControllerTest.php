@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Data\NotificationChannel;
+use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Domains\PlayerReports\Data\PlayerReportStatus;
 use App\Domains\PlayerReports\Data\PlayerReportVisibility;
@@ -14,6 +15,10 @@ use App\Notifications\PlayerReportCompletedNotification;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\Fluent\AssertableJson as Assert;
+use Tests\Support\StaffAccountFactory;
+
+uses(StaffAccountFactory::class);
 
 function createPlayerReportReviewer(array $permissions): Account
 {
@@ -679,3 +684,23 @@ it('forbids self-assignment by a reviewer who is not on the staff team', functio
 
     $this->assertDatabaseCount('player_report_assignments', 0);
 });
+
+it('hides reporter emails from staff without email permission', function (array $permissions, string $email, string $contact) {
+    config(['inertia.ssr.enabled' => false]);
+    $reviewer = $this->createStaffAccountWithPermissions([WebReviewPermission::PLAYER_REPORTS_VIEW->value, ...$permissions]);
+    $report = PlayerReport::factory()->create([
+        'reporter_email' => 'steve@example.test',
+        'reporter_contact' => 'Email steve@example.test',
+    ]);
+
+    $this->actingAs($reviewer)
+        ->get(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_SHOW, $report))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('report.reporter_email', $email)
+            ->where('report.reporter_contact', $contact)
+        );
+})->with([
+    'with permission' => [[WebManagePermission::ACCOUNTS_VIEW_EMAIL->value], 'steve@example.test', 'Email steve@example.test'],
+    'without permission' => [[], 's****@example.test', 'Email s****@example.test'],
+]);

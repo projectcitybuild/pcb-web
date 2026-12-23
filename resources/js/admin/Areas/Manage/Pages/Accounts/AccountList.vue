@@ -86,7 +86,7 @@ watch(
                                 placeholder="Search usernames"
                             >
                         </label>
-                        <label for="email" class="flex flex-col gap-1.5 text-sm font-medium text-foreground">
+                        <label v-if="can('web.manage.accounts.view_email')" for="email" class="flex flex-col gap-1.5 text-sm font-medium text-foreground">
                             Email
                             <input
                                 id="email"

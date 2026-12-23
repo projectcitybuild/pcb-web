@@ -23,7 +23,7 @@ class AdminDonationData extends Data
         public Optional|AdminPaymentData|null $payment,
     ) {}
 
-    public static function fromModel(Donation $donation): self
+    public static function fromModel(Donation $donation, bool $canViewEmail): self
     {
         return new self(
             id: $donation->id,
@@ -34,7 +34,7 @@ class AdminDonationData extends Data
             account: match (true) {
                 ! $donation->relationLoaded('account') => Optional::create(),
                 $donation->account === null => null,
-                default => AdminAccountData::fromModel($donation->account, canViewEmail: true),
+                default => AdminAccountData::fromModel($donation->account, $canViewEmail),
             },
             payment: match (true) {
                 ! $donation->relationLoaded('payment') => Optional::create(),

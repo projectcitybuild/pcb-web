@@ -154,7 +154,7 @@ it('creates a guest appeal and redirects to a signed status link', function () {
 
             return $channels === [NotificationChannel::MAIL->value, NotificationChannel::DISCORD->value]
                 && $notification->toMail($banAppeal)->actionUrl === $statusLink
-                && $discordMessage->threadName === 'Guest (appellant@example.com)'
+                && $discordMessage->threadName === 'Guest (a********@example.com)'
                 && $embed->url === route(RoutesWebAdmin::REVIEW_BAN_APPEALS_SHOW, $banAppeal)
                 && $embed->author->name === 'No Alias'
                 && $embed->fields[0]->value === 'No Alias'

@@ -31,6 +31,7 @@ class DonationController extends WebController
             'amount' => 'amount',
             'created_at' => 'created_at',
         ];
+        $canViewEmail = $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL);
         $sortState = $this->adminListSortState($request, $sortableColumns);
 
         $donations = function () use ($sortableColumns, $sortState) {
@@ -45,7 +46,7 @@ class DonationController extends WebController
             component: 'Donations/DonationList',
             prop: 'donations',
             paginate: $donations,
-            toData: fn (Donation $donation): AdminDonationData => AdminDonationData::fromModel($donation),
+            toData: fn (Donation $donation): AdminDonationData => AdminDonationData::fromModel($donation, $canViewEmail),
             props: $sortState,
         );
     }
@@ -54,7 +55,7 @@ class DonationController extends WebController
     {
         $this->requires(WebManagePermission::DONATIONS_VIEW);
 
-        $donation->load('perks', 'perks.account', 'payment');
+        $donation->load('perks', 'perks.account:id,username', 'payment');
 
         return $this->inertiaRender(
             'Donations/DonationShow',
@@ -87,7 +88,7 @@ class DonationController extends WebController
 
         return $this->inertiaRender(
             'Donations/DonationEdit',
-            ['donation' => AdminDonationData::fromModel($donation)],
+            ['donation' => AdminDonationData::fromModel($donation, $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL))],
         );
     }
 

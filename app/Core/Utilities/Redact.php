@@ -26,6 +26,18 @@ class Redact
             .substr($email, $atPosition);
     }
 
+    /**
+     * Redacts every email address inside free text, and leaves the rest as it is
+     */
+    public static function emailsIn(string $text): string
+    {
+        return preg_replace_callback(
+            '/[^\s@<>()\[\],;:"]+@[^\s@<>()\[\],;:"]+/u',
+            fn (array $match): string => self::email($match[0]),
+            $text,
+        ) ?? '';
+    }
+
     private static function redactName(string $name): string
     {
         return substr($name, 0, 1)

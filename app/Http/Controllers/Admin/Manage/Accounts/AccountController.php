@@ -43,7 +43,7 @@ class AccountController extends WebController
         }
         $sortState = $this->adminListSortState($request, $sortableColumns);
 
-        $accounts = function () use ($request, $sortableColumns, $sortState) {
+        $accounts = function () use ($request, $canViewEmail, $sortableColumns, $sortState) {
             $hasPlayer = $request->query->get('has_player');
             $query = Account::query();
 
@@ -55,7 +55,8 @@ class AccountController extends WebController
 
             $pipes = [
                 new LikeFilter('username', $request->query->get('username')),
-                new LikeFilter('email', $request->query->get('email')),
+                // Otherwise a hidden email could be guessed one letter at a time
+                new LikeFilter('email', $canViewEmail ? $request->query->get('email') : null),
                 new EqualFilter('activated', $request->query->get('activated')),
             ];
             $query = Pipeline::send($query)
@@ -132,7 +133,7 @@ class AccountController extends WebController
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
 
         return $this->inertiaRender('Accounts/AccountEdit', [
-            'account' => AdminAccountData::fromModel($account, true),
+            'account' => AdminAccountData::fromModel($account, $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL)),
         ]);
     }
 
@@ -147,6 +148,11 @@ class AccountController extends WebController
             $validated['password'] = Hash::make($validated['password']);
         } else {
             unset($validated['password']);
+        }
+
+        // Left blank by staff who cannot see the current email
+        if (blank($validated['email'] ?? null)) {
+            unset($validated['email']);
         }
 
         $createdAt = $validated['created_at'];
