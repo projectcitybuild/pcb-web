@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Data\Exceptions\InvalidInputException;
 use App\Domains\SecurityAlerts\Data\SecurityAlertResolutionReason;
 use App\Domains\SecurityAlerts\Data\SecurityAlertStatus;
 use App\Domains\SecurityAlerts\Notifications\SecurityAlertResolvedNotification;
@@ -9,7 +10,6 @@ use App\Models\SecurityAlert;
 use App\Models\SecurityAlertActivity;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Validation\ValidationException;
 
 it('closes an alert, releases its deduplication key and records the resolution', function () {
     Notification::fake();
@@ -60,7 +60,7 @@ it('refuses to close an alert that is already closed', function () {
         $alert,
         Account::factory()->create(),
         SecurityAlertResolutionReason::CONFIRMED_VIOLATION,
-    ))->toThrow(ValidationException::class, 'This alert is already closed.');
+    ))->toThrow(InvalidInputException::class, 'This alert is already closed.');
 
     $this->assertDatabaseHas(SecurityAlert::class, [
         'id' => $alert->id,

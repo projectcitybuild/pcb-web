@@ -2,11 +2,11 @@
 
 namespace App\Domains\SecurityAlerts\UseCases;
 
+use App\Core\Data\Exceptions\InvalidInputException;
 use App\Domains\SecurityAlerts\Data\SecurityAlertStatus;
 use App\Domains\SecurityAlerts\Services\SecurityAlertActivityRecorder;
 use App\Models\Account;
 use App\Models\SecurityAlert;
-use Illuminate\Validation\ValidationException;
 
 final class ReopenSecurityAlert
 {
@@ -17,15 +17,13 @@ final class ReopenSecurityAlert
     /**
      * The deduplication key is only re-activated when no other open or investigating alert already holds it.
      *
-     * @throws ValidationException if the alert is not closed
+     * @throws InvalidInputException if the alert is not closed
      */
     public function execute(SecurityAlert $securityAlert, Account $account): void
     {
         $this->activityRecorder->record($securityAlert, $account, 'reopened', function (SecurityAlert $alert): ?array {
             if ($alert->status !== SecurityAlertStatus::CLOSED) {
-                throw ValidationException::withMessages([
-                    'status' => 'Only closed alerts can be reopened.',
-                ]);
+                throw new InvalidInputException('status', 'Only closed alerts can be reopened.');
             }
 
             $previousReason = $alert->resolution_reason?->value;

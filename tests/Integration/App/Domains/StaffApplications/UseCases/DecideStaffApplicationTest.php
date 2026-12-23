@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Data\Exceptions\ConflictException;
 use App\Domains\StaffApplications\Data\StaffApplicationStatus;
 use App\Domains\StaffApplications\UseCases\ApproveStaffApplication;
 use App\Domains\StaffApplications\UseCases\DenyStaffApplication;
@@ -7,7 +8,6 @@ use App\Models\StaffApplication;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 
 beforeEach(function () {
     Notification::fake();
@@ -29,7 +29,7 @@ it('refuses a decision when another reviewer decided after the application was l
     StaffApplication::whereKey($application->id)->update(['status' => StaffApplicationStatus::DENIED, 'closed_at' => now()]);
 
     expect(fn () => decideStaffApplication($decision, $staleCopy))
-        ->toThrow(fn (HttpException $exception) => expect($exception->getStatusCode())->toBe(409));
+        ->toThrow(ConflictException::class);
 
     expect($application->fresh()->status)->toBe(StaffApplicationStatus::DENIED);
     Notification::assertNothingSent();

@@ -2,6 +2,7 @@
 
 namespace App\Domains\BuilderRankApplications\UseCases;
 
+use App\Core\Data\Exceptions\ConflictException;
 use App\Core\Domains\Auditing\AuditEventRecorder;
 use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
 use App\Domains\BuilderRankApplications\Notifications\BuilderRankAppDeclinedNotification;
@@ -22,7 +23,9 @@ class DenyBuildRankApplication
         // succeed.
         [$application, $oldStatus] = DB::transaction(function () use ($applicationId, $denyReason): array {
             $application = BuilderRankApplication::lockForUpdate()->findOrFail($applicationId);
-            abort_if($application->isReviewed(), 409);
+            if ($application->isReviewed()) {
+                throw new ConflictException('This application has already been decided.');
+            }
 
             $oldStatus = $application->getOriginal('status');
             $application->status = ApplicationStatus::DENIED;

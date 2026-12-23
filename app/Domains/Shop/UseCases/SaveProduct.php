@@ -2,13 +2,13 @@
 
 namespace App\Domains\Shop\UseCases;
 
+use App\Core\Data\Exceptions\InvalidInputException;
 use App\Core\Domains\Auditing\AuditEventRecorder;
 use App\Core\Domains\Payment\Data\PaymentType;
 use App\Core\Domains\Payment\Data\ProductKind;
 use App\Models\ProductPerk;
 use App\Models\StripeProduct;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use Stripe\Exception\InvalidRequestException;
 use Stripe\Price;
 use Stripe\StripeClient;
@@ -24,7 +24,7 @@ final class SaveProduct
      * @param  array{name: string, description?: string|null, is_listed: bool}  $attributes
      * @param  list<array{perk_id: int, duration_months: int|null}>  $perks
      *
-     * @throws ValidationException If the Stripe price cannot be sold in the shop
+     * @throws InvalidInputException If the Stripe price cannot be sold in the shop
      */
     public function create(string $priceId, array $attributes, array $perks): StripeProduct
     {
@@ -64,7 +64,7 @@ final class SaveProduct
         try {
             $price = $this->stripeClient->prices->retrieve($priceId);
         } catch (InvalidRequestException) {
-            throw ValidationException::withMessages(['price_id' => 'Stripe has no price with this ID.']);
+            throw new InvalidInputException('price_id', 'Stripe has no price with this ID.');
         }
 
         $error = match (true) {
@@ -74,7 +74,7 @@ final class SaveProduct
             default => null,
         };
         if ($error !== null) {
-            throw ValidationException::withMessages(['price_id' => $error]);
+            throw new InvalidInputException('price_id', $error);
         }
 
         return $price;

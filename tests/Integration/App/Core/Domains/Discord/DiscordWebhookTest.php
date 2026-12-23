@@ -6,7 +6,6 @@ use App\Core\Domains\Discord\DiscordWebhook;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 
 const DISCORD_WEBHOOK_TEST_URL = 'https://discord.example.test/api/webhooks/1/token';
 
@@ -54,7 +53,7 @@ it('refuses a message without content or embeds without contacting Discord', fun
     Http::fake([]);
 
     expect(fn () => app(DiscordWebhook::class)->send(DISCORD_WEBHOOK_TEST_URL, new DiscordMessage(content: '  '), wait: false))
-        ->toThrow(HttpException::class, 'At least content or embeds must be specified');
+        ->toThrow(InvalidArgumentException::class, 'At least content or embeds must be specified');
 
     Http::assertNothingSent();
 });

@@ -2,6 +2,7 @@
 
 namespace App\Domains\BuilderRankApplications\UseCases;
 
+use App\Core\Data\Exceptions\ConflictException;
 use App\Core\Domains\Auditing\AuditEventRecorder;
 use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
 use App\Domains\BuilderRankApplications\Notifications\BuilderRankAppApprovedNotification;
@@ -27,7 +28,9 @@ class ApproveBuildRankApplication
         // succeed.
         [$application, $oldStatus] = DB::transaction(function () use ($applicationId, $promoteRole): array {
             $application = BuilderRankApplication::lockForUpdate()->findOrFail($applicationId);
-            abort_if($application->isReviewed(), 409);
+            if ($application->isReviewed()) {
+                throw new ConflictException('This application has already been decided.');
+            }
 
             $oldStatus = $application->getRawOriginal('status');
             $application->status = ApplicationStatus::APPROVED;

@@ -5,7 +5,7 @@ namespace App\Core\Domains\Discord;
 use App\Core\Domains\Discord\Data\DiscordMessage;
 use App\Core\Domains\Discord\Data\DiscordWebhookResponse;
 use Illuminate\Support\Facades\Http;
-use Symfony\Component\HttpKernel\Exception\HttpException;
+use InvalidArgumentException;
 
 class DiscordWebhook
 {
@@ -21,7 +21,7 @@ class DiscordWebhook
     ): ?DiscordWebhookResponse {
         throw_if(
             blank($message->content) && empty($message->embeds),
-            new HttpException(400, 'At least content or embeds must be specified'),
+            new InvalidArgumentException('At least content or embeds must be specified'),
         );
 
         $request = Http::asJson();

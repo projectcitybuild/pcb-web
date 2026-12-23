@@ -13,6 +13,7 @@ final class DocsServiceProvider extends ServiceProvider
     {
         Scramble::registerExtension(OpenApiErrorResponseExtension::class);
         Scramble::registerExtension(LaravelDataToSchemaExtension::class);
+        Scramble::registerExtension(ConflictExceptionToResponseExtension::class);
 
         Scramble::configure()->withOperationTransformers([
             OpenApiErrorResponseExtension::class,

@@ -1,30 +1,14 @@
 <?php
 
-use App\Core\Domains\Discord\DiscordWebhook;
 use App\Core\Domains\Discord\Jobs\SyncDiscordRoleJob;
 use App\Core\Domains\Idempotency\Http\HttpEventIdempotency;
-use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Domains\Scheduling\Jobs\RunScheduledTask;
-use App\Domains\Activation\UseCases\ActivateUnverifiedAccount;
-use App\Domains\Bans\Services\PlayerBanService;
-use App\Domains\Bans\Services\ServerBanStateService;
-use App\Domains\BuilderRankApplications\UseCases\ApproveBuildRankApplication;
-use App\Domains\BuilderRankApplications\UseCases\DenyBuildRankApplication;
-use App\Domains\Commands\Services\CommandExecutionIngestionService;
+use App\Domains\Docs\ConflictExceptionToResponseExtension;
 use App\Domains\HoneyPot\Rules\HoneyPotRule;
 use App\Domains\Login\UseCases\LoginAccount;
-use App\Domains\MinecraftStats\Services\PlayerStatsService;
 use App\Domains\MinecraftStats\UseCases\CreatePlayerStatsBatchJob;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\PermissionsServiceProvider;
-use App\Domains\ReviewDiscussions\Services\ReviewDiscussionIngestionService;
-use App\Domains\ReviewDiscussions\Services\ReviewDiscussionService;
-use App\Domains\SecurityAlerts\UseCases\CloseSecurityAlert;
-use App\Domains\SecurityAlerts\UseCases\MarkSecurityAlertInvestigating;
-use App\Domains\SecurityAlerts\UseCases\ReopenSecurityAlert;
-use App\Domains\Shop\UseCases\SaveProduct;
-use App\Domains\StaffApplications\UseCases\ApproveStaffApplication;
-use App\Domains\StaffApplications\UseCases\DenyStaffApplication;
 use Illuminate\Support\Facades\File;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\Finder\SplFileInfo;
@@ -66,28 +50,11 @@ arch('core and domain code throws domain exceptions instead of HTTP errors')
         ValidationException::class,
     ])
     ->ignoring([
-        // These exist to answer HTTP requests
+        // These exist to answer HTTP requests, or to document the answers
         AuthorizesPermissions::class,
+        ConflictExceptionToResponseExtension::class,
         HoneyPotRule::class,
         HttpEventIdempotency::class,
-
-        ActivateUnverifiedAccount::class,
-        ApproveBuildRankApplication::class,
-        ApproveStaffApplication::class,
-        CloseSecurityAlert::class,
-        CommandExecutionIngestionService::class,
-        DenyBuildRankApplication::class,
-        DenyStaffApplication::class,
-        DiscordWebhook::class,
-        MarkSecurityAlertInvestigating::class,
-        MinecraftUUID::class,
-        PlayerBanService::class,
-        PlayerStatsService::class,
-        ReopenSecurityAlert::class,
-        ReviewDiscussionIngestionService::class,
-        ReviewDiscussionService::class,
-        SaveProduct::class,
-        ServerBanStateService::class,
     ]);
 
 /*

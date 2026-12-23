@@ -3,6 +3,7 @@
 namespace App\Domains\Activation\UseCases;
 
 use App\Domains\Activation\Exceptions\AccountAlreadyActivatedException;
+use App\Domains\Activation\Exceptions\ActivationAccountMismatchException;
 use App\Models\Account;
 use App\Models\AccountActivation;
 use Illuminate\Support\Facades\DB;
@@ -19,11 +20,9 @@ final class ActivateUnverifiedAccount
             ->whereNotExpired()
             ->firstOrFail();
 
-        abort_if(
-            $activation->account_id !== $account->id,
-            code: 403,
-            message: 'Account mismatch',
-        );
+        if ($activation->account_id !== $account->id) {
+            throw new ActivationAccountMismatchException('Account mismatch');
+        }
 
         DB::transaction(function () use ($account, $activation) {
             $account->activated = true;

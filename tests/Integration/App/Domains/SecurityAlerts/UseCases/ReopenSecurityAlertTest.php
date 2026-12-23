@@ -1,11 +1,11 @@
 <?php
 
+use App\Core\Data\Exceptions\InvalidInputException;
 use App\Domains\SecurityAlerts\Data\SecurityAlertStatus;
 use App\Domains\SecurityAlerts\UseCases\ReopenSecurityAlert;
 use App\Models\Account;
 use App\Models\SecurityAlert;
 use App\Models\SecurityAlertActivity;
-use Illuminate\Validation\ValidationException;
 
 it('reopens a closed alert and reactivates its free deduplication key', function () {
     $account = Account::factory()->create();
@@ -45,7 +45,7 @@ it('refuses to reopen an alert that is not closed', function (string $status) {
     $alert = SecurityAlert::factory()->create(['status' => $status]);
 
     expect(fn () => app(ReopenSecurityAlert::class)->execute($alert, Account::factory()->create()))
-        ->toThrow(ValidationException::class, 'Only closed alerts can be reopened.');
+        ->toThrow(InvalidInputException::class, 'Only closed alerts can be reopened.');
 
     expect($alert->fresh()->status->value)->toBe($status);
     $this->assertDatabaseCount(SecurityAlertActivity::class, 0);

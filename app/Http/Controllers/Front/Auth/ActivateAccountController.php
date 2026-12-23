@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Front\Auth;
 
 use App\Domains\Activation\Exceptions\AccountAlreadyActivatedException;
+use App\Domains\Activation\Exceptions\ActivationAccountMismatchException;
 use App\Domains\Activation\UseCases\ActivateUnverifiedAccount;
 use App\Domains\Activation\UseCases\SendActivationEmail;
 use App\Http\Controllers\WebController;
@@ -36,6 +37,8 @@ final class ActivateAccountController extends WebController
             );
         } catch (AccountAlreadyActivatedException) {
             // Ignore
+        } catch (ActivationAccountMismatchException $exception) {
+            abort(403, $exception->getMessage());
         }
         return redirect()
             ->intended(route(RoutesWebFront::FRONT_ACCOUNT_PROFILE))

@@ -1,6 +1,10 @@
 <?php
 
 use App\Core\Data\Exceptions\BaseHttpException;
+use App\Core\Data\Exceptions\ConflictException;
+use App\Core\Data\Exceptions\InvalidInputException;
+use App\Core\Data\Exceptions\UnavailableException;
+use App\Domains\ReviewDiscussions\Exceptions\ThreadLocationMismatchException;
 use App\Http\Middleware\ActiveMfaSession;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -29,7 +33,10 @@ use Stripe\Exception\OAuth\UnsupportedGrantTypeException;
 use Symfony\Component\Console\Exception\CommandNotFoundException;
 use Symfony\Component\Console\Exception\InvalidOptionException;
 use Symfony\Component\Console\Exception\RuntimeException as ConsoleRuntimeException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -91,6 +98,11 @@ return Application::configure(basePath: dirname(__DIR__))
             InvalidOptionException::class,
             ConsoleRuntimeException::class,
         ]);
+        // Domain code does not know about HTTP, so its exceptions become responses here
+        $exceptions->map(fn (ConflictException $e) => new ConflictHttpException($e->getMessage(), $e));
+        $exceptions->map(fn (UnavailableException $e) => new ServiceUnavailableHttpException(null, $e->getMessage(), $e));
+        $exceptions->map(fn (ThreadLocationMismatchException $e) => new UnprocessableEntityHttpException($e->getMessage(), $e));
+        $exceptions->map(fn (InvalidInputException $e) => ValidationException::withMessages($e->errors()));
         $exceptions->render(function (BaseHttpException $e, Request $request) {
             // Convert all exceptions to a consistent JSON format
             $apiUrl = (string) config('app.api_url');

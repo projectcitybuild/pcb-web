@@ -2,12 +2,12 @@
 
 namespace App\Core\Domains\MinecraftUUID\Data;
 
+use App\Core\Data\Exceptions\InvalidInputException;
 use App\Core\Domains\MinecraftUUID\Casts\MinecraftUUIDCast;
 use Exception;
 use Illuminate\Contracts\Database\Eloquent\Castable;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 use Ramsey\Uuid\Uuid;
 
 /**
@@ -36,9 +36,7 @@ class MinecraftUUID implements Arrayable, Castable
             Log::warning('Could not parse invalid Minecraft UUID', [
                 'uuid' => $uuid,
             ]);
-            throw ValidationException::withMessages([
-                'uuid' => 'Invalid Minecraft UUID format',
-            ]);
+            throw new InvalidInputException('uuid', 'Invalid Minecraft UUID format');
         }
     }
 

@@ -2,11 +2,11 @@
 
 namespace App\Domains\SecurityAlerts\UseCases;
 
+use App\Core\Data\Exceptions\InvalidInputException;
 use App\Domains\SecurityAlerts\Data\SecurityAlertStatus;
 use App\Domains\SecurityAlerts\Services\SecurityAlertActivityRecorder;
 use App\Models\Account;
 use App\Models\SecurityAlert;
-use Illuminate\Validation\ValidationException;
 
 final class MarkSecurityAlertInvestigating
 {
@@ -15,15 +15,13 @@ final class MarkSecurityAlertInvestigating
     ) {}
 
     /**
-     * @throws ValidationException if the alert is closed and must be reopened first
+     * @throws InvalidInputException if the alert is closed and must be reopened first
      */
     public function execute(SecurityAlert $securityAlert, Account $account): void
     {
         $this->activityRecorder->record($securityAlert, $account, 'investigating', function (SecurityAlert $alert): ?array {
             if ($alert->status === SecurityAlertStatus::CLOSED) {
-                throw ValidationException::withMessages([
-                    'status' => 'Reopen this alert before investigating it.',
-                ]);
+                throw new InvalidInputException('status', 'Reopen this alert before investigating it.');
             }
 
             if ($alert->status === SecurityAlertStatus::INVESTIGATING) {

@@ -2,6 +2,8 @@
 
 namespace App\Domains\Bans\Services;
 
+use App\Core\Data\Exceptions\ConflictException;
+use App\Core\Data\Exceptions\UnavailableException;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\Bans\Data\PlayerBanEventStatus;
 use App\Models\GamePlayerBan;
@@ -9,7 +11,6 @@ use App\Models\MinecraftPlayer;
 use Closure;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class ServerBanStateService
 {
@@ -133,7 +134,7 @@ class ServerBanStateService
                 ->first();
 
             if ($state === null) {
-                throw new HttpException(503, 'Could not reserve the ban state for processing.');
+                throw new UnavailableException('Could not reserve the ban state for processing.');
             }
 
             if (! $versioned) {
@@ -150,11 +151,11 @@ class ServerBanStateService
 
             if ($stateVersion === (int) $state->state_version) {
                 if ($state->payload_hash === null || ! hash_equals($state->payload_hash, $payloadHash)) {
-                    throw new HttpException(409, 'The ban state version was already used with a different payload.');
+                    throw new ConflictException('The ban state version was already used with a different payload.');
                 }
 
                 if ($state->response_body === null) {
-                    throw new HttpException(503, 'The original ban state result is not available.');
+                    throw new UnavailableException('The original ban state result is not available.');
                 }
 
                 return json_decode($state->response_body, true, flags: JSON_THROW_ON_ERROR);

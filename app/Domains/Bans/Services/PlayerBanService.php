@@ -2,6 +2,7 @@
 
 namespace App\Domains\Bans\Services;
 
+use App\Core\Data\Exceptions\ConflictException;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\Bans\Data\CreatePlayerBan;
 use App\Domains\Bans\Data\UnbanType;
@@ -15,7 +16,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class PlayerBanService
 {
@@ -94,7 +94,7 @@ class PlayerBanService
                 $ban->load('bannedPlayer');
 
                 if ($this->fullUuid($ban->bannedPlayer->uuid) !== $existingUuid) {
-                    throw new HttpException(409, 'The ban changed while it was being updated. Please retry.');
+                    throw new ConflictException('The ban changed while it was being updated. Please retry.');
                 }
 
                 $bannedPlayer = MinecraftPlayer::firstOrCreate($req->bannedUuid, alias: $req->bannedAlias);
@@ -241,7 +241,7 @@ class PlayerBanService
                 $ban->load('bannedPlayer');
 
                 if ($this->fullUuid($ban->bannedPlayer->uuid) !== $existingUuid) {
-                    throw new HttpException(409, 'The ban changed while it was being deleted. Please retry.');
+                    throw new ConflictException('The ban changed while it was being deleted. Please retry.');
                 }
 
                 $ban->delete();

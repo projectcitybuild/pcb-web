@@ -2,12 +2,12 @@
 
 namespace App\Domains\MinecraftStats\Services;
 
+use App\Core\Data\Exceptions\InvalidInputException;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerWorldTime;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
 class PlayerStatsService
@@ -54,9 +54,7 @@ class PlayerStatsService
             ->keyBy('uuid');
 
         if ($playerUuids->diff($players->keys())->isNotEmpty()) {
-            throw ValidationException::withMessages([
-                'increments' => ['One or more player UUIDs do not exist.'],
-            ]);
+            throw new InvalidInputException('increments', 'One or more player UUIDs do not exist.');
         }
 
         return $players;

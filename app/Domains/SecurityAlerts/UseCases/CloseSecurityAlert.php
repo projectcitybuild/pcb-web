@@ -2,6 +2,7 @@
 
 namespace App\Domains\SecurityAlerts\UseCases;
 
+use App\Core\Data\Exceptions\InvalidInputException;
 use App\Domains\SecurityAlerts\Data\SecurityAlertResolutionReason;
 use App\Domains\SecurityAlerts\Data\SecurityAlertStatus;
 use App\Domains\SecurityAlerts\Notifications\SecurityAlertResolvedNotification;
@@ -9,7 +10,6 @@ use App\Domains\SecurityAlerts\Services\SecurityAlertActivityRecorder;
 use App\Models\Account;
 use App\Models\SecurityAlert;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 
 final class CloseSecurityAlert
 {
@@ -21,15 +21,13 @@ final class CloseSecurityAlert
      * Closes a security alert and records the activity.
      * If no user is assigned, the closing user is assigned to the alert.
      *
-     * @throws ValidationException if the alert is already closed
+     * @throws InvalidInputException if the alert is already closed
      */
     public function execute(SecurityAlert $securityAlert, Account $account, SecurityAlertResolutionReason $reason): void
     {
         $this->activityRecorder->record($securityAlert, $account, 'closed', function (SecurityAlert $alert) use ($account, $reason): ?array {
             if ($alert->status === SecurityAlertStatus::CLOSED) {
-                throw ValidationException::withMessages([
-                    'status' => 'This alert is already closed.',
-                ]);
+                throw new InvalidInputException('status', 'This alert is already closed.');
             }
 
             $alert->forceFill([

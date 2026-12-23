@@ -2,6 +2,7 @@
 
 namespace App\Domains\ReviewDiscussions\Services;
 
+use App\Core\Data\Exceptions\ConflictException;
 use App\Core\Domains\Discord\Data\DiscordWebhookResponse;
 use App\Domains\ReviewDiscussions\Data\ReviewDiscussionStatus;
 use App\Models\ReviewDiscussion;
@@ -9,7 +10,6 @@ use App\Models\ReviewDiscussionMessage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Support\Facades\DB;
-use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 final class ReviewDiscussionService
 {
@@ -56,7 +56,7 @@ final class ReviewDiscussionService
     /**
      * Links an existing Discord thread to a subject, creating the discussion if needed.
      *
-     * @throws ConflictHttpException if the subject is linked to another thread, or the thread belongs to another discussion
+     * @throws ConflictException if the subject is linked to another thread, or the thread belongs to another discussion
      */
     public function associateExistingThread(
         Model $subject,
@@ -70,13 +70,13 @@ final class ReviewDiscussionService
             $discussion = $this->findOrCreate($subject, $purpose);
 
             if ($discussion->external_thread_id !== null && $discussion->external_thread_id !== $threadId) {
-                throw new ConflictHttpException('This review discussion is already linked to a different Discord thread');
+                throw new ConflictException('This review discussion is already linked to a different Discord thread');
             }
 
             $threadOwner = ReviewDiscussion::query()->forExternalThread(ReviewDiscussion::PROVIDER_DISCORD, $threadId)->first();
 
             if ($threadOwner !== null && $threadOwner->isNot($discussion)) {
-                throw new ConflictHttpException('This Discord thread is already linked to a different review discussion');
+                throw new ConflictException('This Discord thread is already linked to a different review discussion');
             }
 
             return $this->associateDiscordThread(

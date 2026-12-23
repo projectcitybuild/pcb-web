@@ -2,6 +2,7 @@
 
 namespace App\Domains\Commands\Services;
 
+use App\Core\Data\Exceptions\InvalidInputException;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\Commands\Data\CommandExecutionEventData;
 use App\Domains\ServerEvents\Services\ServerEventIdempotency;
@@ -9,7 +10,6 @@ use App\Models\CommandExecution;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerOpElevation;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 class CommandExecutionIngestionService
 {
@@ -106,11 +106,10 @@ class CommandExecutionIngestionService
                                     $elevationPlayerUuid === null ||
                                     $eventPlayerUuid->trimmed() !== $elevationPlayerUuid->trimmed()
                                 ) {
-                                    throw ValidationException::withMessages([
-                                        "events.{$index}.elevation_id" => [
-                                            'The elevation must belong to the supplied player UUID.',
-                                        ],
-                                    ]);
+                                    throw new InvalidInputException(
+                                        "events.{$index}.elevation_id",
+                                        'The elevation must belong to the supplied player UUID.',
+                                    );
                                 }
                             }
 
@@ -119,7 +118,7 @@ class CommandExecutionIngestionService
                             ];
                         },
                     );
-                } catch (ValidationException $exception) {
+                } catch (InvalidInputException $exception) {
                     $errors = array_merge($errors, $exception->errors());
                     $rejected++;
                     continue;

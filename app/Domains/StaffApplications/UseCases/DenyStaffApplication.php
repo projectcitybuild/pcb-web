@@ -2,6 +2,7 @@
 
 namespace App\Domains\StaffApplications\UseCases;
 
+use App\Core\Data\Exceptions\ConflictException;
 use App\Core\Domains\Auditing\AuditEventRecorder;
 use App\Domains\StaffApplications\Data\StaffApplicationStatus;
 use App\Domains\StaffApplications\Notifications\StaffAppDeclinedNotification;
@@ -20,7 +21,9 @@ final class DenyStaffApplication
         // succeed.
         $application = DB::transaction(function () use ($application, $denyReason): StaffApplication {
             $application = StaffApplication::lockForUpdate()->findOrFail($application->getKey());
-            abort_if($application->isReviewed(), 409);
+            if ($application->isReviewed()) {
+                throw new ConflictException('This application has already been decided.');
+            }
 
             $application->update([
                 'status' => StaffApplicationStatus::DENIED,

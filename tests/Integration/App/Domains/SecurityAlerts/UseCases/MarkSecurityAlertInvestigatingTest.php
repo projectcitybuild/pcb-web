@@ -1,11 +1,11 @@
 <?php
 
+use App\Core\Data\Exceptions\InvalidInputException;
 use App\Domains\SecurityAlerts\Data\SecurityAlertStatus;
 use App\Domains\SecurityAlerts\UseCases\MarkSecurityAlertInvestigating;
 use App\Models\Account;
 use App\Models\SecurityAlert;
 use App\Models\SecurityAlertActivity;
-use Illuminate\Validation\ValidationException;
 
 it('marks an open alert as investigating and records the activity', function () {
     $account = Account::factory()->create();
@@ -39,7 +39,7 @@ it('refuses to investigate a closed alert until it is reopened', function () {
     ]);
 
     expect(fn () => app(MarkSecurityAlertInvestigating::class)->execute($alert, Account::factory()->create()))
-        ->toThrow(ValidationException::class, 'Reopen this alert before investigating it.');
+        ->toThrow(InvalidInputException::class, 'Reopen this alert before investigating it.');
 
     expect($alert->fresh()->status)->toBe(SecurityAlertStatus::CLOSED);
     $this->assertDatabaseCount(SecurityAlertActivity::class, 0);

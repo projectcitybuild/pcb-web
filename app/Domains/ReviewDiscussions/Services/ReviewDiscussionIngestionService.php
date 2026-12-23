@@ -2,15 +2,15 @@
 
 namespace App\Domains\ReviewDiscussions\Services;
 
+use App\Core\Data\Exceptions\ConflictException;
 use App\Domains\ReviewDiscussions\Data\ReviewDiscussionStatus;
+use App\Domains\ReviewDiscussions\Exceptions\ThreadLocationMismatchException;
 use App\Models\ExternalAccount;
 use App\Models\ReviewDiscussion;
 use App\Models\ReviewDiscussionMessage;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
-use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 
 final class ReviewDiscussionIngestionService
 {
@@ -20,7 +20,7 @@ final class ReviewDiscussionIngestionService
      *
      * @param  array<string, mixed>  $payload  Validated message payload (see UpsertReviewDiscussionMessageRequest)
      *
-     * @throws ConflictHttpException if the Discord message already belongs to a different discussion
+     * @throws ConflictException if the Discord message already belongs to a different discussion
      */
     public function upsertMessage(ReviewDiscussion $discussion, string $messageId, array $payload): ReviewDiscussionMessage
     {
@@ -31,7 +31,7 @@ final class ReviewDiscussionIngestionService
                 ->first();
 
             if ($message !== null && $message->review_discussion_id !== $discussion->id) {
-                throw new ConflictHttpException('Message belongs to a different review discussion');
+                throw new ConflictException('Message belongs to a different review discussion');
             }
 
             $message ??= new ReviewDiscussionMessage(['external_message_id' => $messageId]);
@@ -105,12 +105,12 @@ final class ReviewDiscussionIngestionService
     /**
      * Discord cannot restore a deleted thread, so a deleted discussion never transitions back.
      *
-     * @throws ConflictHttpException when attempting to change the status of a deleted discussion
+     * @throws ConflictException when attempting to change the status of a deleted discussion
      */
     public function updateThreadStatus(ReviewDiscussion $discussion, ReviewDiscussionStatus $status): ReviewDiscussion
     {
         if ($discussion->status === ReviewDiscussionStatus::DELETED && $status !== ReviewDiscussionStatus::DELETED) {
-            throw new ConflictHttpException('A deleted review discussion cannot be restored');
+            throw new ConflictException('A deleted review discussion cannot be restored');
         }
 
         $discussion->update([
@@ -123,7 +123,7 @@ final class ReviewDiscussionIngestionService
 
     /**
      * @throws ModelNotFoundException if no discussion is linked to the thread
-     * @throws HttpException (422) if the thread does not belong to the given guild or parent channel
+     * @throws ThreadLocationMismatchException if the thread does not belong to the given guild or parent channel
      */
     public function findDiscussionForThread(string $threadId, string $guildId, string $parentChannelId): ReviewDiscussion
     {
@@ -131,11 +131,9 @@ final class ReviewDiscussionIngestionService
             ->forExternalThread(ReviewDiscussion::PROVIDER_DISCORD, $threadId)
             ->firstOrFail();
 
-        abort_unless(
-            $discussion->external_guild_id === $guildId && $discussion->external_channel_id === $parentChannelId,
-            422,
-            'Thread does not belong to the given guild or channel.',
-        );
+        if ($discussion->external_guild_id !== $guildId || $discussion->external_channel_id !== $parentChannelId) {
+            throw new ThreadLocationMismatchException('Thread does not belong to the given guild or channel.');
+        }
 
         return $discussion;
     }
