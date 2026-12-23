@@ -71,13 +71,13 @@ final class DonationPerk extends Model implements AuditableContract, LinkableAud
         return $this->belongsTo(DonationTier::class, 'donation_tier_id');
     }
 
-    public function getActivitySubjectLink(): ?string
+    public function getActivitySubjectLink(): string
     {
         return route(RoutesWebAdmin::MANAGE_DONATIONS_SHOW, $this->donation_id)
             .'#perk-'.$this->id;
     }
 
-    public function getActivitySubjectName(): ?string
+    public function getActivitySubjectName(): string
     {
         return "Donation Perk {$this->id}";
     }

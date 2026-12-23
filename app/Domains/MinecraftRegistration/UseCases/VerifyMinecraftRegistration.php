@@ -56,9 +56,7 @@ class VerifyMinecraftRegistration
                 'account_id' => $account->id,
                 'uuid' => $registration->minecraft_uuid,
                 'alias' => $registration->minecraft_alias,
-            ], uniqueBy: [
-                'uuid' => $registration->minecraft_uuid,
-            ]);
+            ], uniqueBy: ['uuid']);
 
             $registration->delete();
 
@@ -69,7 +67,7 @@ class VerifyMinecraftRegistration
         }
 
         $account->notify(
-            new MinecraftRegistrationCompleteNotification(name: $account->username),
+            new MinecraftRegistrationCompleteNotification,
         );
 
         $player = MinecraftPlayer::whereUuid($registration->minecraft_uuid)->first();

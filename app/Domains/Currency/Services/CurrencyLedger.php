@@ -41,6 +41,7 @@ final class CurrencyLedger
                 if (
                     $existing->account_id !== $account->id
                     || $existing->amount !== $amount
+                    // @phpstan-ignore notIdentical.alwaysFalse (staff is the only source so far)
                     || $existing->source !== $entry->source
                 ) {
                     throw new CurrencyEntryConflictException($entry->idempotencyKey);

@@ -4,6 +4,7 @@ namespace App\Core\Domains\Auditing\Changes;
 
 use App\Core\Domains\Auditing\Changes\Tokens\NotInAudit;
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * A change to a foreign key column
@@ -11,7 +12,7 @@ use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 class RelationshipChange extends Change
 {
     /**
-     * @param  class-string<LinkableAuditModel>  $model
+     * @param  class-string<Model&LinkableAuditModel>  $model
      */
     public function __construct(private string $model) {}
 
@@ -29,6 +30,9 @@ class RelationshipChange extends Change
             return $fromValue;
         }
 
-        return $this->model::find($fromValue);
+        /** @var (Model&LinkableAuditModel)|null $model */
+        $model = $this->model::find($fromValue);
+
+        return $model;
     }
 }

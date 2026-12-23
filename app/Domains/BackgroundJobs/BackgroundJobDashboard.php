@@ -101,6 +101,7 @@ class BackgroundJobDashboard
             )
             ->groupBy('bucket', 'normalized_queue')
             ->orderBy('bucket')
+            ->toBase()
             ->get();
 
         $emptyBucket = ['succeeded' => 0, 'failed' => 0];
@@ -138,7 +139,7 @@ class BackgroundJobDashboard
             array_map(
                 fn (string $queue, array $queueBuckets): array => [
                     'queue' => $queue,
-                    'buckets' => array_values($queueBuckets),
+                    'buckets' => $queueBuckets,
                 ],
                 array_keys($queueBucketCounts),
                 array_values($queueBucketCounts),
@@ -163,6 +164,7 @@ class BackgroundJobDashboard
                 [JobQueue::DEFAULT->value, BackgroundJobRunStatus::FAILED->value],
             )
             ->groupBy('normalized_queue')
+            ->toBase()
             ->get();
 
         foreach ($queueRows as $row) {
@@ -374,9 +376,10 @@ class BackgroundJobDashboard
             ->selectRaw('COUNT(*) AS processed, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS failed', [
                 BackgroundJobRunStatus::FAILED->value,
             ])
+            ->toBase()
             ->first();
-        $processed = (int) ($counts?->processed ?? 0);
-        $failed = (int) ($counts?->failed ?? 0);
+        $processed = (int) ($counts->processed ?? 0);
+        $failed = (int) ($counts->failed ?? 0);
 
         return [
             'processed' => $processed,

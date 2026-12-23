@@ -23,6 +23,7 @@ use Dedoc\Scramble\Support\Type\Reference\PropertyFetchReferenceType;
 use Dedoc\Scramble\Support\Type\StringType;
 use Dedoc\Scramble\Support\Type\Type;
 use Dedoc\Scramble\Support\Type\Union;
+use PHPStan\PhpDocParser\Ast\PhpDoc\GenericTagValueNode;
 use ReflectionNamedType;
 use ReflectionProperty;
 use ReflectionUnionType;
@@ -106,7 +107,8 @@ class LaravelDataToSchemaExtension extends TypeToSchemaExtension
         $docComment = $property->getDocComment();
         $phpDoc = $docComment ? PhpDoc::parse($docComment) : null;
         $formatTags = $phpDoc?->getTagsByName('@format') ?? [];
-        $format = $formatTags ? array_values($formatTags)[0]->value->value : null;
+        $formatTag = array_values($formatTags)[0]->value ?? null;
+        $format = $formatTag instanceof GenericTagValueNode ? $formatTag->value : null;
 
         if ($reflectionType instanceof ReflectionNamedType) {
             // An array shape does not satisfy a native object type, so Scramble leaves it out of the inferred type.

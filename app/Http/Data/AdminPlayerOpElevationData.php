@@ -28,7 +28,7 @@ class AdminPlayerOpElevationData extends Data
             startedAt: $elevation->started_at->toIso8601String(),
             endedAt: $elevation->ended_at->toIso8601String(),
             isActive: $elevation->ended_at->isFuture(),
-            grantor: $elevation->creationAudit?->user?->username,
+            grantor: $elevation->creationAudit?->user?->getAttribute('username'),
             showUrl: route(RoutesWebAdmin::AUDITING_OP_ELEVATIONS_SHOW, $elevation),
         );
     }

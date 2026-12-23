@@ -43,7 +43,7 @@ final class SyncDiscordRoleJob implements DescribesBackgroundJob, ShouldBeUnique
         if (
             ! is_array($callback)
             || ! isset($callback['scheme'], $callback['host'])
-            || ! in_array($callback['scheme'] ?? null, ['http', 'https'], true)
+            || ! in_array($callback['scheme'], ['http', 'https'], true)
             || isset($callback['user'])
             || isset($callback['pass'])
         ) {

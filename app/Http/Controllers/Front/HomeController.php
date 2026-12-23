@@ -23,7 +23,10 @@ class HomeController
             ->joinSub($latestSessions, 'latest_sessions', function (JoinClause $join): void {
                 $join->on('players.id', '=', 'latest_sessions.player_id');
             })
-            ->withExists(['sessions as is_online' => fn (Builder $sessions) => $sessions->online()])
+            ->withExists(['sessions as is_online' => function (Builder $sessions): void {
+                /** @var Builder<MinecraftPlayerSession> $sessions */
+                $sessions->online();
+            }])
             ->with(['latestSession', 'account.roles'])
             ->orderByDesc('latest_sessions.latest_starts_at')
             ->orderByDesc('players.id')

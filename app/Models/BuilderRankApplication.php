@@ -51,12 +51,6 @@ final class BuilderRankApplication extends Model implements AuditableContract, L
         'created_at',
         'updated_at',
     ];
-    public $timestamps = [
-        'closed_at',
-        'next_reminder_at',
-        'created_at',
-        'updated_at',
-    ];
     protected $casts = [
         'status' => ApplicationStatus::class,
         'closed_at' => 'datetime',
@@ -93,12 +87,12 @@ final class BuilderRankApplication extends Model implements AuditableContract, L
         return $query->where('status', ApplicationStatus::PENDING);
     }
 
-    public function getActivitySubjectLink(): ?string
+    public function getActivitySubjectLink(): string
     {
         return route(RoutesWebAdmin::REVIEW_BUILDER_RANKS_SHOW, $this);
     }
 
-    public function getActivitySubjectName(): ?string
+    public function getActivitySubjectName(): string
     {
         return "Builder Application {$this->id}";
     }

@@ -108,7 +108,7 @@ class ProcessDonation
         } else {
             DonationPerk::create([
                 'donation_id' => $donation->id,
-                'donation_tier_id' => $donationTier?->id,
+                'donation_tier_id' => $donationTier->id,
                 'account_id' => $account->id,
                 'is_active' => true,
                 'expires_at' => $expiryDate,
@@ -138,7 +138,7 @@ class ProcessDonation
         $now = now();
         $startDate = $existingPerk === null || $now->gte($existingPerk->expires_at)
             ? $now
-            : $existingPerk->expires_at->copy();
+            : Carbon::instance($existingPerk->expires_at);
 
         return $startDate->addMonths($numberOfMonths);
     }

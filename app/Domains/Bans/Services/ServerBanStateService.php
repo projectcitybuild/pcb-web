@@ -162,13 +162,11 @@ class ServerBanStateService
             }
 
             $result = $operation();
-            $response = $versioned
-                ? [
-                    'status' => PlayerBanEventStatus::APPLIED->value,
-                    'state_version' => $stateVersion,
-                    ...($isBanned ? ['ban' => $result] : []),
-                ]
-                : $result;
+            $response = [
+                'status' => PlayerBanEventStatus::APPLIED->value,
+                'state_version' => $stateVersion,
+                ...($isBanned ? ['ban' => $result] : []),
+            ];
 
             DB::table('server_ban_states')
                 ->where('server_id', $serverId)

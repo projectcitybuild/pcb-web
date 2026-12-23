@@ -36,9 +36,9 @@ class AdminAccountBadgeData extends Data
             accounts_count: isset($badge->accounts_count)
                 ? (int) $badge->accounts_count
                 : Optional::create(),
-            pivot: $badge->pivot === null
-                ? Optional::create() :
-                AdminAccountBadgePivotData::fromModel($badge->pivot),
+            pivot: $badge->relationLoaded('pivot')
+                ? AdminAccountBadgePivotData::fromModel($badge->getRelation('pivot'))
+                : Optional::create(),
         );
     }
 }

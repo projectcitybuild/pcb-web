@@ -37,7 +37,9 @@ class AdminAccountRoleData extends Data
             display_priority: $role->display_priority,
             role_type: $role->role_type,
             additional_homes: $role->additional_homes,
-            pivot: $role->pivot === null ? Optional::create() : AdminAccountRolePivotData::fromModel($role->pivot),
+            pivot: $role->relationLoaded('pivot')
+                ? AdminAccountRolePivotData::fromModel($role->getRelation('pivot'))
+                : Optional::create(),
         );
     }
 }

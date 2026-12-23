@@ -9,7 +9,7 @@ use App\Models\Account;
 use App\Models\Payment;
 use App\Models\Perk;
 use App\Models\PerkGrant;
-use Illuminate\Support\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -90,7 +90,7 @@ final class GrantPerk
      * A timed grant of an extending perk starts when the account's last timed grant of it ends, so that the account
      * gets the full duration of both. Every other grant starts now.
      */
-    private function startsAt(Account $account, Perk $perk, ?int $months): Carbon
+    private function startsAt(Account $account, Perk $perk, ?int $months): CarbonInterface
     {
         $now = now()->startOfSecond();
         if ($months === null || $perk->stacking !== PerkStacking::EXTEND) {

@@ -8,6 +8,7 @@ use App\Http\Requests\Api\v3\Discord\StoreReviewDiscussionAssociationRequest;
 use App\Models\BuilderRankApplication;
 use App\Models\StaffApplication;
 use Illuminate\Http\JsonResponse;
+use LogicException;
 
 final class ReviewDiscussionAssociationController extends ApiController
 {
@@ -19,6 +20,7 @@ final class ReviewDiscussionAssociationController extends ApiController
         $subject = match ($request->validated('discussable_type')) {
             (new BuilderRankApplication)->getMorphClass() => BuilderRankApplication::findOrFail($request->validated('discussable_id')),
             (new StaffApplication)->getMorphClass() => StaffApplication::findOrFail($request->validated('discussable_id')),
+            default => throw new LogicException('The request only allows the types above'),
         };
 
         $discussion = $reviewDiscussionService->associateExistingThread(

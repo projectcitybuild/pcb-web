@@ -100,11 +100,11 @@ class BanAppealConfirmationNotification extends Notification implements ShouldQu
                     fields: [
                         new DiscordEmbedField(
                             name: 'Banning Staff',
-                            value: $this->banAppeal->gamePlayerBan?->bannerPlayer?->alias ?? 'No Alias',
+                            value: $this->banAppeal->gamePlayerBan?->bannerPlayer->alias ?? 'No Alias',
                         ),
                         new DiscordEmbedField(
                             name: 'Ban Reason',
-                            value: $this->banAppeal->gamePlayerBan?->reason ?? '-',
+                            value: $this->banAppeal->gamePlayerBan->reason ?? '-',
                         ),
                     ],
                 ),

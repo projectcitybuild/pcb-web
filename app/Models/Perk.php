@@ -17,6 +17,10 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 /**
  * Something extra that an account can be granted in-game, such as a permission or more homes.
  */
+/**
+ * @property-read bool $grants_exists Only when loaded with `withExists`
+ * @property-read bool $products_exists Only when loaded with `withExists`
+ */
 final class Perk extends Model implements AuditableContract, LinkableAuditModel
 {
     use Auditable;
@@ -64,12 +68,12 @@ final class Perk extends Model implements AuditableContract, LinkableAuditModel
         return $this->hasMany(ProductPerk::class);
     }
 
-    public function getActivitySubjectLink(): ?string
+    public function getActivitySubjectLink(): string
     {
         return route(RoutesWebAdmin::MANAGE_PERKS_EDIT, $this);
     }
 
-    public function getActivitySubjectName(): ?string
+    public function getActivitySubjectName(): string
     {
         return "Perk {$this->name}";
     }

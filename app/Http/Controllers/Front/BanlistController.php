@@ -88,7 +88,7 @@ final class BanlistController extends WebController
 
         return [
             'id' => $ban->getKey(),
-            'name' => $ban->bannedPlayer?->alias ?? $ban->banned_alias_at_time,
+            'name' => $ban->bannedPlayer->alias ?? $ban->banned_alias_at_time,
             'uuid' => $uuid,
             'avatar_url' => $uuid === null ? null : "https://minotar.net/helm/{$uuid}/16",
             'reason' => $ban->reason,

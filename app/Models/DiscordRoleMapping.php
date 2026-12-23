@@ -14,8 +14,8 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
 final class DiscordRoleMapping extends Model implements AuditableContract, LinkableAuditModel
 {
-    /** @use HasFactory<DiscordRoleMappingFactory> */
     use Auditable;
+    /** @use HasFactory<DiscordRoleMappingFactory> */
     use HasFactory;
 
     protected $auditInclude = [
@@ -40,14 +40,14 @@ final class DiscordRoleMapping extends Model implements AuditableContract, Linka
         return $this->belongsTo(Role::class);
     }
 
-    public function getActivitySubjectLink(): ?string
+    public function getActivitySubjectLink(): string
     {
         return route(RoutesWebAdmin::MANAGE_DISCORD_ROLE_MAPPINGS_INDEX);
     }
 
-    public function getActivitySubjectName(): ?string
+    public function getActivitySubjectName(): string
     {
-        return $this->role?->name ?? 'Discord role mapping #'.$this->getKey();
+        return $this->role->name ?? 'Discord role mapping #'.$this->getKey();
     }
 
     public function auditAttributeConfig(): AuditAttributes

@@ -71,7 +71,7 @@ class PlayerMailBroadcastController extends WebController
             ->through(fn (PlayerMailBroadcast $broadcast): array => (new PlayerMailBroadcastSummaryData(
                 id: $broadcast->id,
                 subject: $broadcast->mail->subject,
-                sender: $broadcast->mail->createdByAccount?->username ?? 'Deleted staff account',
+                sender: $broadcast->mail->createdByAccount->username ?? 'Deleted staff account',
                 recipients_count: $broadcast->recipients_count,
                 status: $broadcast->status,
                 created_at: $broadcast->created_at->toISOString(),
@@ -116,7 +116,7 @@ class PlayerMailBroadcastController extends WebController
                 id: $broadcast->id,
                 subject: $broadcast->mail->subject,
                 body: $broadcast->mail->body,
-                sender: $broadcast->mail->createdByAccount?->username ?? 'Deleted staff account',
+                sender: $broadcast->mail->createdByAccount->username ?? 'Deleted staff account',
                 status: $broadcast->status,
                 recipients_count: $broadcast->recipients_count,
                 created_at: $broadcast->created_at->toISOString(),

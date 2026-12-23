@@ -51,7 +51,6 @@ class ApproveBuildRankApplication
 
         $application->account->notify(
             new BuilderRankAppApprovedNotification(
-                builderRankApplication: $application,
                 rolePromotedTo: $promoteRole,
             )
         );

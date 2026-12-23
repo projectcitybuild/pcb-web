@@ -24,7 +24,7 @@ final class ExpireDonorPerks
                 $now = now();
                 $expiredPerks = DonationPerk::where('is_active', true)
                     ->where('expires_at', '<=', $now)
-                    ->get() ?? collect();
+                    ->get();
 
                 if ($expiredPerks->count() === 0) {
                     return;

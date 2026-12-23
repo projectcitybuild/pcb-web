@@ -6,8 +6,8 @@ use App\Core\Utilities\LikePattern;
 use App\Domains\SecurityAlerts\Data\SecurityAlertStatus;
 use App\Models\Account;
 use App\Models\SecurityAlert;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 final class SecurityAlertListQuery
 {

@@ -73,7 +73,7 @@ final class ServerToken extends Model implements AuditableContract, LinkableAudi
         return $this->belongsTo(Server::class, 'server_id');
     }
 
-    public function getActivitySubjectLink(): ?string
+    public function getActivitySubjectLink(): string
     {
         return route(RoutesWebAdmin::MANAGE_SERVER_TOKENS_EDIT, $this);
     }

@@ -37,7 +37,7 @@ class SocialAccountData extends Data
             ->values();
 
         return new self(
-            name: $players->first()?->alias ?? $account->username,
+            name: $players->first()->alias ?? $account->username,
             uuids: $players
                 ->map(fn (MinecraftPlayer $player) => (new MinecraftUUID($player->uuid))->full())
                 ->all(),

@@ -67,7 +67,7 @@ final class PlayerOpElevation extends Model implements AuditableContract, Linkab
         return $this->player?->getActivitySubjectLink();
     }
 
-    public function getActivitySubjectName(): ?string
+    public function getActivitySubjectName(): string
     {
         return $this->player
             ? 'OP elevation for '.$this->player->getActivitySubjectName()

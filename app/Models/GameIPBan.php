@@ -62,12 +62,12 @@ final class GameIPBan extends Model implements AuditableContract, LinkableAuditM
         );
     }
 
-    public function getActivitySubjectLink(): ?string
+    public function getActivitySubjectLink(): string
     {
         return route(RoutesWebAdmin::MANAGE_IP_BANS_EDIT, $this);
     }
 
-    public function getActivitySubjectName(): ?string
+    public function getActivitySubjectName(): string
     {
         return 'IP ban for '.$this->ip_address;
     }

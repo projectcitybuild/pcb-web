@@ -36,9 +36,9 @@ class GetAnnualDonationStats
         $moneyThisYear = $this->money($amountThisYear);
 
         return new AnnualDonations(
-            fundingGoalAmount: $this->money($targetAmount)->getAmount(),
-            remainingAmountToReachGoal: $moneyRemaining->getAmount(),
-            amountRaisedThisYear: $moneyThisYear->getAmount(),
+            fundingGoalAmount: (int) $this->money($targetAmount)->getAmount(),
+            remainingAmountToReachGoal: (int) $moneyRemaining->getAmount(),
+            amountRaisedThisYear: (int) $moneyThisYear->getAmount(),
             donationCountThisYear: $donations->count(),
         );
     }

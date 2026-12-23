@@ -7,7 +7,6 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
-use Throwable;
 use UnexpectedValueException;
 
 final class InstagramImageDownloader
@@ -66,7 +65,7 @@ final class InstagramImageDownloader
             }, self::MAX_CONCURRENT_DOWNLOADS);
 
             foreach ($responses as $imageKey => $response) {
-                if ($response instanceof Throwable || ! $response instanceof Response) {
+                if (! $response instanceof Response) {
                     throw new UnexpectedValueException('Instagram image download failed.');
                 }
 
@@ -110,14 +109,12 @@ final class InstagramImageDownloader
 
         $contentLength = $response->header('Content-Length');
 
-        if (is_string($contentLength) && ctype_digit($contentLength) && (int) $contentLength > self::MAX_IMAGE_BYTES) {
+        if (ctype_digit($contentLength) && (int) $contentLength > self::MAX_IMAGE_BYTES) {
             throw new UnexpectedValueException('Instagram image exceeds the size limit.');
         }
 
         $contentType = $response->header('Content-Type');
-        $mimeType = is_string($contentType)
-            ? strtolower(trim(explode(';', $contentType, 2)[0]))
-            : '';
+        $mimeType = strtolower(trim(explode(';', $contentType, 2)[0]));
 
         if ($mimeType !== 'image/jpeg') {
             throw new UnexpectedValueException('Instagram returned an invalid image.');
@@ -136,10 +133,6 @@ final class InstagramImageDownloader
             $chunk = $body->read(min(self::DOWNLOAD_CHUNK_BYTES, $remainingBytes));
 
             if ($chunk === '') {
-                if (! $body->eof()) {
-                    throw new UnexpectedValueException('Instagram image could not be read.');
-                }
-
                 break;
             }
 
@@ -148,6 +141,10 @@ final class InstagramImageDownloader
             if (strlen($contents) > self::MAX_IMAGE_BYTES) {
                 throw new UnexpectedValueException('Instagram image exceeds the size limit.');
             }
+        }
+
+        if (! $body->eof()) {
+            throw new UnexpectedValueException('Instagram image could not be read.');
         }
 
         if (! str_starts_with($contents, "\xFF\xD8\xFF")) {

@@ -10,7 +10,6 @@ use App\Http\Controllers\WebController;
 use App\Http\Routes\RoutesWebFront;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 final class ActivateAccountController extends WebController
 {
@@ -24,7 +23,7 @@ final class ActivateAccountController extends WebController
         Request $request,
         string $token,
         ActivateUnverifiedAccount $activateAccount,
-    ): View|RedirectResponse {
+    ): RedirectResponse {
         $account = $request->user();
         if ($account === null) {
             abort(401);

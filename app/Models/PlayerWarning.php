@@ -65,12 +65,12 @@ final class PlayerWarning extends Model implements AuditableContract, LinkableAu
         );
     }
 
-    public function getActivitySubjectLink(): ?string
+    public function getActivitySubjectLink(): string
     {
         return route(RoutesWebAdmin::MANAGE_WARNINGS_EDIT, $this);
     }
 
-    public function getActivitySubjectName(): ?string
+    public function getActivitySubjectName(): string
     {
         $player = $this->warnedPlayer->alias
             ?? $this->warnedPlayer->id.' player id';

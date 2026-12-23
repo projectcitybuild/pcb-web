@@ -25,7 +25,7 @@ final class CloseSecurityAlert
      */
     public function execute(SecurityAlert $securityAlert, Account $account, SecurityAlertResolutionReason $reason): void
     {
-        $this->activityRecorder->record($securityAlert, $account, 'closed', function (SecurityAlert $alert) use ($account, $reason): ?array {
+        $this->activityRecorder->record($securityAlert, $account, 'closed', function (SecurityAlert $alert) use ($account, $reason): array {
             if ($alert->status === SecurityAlertStatus::CLOSED) {
                 throw new InvalidInputException('status', 'This alert is already closed.');
             }

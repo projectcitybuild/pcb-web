@@ -15,8 +15,8 @@ class AdminAccountRolePivotData extends Data
     public static function fromModel(Pivot $pivot): self
     {
         return new self(
-            account_id: $pivot->account_id,
-            role_id: $pivot->role_id,
+            account_id: $pivot->getAttribute('account_id'),
+            role_id: $pivot->getAttribute('role_id'),
         );
     }
 }

@@ -15,8 +15,8 @@ class AdminAccountBadgePivotData extends Data
     public static function fromModel(Pivot $pivot): self
     {
         return new self(
-            account_id: $pivot->account_id,
-            badge_id: $pivot->badge_id,
+            account_id: $pivot->getAttribute('account_id'),
+            badge_id: $pivot->getAttribute('badge_id'),
         );
     }
 }

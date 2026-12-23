@@ -47,12 +47,12 @@ final class Badge extends Model implements AuditableContract, LinkableAuditModel
         );
     }
 
-    public function getActivitySubjectLink(): ?string
+    public function getActivitySubjectLink(): string
     {
         return route(RoutesWebAdmin::MANAGE_BADGES_EDIT, $this);
     }
 
-    public function getActivitySubjectName(): ?string
+    public function getActivitySubjectName(): string
     {
         return "Badge {$this->display_name}";
     }

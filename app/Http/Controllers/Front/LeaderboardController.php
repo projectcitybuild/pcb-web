@@ -49,7 +49,7 @@ final class LeaderboardController extends WebController
     /**
      * Headline figures for the players listed on the leaderboard.
      *
-     * @param  Collection<int, array{player_id: int, value: int}>  $leaderboard
+     * @param  Collection<int, covariant array{player_id: int, value: int}>  $leaderboard
      * @return list<array{label: string, formatted_value: string, unit_label: string|null, percent: int|null}>
      */
     private function summary(LeaderboardStat $stat, ?CarbonInterface $since, Collection $leaderboard): array
@@ -94,7 +94,7 @@ final class LeaderboardController extends WebController
     /**
      * Adds each player's all-time AFK time, and their active playtime (playtime minus AFK time).
      *
-     * @param  Collection<int, array{player_id: int, value: int}>  $leaderboard
+     * @param  Collection<int, covariant array{player_id: int, value: int}>  $leaderboard
      * @return Collection<int, array{player_id: int, value: int, afk_time: string, active_time: string}>
      */
     private function withAfkTime(Collection $leaderboard): Collection

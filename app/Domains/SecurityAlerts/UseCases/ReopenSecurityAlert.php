@@ -21,7 +21,7 @@ final class ReopenSecurityAlert
      */
     public function execute(SecurityAlert $securityAlert, Account $account): void
     {
-        $this->activityRecorder->record($securityAlert, $account, 'reopened', function (SecurityAlert $alert): ?array {
+        $this->activityRecorder->record($securityAlert, $account, 'reopened', function (SecurityAlert $alert): array {
             if ($alert->status !== SecurityAlertStatus::CLOSED) {
                 throw new InvalidInputException('status', 'Only closed alerts can be reopened.');
             }

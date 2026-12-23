@@ -51,7 +51,7 @@ final class MinecraftRegisterController extends ApiController
             Log::info('Attempted to complete registration for Minecraft UUID, but registration already expired', [
                 'registration_id' => $e->registration->getKey(),
                 'minecraft_uuid' => $e->registration->minecraft_uuid->trimmed(),
-                'expired_at' => $e->registration->expires_at?->toIso8601String(),
+                'expired_at' => $e->registration->expires_at->toIso8601String(),
             ]);
             abort(410);
         }

@@ -16,6 +16,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
+/**
+ * @property UnbanType|null $unban_type
+ */
 final class GamePlayerBan extends Model implements AuditableContract, LinkableAuditModel
 {
     use Auditable;
@@ -168,12 +171,12 @@ final class GamePlayerBan extends Model implements AuditableContract, LinkableAu
         return $this->banned_alias_at_time !== $this->bannedPlayer->alias;
     }
 
-    public function getActivitySubjectLink(): ?string
+    public function getActivitySubjectLink(): string
     {
         return route(RoutesWebAdmin::MANAGE_PLAYER_BANS_EDIT, $this);
     }
 
-    public function getActivitySubjectName(): ?string
+    public function getActivitySubjectName(): string
     {
         $player = $this->bannedPlayer->alias
             ?? $this->bannedPlayer->id.' player id';

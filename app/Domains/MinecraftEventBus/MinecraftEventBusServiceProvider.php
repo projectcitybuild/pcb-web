@@ -31,7 +31,7 @@ class MinecraftEventBusServiceProvider extends ServiceProvider
             Log::debug('Fetched servers', $servers->toArray());
 
             $servers->each(
-                fn ($server, $_) => NotifyMinecraftPlayerUpdatedJob::dispatch(
+                fn (Server $server) => NotifyMinecraftPlayerUpdatedJob::dispatch(
                     $server,
                     new MinecraftUUID($event->player->uuid),
                 )
@@ -42,7 +42,7 @@ class MinecraftEventBusServiceProvider extends ServiceProvider
             Log::debug('Dispatching NotifyUuidBannedJob');
 
             $this->getServers()->each(
-                fn ($server, $_) => NotifyUuidBannedJob::dispatch($server, $event->ban),
+                fn (Server $server) => NotifyUuidBannedJob::dispatch($server, $event->ban),
             );
         });
 
@@ -50,7 +50,7 @@ class MinecraftEventBusServiceProvider extends ServiceProvider
             Log::debug('Dispatching NotifyIpBannedJob');
 
             $this->getServers()->each(
-                fn ($server, $_) => NotifyIpBannedJob::dispatch($server, $event->ban),
+                fn (Server $server) => NotifyIpBannedJob::dispatch($server, $event->ban),
             );
         });
 
@@ -58,7 +58,7 @@ class MinecraftEventBusServiceProvider extends ServiceProvider
             Log::debug('Dispatching NotifyMinecraftConfigUpdatedJob');
 
             $this->getServers()->each(
-                fn ($server, $_) => NotifyMinecraftConfigUpdatedJob::dispatch($server, $event->config),
+                fn (Server $server) => NotifyMinecraftConfigUpdatedJob::dispatch($server, $event->config),
             );
         });
 
@@ -80,6 +80,9 @@ class MinecraftEventBusServiceProvider extends ServiceProvider
         });
     }
 
+    /**
+     * @return Collection<int, Server>
+     */
     private function getServers(): Collection
     {
         return Server::whereNotNull('web_port')->get();

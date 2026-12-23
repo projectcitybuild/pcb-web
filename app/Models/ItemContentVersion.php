@@ -90,7 +90,7 @@ final class ItemContentVersion extends Model
                 ) {
                     throw new LogicException('The content body does not match its stored fingerprint.');
                 }
-            } elseif ($version->content !== null && $version->content_fields !== null) {
+            } elseif ($version->content !== null) {
                 if (
                     array_key_exists('content', $version->getDirty())
                     && $version->getRawOriginal('content') !== null

@@ -56,10 +56,10 @@ final class SecurityAlertResolvedNotification extends Notification implements Sh
                         new DiscordEmbedField('Alert type', $alert->type, true),
                         new DiscordEmbedField(
                             'Resolution',
-                            strtoupper(str_replace('_', ' ', $alert->resolution_reason?->value ?? 'unknown')),
+                            strtoupper(str_replace('_', ' ', $alert->resolution_reason->value ?? 'unknown')),
                             true,
                         ),
-                        new DiscordEmbedField('Resolved by', $alert->closedBy?->username ?? 'Unknown reviewer', true),
+                        new DiscordEmbedField('Resolved by', $alert->closedBy->username ?? 'Unknown reviewer', true),
                     ],
                 ),
             ],

@@ -93,12 +93,12 @@ final class StaffApplication extends Model implements AuditableContract, Linkabl
         return $query->where('status', StaffApplicationStatus::PENDING);
     }
 
-    public function getActivitySubjectLink(): ?string
+    public function getActivitySubjectLink(): string
     {
         return route(RoutesWebAdmin::REVIEW_STAFF_APPLICATIONS_SHOW, $this);
     }
 
-    public function getActivitySubjectName(): ?string
+    public function getActivitySubjectName(): string
     {
         return "Staff Application {$this->id}";
     }

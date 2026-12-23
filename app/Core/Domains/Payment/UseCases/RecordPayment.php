@@ -50,7 +50,7 @@ final class RecordPayment
 
         try {
             return Payment::create([
-                'account_id' => $account?->id,
+                'account_id' => $account?->getKey(),
                 'stripe_reference' => $stripeReference,
                 'stripe_product' => $productId,
                 'stripe_price' => $priceId,

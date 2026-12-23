@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Queue;
 it('links to the password reset page and the Discord invite', function () {
     config(['discord.invite_url' => 'https://discord.example.test/invite']);
 
-    $mail = (new MinecraftRegistrationCompleteNotification(name: 'Builder'))->toMail(new AnonymousNotifiable);
+    $mail = (new MinecraftRegistrationCompleteNotification)->toMail(new AnonymousNotifiable);
 
     expect($mail->subject)->toBe('Your Project City Build account has been created')
         ->and($mail->greeting)->toBe('Welcome to Project City Build')
@@ -24,7 +24,7 @@ it('links to the password reset page and the Discord invite', function () {
 it('queues the mail on the interactive queue', function () {
     Queue::fake([SendQueuedNotifications::class]);
 
-    Notification::route('mail', 'player@example.com')->notify(new MinecraftRegistrationCompleteNotification(name: 'Builder'));
+    Notification::route('mail', 'player@example.com')->notify(new MinecraftRegistrationCompleteNotification);
 
     Queue::assertPushedOn('interactive', SendQueuedNotifications::class);
 });

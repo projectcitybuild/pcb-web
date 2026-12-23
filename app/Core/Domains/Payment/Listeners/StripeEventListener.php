@@ -19,6 +19,8 @@ use Money\Currency;
 use Money\Money;
 use Stripe\Checkout\Session;
 use Stripe\Invoice;
+use Stripe\InvoiceLineItem;
+use Stripe\Price;
 use Stripe\StripeClient;
 
 /**
@@ -137,7 +139,11 @@ class StripeEventListener implements ShouldQueue
 
         $invoice = Invoice::constructFrom($payload['data']['object']);
 
-        // Only 1 line item for a donation
+        /**
+         * Only 1 line item for a donation. API versions before 2025-03-31 send its price, which the SDK no longer lists.
+         *
+         * @var InvoiceLineItem&object{price: Price} $lineItem
+         */
         $lineItem = $invoice->lines->first();
 
         // The price plan we created in Stripe for this purchased item

@@ -10,6 +10,9 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
 use OwenIt\Auditing\Models\Audit as BaseAudit;
 
+/**
+ * @property-read Model|null $user Whoever made the change: an account, or a player on a Minecraft server
+ */
 class Audit extends BaseAudit
 {
     protected $table = 'audits';

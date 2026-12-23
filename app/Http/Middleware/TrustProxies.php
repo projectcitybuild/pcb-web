@@ -12,7 +12,7 @@ class TrustProxies extends Middleware
      *
      * Source: https://www.cloudflare.com/ips/
      *
-     * @var array
+     * @var array<int, string>
      */
     protected $proxies = [
         // Cloudflare IP ranges

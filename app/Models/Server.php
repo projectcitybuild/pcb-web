@@ -32,12 +32,12 @@ final class Server extends Model implements AuditableContract, LinkableAuditMode
         'port',
     ];
 
-    public function getActivitySubjectLink(): ?string
+    public function getActivitySubjectLink(): string
     {
         return route(RoutesWebAdmin::MANAGE_SERVERS_EDIT, $this);
     }
 
-    public function getActivitySubjectName(): ?string
+    public function getActivitySubjectName(): string
     {
         return $this->name;
     }

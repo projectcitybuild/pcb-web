@@ -144,7 +144,7 @@ final class MinecraftPlayerPresence
      * Finds the servers that the players are online on.
      *
      * @param  list<int>  $playerIds
-     * @return Collection<int, list<string>> UUIDs of the online players, keyed by server ID
+     * @return Collection<int|string, array<int, string>> UUIDs of the online players, keyed by server ID
      */
     public function onlinePlayerUuidsByServer(array $playerIds): Collection
     {
@@ -155,7 +155,11 @@ final class MinecraftPlayerPresence
             ->join('players', 'players.id', '=', 'minecraft_player_sessions.player_id')
             ->get(['minecraft_player_sessions.server_id', 'players.uuid'])
             ->groupBy('server_id')
-            ->map(fn (Collection $sessions): array => $sessions->pluck('uuid')->unique()->values()->all());
+            ->map(fn (Collection $sessions): array => $sessions
+                ->map(fn (MinecraftPlayerSession $session): string => $session->getAttribute('uuid'))
+                ->unique()
+                ->values()
+                ->all());
     }
 
     /**

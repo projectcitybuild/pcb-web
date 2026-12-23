@@ -18,5 +18,7 @@ class Authenticate extends AuthenticateMiddleware
         if (! $request->expectsJson()) {
             return route(RoutesWebFront::FRONT_LOGIN);
         }
+
+        return null;
     }
 }

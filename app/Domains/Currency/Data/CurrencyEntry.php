@@ -29,6 +29,7 @@ final readonly class CurrencyEntry
         if (blank($idempotencyKey)) {
             throw new InvalidArgumentException('An idempotency key is required');
         }
+        // @phpstan-ignore identical.alwaysTrue (staff is the only source so far)
         if ($source === CurrencySource::STAFF && ($actor === null || blank($reason))) {
             throw new InvalidArgumentException('A change made by staff must say who made it and why');
         }

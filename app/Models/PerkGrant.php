@@ -84,7 +84,7 @@ final class PerkGrant extends Model implements AuditableContract, LinkableAuditM
         return null;
     }
 
-    public function getActivitySubjectName(): ?string
+    public function getActivitySubjectName(): string
     {
         return "Perk Grant {$this->id}";
     }

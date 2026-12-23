@@ -27,6 +27,6 @@ class DonationCardComponent extends Component
         $now = now();
         $lastDayOfThisYear = new Carbon('last day of december');
         $remainingDaysThisYear = $now->diff($lastDayOfThisYear)->totalDays;
-        return floor($remainingDaysThisYear);
+        return (int) floor($remainingDaysThisYear);
     }
 }

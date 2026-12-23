@@ -35,7 +35,7 @@ trait SortsAdminLists
     /**
      * @template TModel of Model
      *
-     * @param  Builder<TModel>|Relation<TModel, Model, mixed>  $query
+     * @param  Builder<TModel>|Relation<TModel, covariant Model, covariant mixed>  $query
      * @param  array<string, string>  $sortableColumns
      * @param  array{sort: ?string, direction: ?string}  $sortState
      */

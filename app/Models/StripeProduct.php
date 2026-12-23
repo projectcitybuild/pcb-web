@@ -91,7 +91,7 @@ final class StripeProduct extends Model implements AuditableContract, LinkableAu
             : null;
     }
 
-    public function getActivitySubjectName(): ?string
+    public function getActivitySubjectName(): string
     {
         return 'Product '.($this->name ?? $this->price_id);
     }

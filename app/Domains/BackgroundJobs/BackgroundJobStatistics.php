@@ -41,6 +41,7 @@ class BackgroundJobStatistics
                 $terminalStatuses,
             )
             ->groupBy('job_name')
+            ->toBase()
             ->get()
             ->keyBy('job_name');
 

@@ -111,12 +111,12 @@ final class Donation extends Model implements AuditableContract, LinkableAuditMo
         return $moneyFormatter->format($money);
     }
 
-    public function getActivitySubjectLink(): ?string
+    public function getActivitySubjectLink(): string
     {
         return route(RoutesWebAdmin::MANAGE_DONATIONS_SHOW, $this);
     }
 
-    public function getActivitySubjectName(): ?string
+    public function getActivitySubjectName(): string
     {
         return "Donation {$this->id}";
     }

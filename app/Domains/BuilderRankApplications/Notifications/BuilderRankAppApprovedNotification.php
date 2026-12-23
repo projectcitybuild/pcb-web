@@ -4,7 +4,6 @@ namespace App\Domains\BuilderRankApplications\Notifications;
 
 use App\Core\Data\JobQueue;
 use App\Core\Data\NotificationChannel;
-use App\Models\BuilderRankApplication;
 use App\Models\Role;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -21,7 +20,6 @@ class BuilderRankAppApprovedNotification extends Notification implements ShouldQ
      * @return void
      */
     public function __construct(
-        private BuilderRankApplication $builderRankApplication,
         private Role $rolePromotedTo,
     ) {}
 

@@ -47,35 +47,31 @@ final class InstagramImageWatermarker
         $left = $imageWidth - $textWidth - self::PADDING * 2 - self::MARGIN;
         $top = $imageHeight - $textHeight - self::PADDING * 2 - self::MARGIN;
 
-        if (! imagealphablending($image, true)) {
-            throw new UnexpectedValueException('Instagram image could not be watermarked.');
-        }
+        imagealphablending($image, true);
 
         $backgroundColor = imagecolorallocatealpha($image, 0, 0, 0, 64);
         $textColor = imagecolorallocate($image, 255, 255, 255);
 
-        if (
-            $backgroundColor === false
-            || $textColor === false
-            || ! imagefilledrectangle(
-                $image,
-                $left,
-                $top,
-                $imageWidth - self::MARGIN,
-                $imageHeight - self::MARGIN,
-                $backgroundColor,
-            )
-            || ! imagestring(
-                $image,
-                $font,
-                $left + self::PADDING,
-                $top + self::PADDING,
-                self::WATERMARK_TEXT,
-                $textColor,
-            )
-        ) {
+        if ($backgroundColor === false || $textColor === false) {
             throw new UnexpectedValueException('Instagram image could not be watermarked.');
         }
+
+        imagefilledrectangle(
+            $image,
+            $left,
+            $top,
+            $imageWidth - self::MARGIN,
+            $imageHeight - self::MARGIN,
+            $backgroundColor,
+        );
+        imagestring(
+            $image,
+            $font,
+            $left + self::PADDING,
+            $top + self::PADDING,
+            self::WATERMARK_TEXT,
+            $textColor,
+        );
 
         $output = fopen('php://temp', 'w+b');
 

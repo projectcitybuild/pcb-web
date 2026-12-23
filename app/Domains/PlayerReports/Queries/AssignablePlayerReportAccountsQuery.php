@@ -34,7 +34,7 @@ final class AssignablePlayerReportAccountsQuery
     }
 
     /**
-     * @return Collection<int, array{id: int, name: string, alias: string, uuid: string}>
+     * @return Collection<int, array{id: int, name: string|null, alias: string|null, uuid: string}>
      */
     public function search(PlayerReport $playerReport, string $search): Collection
     {

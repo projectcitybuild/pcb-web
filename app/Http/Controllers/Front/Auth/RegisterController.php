@@ -11,11 +11,10 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\View\View;
 
 final class RegisterController extends WebController
 {
-    public function show(Request $request): View|Response
+    public function show(Request $request): Response
     {
         $response = response()
             ->view('front.pages.auth.register.form');

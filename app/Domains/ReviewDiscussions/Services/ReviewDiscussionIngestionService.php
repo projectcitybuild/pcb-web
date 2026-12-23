@@ -41,7 +41,7 @@ final class ReviewDiscussionIngestionService
 
             if (! $message->exists) {
                 $message->review_discussion_id = $discussion->id;
-                $message->discord_created_at = $createdAt;
+                $message->discord_created_at = $createdAt->toMutable();
             }
 
             $isStaleEdit = $message->exists

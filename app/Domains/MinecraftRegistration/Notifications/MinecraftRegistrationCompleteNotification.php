@@ -14,10 +14,6 @@ final class MinecraftRegistrationCompleteNotification extends Notification imple
 {
     use Queueable;
 
-    public function __construct(
-        private readonly string $name,
-    ) {}
-
     /**
      * Get the notification's delivery channels.
      */

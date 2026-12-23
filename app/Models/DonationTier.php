@@ -42,7 +42,7 @@ final class DonationTier extends Model implements AuditableContract, LinkableAud
         return null;
     }
 
-    public function getActivitySubjectName(): ?string
+    public function getActivitySubjectName(): string
     {
         return "Donation Tier {$this->name}";
     }

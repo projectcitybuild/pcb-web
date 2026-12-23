@@ -9,6 +9,7 @@ use App\Core\Domains\Auditing\Changes\MultilineChange;
 use App\Core\Domains\Auditing\Changes\RelationshipChange;
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use Closure;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
 class AuditAttributes
@@ -60,7 +61,7 @@ class AuditAttributes
      * Add a foreign key attribute to the audit
      *
      * @param  string  $attribute  attribute name
-     * @param  class-string<LinkableAuditModel>  $model
+     * @param  class-string<Model&LinkableAuditModel>  $model
      * @return $this
      */
     public function addRelationship(string $attribute, string $model): self

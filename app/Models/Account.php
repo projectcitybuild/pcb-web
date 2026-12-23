@@ -321,7 +321,7 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         return $this->appendSystemAuditTag($data);
     }
 
-    public function getActivitySubjectLink(): ?string
+    public function getActivitySubjectLink(): string
     {
         return route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $this);
     }

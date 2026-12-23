@@ -64,7 +64,7 @@ class BackgroundJobRunTracker
                 'queue_job_id' => $this->queueJobId($job),
                 'failed_job_uuid' => null,
                 'attempts' => $job->attempts(),
-                'max_attempts' => method_exists($job, 'maxTries') ? $job->maxTries() : $run->max_attempts,
+                'max_attempts' => $job->maxTries(),
                 'started_at' => now()->utc(),
                 'completed_at' => null,
                 'failed_at' => null,
@@ -76,11 +76,11 @@ class BackgroundJobRunTracker
     public function processed(Job $job): void
     {
         $this->updateTrackedRun($job, 'completion', function (BackgroundJobRun $run) use ($job): void {
-            if (method_exists($job, 'hasFailed') && $job->hasFailed()) {
+            if ($job->hasFailed()) {
                 return;
             }
 
-            if (method_exists($job, 'isReleased') && $job->isReleased()) {
+            if ($job->isReleased()) {
                 $run->update([
                     'status' => BackgroundJobRunStatus::QUEUED,
                     'attempts' => $job->attempts(),
@@ -189,8 +189,7 @@ class BackgroundJobRunTracker
     private function updateTrackedRun(Job $job, string $phase, callable $update): void
     {
         try {
-            $payload = $job->payload();
-            $id = is_array($payload) ? ($payload['background_job_run_id'] ?? null) : null;
+            $id = $job->payload()['background_job_run_id'] ?? null;
 
             if (! is_string($id) || ! Str::isUuid($id)) {
                 return;
@@ -208,9 +207,9 @@ class BackgroundJobRunTracker
 
     private function queueJobId(Job $job): ?string
     {
-        $id = $job->getJobId();
+        $id = (string) $job->getJobId();
 
-        return $id === null || (string) $id === '' ? null : (string) $id;
+        return $id === '' ? null : $id;
     }
 
     private function failedJobUuid(Job $job): ?string

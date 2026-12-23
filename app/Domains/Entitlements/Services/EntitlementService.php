@@ -13,7 +13,7 @@ use App\Domains\Entitlements\Sources\PerkGrants;
 use App\Domains\Perks\PerkPermissionAllowlist;
 use App\Models\Account;
 use App\Models\Role;
-use Illuminate\Support\Carbon;
+use Carbon\CarbonInterface;
 
 /**
  * Calculates what an account is entitled to in-game, from every source that can grant something.
@@ -112,9 +112,9 @@ final class EntitlementService
     /**
      * Something granted several times lasts as long as the longest grant, or forever if any grant is permanent.
      *
-     * @param  non-empty-list<Carbon|null>  $expiries
+     * @param  non-empty-list<CarbonInterface|null>  $expiries
      */
-    private function lastExpiry(array $expiries): ?Carbon
+    private function lastExpiry(array $expiries): ?CarbonInterface
     {
         return in_array(null, $expiries, strict: true) ? null : max($expiries);
     }

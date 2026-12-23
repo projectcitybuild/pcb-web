@@ -63,7 +63,7 @@ class ActivityController extends WebController
 
                 return (new AdminAuditListEntryData(
                     id: $audit->id,
-                    actor: $audit->user?->username ?? 'System',
+                    actor: $audit->user?->getAttribute('username') ?? 'System',
                     action: $audit->human_action,
                     event: $audit->event,
                     subject: $subjectType.($audit->auditable_id !== null ? ' #'.$audit->auditable_id : ''),
@@ -139,7 +139,7 @@ class ActivityController extends WebController
         return $this->inertiaRender('Activity/AuditShow', new AdminAuditPageData(
             audit: new AdminAuditDetailData(
                 id: $audit->id,
-                actor: $audit->user?->username ?? 'System',
+                actor: $audit->user?->getAttribute('username') ?? 'System',
                 subject: $audit->auditable
                     ? $this->formatAuditValue($audit->auditable)
                     : new AdminAuditValueData(

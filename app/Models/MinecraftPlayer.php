@@ -246,12 +246,12 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
             ->addRelationship('account_id', Account::class);
     }
 
-    public function getActivitySubjectLink(): ?string
+    public function getActivitySubjectLink(): string
     {
         return route(RoutesWebAdmin::MANAGE_PLAYERS_SHOW, $this);
     }
 
-    public function getActivitySubjectName(): ?string
+    public function getActivitySubjectName(): string
     {
         return $this->alias ?? Str::limit($this->uuid, 10);
     }

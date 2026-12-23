@@ -8,6 +8,7 @@ parameters:
         - app
     bootstrapFiles:
         - phpstan-bootstrap.php
+    parseModelCastsMethod: true
     squashedMigrationsPath:
         - storage/framework/cache/phpstan-schema
     ignoreErrors:

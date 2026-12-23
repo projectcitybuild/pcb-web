@@ -2,7 +2,7 @@
 
 namespace App\Domains\Entitlements\Data;
 
-use Illuminate\Support\Carbon;
+use Carbon\CarbonInterface;
 
 /**
  * A Minecraft permission node to give the player directly.
@@ -11,6 +11,6 @@ final readonly class PermissionNode
 {
     public function __construct(
         public string $node,
-        public ?Carbon $expiresAt,
+        public ?CarbonInterface $expiresAt,
     ) {}
 }

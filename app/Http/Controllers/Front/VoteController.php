@@ -7,6 +7,7 @@ use App\Http\Controllers\WebController;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftVote;
+use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -49,7 +50,7 @@ final class VoteController extends WebController
      * @return Collection<int, array{
      *     player: array{name: string, uuid: string|null, avatar_url: string|null, profile_url: string|null},
      *     service_name: string,
-     *     voted_at: CarbonInterface
+     *     voted_at: Carbon
      * }>
      */
     private function recentVotes(int $limit): Collection

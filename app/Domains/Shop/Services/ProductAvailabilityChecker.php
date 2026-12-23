@@ -10,6 +10,7 @@ use App\Models\PerkGrant;
 use App\Models\ProductPerk;
 use App\Models\StripeProduct;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 /**
@@ -18,10 +19,10 @@ use Illuminate\Support\Collection;
 final class ProductAvailabilityChecker
 {
     /**
-     * @param  Collection<int, StripeProduct>  $products
+     * @param  EloquentCollection<int, StripeProduct>  $products
      * @return array<int, ProductAvailability> Keyed by product ID
      */
-    public function forProducts(Account $account, Collection $products): array
+    public function forProducts(Account $account, EloquentCollection $products): array
     {
         $products->loadMissing('perks.perk');
 
@@ -44,7 +45,7 @@ final class ProductAvailabilityChecker
     /**
      * A bundle is unavailable if any one of its perks is, so that nobody pays for part of it twice.
      *
-     * @param  Collection<int, Collection<int, PerkGrant>>  $grants  The account's current grants, keyed by perk ID
+     * @param  Collection<int|string, EloquentCollection<int, PerkGrant>>  $grants  The account's current grants, keyed by perk ID
      */
     private function forProduct(StripeProduct $product, Collection $grants): ProductAvailability
     {

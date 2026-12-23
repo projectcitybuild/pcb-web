@@ -2,7 +2,6 @@
 
 namespace App\Domains\MinecraftEventBus\Data;
 
-use App\Domains\Bans\Data\UnbanType;
 use App\Models\GamePlayerBan;
 use Carbon\CarbonInterface;
 use Dedoc\Scramble\Attributes\SchemaName;
@@ -40,7 +39,7 @@ class MinecraftPlayerBanData extends Data
             updated_at: self::dateToJson($ban->updated_at),
             unbanned_at: self::dateToJson($ban->unbanned_at),
             unbanner_player_id: $ban->unbanner_player_id,
-            unban_type: $ban->unban_type instanceof UnbanType ? $ban->unban_type->value : null,
+            unban_type: $ban->unban_type?->value,
         );
     }
 

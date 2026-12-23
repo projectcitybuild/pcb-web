@@ -15,7 +15,7 @@ trait PresentsPlayers
         $uuid = $player?->uuid;
 
         return [
-            'name' => $player?->alias ?? 'Unknown player',
+            'name' => $player->alias ?? 'Unknown player',
             'uuid' => $uuid,
             'avatar_url' => $uuid === null ? null : "https://minotar.net/helm/{$uuid}/64",
             'profile_url' => $uuid === null ? null : route(RoutesWebFront::FRONT_PROFILE_SHOW, $uuid),

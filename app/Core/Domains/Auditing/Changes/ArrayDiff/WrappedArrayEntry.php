@@ -14,12 +14,14 @@ class WrappedArrayEntry
     /**
      * Wrap a collection of array entries in a state
      *
-     * @param  Collection<T>  $entries
-     * @return Collection<int,WrappedArrayEntry<T>>
+     * @template TEntry
+     *
+     * @param  Collection<int, TEntry>  $entries
+     * @return Collection<int, WrappedArrayEntry<TEntry>>
      */
     public static function wrapAll(Collection $entries, ArrayWrapState $state): Collection
     {
-        return $entries->map(function ($entry) use ($state) {
+        return $entries->map(function ($entry) use ($state): WrappedArrayEntry {
             return new WrappedArrayEntry($entry, $state);
         });
     }

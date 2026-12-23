@@ -52,8 +52,8 @@ class MinecraftPlayerAuditController extends WebController
                 return (new AdminAuditListEntryData(
                     id: $audit->id,
                     actor: $audit->user instanceof MinecraftPlayer
-                        ? ($audit->user->getActivitySubjectName() ?? 'System')
-                        : ($audit->user?->username ?? 'System'),
+                        ? $audit->user->getActivitySubjectName()
+                        : ($audit->user?->getAttribute('username') ?? 'System'),
                     action: $audit->human_action,
                     event: $audit->event,
                     subject: $subjectType.($audit->auditable_id !== null ? ' #'.$audit->auditable_id : ''),

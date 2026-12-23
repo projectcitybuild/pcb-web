@@ -122,15 +122,15 @@ final class MinecraftConnectionAuthController extends ApiController
         return new MinecraftConnectionPlayerData(
             account: $account === null ? null : AccountApiData::fromModel($account),
             player: MinecraftPlayerApiData::fromModel($player),
-            roles: array_map(MinecraftConnectionRoleData::fromModel(...), $entitlements?->roles ?? []),
+            roles: array_map(MinecraftConnectionRoleData::fromModel(...), $entitlements->roles ?? []),
             badges: $this->getBadges->execute($player)->map(MinecraftConnectionBadgeData::fromModel(...))->all(),
             permission_groups: array_map(
                 MinecraftConnectionPermissionGroupData::fromEntitlement(...),
-                $entitlements?->permissionGroups ?? [],
+                $entitlements->permissionGroups ?? [],
             ),
             permission_nodes: array_map(
                 MinecraftConnectionPermissionNodeData::fromEntitlement(...),
-                $entitlements?->permissionNodes ?? [],
+                $entitlements->permissionNodes ?? [],
             ),
             elevation: $elevation === null ? null : PlayerOpElevationApiData::fromModel($elevation),
             social: $this->getSocialData($account),

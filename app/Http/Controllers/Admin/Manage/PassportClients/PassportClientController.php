@@ -65,7 +65,7 @@ final class PassportClientController extends WebController
                 $validated['redirect_uris'],
                 (bool) $validated['confidential'],
             ),
-            'client_credentials' => $clients->createClientCredentialsGrantClient($validated['name']),
+            default => $clients->createClientCredentialsGrantClient($validated['name']),
         };
 
         return to_route(RoutesWebAdmin::MANAGE_PASSPORT_CLIENTS_INDEX)

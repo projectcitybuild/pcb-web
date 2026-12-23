@@ -9,6 +9,7 @@ use App\Http\Routes\RoutesWebAdmin;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
@@ -60,7 +61,8 @@ final class Role extends Model implements AuditableContract, LinkableAuditModel
         return $this->hasMany(RoleWebPermission::class);
     }
 
-    public function accounts()
+    /** @return BelongsToMany<Account, $this> */
+    public function accounts(): BelongsToMany
     {
         return $this->belongsToMany(
             related: Account::class,
@@ -103,12 +105,12 @@ final class Role extends Model implements AuditableContract, LinkableAuditModel
         return $this->role_type === 'donor';
     }
 
-    public function getActivitySubjectLink(): ?string
+    public function getActivitySubjectLink(): string
     {
         return route(RoutesWebAdmin::MANAGE_ROLES_INDEX).'#role-'.$this->id;
     }
 
-    public function getActivitySubjectName(): ?string
+    public function getActivitySubjectName(): string
     {
         return "Role {$this->name}";
     }

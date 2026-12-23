@@ -40,9 +40,7 @@ class AdminGameIPBanData extends Data
             created_at: $ban->created_at,
             updated_at: $ban->updated_at,
             unbanned_at: $ban->unbanned_at,
-            unban_type: $ban->unban_type instanceof UnbanType
-                ? $ban->unban_type
-                : UnbanType::tryFrom($ban->unban_type),
+            unban_type: $ban->unban_type === null ? null : UnbanType::tryFrom($ban->unban_type),
             banner_player: self::loadedPlayer($ban, 'bannerPlayer'),
             unbanner_player: self::loadedPlayer($ban, 'unbannerPlayer'),
         );

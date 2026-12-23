@@ -27,7 +27,7 @@ function unsavedBuilderRankApplication(int $id, array $attributes = []): Builder
 it('emails the applicant the role they were promoted to', function () {
     $application = unsavedBuilderRankApplication(7);
     $role = Role::factory()->make(['name' => 'Planner']);
-    $notification = new BuilderRankAppApprovedNotification($application, $role);
+    $notification = new BuilderRankAppApprovedNotification($role);
 
     $mail = $notification->toMail($application->account);
 

@@ -45,7 +45,7 @@ class MinecraftConfigApiData extends Data
          *     }
          * }|null
          */
-        public ?object $config,
+        public ?object $config, // @phpstan-ignore property.phpDocType (an object, so that an empty config is sent as {})
         public ?int $version,
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: 'Y-m-d\\TH:i:s.u\\Z', setTimeZone: 'UTC')]
         public ?CarbonInterface $created_at,
