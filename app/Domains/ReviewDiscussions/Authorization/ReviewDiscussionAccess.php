@@ -2,31 +2,38 @@
 
 namespace App\Domains\ReviewDiscussions\Authorization;
 
-use App\Domains\BuilderRankApplications\Authorization\BuilderRankDiscussionViewRule;
 use App\Domains\ReviewDiscussions\Contracts\ReviewDiscussionViewRule;
-use App\Domains\StaffApplications\Authorization\StaffApplicationDiscussionViewRule;
 use App\Models\Account;
-use App\Models\BuilderRankApplication;
 use App\Models\ReviewDiscussion;
-use App\Models\StaffApplication;
+use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * A singleton, because each domain with discussions registers its rule here when the app starts.
+ */
+#[Singleton]
 final class ReviewDiscussionAccess
 {
     /**
      * @var array<class-string<Model>, class-string<ReviewDiscussionViewRule>>
      */
-    private const VIEW_RULES = [
-        BuilderRankApplication::class => BuilderRankDiscussionViewRule::class,
-        StaffApplication::class => StaffApplicationDiscussionViewRule::class,
-    ];
+    private array $viewRules = [];
+
+    /**
+     * @param  class-string<Model>  $subject
+     * @param  class-string<ReviewDiscussionViewRule>  $viewRule
+     */
+    public function registerViewRule(string $subject, string $viewRule): void
+    {
+        $this->viewRules[$subject] = $viewRule;
+    }
 
     /**
      * Denies by default: a subject without a registered rule never exposes its discussion.
      */
     public function canViewSubject(Account $viewer, Model $subject): bool
     {
-        $ruleClass = self::VIEW_RULES[$subject::class] ?? null;
+        $ruleClass = $this->viewRules[$subject::class] ?? null;
 
         return $ruleClass !== null && app($ruleClass)->canView($viewer, $subject);
     }

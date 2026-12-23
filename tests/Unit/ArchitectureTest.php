@@ -41,6 +41,13 @@ arch('domains depend on nothing in the HTTP layer except route names')
         PermissionsServiceProvider::class,
     ]);
 
+arch('review discussions do not depend on the domains that are discussed')
+    ->expect('App\Domains\ReviewDiscussions')
+    ->not->toUse([
+        'App\Domains\BuilderRankApplications',
+        'App\Domains\StaffApplications',
+    ]);
+
 arch('core and domain code throws domain exceptions instead of HTTP errors')
     ->expect(['App\Core', 'App\Domains'])
     ->not->toUse([

@@ -5,7 +5,9 @@ namespace App\Domains\BuilderRankApplications;
 use App\Core\Data\NotificationChannel;
 use App\Core\Domains\Scheduling\SchedulesTasks;
 use App\Core\Domains\Scheduling\TaskSchedule;
+use App\Domains\BuilderRankApplications\Authorization\BuilderRankDiscussionViewRule;
 use App\Domains\BuilderRankApplications\Notifications\BuilderRankAppSubmittedNotification;
+use App\Domains\ReviewDiscussions\Authorization\ReviewDiscussionAccess;
 use App\Domains\ReviewDiscussions\Services\ReviewThreadLinker;
 use App\Models\BuilderRankApplication;
 use Illuminate\Notifications\Events\NotificationSent;
@@ -37,6 +39,11 @@ class BuilderRankApplicationsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->app->make(ReviewDiscussionAccess::class)->registerViewRule(
+            subject: BuilderRankApplication::class,
+            viewRule: BuilderRankDiscussionViewRule::class,
+        );
+
         $this->scheduleTasks(function (TaskSchedule $schedule): void {
             $schedule->command('build-rank-apps:remind', 'Remind architects of open applications')
                 ->runInBackground()
