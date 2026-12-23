@@ -2,6 +2,8 @@
 
 namespace App\Core\Data;
 
+use App\Core\Domains\Scheduling\Jobs\RunScheduledTask;
+
 enum JobQueue: string
 {
     // Time-sensitive operations that directly affect correctness or security.
@@ -31,6 +33,17 @@ enum JobQueue: string
             self::BULK => 'Bulk',
             self::MAINTENANCE => 'Maintenance',
             self::LONG_RUNNING => 'Long running',
+        };
+    }
+
+    /**
+     * How long a job may run before its worker stops it. Must match the worker's --timeout in .docker/compose.yaml.
+     */
+    public function timeoutSeconds(): int
+    {
+        return match ($this) {
+            self::LONG_RUNNING => RunScheduledTask::TIMEOUT_SECONDS,
+            default => 90,
         };
     }
 

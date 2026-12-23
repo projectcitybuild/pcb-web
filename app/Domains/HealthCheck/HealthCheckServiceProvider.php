@@ -6,6 +6,8 @@ use App\Core\Domains\Scheduling\SchedulesTasks;
 use App\Core\Domains\Scheduling\TaskSchedule;
 use App\Domains\HealthCheck\Jobs\MailCanaryJob;
 use App\Domains\HealthCheck\Jobs\QueueWorkerHeartbeatJob;
+use Illuminate\Queue\Events\Looping;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 final class HealthCheckServiceProvider extends ServiceProvider
@@ -14,6 +16,10 @@ final class HealthCheckServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Event::listen(function (Looping $event): void {
+            $this->app->make(QueueWorkerPresence::class)->recordSeen($event->queue);
+        });
+
         $this->scheduleTasks(function (TaskSchedule $schedule): void {
             $schedule->command('healthcheck:scheduler', 'Report scheduler health')
                 ->runInBackground()

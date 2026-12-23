@@ -38,6 +38,8 @@ The scheduler and queue worker report to [Healthchecks.io](https://healthchecks.
 | Queue worker | 5 minutes | `QueueWorkerHeartbeatJob` | `HEALTHCHECK_URL_QUEUE` |
 | Mail canary | 24 hours | `MailCanaryJob` | `HEALTHCHECK_URL_MAIL` |
 
+The queue worker monitor covers every queue. Workers record that they're alive each time they look for a job, and the ping is only sent if all of them were seen recently. If one is missing, the ping is held back and the application log names the queue. You're alerted within about 15 minutes of a worker stopping, or about 75 minutes for the long-running queue, because its jobs can take an hour.
+
 Each heartbeat monitor needs a grace period a little longer than its cadence, so a single slow run doesn't page you.
 
 ### Setup

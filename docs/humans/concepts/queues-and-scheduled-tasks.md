@@ -104,4 +104,4 @@ To show extra details about a job, such as which user it was for, implement `Des
 - **Restart workers after changing code.** Workers load the code once, when they start. Locally, run `php artisan queue:restart` if your change seems to have no effect.
 - **A new queue needs a worker.** Adding a case to `JobQueue` isn't enough. Without a matching service in `.docker/compose.yaml`, its jobs wait forever. Production is deployed from the pcb-infra repository, so check there too.
 - **Long jobs can look stuck.** The 15 minute warning applies to every queue, including `LONG_RUNNING`, where jobs may run for an hour.
-- **The queue healthcheck covers one worker.** The [Healthchecks.io](../deployment/production-deployment.md#healthchecksio) heartbeat runs on `MAINTENANCE`. If another worker stops, only the background jobs page shows it.
+- **Every queue is expected to have a worker.** If one is missing, the [queue healthcheck](../deployment/production-deployment.md#healthchecksio) stops reporting and raises an alert. The application log names the queue.
