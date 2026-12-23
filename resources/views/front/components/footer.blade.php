@@ -165,7 +165,7 @@
         </div>
 
         <div class="text-sm text-gray-400">
-            <h6>© Project City Build {{ date('Y') }}</h6>
+            <h6>© Project City Build {{ now()->year }}</h6>
 
             <p class="mt-3 text-gray-400">
                 Not affiliated with Mojang or Microsoft

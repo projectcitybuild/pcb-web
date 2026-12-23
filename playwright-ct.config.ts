@@ -4,7 +4,7 @@ import vue from '@vitejs/plugin-vue'
 import path from 'node:path'
 
 /**
- * Visual regression tests for Vue components and Inertia pages.
+ * Visual regression tests for Vue components, Inertia pages and the public Blade pages.
  *
  * Tests run in the CLI container but drive the browser in the `playwright` compose service,
  * so every screenshot is rendered by the same pinned browser, OS and fonts locally and in CI.
@@ -23,6 +23,7 @@ export default defineConfig({
     testMatch: '**/*.spec.ts',
     snapshotPathTemplate: '{testDir}/__screenshots__/{testFilePath}/{arg}{ext}',
     outputDir: './storage/playwright/test-results',
+    globalSetup: './tests/Visual/support/global-setup.ts',
     fullyParallel: true,
     forbidOnly: isCi,
     retries: 0,

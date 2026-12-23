@@ -1,9 +1,7 @@
 import { test as base, expect } from '@playwright/experimental-ct-vue'
+import { fixedNow } from './clock'
 
 export type Theme = 'light' | 'dark'
-
-/** The time every test runs at, so relative and formatted dates render the same on every run. */
-export const fixedNow = new Date('2026-01-15T12:00:00Z')
 
 /**
  * Component test fixture for visual tests. Freezes the clock and stops the browser reaching

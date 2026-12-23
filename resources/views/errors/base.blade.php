@@ -75,7 +75,7 @@
             </section>
 
             <p class="mt-6 text-center text-xs tracking-wide text-gray-500">
-                © Project City Build {{ date('Y') }}
+                © Project City Build {{ now()->year }}
             </p>
         </div>
     </main>
