@@ -144,6 +144,7 @@ function clearFilters(): void {
                                 >
                                     {{ client.revoked ? 'Revoked' : 'Active' }}
                                 </Pill>
+                                <Pill v-if="client.is_trusted" class="ms-1">Trusted</Pill>
                             </td>
                             <td v-if="can('web.manage.server_tokens.edit')" class="px-4 py-3">
                                 <LinkButton

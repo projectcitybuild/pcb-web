@@ -20,7 +20,7 @@ sequenceDiagram
     User->>Service: Clicks "log in"
     Service->>Web: Redirects the user to /oauth/authorize
     Web->>User: Asks for login and 2FA, if needed
-    Web->>User: Asks to approve access
+    Web->>User: Asks to approve access, unless the service is trusted
     Web->>Service: Redirects back with a short-lived code
     Service->>Web: Exchanges the code for tokens
     Service->>Service: Reads who the user is and logs them in
@@ -46,11 +46,9 @@ To add a detail, list it under a scope in `config/oidc-server.php` and return it
 
 ## Connecting a new service
 
-1. Create a client, and enter the callback URL that the service gives you:
+1. In the manage area, open **OAuth Clients** and create a client with the authorization code grant type. Enter the callback URL that the service gives you.
 
-    ```shell
-    php artisan passport:client
-    ```
+    If we run the service ourselves, select **Trusted service**. Users then aren't asked to approve access.
 
     Save the client secret straight away, because it's only shown once.
 
@@ -84,7 +82,8 @@ The defaults in `.env.example` meet these for local development.
 
 ## Things to watch for
 
-- **Users approve access on every login.** Approval isn't remembered. As a result, a service that attempts a silent login (`prompt=none`) always gets `consent_required`.
+- **Users approve access on every login, unless the service is trusted.** Approval isn't remembered. As a result, silent login (`prompt=none`) only works for trusted services. Others always get `consent_required`.
+- **Only trust services that we run.** A trusted service receives the user's details, including their email, without asking them.
 - **We don't say whether an email is verified.** `email_verified` is left out on purpose. Some services require it, or have a setting to trust emails without it.
 - **New ways to log in must be recorded.** After a login is fully complete, including 2FA, call `AuthenticationRecorder::markAuthenticated()` as `LoginController` does. Otherwise OIDC doesn't count the user as logged in, and asks them to log in again.
 
@@ -95,6 +94,7 @@ The defaults in `.env.example` meet these for local development.
 | Scopes and routes | `config/oidc-server.php` |
 | Token lifetimes | `app/Core/Support/Passport/PassportServiceProvider.php` |
 | Account details | `app/Models/Account.php` |
+| Trusted services | `app/Models/OAuthClient.php` |
 | PKCE, activation and 2FA checks | `app/Http/Middleware/OidcAuthorizationAccess.php` |
 | Redis and HTTPS checks | `app/Http/Middleware/OidcSharedState.php` |
 | Fresh login page | `app/Http/Controllers/Front/Auth/OidcReauthenticationController.php` |

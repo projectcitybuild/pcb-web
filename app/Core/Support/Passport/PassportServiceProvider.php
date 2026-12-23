@@ -5,6 +5,7 @@ namespace App\Core\Support\Passport;
 use App\Core\Domains\Scheduling\SchedulesTasks;
 use App\Core\Domains\Scheduling\TaskSchedule;
 use App\Http\Controllers\Api\OAuthController;
+use App\Models\OAuthClient;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Passport;
@@ -17,6 +18,7 @@ final class PassportServiceProvider extends ServiceProvider
     {
         // For legacy compatibility with non-UUID client IDs (BookStack)
         Passport::$clientUuids = false;
+        Passport::useClientModel(OAuthClient::class);
 
         if (! $this->app->routesAreCached()) {
             Route::get('oauth/me', [OAuthController::class, 'show'])

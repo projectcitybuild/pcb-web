@@ -40,6 +40,7 @@ trait DiscordIntegrationPassport
             $table->boolean('personal_access_client')->default(false);
             $table->boolean('password_client')->default(false);
             $table->boolean('revoked')->default(false);
+            $table->boolean('is_trusted')->default(false);
             $table->timestamps();
         });
 

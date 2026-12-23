@@ -997,6 +997,7 @@ declare namespace App {
                 redirect_uris: string[];
                 confidential: boolean;
                 revoked: boolean;
+                is_trusted: boolean;
             };
             export type AdminPassportClientEditPageData = {
                 client: App.Http.Data.AdminPassportClientData;

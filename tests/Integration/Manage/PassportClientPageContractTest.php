@@ -2,6 +2,7 @@
 
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
+use App\Models\OAuthClient;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -38,6 +39,7 @@ beforeEach(function (): void {
         $table->boolean('personal_access_client')->default(false);
         $table->boolean('password_client')->default(false);
         $table->boolean('revoked')->default(false);
+        $table->boolean('is_trusted')->default(false);
         $table->timestamps();
     });
 
@@ -119,6 +121,34 @@ it('creates authorization clients and only exposes a new secret once', function 
         ->assertInertia(fn (Assert $page) => $page
             ->where('created_client_secret', null)
         );
+});
+
+it('trusts a client only when an editor chooses to', function () {
+    $manager = $this->createStaffAccountWithPermissions([
+        WebManagePermission::SERVER_TOKENS_EDIT->value,
+    ]);
+    $details = [
+        'name' => 'Wiki',
+        'redirect_uris' => 'https://wiki.example.test/callback',
+    ];
+
+    $this->actingAs($manager)->post(route(RoutesWebAdmin::MANAGE_PASSPORT_CLIENTS_STORE), [
+        ...$details,
+        'grant_type' => 'authorization_code',
+        'confidential' => true,
+    ])->assertSessionHasNoErrors();
+    $client = OAuthClient::query()->sole();
+    expect($client->is_trusted)->toBeFalse();
+
+    $update = route(RoutesWebAdmin::MANAGE_PASSPORT_CLIENTS_UPDATE, $client);
+    $this->put($update, [...$details, 'is_trusted' => true])->assertSessionHasNoErrors();
+    expect($client->refresh()->is_trusted)->toBeTrue();
+
+    $this->put($update, $details)->assertSessionHasNoErrors();
+    expect($client->refresh()->is_trusted)->toBeTrue();
+
+    $this->put($update, [...$details, 'is_trusted' => false])->assertSessionHasNoErrors();
+    expect($client->refresh()->is_trusted)->toBeFalse();
 });
 
 it('creates public authorization clients without a client secret', function () {
@@ -260,6 +290,9 @@ it('validates redirect URLs and denies client edits to view-only managers', func
     $client = app(ClientRepository::class)->createClientCredentialsGrantClient('View Only Secret Client');
 
     $this->post(route(RoutesWebAdmin::MANAGE_PASSPORT_CLIENTS_REGENERATE_SECRET, $client))
+        ->assertForbidden();
+
+    $this->put(route(RoutesWebAdmin::MANAGE_PASSPORT_CLIENTS_UPDATE, $client), ['name' => 'Renamed', 'is_trusted' => true])
         ->assertForbidden();
 
     $client->delete();

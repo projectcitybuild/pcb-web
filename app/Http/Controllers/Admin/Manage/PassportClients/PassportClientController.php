@@ -10,11 +10,11 @@ use App\Http\Data\AdminPassportClientData;
 use App\Http\Data\AdminPassportClientEditPageData;
 use App\Http\Data\AdminPassportClientListPageData;
 use App\Http\Routes\RoutesWebAdmin;
+use App\Models\OAuthClient;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Response;
-use Laravel\Passport\Client;
 use Laravel\Passport\ClientRepository;
 
 final class PassportClientController extends WebController
@@ -27,10 +27,10 @@ final class PassportClientController extends WebController
         $this->requires(WebManagePermission::SERVER_TOKENS_VIEW);
 
         return $this->inertiaRender('PassportClients/PassportClientList', new AdminPassportClientListPageData(
-            clients: Client::query()
+            clients: OAuthClient::query()
                 ->orderByDesc('id')
                 ->get()
-                ->map(fn (Client $client): AdminPassportClientData => AdminPassportClientData::fromModel($client))
+                ->map(fn (OAuthClient $client): AdminPassportClientData => AdminPassportClientData::fromModel($client))
                 ->all(),
             created_client_secret: $this->can(WebManagePermission::SERVER_TOKENS_EDIT)
                 ? $request->session()->get('created_client_secret')
@@ -57,6 +57,7 @@ final class PassportClientController extends WebController
             'confidential' => ['exclude_unless:grant_type,authorization_code', 'required', 'boolean'],
             'redirect_uris' => ['exclude_unless:grant_type,authorization_code', 'required', 'array', 'min:1'],
             'redirect_uris.*' => ['required', 'string', 'url', 'max:2048'],
+            'is_trusted' => ['exclude_unless:grant_type,authorization_code', 'sometimes', 'boolean'],
         ]);
 
         $client = match ($validated['grant_type']) {
@@ -68,6 +69,10 @@ final class PassportClientController extends WebController
             default => $clients->createClientCredentialsGrantClient($validated['name']),
         };
 
+        if ($validated['is_trusted'] ?? false) {
+            $client->forceFill(['is_trusted' => true])->save();
+        }
+
         return to_route(RoutesWebAdmin::MANAGE_PASSPORT_CLIENTS_INDEX)
             ->with([
                 'success' => $client->plainSecret === null
@@ -77,7 +82,7 @@ final class PassportClientController extends WebController
             ]);
     }
 
-    public function edit(Request $request, Client $passportClient): Response
+    public function edit(Request $request, OAuthClient $passportClient): Response
     {
         $this->requires(WebManagePermission::SERVER_TOKENS_EDIT);
         abort_if($passportClient->revoked, 404);
@@ -94,7 +99,7 @@ final class PassportClientController extends WebController
         ));
     }
 
-    public function update(Request $request, Client $passportClient): RedirectResponse
+    public function update(Request $request, OAuthClient $passportClient): RedirectResponse
     {
         $this->requires(WebManagePermission::SERVER_TOKENS_EDIT);
         abort_if($passportClient->revoked, 404);
@@ -111,6 +116,7 @@ final class PassportClientController extends WebController
 
             $rules['redirect_uris'] = ['required', 'array', 'min:1'];
             $rules['redirect_uris.*'] = ['required', 'string', 'url', 'max:2048'];
+            $rules['is_trusted'] = ['sometimes', 'boolean'];
         }
 
         $validated = $request->validate($rules);
@@ -118,6 +124,7 @@ final class PassportClientController extends WebController
 
         $passportClient->forceFill([
             'name' => $validated['name'],
+            'is_trusted' => $validated['is_trusted'] ?? $passportClient->is_trusted,
             ...(
                 $hasRedirectUris
                     ? (in_array('redirect_uris', $columns, true)
@@ -131,7 +138,7 @@ final class PassportClientController extends WebController
             ->with(['success' => 'Passport client updated successfully.']);
     }
 
-    public function regenerateSecret(Client $passportClient, ClientRepository $clients): RedirectResponse
+    public function regenerateSecret(OAuthClient $passportClient, ClientRepository $clients): RedirectResponse
     {
         $this->requires(WebManagePermission::SERVER_TOKENS_EDIT);
         abort_if($passportClient->revoked || ! $passportClient->confidential(), 404);
@@ -148,7 +155,7 @@ final class PassportClientController extends WebController
             ]);
     }
 
-    public function destroy(Client $passportClient, ClientRepository $clients): RedirectResponse
+    public function destroy(OAuthClient $passportClient, ClientRepository $clients): RedirectResponse
     {
         $this->requires(WebManagePermission::SERVER_TOKENS_EDIT);
         abort_if($passportClient->revoked, 404);

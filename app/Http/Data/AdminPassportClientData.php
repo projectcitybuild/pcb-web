@@ -2,7 +2,7 @@
 
 namespace App\Http\Data;
 
-use Laravel\Passport\Client;
+use App\Models\OAuthClient;
 use Spatie\LaravelData\Data;
 
 final class AdminPassportClientData extends Data
@@ -18,9 +18,10 @@ final class AdminPassportClientData extends Data
         public array $redirect_uris,
         public bool $confidential,
         public bool $revoked,
+        public bool $is_trusted,
     ) {}
 
-    public static function fromModel(Client $client): self
+    public static function fromModel(OAuthClient $client): self
     {
         return new self(
             id: (int) $client->getKey(),
@@ -29,6 +30,7 @@ final class AdminPassportClientData extends Data
             redirect_uris: array_values($client->redirect_uris),
             confidential: $client->confidential(),
             revoked: $client->revoked,
+            is_trusted: $client->is_trusted,
         );
     }
 }

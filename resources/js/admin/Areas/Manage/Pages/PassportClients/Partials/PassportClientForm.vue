@@ -22,6 +22,7 @@ export interface PassportClientFormData {
     grant_type: 'authorization_code' | 'client_credentials',
     confidential: boolean,
     redirect_uris: string,
+    is_trusted: boolean,
 }
 
 interface Props {
@@ -40,6 +41,7 @@ const form = useForm<PassportClientFormData>({
         : 'client_credentials',
     confidential: props.client?.confidential ?? true,
     redirect_uris: props.client?.redirect_uris.join('\n') ?? '',
+    is_trusted: props.client?.is_trusted ?? false,
 })
 
 const isRedirectUriClient = computed(() => {
@@ -61,6 +63,7 @@ const redirectUriError = computed(() => {
 watch(() => form.grant_type, (grantType) => {
     if (grantType === 'client_credentials') {
         form.redirect_uris = ''
+        form.is_trusted = false
     }
 })
 
@@ -134,6 +137,15 @@ function regenerateSecret(): void {
                     label="Confidential client"
                     description="Leave enabled when the client can safely store a secret. Disable for a public PKCE client."
                     :error="form.errors.confidential"
+                />
+
+                <Checkbox
+                    v-if="isRedirectUriClient"
+                    id="is_trusted"
+                    v-model="form.is_trusted"
+                    label="Trusted service"
+                    description="Users log in without being asked to approve access. Only enable this for services that we run ourselves."
+                    :error="form.errors.is_trusted"
                 />
             </div>
         </FormSection>
