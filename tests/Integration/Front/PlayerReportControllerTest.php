@@ -2,8 +2,8 @@
 
 use App\Core\Data\NotificationChannel;
 use App\Domains\Captcha\Validator\CaptchaValidator;
-use App\Domains\PlayerReports\Data\PlayerReportVisibility;
-use App\Domains\PlayerReports\Notifications\PlayerReportCreatedNotification;
+use App\Domains\MinecraftPlayerReports\Data\PlayerReportVisibility;
+use App\Domains\MinecraftPlayerReports\Notifications\PlayerReportCreatedNotification;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
@@ -111,7 +111,7 @@ it('associates a signed-in reporter with their account', function () {
         ->assertRedirect(route(RoutesWebFront::REPORT));
 
     $report = PlayerReport::query()->firstOrFail();
-    $this->assertDatabaseHas('player_reports', [
+    $this->assertDatabaseHas('minecraft_player_reports', [
         'id' => $report->id,
         'reporter_account_id' => $account->id,
         'visibility' => PlayerReportVisibility::ADMINISTRATORS->value,
@@ -149,7 +149,7 @@ it('rejects incomplete reports without creating a record', function () {
         ->assertSee('id="report_details-error"', false)
         ->assertSee('aria-describedby="report_details-error"', false);
 
-    $this->assertDatabaseCount('player_reports', 0);
+    $this->assertDatabaseCount('minecraft_player_reports', 0);
 });
 
 it('redirects oversized attachments back with a validation error', function () {
@@ -182,7 +182,7 @@ it('redirects oversized attachments back with a validation error', function () {
         ->assertOk()
         ->assertSeeText('5120 kilobytes');
 
-    $this->assertDatabaseCount('player_reports', 0);
+    $this->assertDatabaseCount('minecraft_player_reports', 0);
 });
 
 it('rejects unsupported attachment types without creating a report', function () {
@@ -210,7 +210,7 @@ it('rejects unsupported attachment types without creating a report', function ()
         ])
         ->assertSessionHasErrors(['attachments.0']);
 
-    $this->assertDatabaseCount('player_reports', 0);
+    $this->assertDatabaseCount('minecraft_player_reports', 0);
 });
 
 it('discards the report and sends no notification when an attachment cannot be stored', function () {
@@ -244,7 +244,7 @@ it('discards the report and sends no notification when an attachment cannot be s
         ])
         ->assertServerError();
 
-    $this->assertDatabaseCount('player_reports', 0);
+    $this->assertDatabaseCount('minecraft_player_reports', 0);
     Notification::assertNothingSent();
 });
 
@@ -272,7 +272,7 @@ it('rejects a report whose captcha fails without creating a record', function ()
         ->assertRedirect(route(RoutesWebFront::REPORT))
         ->assertSessionHasErrors(['captcha-response' => 'Captcha failed. Please try again']);
 
-    $this->assertDatabaseCount('player_reports', 0);
+    $this->assertDatabaseCount('minecraft_player_reports', 0);
     Notification::assertNothingSent();
 });
 
@@ -297,6 +297,6 @@ it('refuses a report that fills the honeypot field', function () {
         'details' => 'filled in by a bot',
     ])->assertForbidden();
 
-    $this->assertDatabaseCount('player_reports', 0);
+    $this->assertDatabaseCount('minecraft_player_reports', 0);
     Notification::assertNothingSent();
 });

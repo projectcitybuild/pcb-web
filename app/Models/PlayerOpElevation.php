@@ -20,7 +20,7 @@ final class PlayerOpElevation extends Model implements AuditableContract, Linkab
     use HasFactory;
     use HasStaticTable;
 
-    protected $table = 'player_op_elevations';
+    protected $table = 'minecraft_player_op_elevations';
     protected $auditInclude = [
         'player_id',
         'reason',

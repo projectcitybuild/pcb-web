@@ -1,9 +1,9 @@
 <?php
 
 use App\Core\Utilities\Redact;
-use App\Domains\BanAppeals\Data\BanAppealStatus;
-use App\Domains\BanAppeals\Notifications\BanAppealUpdatedNotification;
-use App\Domains\Bans\Data\UnbanType;
+use App\Domains\MinecraftBanAppeals\Data\BanAppealStatus;
+use App\Domains\MinecraftBanAppeals\Notifications\BanAppealUpdatedNotification;
+use App\Domains\MinecraftBans\Data\UnbanType;
 use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Http\Routes\RoutesWebAdmin;

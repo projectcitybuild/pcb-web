@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Admin\Review\BanAppeals;
 
 use App\Core\Data\Exceptions\NotImplementedException;
-use App\Domains\BanAppeals\Data\BanAppealStatus;
-use App\Domains\BanAppeals\Exceptions\AppealAlreadyDecidedException;
-use App\Domains\BanAppeals\Exceptions\NoPlayerForActionException;
-use App\Domains\BanAppeals\Notifications\BanAppealUpdatedNotification;
-use App\Domains\BanAppeals\UseCases\UpdateBanAppeal;
-use App\Domains\Bans\Exceptions\BanNotFoundException;
+use App\Domains\MinecraftBanAppeals\Data\BanAppealStatus;
+use App\Domains\MinecraftBanAppeals\Exceptions\AppealAlreadyDecidedException;
+use App\Domains\MinecraftBanAppeals\Exceptions\NoPlayerForActionException;
+use App\Domains\MinecraftBanAppeals\Notifications\BanAppealUpdatedNotification;
+use App\Domains\MinecraftBanAppeals\UseCases\UpdateBanAppeal;
+use App\Domains\MinecraftBans\Exceptions\BanNotFoundException;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Permissions\WebReviewPermission;

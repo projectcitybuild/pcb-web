@@ -1,7 +1,7 @@
 <?php
 
 use App\Core\Domains\Idempotency\EventIdempotency;
-use App\Domains\ServerEvents\Services\ServerEventIdempotency;
+use App\Domains\MinecraftServerEvents\Services\ServerEventIdempotency;
 use App\Models\Server;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\HttpException;

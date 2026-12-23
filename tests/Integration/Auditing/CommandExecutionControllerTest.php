@@ -1,6 +1,6 @@
 <?php
 
-use App\Domains\Commands\Data\CommandActorType;
+use App\Domains\MinecraftCommands\Data\CommandActorType;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\CommandExecution;

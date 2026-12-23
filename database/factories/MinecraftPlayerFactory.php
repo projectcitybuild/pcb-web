@@ -3,8 +3,8 @@
 namespace Database\Factories;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\Players\Data\MoveMode;
-use App\Domains\Players\Data\TeleportMode;
+use App\Domains\MinecraftPlayers\Data\MoveMode;
+use App\Domains\MinecraftPlayers\Data\TeleportMode;
 use App\Models\MinecraftPlayer;
 
 class MinecraftPlayerFactory extends Factory

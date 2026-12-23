@@ -76,7 +76,7 @@
                             @if ($errors->has('current_builder_rank')) aria-invalid="true" @endif
                             @if ($errors->has('current_builder_rank')) aria-describedby="current_builder_rank-error" @endif
                         >
-                            @foreach (\App\Domains\BuilderRankApplications\Data\BuilderRank::cases() as $rank)
+                            @foreach (\App\Domains\MinecraftBuilderRankApplications\Data\BuilderRank::cases() as $rank)
                                 <option value="{{ $rank->value }}" @selected((string) old('current_builder_rank') === (string) $rank->value)>
                                     {{ $rank->humanReadable() }}
                                 </option>

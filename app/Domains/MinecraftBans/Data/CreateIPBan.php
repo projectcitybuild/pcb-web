@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Domains\MinecraftBans\Data;
+
+use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
+use Carbon\Carbon;
+
+class CreateIPBan
+{
+    public function __construct(
+        public readonly string $ip,
+        public readonly string $reason,
+        public readonly MinecraftUUID $bannerUuid,
+        public readonly string $bannerAlias,
+        public readonly ?Carbon $createdAt = null,
+    ) {}
+}

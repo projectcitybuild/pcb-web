@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Domains\PlayerMail\Data\MailCategory;
+use App\Domains\MinecraftPlayerMail\Data\MailCategory;
 use Database\Factories\PlayerMailFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,6 +15,7 @@ class PlayerMail extends Model
     /** @use HasFactory<PlayerMailFactory> */
     use HasFactory;
 
+    protected $table = 'minecraft_player_mails';
     protected $fillable = [
         'sender_player_id',
         'sender_name',

@@ -1,9 +1,9 @@
 <?php
 
-use App\Domains\ItemContentModeration\Data\ItemContentScanStatus;
-use App\Domains\ItemContentModeration\Jobs\ScanItemContentAuditJob;
-use App\Domains\ItemContentModeration\Services\ItemContentModerationOutboxDispatcher;
-use App\Domains\ItemContentModeration\Services\ItemContentModerationService;
+use App\Domains\MinecraftItemContentModeration\Data\ItemContentScanStatus;
+use App\Domains\MinecraftItemContentModeration\Jobs\ScanItemContentAuditJob;
+use App\Domains\MinecraftItemContentModeration\Services\ItemContentModerationOutboxDispatcher;
+use App\Domains\MinecraftItemContentModeration\Services\ItemContentModerationService;
 use App\Domains\SecurityAlerts\Data\SecurityAlertSeverity;
 use App\Domains\SecurityAlerts\Notifications\SecurityAlertCreatedNotification;
 use App\Domains\SecurityAlerts\Services\SecurityAlertService;
@@ -32,9 +32,9 @@ function scanPendingItemContentAudits(): void
 
 function assertNoItemContentAuditStored(): void
 {
-    test()->assertDatabaseCount('item_content_audits', 0);
-    test()->assertDatabaseCount('item_content_versions', 0);
-    test()->assertDatabaseCount('item_content_moderation_outbox', 0);
+    test()->assertDatabaseCount('minecraft_item_content_audits', 0);
+    test()->assertDatabaseCount('minecraft_item_content_versions', 0);
+    test()->assertDatabaseCount('minecraft_item_content_moderation_outbox', 0);
     test()->assertDatabaseCount('event_receipts', 0);
 }
 
@@ -213,8 +213,8 @@ describe('ingestion', function () {
 
         expect(ItemContentVersion::query()->orderBy('content')->pluck('occurrence_count', 'content')->all())
             ->toBe(['Different text' => 1, 'Shared text' => 3]);
-        $this->assertDatabaseCount('item_content_audits', 4);
-        $this->assertDatabaseCount('item_content_moderation_outbox', 4);
+        $this->assertDatabaseCount('minecraft_item_content_audits', 4);
+        $this->assertDatabaseCount('minecraft_item_content_moderation_outbox', 4);
     });
 
     it('keeps the same content from different servers in separate versions', function () {
@@ -237,7 +237,7 @@ describe('ingestion', function () {
         $this->withServerToken($serverToken)
             ->postJson(ItemContentModeration::ENDPOINT, ItemContentModeration::payload(['content' => 'Seen again']))
             ->assertAccepted();
-        DB::table('item_content_versions')->update([
+        DB::table('minecraft_item_content_versions')->update([
             'scan_status' => 'clean',
             'content' => null,
             'content_fields' => null,
@@ -263,7 +263,7 @@ describe('ingestion', function () {
         $payload = ItemContentModeration::payload();
         $failOutboxInsert = true;
         DB::listen(function (QueryExecuted $query) use (&$failOutboxInsert): void {
-            if ($failOutboxInsert && str_starts_with($query->sql, 'insert into `item_content_moderation_outbox`')) {
+            if ($failOutboxInsert && str_starts_with($query->sql, 'insert into `minecraft_item_content_moderation_outbox`')) {
                 $failOutboxInsert = false;
                 throw new RuntimeException('Outbox unavailable.');
             }
@@ -279,8 +279,8 @@ describe('ingestion', function () {
             ->postJson(ItemContentModeration::ENDPOINT, $payload)
             ->assertAccepted();
 
-        $this->assertDatabaseCount('item_content_audits', 1);
-        $this->assertDatabaseCount('item_content_moderation_outbox', 1);
+        $this->assertDatabaseCount('minecraft_item_content_audits', 1);
+        $this->assertDatabaseCount('minecraft_item_content_moderation_outbox', 1);
     });
 });
 
@@ -306,8 +306,8 @@ describe('idempotency', function () {
             'processing_payload' => null,
         ]);
 
-        $this->assertDatabaseCount('item_content_audits', 1);
-        $this->assertDatabaseCount('item_content_moderation_outbox', 1);
+        $this->assertDatabaseCount('minecraft_item_content_audits', 1);
+        $this->assertDatabaseCount('minecraft_item_content_moderation_outbox', 1);
         expect(ItemContentVersion::query()->sole()->occurrence_count)->toBe(1);
     });
 
@@ -321,8 +321,8 @@ describe('idempotency', function () {
             ->postJson(ItemContentModeration::ENDPOINT, [...$payload, 'content' => 'Changed text'])
             ->assertConflict();
 
-        $this->assertDatabaseCount('item_content_audits', 1);
-        $this->assertDatabaseCount('item_content_versions', 1);
+        $this->assertDatabaseCount('minecraft_item_content_audits', 1);
+        $this->assertDatabaseCount('minecraft_item_content_versions', 1);
         expect(ItemContentVersion::query()->sole())
             ->content->toBe('Original item text')
             ->occurrence_count->toBe(1);

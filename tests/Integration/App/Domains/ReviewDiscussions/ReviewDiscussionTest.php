@@ -1,7 +1,7 @@
 <?php
 
-use App\Domains\BuilderRankApplications\Data\BuilderRank;
-use App\Domains\BuilderRankApplications\UseCases\CreateBuildRankApplication;
+use App\Domains\MinecraftBuilderRankApplications\Data\BuilderRank;
+use App\Domains\MinecraftBuilderRankApplications\UseCases\CreateBuildRankApplication;
 use App\Domains\ReviewDiscussions\Data\ReviewDiscussionStatus;
 use App\Domains\ReviewDiscussions\Services\ReviewDiscussionService;
 use App\Models\Account;

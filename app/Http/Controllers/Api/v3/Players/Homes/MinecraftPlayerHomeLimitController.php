@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\v3\Players\Homes;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\Homes\Services\HomeService;
+use App\Domains\MinecraftHomes\Services\HomeService;
 use App\Http\Controllers\ApiController;
 use App\Models\MinecraftPlayer;
 use Illuminate\Http\Request;

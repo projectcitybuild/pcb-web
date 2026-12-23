@@ -1,8 +1,8 @@
 @extends('front.layouts.account-layout')
 
 @use('App\Http\Routes\RoutesWebFront')
-@use('App\Domains\BuilderRankApplications\Data\ApplicationStatus')
-@use('App\Domains\BanAppeals\Data\BanAppealStatus')
+@use('App\Domains\MinecraftBuilderRankApplications\Data\ApplicationStatus')
+@use('App\Domains\MinecraftBanAppeals\Data\BanAppealStatus')
 
 @section('title', 'Records')
 @section('meta_description', 'Review records associated with your Project City Build account.')

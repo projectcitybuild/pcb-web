@@ -2,9 +2,9 @@
 
 namespace App\Domains\SecurityAlerts\UseCases;
 
+use App\Domains\MinecraftServerEvents\Services\ServerEventIdempotency;
 use App\Domains\SecurityAlerts\Jobs\ProcessSecurityAlertJob;
 use App\Domains\SecurityAlerts\Services\SecurityAlertService;
-use App\Domains\ServerEvents\Services\ServerEventIdempotency;
 use Illuminate\Support\Facades\Bus;
 
 final class RecoverReservedSecurityAlerts

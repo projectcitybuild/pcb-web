@@ -1,9 +1,9 @@
 <?php
 
+use App\Domains\MinecraftPlayers\Jobs\FetchPlayerAliasJob;
+use App\Domains\MinecraftServerEvents\Services\ServerEventIdempotency;
 use App\Domains\MinecraftStats\Data\PlayerStatIncrement;
 use App\Domains\MinecraftStats\Jobs\IncrementPlayerStatsBatchJob;
-use App\Domains\Players\Jobs\FetchPlayerAliasJob;
-use App\Domains\ServerEvents\Services\ServerEventIdempotency;
 use App\Models\MinecraftPlayer;
 use App\Models\ServerToken;
 use Illuminate\Database\Events\QueryExecuted;
@@ -111,7 +111,7 @@ it('looks up existing players in a single query', function () {
     );
     $playerSelects = 0;
     DB::listen(function (QueryExecuted $query) use (&$playerSelects) {
-        if (str_starts_with(strtolower($query->sql), 'select') && str_contains($query->sql, '`players`')) {
+        if (str_starts_with(strtolower($query->sql), 'select') && str_contains($query->sql, '`minecraft_players`')) {
             $playerSelects++;
         }
     });

@@ -18,7 +18,7 @@ final class PlayerWarning extends Model implements AuditableContract, LinkableAu
     use HasFactory;
     use HasStaticTable;
 
-    protected $table = 'player_warnings';
+    protected $table = 'minecraft_player_warnings';
     protected $auditInclude = [
         'warned_player_id',
         'warner_player_id',

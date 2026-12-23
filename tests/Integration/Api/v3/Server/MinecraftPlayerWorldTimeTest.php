@@ -236,7 +236,7 @@ describe('recording', function () {
         DB::listen(function (QueryExecuted $query) use (&$playerQueries): void {
             $sql = strtolower($query->sql);
 
-            if (str_starts_with($sql, 'select') && str_contains($sql, ' from `players`')) {
+            if (str_starts_with($sql, 'select') && str_contains($sql, ' from `minecraft_players`')) {
                 $playerQueries[] = $sql;
             }
         });

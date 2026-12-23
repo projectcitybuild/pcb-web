@@ -1,6 +1,6 @@
 <?php
 
-use App\Domains\Bans\Data\UnbanType;
+use App\Domains\MinecraftBans\Data\UnbanType;
 
 it('lists every case value in declaration order', function () {
     expect(UnbanType::values())->toBe(['expired', 'manual', 'appealed']);

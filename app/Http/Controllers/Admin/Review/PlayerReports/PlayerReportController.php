@@ -2,19 +2,19 @@
 
 namespace App\Http\Controllers\Admin\Review\PlayerReports;
 
+use App\Domains\MinecraftPlayerReports\Data\PlayerReportStatus;
+use App\Domains\MinecraftPlayerReports\Data\PlayerReportVisibility;
+use App\Domains\MinecraftPlayerReports\Exceptions\PlayerReportAlreadyCompletedException;
+use App\Domains\MinecraftPlayerReports\Queries\AssignablePlayerReportAccountsQuery;
+use App\Domains\MinecraftPlayerReports\Queries\PlayerReportListQuery;
+use App\Domains\MinecraftPlayerReports\UseCases\AssignPlayerReportAssignees;
+use App\Domains\MinecraftPlayerReports\UseCases\AssignPlayerReportToAccount;
+use App\Domains\MinecraftPlayerReports\UseCases\ChangePlayerReportVisibility;
+use App\Domains\MinecraftPlayerReports\UseCases\CompletePlayerReport;
+use App\Domains\MinecraftPlayerReports\UseCases\DeletePlayerReport;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Permissions\WebReviewPermission;
-use App\Domains\PlayerReports\Data\PlayerReportStatus;
-use App\Domains\PlayerReports\Data\PlayerReportVisibility;
-use App\Domains\PlayerReports\Exceptions\PlayerReportAlreadyCompletedException;
-use App\Domains\PlayerReports\Queries\AssignablePlayerReportAccountsQuery;
-use App\Domains\PlayerReports\Queries\PlayerReportListQuery;
-use App\Domains\PlayerReports\UseCases\AssignPlayerReportAssignees;
-use App\Domains\PlayerReports\UseCases\AssignPlayerReportToAccount;
-use App\Domains\PlayerReports\UseCases\ChangePlayerReportVisibility;
-use App\Domains\PlayerReports\UseCases\CompletePlayerReport;
-use App\Domains\PlayerReports\UseCases\DeletePlayerReport;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminPlayerReportData;

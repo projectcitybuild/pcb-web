@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin\Manage\Bans;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\Bans\Data\CreateIPBan;
-use App\Domains\Bans\Data\UpdateIPBan;
-use App\Domains\Bans\Exceptions\AlreadyBannedException;
-use App\Domains\Bans\Services\IPBanService;
+use App\Domains\MinecraftBans\Data\CreateIPBan;
+use App\Domains\MinecraftBans\Data\UpdateIPBan;
+use App\Domains\MinecraftBans\Exceptions\AlreadyBannedException;
+use App\Domains\MinecraftBans\Services\IPBanService;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminLists;

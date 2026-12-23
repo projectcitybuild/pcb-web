@@ -1,7 +1,7 @@
 <?php
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\Players\Jobs\FetchPlayerAliasJob;
+use App\Domains\MinecraftPlayers\Jobs\FetchPlayerAliasJob;
 use App\Models\BanAppeal;
 use App\Models\GamePlayerBan;
 use App\Models\MinecraftHome;

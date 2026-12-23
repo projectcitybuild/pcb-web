@@ -14,6 +14,7 @@ class PlayerMailRecipient extends Model
     use HasFactory;
     use SoftDeletes;
 
+    protected $table = 'minecraft_player_mail_recipients';
     protected $fillable = [
         'mail_id',
         'player_id',

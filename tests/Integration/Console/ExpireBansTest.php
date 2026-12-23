@@ -1,7 +1,7 @@
 <?php
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\Bans\Data\UnbanType;
+use App\Domains\MinecraftBans\Data\UnbanType;
 use App\Models\GamePlayerBan;
 use App\Models\MinecraftPlayer;
 use App\Models\Server;
@@ -62,7 +62,7 @@ it('records the player as unbanned in the ban state of every server', function (
         ->bannedPlayer(MinecraftPlayer::factory())
         ->create(['expires_at' => now()->subMinute(), 'unbanned_at' => null]);
     $server = Server::factory()->create();
-    DB::table('server_ban_states')->insert([
+    DB::table('minecraft_server_ban_states')->insert([
         'server_id' => $server->id,
         'banned_uuid' => (new MinecraftUUID($ban->bannedPlayer->uuid))->full(),
         'state_version' => 2,
@@ -73,7 +73,7 @@ it('records the player as unbanned in the ban state of every server', function (
 
     $this->artisan('bans:expire')->assertSuccessful();
 
-    $state = DB::table('server_ban_states')->where('server_id', $server->id)->sole();
+    $state = DB::table('minecraft_server_ban_states')->where('server_id', $server->id)->sole();
     expect((bool) $state->is_banned)->toBeFalse()
         ->and($state->state_version)->toBeGreaterThan(2);
 });

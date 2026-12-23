@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api\v3\Players;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\Players\Data\MoveMode;
-use App\Domains\Players\Data\TeleportMode;
+use App\Domains\MinecraftPlayers\Data\MoveMode;
+use App\Domains\MinecraftPlayers\Data\TeleportMode;
 use App\Http\Data\MinecraftPlayerData;
 use App\Models\MinecraftPlayer;
 use Illuminate\Http\Request;

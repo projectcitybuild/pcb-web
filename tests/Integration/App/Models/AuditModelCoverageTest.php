@@ -1,8 +1,8 @@
 <?php
 
-use App\Domains\BanAppeals\Data\BanAppealStatus;
-use App\Domains\BanAppeals\UseCases\CreateBanAppeal;
-use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
+use App\Domains\MinecraftBanAppeals\Data\BanAppealStatus;
+use App\Domains\MinecraftBanAppeals\UseCases\CreateBanAppeal;
+use App\Domains\MinecraftBuilderRankApplications\Data\ApplicationStatus;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;

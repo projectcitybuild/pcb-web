@@ -7,14 +7,14 @@ import Badge from '../../../../../Components/Badge.vue'
 import { distance } from '../../../../../Utilities/DateFormatter'
 import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
-const statusLabels: Record<App.Domains.BanAppeals.Data.BanAppealStatus, string> = {
+const statusLabels: Record<App.Domains.MinecraftBanAppeals.Data.BanAppealStatus, string> = {
     [BanAppealStatus.pending]: 'Awaiting review',
     [BanAppealStatus.acceptedUnban]: 'Unbanned',
     [BanAppealStatus.acceptedTempban]: 'Temp banned',
     [BanAppealStatus.denied]: 'Denied',
 }
 
-const statusVariants: Record<App.Domains.BanAppeals.Data.BanAppealStatus, 'warning' | 'success' | 'info' | 'danger'> = {
+const statusVariants: Record<App.Domains.MinecraftBanAppeals.Data.BanAppealStatus, 'warning' | 'success' | 'info' | 'danger'> = {
     [BanAppealStatus.pending]: 'warning',
     [BanAppealStatus.acceptedUnban]: 'success',
     [BanAppealStatus.acceptedTempban]: 'info',

@@ -2,7 +2,7 @@
 
 namespace App\Domains\MinecraftEventBus\Events;
 
-use App\Domains\PlayerMail\Data\MailCategory;
+use App\Domains\MinecraftPlayerMail\Data\MailCategory;
 use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Foundation\Events\Dispatchable;
 

@@ -41,7 +41,7 @@ final class Badge extends Model implements AuditableContract, LinkableAuditModel
     {
         return $this->belongsToMany(
             related: Account::class,
-            table: 'badges_pivot',
+            table: 'account_badges',
             foreignPivotKey: 'badge_id',
             relatedPivotKey: 'account_id',
         );

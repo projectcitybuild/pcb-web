@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Front;
 
-use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
-use App\Domains\BuilderRankApplications\Data\BuilderRank;
-use App\Domains\BuilderRankApplications\Exceptions\ApplicationAlreadyInProgressException;
-use App\Domains\BuilderRankApplications\UseCases\CreateBuildRankApplication;
+use App\Domains\MinecraftBuilderRankApplications\Data\ApplicationStatus;
+use App\Domains\MinecraftBuilderRankApplications\Data\BuilderRank;
+use App\Domains\MinecraftBuilderRankApplications\Exceptions\ApplicationAlreadyInProgressException;
+use App\Domains\MinecraftBuilderRankApplications\UseCases\CreateBuildRankApplication;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Http\Controllers\WebController;

@@ -1,6 +1,6 @@
 <?php
 
-use App\Domains\ItemContentModeration\Jobs\ScanItemContentAuditJob;
+use App\Domains\MinecraftItemContentModeration\Jobs\ScanItemContentAuditJob;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\ItemContentModeration;
 

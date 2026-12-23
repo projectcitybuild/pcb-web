@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api\v3\Server;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
-use App\Domains\ServerEvents\Services\ServerEventIdempotency;
+use App\Domains\MinecraftServerEvents\Services\ServerEventIdempotency;
 use App\Http\Middleware\RequireServerToken;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerKill;

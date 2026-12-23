@@ -4,7 +4,7 @@ namespace App\Models;
 
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use App\Core\Utilities\Traits\HasStaticTable;
-use App\Domains\BanAppeals\Data\BanAppealStatus;
+use App\Domains\MinecraftBanAppeals\Data\BanAppealStatus;
 use App\Domains\ReviewQueue\PendingReviewCountsObserver;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Http\Routes\RoutesWebFront;
@@ -27,6 +27,7 @@ class BanAppeal extends Model implements AuditableContract, LinkableAuditModel
     use HasStaticTable;
     use Notifiable;
 
+    protected $table = 'minecraft_ban_appeals';
     protected $casts = [
         'status' => BanAppealStatus::class,
         'decided_at' => 'datetime',

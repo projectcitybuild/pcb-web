@@ -12,7 +12,7 @@ final class CommandAudit extends Model
     use HasStaticTable;
     use HasUuids;
 
-    protected $table = 'audit_commands';
+    protected $table = 'minecraft_command_audits';
     protected $fillable = [
         'command',
         'actor',

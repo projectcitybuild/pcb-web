@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\v3\Players;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\Bans\Services\PlayerBanService;
+use App\Domains\MinecraftBans\Services\PlayerBanService;
 use App\Domains\MinecraftEventBus\Data\MinecraftPlayerBanData;
 use App\Models\GamePlayerBan;
 use Illuminate\Http\Request;

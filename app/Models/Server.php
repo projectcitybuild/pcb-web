@@ -17,7 +17,7 @@ final class Server extends Model implements AuditableContract, LinkableAuditMode
     use HasFactory;
     use HasStaticTable;
 
-    protected $table = 'servers';
+    protected $table = 'minecraft_servers';
     protected $fillable = [
         'name',
         'ip',

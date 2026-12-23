@@ -2,7 +2,7 @@
 
 use App\Core\Data\NotificationChannel;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\Pim\Notifications\OpGrantedNotification;
+use App\Domains\MinecraftPim\Notifications\OpGrantedNotification;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerOpElevation;
 use Illuminate\Database\Events\QueryExecuted;
@@ -203,7 +203,7 @@ it('locks the player row while checking for an active elevation so simultaneous 
     $player = MinecraftPlayer::factory()->create();
     $lockingQueries = [];
     DB::listen(function (QueryExecuted $query) use (&$lockingQueries) {
-        if (str_contains($query->sql, '`players`') && str_ends_with($query->sql, 'for update')) {
+        if (str_contains($query->sql, '`minecraft_players`') && str_ends_with($query->sql, 'for update')) {
             $lockingQueries[] = $query->sql;
         }
     });

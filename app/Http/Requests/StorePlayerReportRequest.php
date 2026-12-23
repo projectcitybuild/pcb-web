@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use App\Domains\Captcha\Rules\CaptchaRule;
 use App\Domains\HoneyPot\Rules\HoneyPotRule;
-use App\Domains\PlayerReports\Data\PlayerReportVisibility;
+use App\Domains\MinecraftPlayerReports\Data\PlayerReportVisibility;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

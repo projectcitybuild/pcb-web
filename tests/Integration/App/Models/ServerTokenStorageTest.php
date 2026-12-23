@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 it('stores the token encrypted and only its hash for lookups', function () {
     $serverToken = ServerToken::factory()->create(['token' => 'plaintext-server-token']);
 
-    $row = DB::table('server_tokens')->where('id', $serverToken->id)->first();
+    $row = DB::table('minecraft_server_tokens')->where('id', $serverToken->id)->first();
 
     expect($row->token)->not->toBe('plaintext-server-token');
     expect($row->token_hash)->toBe(hash('sha256', 'plaintext-server-token'));

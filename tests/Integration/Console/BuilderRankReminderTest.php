@@ -1,7 +1,7 @@
 <?php
 
 use App\Core\Data\NotificationChannel;
-use App\Domains\BuilderRankApplications\Notifications\BuilderRankAppReminderNotification;
+use App\Domains\MinecraftBuilderRankApplications\Notifications\BuilderRankAppReminderNotification;
 use App\Models\BuilderRankApplication;
 use Illuminate\Support\Facades\Notification;
 

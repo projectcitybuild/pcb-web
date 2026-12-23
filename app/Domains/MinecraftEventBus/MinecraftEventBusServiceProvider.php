@@ -13,7 +13,7 @@ use App\Domains\MinecraftEventBus\Jobs\NotifyMinecraftConfigUpdatedJob;
 use App\Domains\MinecraftEventBus\Jobs\NotifyMinecraftPlayerUpdatedJob;
 use App\Domains\MinecraftEventBus\Jobs\NotifyPlayerMailReceivedJob;
 use App\Domains\MinecraftEventBus\Jobs\NotifyUuidBannedJob;
-use App\Domains\Players\Services\MinecraftPlayerPresence;
+use App\Domains\MinecraftPlayers\Services\MinecraftPlayerPresence;
 use App\Models\Server;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;

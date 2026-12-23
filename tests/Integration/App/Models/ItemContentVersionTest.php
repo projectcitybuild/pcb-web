@@ -11,7 +11,7 @@ it('rejects a content body that does not match its fingerprint', function () {
 
     expect(fn () => $version->update(['content' => 'Edited text']))
         ->toThrow(LogicException::class, 'The content body does not match its stored fingerprint.');
-    $this->assertDatabaseHas('item_content_versions', ['id' => $version->id, 'content' => 'Original text']);
+    $this->assertDatabaseHas('minecraft_item_content_versions', ['id' => $version->id, 'content' => 'Original text']);
 });
 
 it('rejects changes to the version identity', function () {
@@ -26,7 +26,7 @@ it('rejects changes to a completed scan result', function () {
 
     expect(fn () => $version->update(['scan_status' => 'clean', 'findings' => [], 'severity' => null]))
         ->toThrow(LogicException::class, 'A completed item content scan result is immutable.');
-    $this->assertDatabaseHas('item_content_versions', ['id' => $version->id, 'scan_status' => 'flagged']);
+    $this->assertDatabaseHas('minecraft_item_content_versions', ['id' => $version->id, 'scan_status' => 'flagged']);
 });
 
 it('allows the body of a scanned version to expire', function () {
@@ -34,7 +34,7 @@ it('allows the body of a scanned version to expire', function () {
 
     $version->update(['content' => null, 'body_expired_at' => now()]);
 
-    $this->assertDatabaseHas('item_content_versions', ['id' => $version->id, 'content' => null]);
+    $this->assertDatabaseHas('minecraft_item_content_versions', ['id' => $version->id, 'content' => null]);
 });
 
 it('cannot be deleted', function () {
@@ -53,5 +53,5 @@ it('can update a factory version created with text fields', function () {
 
     $version->update(['occurrence_count' => 2]);
 
-    $this->assertDatabaseHas('item_content_versions', ['id' => $version->id, 'occurrence_count' => 2]);
+    $this->assertDatabaseHas('minecraft_item_content_versions', ['id' => $version->id, 'occurrence_count' => 2]);
 });

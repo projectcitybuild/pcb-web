@@ -1,6 +1,6 @@
 <?php
 
-use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
+use App\Domains\MinecraftBuilderRankApplications\Data\ApplicationStatus;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Http\Data\AdminBuilderRankApplicationData;
 use App\Http\Routes\RoutesWebAdmin;

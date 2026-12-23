@@ -106,7 +106,7 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
     {
         return $this->belongsToMany(
             related: Role::class,
-            table: 'roles_accounts',
+            table: 'account_roles',
             foreignPivotKey: 'account_id',
             relatedPivotKey: 'role_id',
         );
@@ -135,7 +135,7 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
     {
         return $this->belongsToMany(
             related: Badge::class,
-            table: 'badges_pivot',
+            table: 'account_badges',
             foreignPivotKey: 'account_id',
             relatedPivotKey: 'badge_id',
         );

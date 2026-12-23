@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Api\v3\Server;
 
 use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
-use App\Domains\ItemContentModeration\Data\ItemContentType;
+use App\Domains\MinecraftItemContentModeration\Data\ItemContentType;
 use App\Http\Data\ItemContentAuditMetadataData;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;

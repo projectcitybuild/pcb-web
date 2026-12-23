@@ -4,7 +4,7 @@ namespace App\Domains\MinecraftEventBus\Jobs;
 
 use App\Core\Data\JobQueue;
 use App\Domains\MinecraftEventBus\UseCases\PostEventToServer;
-use App\Domains\PlayerMail\Data\MailCategory;
+use App\Domains\MinecraftPlayerMail\Data\MailCategory;
 use App\Models\Server;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;

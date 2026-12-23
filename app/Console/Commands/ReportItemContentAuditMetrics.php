@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Domains\ItemContentModeration\Services\ItemContentAuditMetricsReporter;
+use App\Domains\MinecraftItemContentModeration\Services\ItemContentAuditMetricsReporter;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;

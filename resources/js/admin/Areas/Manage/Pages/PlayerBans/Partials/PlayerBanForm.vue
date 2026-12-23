@@ -33,7 +33,7 @@ interface PlayerBanFormData {
     unbanned_at: Date | null,
     unbanner_uuid: string | null,
     unbanner_alias: string | null,
-    unban_type: App.Domains.Bans.Data.UnbanType | null,
+    unban_type: App.Domains.MinecraftBans.Data.UnbanType | null,
 }
 
 const props = defineProps<Props>()

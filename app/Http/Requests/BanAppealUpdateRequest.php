@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Domains\BanAppeals\Data\BanAppealStatus;
+use App\Domains\MinecraftBanAppeals\Data\BanAppealStatus;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebReviewPermission;
 use Illuminate\Foundation\Http\FormRequest;

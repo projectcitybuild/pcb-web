@@ -3,7 +3,7 @@
 namespace Tests\Integration\Api\v3\Bans\UpdatePlayerBanTest;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\Bans\Data\UnbanType;
+use App\Domains\MinecraftBans\Data\UnbanType;
 use App\Domains\MinecraftEventBus\Events\MinecraftUuidBanned;
 use App\Models\GamePlayerBan;
 use App\Models\MinecraftPlayer;
@@ -67,7 +67,7 @@ it('returns 404 for an unknown ban', function () {
         ->assertNotFound();
 
     $this->assertDatabaseCount(GamePlayerBan::tableName(), 0);
-    $this->assertDatabaseCount('server_ban_states', 0);
+    $this->assertDatabaseCount('minecraft_server_ban_states', 0);
     Event::assertNotDispatched(MinecraftUuidBanned::class);
 });
 
@@ -139,7 +139,7 @@ it('records an unban in the ban state of every server', function () {
         'unban_type' => 'manual',
     ])->assertOk();
 
-    $states = DB::table('server_ban_states')->orderBy('server_id')->get();
+    $states = DB::table('minecraft_server_ban_states')->orderBy('server_id')->get();
     expect($states)->toHaveCount(2)
         ->and($states->pluck('server_id')->all())->toBe([$firstServerToken->server_id, $secondServerToken->server_id])
         ->and($states->pluck('is_banned')->map(fn ($isBanned) => (bool) $isBanned)->all())->toBe([false, false])
@@ -161,8 +161,8 @@ it('marks both players in the ban state when the banned UUID changes', function 
         'created_at' => '2026-02-01T00:00:00+00:00',
     ])->assertOk();
 
-    $originalState = DB::table('server_ban_states')->where('banned_uuid', (new MinecraftUUID($originalPlayer->uuid))->full())->sole();
-    $replacementState = DB::table('server_ban_states')->where('banned_uuid', $replacementUuid->full())->sole();
+    $originalState = DB::table('minecraft_server_ban_states')->where('banned_uuid', (new MinecraftUUID($originalPlayer->uuid))->full())->sole();
+    $replacementState = DB::table('minecraft_server_ban_states')->where('banned_uuid', $replacementUuid->full())->sole();
     expect((bool) $originalState->is_banned)->toBeFalse()
         ->and((bool) $replacementState->is_banned)->toBeTrue();
     expect($ban->refresh()->bannedPlayer->alias)->toBe('Replacement');
@@ -187,7 +187,7 @@ it('advances the server state to the next odd version after a server-sent :datas
         'created_at' => '2026-02-01T00:00:00+00:00',
     ])->assertOk();
 
-    $state = DB::table('server_ban_states')->sole();
+    $state = DB::table('minecraft_server_ban_states')->sole();
     expect($state->state_version)->toBe($expectedVersion)
         ->and((bool) $state->is_banned)->toBeTrue();
 })->with([

@@ -1,6 +1,6 @@
 <?php
 
-use App\Domains\Players\Jobs\FetchPlayerAliasJob;
+use App\Domains\MinecraftPlayers\Jobs\FetchPlayerAliasJob;
 use App\Models\CommandAudit;
 use App\Models\CommandExecution;
 use App\Models\MinecraftPlayer;

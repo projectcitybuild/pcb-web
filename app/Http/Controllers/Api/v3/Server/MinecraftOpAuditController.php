@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\v3\Server;
 
-use App\Domains\Pim\Services\OpAuditService;
+use App\Domains\MinecraftPim\Services\OpAuditService;
 use App\Http\Controllers\ApiController;
 use Illuminate\Http\Request;
 

@@ -12,8 +12,6 @@ use App\Core\Support\Telescope\TelescopeServiceProvider;
 use App\Domains\Activation\ActivationServiceProvider;
 use App\Domains\BackgroundJobs\BackgroundJobsServiceProvider;
 use App\Domains\Backup\BackupServiceProvider;
-use App\Domains\Bans\BansServiceProvider;
-use App\Domains\BuilderRankApplications\BuilderRankApplicationsServiceProvider;
 use App\Domains\Captcha\CaptchaServiceProvider;
 use App\Domains\Currency\CurrencyServiceProvider;
 use App\Domains\Docs\DocsServiceProvider;
@@ -21,13 +19,15 @@ use App\Domains\Donations\DonationServiceProvider;
 use App\Domains\Entitlements\EntitlementsServiceProvider;
 use App\Domains\HealthCheck\HealthCheckServiceProvider;
 use App\Domains\Instagram\InstagramServiceProvider;
-use App\Domains\ItemContentModeration\ItemContentModerationServiceProvider;
 use App\Domains\Mfa\MfaServiceProvider;
+use App\Domains\MinecraftBans\MinecraftBansServiceProvider;
+use App\Domains\MinecraftBuilderRankApplications\MinecraftBuilderRankApplicationsServiceProvider;
 use App\Domains\MinecraftEventBus\MinecraftEventBusServiceProvider;
+use App\Domains\MinecraftItemContentModeration\MinecraftItemContentModerationServiceProvider;
+use App\Domains\MinecraftPlayerMail\MinecraftPlayerMailServiceProvider;
+use App\Domains\MinecraftPlayers\MinecraftPlayersServiceProvider;
 use App\Domains\MinecraftStats\MinecraftStatsServiceProvider;
 use App\Domains\Permissions\PermissionsServiceProvider;
-use App\Domains\PlayerMail\PlayerMailServiceProvider;
-use App\Domains\Players\PlayerServiceProvider;
 use App\Domains\SecurityAlerts\SecurityAlertsServiceProvider;
 use App\Domains\Shop\ShopServiceProvider;
 use App\Domains\Sitemap\SitemapServiceProvider;
@@ -47,8 +47,8 @@ return [
     ActivationServiceProvider::class,
     BackgroundJobsServiceProvider::class,
     BackupServiceProvider::class,
-    BansServiceProvider::class,
-    BuilderRankApplicationsServiceProvider::class,
+    MinecraftBansServiceProvider::class,
+    MinecraftBuilderRankApplicationsServiceProvider::class,
     CaptchaServiceProvider::class,
     CurrencyServiceProvider::class,
     DocsServiceProvider::class,
@@ -56,13 +56,13 @@ return [
     EntitlementsServiceProvider::class,
     HealthCheckServiceProvider::class,
     InstagramServiceProvider::class,
-    ItemContentModerationServiceProvider::class,
+    MinecraftItemContentModerationServiceProvider::class,
     MfaServiceProvider::class,
     MinecraftEventBusServiceProvider::class,
     MinecraftStatsServiceProvider::class,
     PermissionsServiceProvider::class,
-    PlayerMailServiceProvider::class,
-    PlayerServiceProvider::class,
+    MinecraftPlayerMailServiceProvider::class,
+    MinecraftPlayersServiceProvider::class,
     SecurityAlertsServiceProvider::class,
     ShopServiceProvider::class,
     SitemapServiceProvider::class,

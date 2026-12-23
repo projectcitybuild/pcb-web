@@ -66,7 +66,7 @@ final class Role extends Model implements AuditableContract, LinkableAuditModel
     {
         return $this->belongsToMany(
             related: Account::class,
-            table: 'roles_accounts',
+            table: 'account_roles',
             foreignPivotKey: 'role_id',
             relatedPivotKey: 'account_id',
         );

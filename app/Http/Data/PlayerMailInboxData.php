@@ -2,7 +2,7 @@
 
 namespace App\Http\Data;
 
-use App\Domains\PlayerMail\Data\MailCategory;
+use App\Domains\MinecraftPlayerMail\Data\MailCategory;
 use App\Models\PlayerMailRecipient;
 use Carbon\CarbonInterface;
 use Spatie\LaravelData\Attributes\WithTransformer;

@@ -3,9 +3,9 @@
 namespace App\Domains\SecurityAlerts\Jobs;
 
 use App\Core\Data\JobQueue;
+use App\Domains\MinecraftServerEvents\Services\ServerEventIdempotency;
 use App\Domains\SecurityAlerts\Data\SecurityAlertData;
 use App\Domains\SecurityAlerts\Services\SecurityAlertService;
-use App\Domains\ServerEvents\Services\ServerEventIdempotency;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;

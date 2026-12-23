@@ -3,8 +3,8 @@
 namespace App\Domains\MinecraftStats\Jobs;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
+use App\Domains\MinecraftServerEvents\Services\ServerEventIdempotency;
 use App\Domains\MinecraftStats\Data\PlayerStatIncrement;
-use App\Domains\ServerEvents\Services\ServerEventIdempotency;
 use App\Models\MinecraftPlayer;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;

@@ -2,7 +2,7 @@
 
 namespace App\Http\Data;
 
-use App\Domains\Bans\Data\UnbanType;
+use App\Domains\MinecraftBans\Data\UnbanType;
 use App\Models\GamePlayerBan;
 use Carbon\CarbonInterface;
 use Spatie\LaravelData\Attributes\WithTransformer;

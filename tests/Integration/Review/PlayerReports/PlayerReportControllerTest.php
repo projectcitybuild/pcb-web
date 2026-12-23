@@ -1,10 +1,10 @@
 <?php
 
 use App\Core\Data\NotificationChannel;
+use App\Domains\MinecraftPlayerReports\Data\PlayerReportStatus;
+use App\Domains\MinecraftPlayerReports\Data\PlayerReportVisibility;
 use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Permissions\WebReviewPermission;
-use App\Domains\PlayerReports\Data\PlayerReportStatus;
-use App\Domains\PlayerReports\Data\PlayerReportVisibility;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
@@ -296,12 +296,12 @@ it('lets permitted staff assign reports and email an optional completion message
     $this->post(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_ASSIGNEES_SELF, $report))
         ->assertRedirect(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_SHOW, $report));
 
-    $this->assertDatabaseHas('player_report_assignments', [
+    $this->assertDatabaseHas('minecraft_player_report_assignments', [
         'player_report_id' => $report->id,
         'account_id' => $otherStaff->id,
         'assigned_by_account_id' => $reviewer->id,
     ]);
-    $this->assertDatabaseHas('player_report_assignments', [
+    $this->assertDatabaseHas('minecraft_player_report_assignments', [
         'player_report_id' => $report->id,
         'account_id' => $reviewer->id,
         'assigned_by_account_id' => $reviewer->id,
@@ -312,7 +312,7 @@ it('lets permitted staff assign reports and email an optional completion message
     ])
         ->assertRedirect(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_SHOW, $report));
 
-    $this->assertDatabaseHas('player_reports', [
+    $this->assertDatabaseHas('minecraft_player_reports', [
         'id' => $report->id,
         'status' => PlayerReportStatus::COMPLETED->value,
         'resolved_by_account_id' => $reviewer->id,
@@ -340,7 +340,7 @@ it('rejects assigning a report to an account without a staff role', function () 
         ])
         ->assertSessionHasErrors(['assignee_ids.0']);
 
-    $this->assertDatabaseCount('player_report_assignments', 0);
+    $this->assertDatabaseCount('minecraft_player_report_assignments', 0);
 });
 
 it('restricts administrators-only reports to administrator assignees', function () {
@@ -363,7 +363,7 @@ it('restricts administrators-only reports to administrator assignees', function 
         ])
         ->assertSessionHasErrors(['assignee_ids.0']);
 
-    $this->assertDatabaseCount('player_report_assignments', 0);
+    $this->assertDatabaseCount('minecraft_player_report_assignments', 0);
 });
 
 it('lets administrators change report visibility and removes ineligible assignees', function () {
@@ -390,15 +390,15 @@ it('lets administrators change report visibility and removes ineligible assignee
         ])
         ->assertRedirect(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_SHOW, $report));
 
-    $this->assertDatabaseHas('player_reports', [
+    $this->assertDatabaseHas('minecraft_player_reports', [
         'id' => $report->id,
         'visibility' => PlayerReportVisibility::ADMINISTRATORS->value,
     ]);
-    $this->assertDatabaseHas('player_report_assignments', [
+    $this->assertDatabaseHas('minecraft_player_report_assignments', [
         'player_report_id' => $report->id,
         'account_id' => $administrator->id,
     ]);
-    $this->assertDatabaseMissing('player_report_assignments', [
+    $this->assertDatabaseMissing('minecraft_player_report_assignments', [
         'player_report_id' => $report->id,
         'account_id' => $staffAccount->id,
     ]);
@@ -407,7 +407,7 @@ it('lets administrators change report visibility and removes ineligible assignee
         'visibility' => PlayerReportVisibility::STANDARD->value,
     ])->assertRedirect(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_SHOW, $report));
 
-    $this->assertDatabaseHas('player_reports', [
+    $this->assertDatabaseHas('minecraft_player_reports', [
         'id' => $report->id,
         'visibility' => PlayerReportVisibility::STANDARD->value,
     ]);
@@ -430,7 +430,7 @@ it('does not let staff change report visibility', function () {
         ])
         ->assertForbidden();
 
-    $this->assertDatabaseHas('player_reports', [
+    $this->assertDatabaseHas('minecraft_player_reports', [
         'id' => $report->id,
         'visibility' => PlayerReportVisibility::STANDARD->value,
     ]);
@@ -452,7 +452,7 @@ it('completes a report without emailing when no completion message is entered', 
         ])
         ->assertRedirect(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_SHOW, $report));
 
-    $this->assertDatabaseHas('player_reports', [
+    $this->assertDatabaseHas('minecraft_player_reports', [
         'id' => $report->id,
         'status' => PlayerReportStatus::COMPLETED->value,
         'completion_message' => null,
@@ -470,7 +470,7 @@ it('does not allow reviewers without update permission to assign reports', funct
         ])
         ->assertForbidden();
 
-    $this->assertDatabaseCount('player_report_assignments', 0);
+    $this->assertDatabaseCount('minecraft_player_report_assignments', 0);
 });
 
 it('forbids staff from deleting player reports', function () {
@@ -481,7 +481,7 @@ it('forbids staff from deleting player reports', function () {
         ->delete(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_DESTROY, $report))
         ->assertForbidden();
 
-    $this->assertDatabaseHas('player_reports', [
+    $this->assertDatabaseHas('minecraft_player_reports', [
         'id' => $report->id,
     ]);
 });
@@ -510,13 +510,13 @@ it('lets administrators delete reports and their evidence', function () {
         ->delete(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_DESTROY, $report))
         ->assertRedirect(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_INDEX));
 
-    $this->assertDatabaseMissing('player_reports', [
+    $this->assertDatabaseMissing('minecraft_player_reports', [
         'id' => $report->id,
     ]);
-    $this->assertDatabaseMissing('player_report_assignments', [
+    $this->assertDatabaseMissing('minecraft_player_report_assignments', [
         'player_report_id' => $report->id,
     ]);
-    $this->assertDatabaseMissing('player_report_attachments', [
+    $this->assertDatabaseMissing('minecraft_player_report_attachments', [
         'id' => $attachment->id,
     ]);
     Storage::disk('player-reports')->assertMissing($attachment->path);
@@ -544,10 +544,10 @@ it('keeps a report and its evidence when attachments cannot be removed from stor
         ->delete(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_DESTROY, $report))
         ->assertServerError();
 
-    $this->assertDatabaseHas('player_reports', [
+    $this->assertDatabaseHas('minecraft_player_reports', [
         'id' => $report->id,
     ]);
-    $this->assertDatabaseHas('player_report_attachments', [
+    $this->assertDatabaseHas('minecraft_player_report_attachments', [
         'id' => $attachment->id,
     ]);
 });
@@ -635,7 +635,7 @@ it('refuses to complete a report that is already completed', function () {
         ->assertSessionHasErrors(['status' => 'This report has already been completed.']);
 
     expect($report->fresh()->completion_message)->toBe('Original outcome');
-    $this->assertDatabaseCount('player_report_assignments', 0);
+    $this->assertDatabaseCount('minecraft_player_report_assignments', 0);
     Notification::assertNothingSent();
 });
 
@@ -682,7 +682,7 @@ it('forbids self-assignment by a reviewer who is not on the staff team', functio
         ->post(route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_ASSIGNEES_SELF, $report))
         ->assertForbidden();
 
-    $this->assertDatabaseCount('player_report_assignments', 0);
+    $this->assertDatabaseCount('minecraft_player_report_assignments', 0);
 });
 
 it('hides reporter emails from staff without email permission', function (array $permissions, string $email, string $contact) {

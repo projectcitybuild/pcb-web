@@ -1,9 +1,9 @@
 <?php
 
 use App\Core\Data\NotificationChannel;
-use App\Domains\BanAppeals\Data\BanAppealStatus;
-use App\Domains\BanAppeals\Notifications\BanAppealConfirmationNotification;
 use App\Domains\Captcha\Validator\CaptchaValidator;
+use App\Domains\MinecraftBanAppeals\Data\BanAppealStatus;
+use App\Domains\MinecraftBanAppeals\Notifications\BanAppealConfirmationNotification;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;

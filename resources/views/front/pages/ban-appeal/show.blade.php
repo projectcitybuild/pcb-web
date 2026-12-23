@@ -1,7 +1,7 @@
 @extends('front.layouts.root-layout')
 
 @php
-    use App\Domains\BanAppeals\Data\BanAppealStatus;
+    use App\Domains\MinecraftBanAppeals\Data\BanAppealStatus;
 @endphp
 
 @section('title', 'Your Ban Appeal')

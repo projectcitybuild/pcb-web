@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Domains\Players\Services\MinecraftPlayerPresence;
+use App\Domains\MinecraftPlayers\Services\MinecraftPlayerPresence;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 

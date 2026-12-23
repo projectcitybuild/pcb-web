@@ -1,10 +1,10 @@
 <?php
 
+use App\Domains\MinecraftServerEvents\Services\ServerEventIdempotency;
 use App\Domains\SecurityAlerts\Data\SecurityAlertData;
 use App\Domains\SecurityAlerts\Jobs\ProcessSecurityAlertJob;
 use App\Domains\SecurityAlerts\Notifications\SecurityAlertCreatedNotification;
 use App\Domains\SecurityAlerts\Services\SecurityAlertService;
-use App\Domains\ServerEvents\Services\ServerEventIdempotency;
 use App\Models\SecurityAlert;
 use App\Models\ServerToken;
 use Illuminate\Support\Facades\Log;

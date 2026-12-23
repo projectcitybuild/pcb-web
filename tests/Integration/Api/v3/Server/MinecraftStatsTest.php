@@ -1,8 +1,8 @@
 <?php
 
+use App\Domains\MinecraftServerEvents\Services\ServerEventIdempotency;
 use App\Domains\MinecraftStats\Data\PlayerStatIncrement;
 use App\Domains\MinecraftStats\Jobs\IncrementPlayerStatsBatchJob;
-use App\Domains\ServerEvents\Services\ServerEventIdempotency;
 use App\Models\MinecraftPlayer;
 use App\Models\ServerToken;
 use Illuminate\Database\Events\QueryExecuted;

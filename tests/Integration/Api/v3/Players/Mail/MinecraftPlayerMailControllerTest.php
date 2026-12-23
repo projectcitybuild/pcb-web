@@ -1,12 +1,12 @@
 <?php
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\ItemContentModeration\Data\ItemContentScanStatus;
-use App\Domains\ItemContentModeration\Data\ItemContentType;
-use App\Domains\ItemContentModeration\Jobs\ScanItemContentAuditJob;
-use App\Domains\ItemContentModeration\Services\ItemContentModerationOutboxDispatcher;
-use App\Domains\ItemContentModeration\Services\ItemContentModerationService;
-use App\Domains\PlayerMail\Data\MailCategory;
+use App\Domains\MinecraftItemContentModeration\Data\ItemContentScanStatus;
+use App\Domains\MinecraftItemContentModeration\Data\ItemContentType;
+use App\Domains\MinecraftItemContentModeration\Jobs\ScanItemContentAuditJob;
+use App\Domains\MinecraftItemContentModeration\Services\ItemContentModerationOutboxDispatcher;
+use App\Domains\MinecraftItemContentModeration\Services\ItemContentModerationService;
+use App\Domains\MinecraftPlayerMail\Data\MailCategory;
 use App\Domains\SecurityAlerts\Services\SecurityAlertService;
 use App\Models\Account;
 use App\Models\ItemContentAudit;
@@ -51,7 +51,7 @@ it('sends direct mail between players without website accounts', function () {
 
     $mailId = $response->json('id');
 
-    $this->assertDatabaseHas('player_mails', [
+    $this->assertDatabaseHas('minecraft_player_mails', [
         'id' => $mailId,
         'sender_player_id' => $sender->id,
         'sender_name' => 'SenderAlias',
@@ -59,7 +59,7 @@ it('sends direct mail between players without website accounts', function () {
         'subject' => 'Hello',
         'body' => 'Are you online?',
     ]);
-    $this->assertDatabaseHas('player_mail_recipients', [
+    $this->assertDatabaseHas('minecraft_player_mail_recipients', [
         'mail_id' => $mailId,
         'player_id' => $recipient->id,
     ]);
@@ -79,8 +79,8 @@ it('rejects invalid direct mail without creating records', function () {
             'body' => 'The body field is required.',
         ]);
 
-    $this->assertDatabaseCount('player_mails', 0);
-    $this->assertDatabaseCount('player_mail_recipients', 0);
+    $this->assertDatabaseCount('minecraft_player_mails', 0);
+    $this->assertDatabaseCount('minecraft_player_mail_recipients', 0);
 });
 
 it('validates recipient UUID and message length limits', function () {
@@ -101,8 +101,8 @@ it('validates recipient UUID and message length limits', function () {
             'body' => 'The body may not be greater than 5000 characters.',
         ]);
 
-    $this->assertDatabaseCount('player_mails', 0);
-    $this->assertDatabaseCount('player_mail_recipients', 0);
+    $this->assertDatabaseCount('minecraft_player_mails', 0);
+    $this->assertDatabaseCount('minecraft_player_mail_recipients', 0);
 });
 
 it('limits direct mail sends per player across UUID formats', function () {
@@ -127,7 +127,7 @@ it('limits direct mail sends per player across UUID formats', function () {
         'body' => 'This message should be rejected.',
     ])->assertTooManyRequests();
 
-    $this->assertDatabaseCount('player_mails', 5);
+    $this->assertDatabaseCount('minecraft_player_mails', 5);
 });
 
 it('returns only inbox metadata belonging to the requested player', function () {
@@ -314,8 +314,8 @@ it('returns not found without creating mail when the sender or recipient has nev
         ])
         ->assertNotFound();
 
-    $this->assertDatabaseCount('player_mails', 0);
-    $this->assertDatabaseCount('player_mail_recipients', 0);
+    $this->assertDatabaseCount('minecraft_player_mails', 0);
+    $this->assertDatabaseCount('minecraft_player_mail_recipients', 0);
 })->with([
     'unknown recipient' => true,
     'unknown sender' => false,
@@ -380,9 +380,9 @@ it('rejects mail to the sender or to another player of the same account', functi
         ])
         ->assertInvalid(['recipient_uuid' => "You can't send mail to yourself."]);
 
-    $this->assertDatabaseCount('player_mails', 0);
-    $this->assertDatabaseCount('player_mail_recipients', 0);
-    $this->assertDatabaseCount('item_content_audits', 0);
+    $this->assertDatabaseCount('minecraft_player_mails', 0);
+    $this->assertDatabaseCount('minecraft_player_mail_recipients', 0);
+    $this->assertDatabaseCount('minecraft_item_content_audits', 0);
 })->with([
     'same player' => false,
     'alt of the same account' => true,
@@ -470,15 +470,15 @@ describe('content moderation', function () {
         }
 
         expect(ItemContentVersion::query()->sole())->occurrence_count->toBe(2);
-        $this->assertDatabaseCount('item_content_audits', 2);
-        $this->assertDatabaseCount('item_content_moderation_outbox', 2);
+        $this->assertDatabaseCount('minecraft_item_content_audits', 2);
+        $this->assertDatabaseCount('minecraft_item_content_moderation_outbox', 2);
     });
 
     it('does not send the mail when it cannot be queued for moderation', function () {
         $sender = MinecraftPlayer::factory()->create(['account_id' => null]);
         $recipient = MinecraftPlayer::factory()->create(['account_id' => null]);
         DB::listen(function (QueryExecuted $query): void {
-            if (str_starts_with($query->sql, 'insert into `item_content_moderation_outbox`')) {
+            if (str_starts_with($query->sql, 'insert into `minecraft_item_content_moderation_outbox`')) {
                 throw new RuntimeException('Outbox unavailable.');
             }
         });
@@ -491,7 +491,7 @@ describe('content moderation', function () {
             ])
             ->assertInternalServerError();
 
-        $this->assertDatabaseCount('player_mails', 0);
-        $this->assertDatabaseCount('item_content_audits', 0);
+        $this->assertDatabaseCount('minecraft_player_mails', 0);
+        $this->assertDatabaseCount('minecraft_item_content_audits', 0);
     });
 });

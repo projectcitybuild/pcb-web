@@ -6,10 +6,10 @@ use App\Core\Domains\Auditing\AuditAttributes;
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Utilities\Traits\HasStaticTable;
-use App\Domains\Players\AccountAvatarUuidObserver;
-use App\Domains\Players\Data\MoveMode;
-use App\Domains\Players\Data\TeleportMode;
-use App\Domains\Players\Events\PlayerCreatedEvent;
+use App\Domains\MinecraftPlayers\AccountAvatarUuidObserver;
+use App\Domains\MinecraftPlayers\Data\MoveMode;
+use App\Domains\MinecraftPlayers\Data\TeleportMode;
+use App\Domains\MinecraftPlayers\Events\PlayerCreatedEvent;
 use App\Http\Routes\RoutesWebAdmin;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,7 +32,7 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
     use HasStaticTable;
     use Notifiable;
 
-    protected $table = 'players';
+    protected $table = 'minecraft_players';
     protected $auditInclude = [
         'account_id',
         'connection_flagged',

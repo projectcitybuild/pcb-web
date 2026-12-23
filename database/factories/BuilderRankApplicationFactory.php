@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
+use App\Domains\MinecraftBuilderRankApplications\Data\ApplicationStatus;
 use App\Models\Account;
 use App\Models\BuilderRankApplication;
 

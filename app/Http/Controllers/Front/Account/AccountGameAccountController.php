@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Front\Account;
 
-use App\Domains\Players\UseCases\ChangePlayerAccount;
+use App\Domains\MinecraftPlayers\UseCases\ChangePlayerAccount;
 use App\Http\Controllers\WebController;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\MinecraftPlayer;

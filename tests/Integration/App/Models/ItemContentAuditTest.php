@@ -9,7 +9,7 @@ it('allows only moderation results to change on an audit', function () {
 
     $audit->update(['moderation_status' => 'flagged', 'security_alert_id' => $alert->id]);
 
-    $this->assertDatabaseHas('item_content_audits', [
+    $this->assertDatabaseHas('minecraft_item_content_audits', [
         'id' => $audit->id,
         'moderation_status' => 'flagged',
         'security_alert_id' => $alert->id,
@@ -22,7 +22,7 @@ it('rejects changes to the original audit data', function (string $attribute, mi
 
     expect(fn () => $audit->update([$attribute => $value]))
         ->toThrow(LogicException::class, 'Original item content audit data is immutable.');
-    $this->assertDatabaseHas('item_content_audits', ['id' => $audit->id, 'player_name' => 'ExamplePlayer']);
+    $this->assertDatabaseHas('minecraft_item_content_audits', ['id' => $audit->id, 'player_name' => 'ExamplePlayer']);
 })->with([
     'player name' => ['player_name', 'Edited name'],
     'metadata' => ['metadata', ['page_count' => 2]],

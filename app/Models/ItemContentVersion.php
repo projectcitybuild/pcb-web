@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\Domains\ItemContentModeration\Data\ItemContentScanStatus;
-use App\Domains\ItemContentModeration\Data\ItemContentType;
+use App\Domains\MinecraftItemContentModeration\Data\ItemContentScanStatus;
+use App\Domains\MinecraftItemContentModeration\Data\ItemContentType;
 use App\Domains\SecurityAlerts\Data\SecurityAlertSeverity;
 use Database\Factories\ItemContentVersionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,6 +16,7 @@ final class ItemContentVersion extends Model
     /** @use HasFactory<ItemContentVersionFactory> */
     use HasFactory;
 
+    protected $table = 'minecraft_item_content_versions';
     public $incrementing = false;
     protected $dateFormat = 'Y-m-d H:i:s.u';
     protected $keyType = 'string';

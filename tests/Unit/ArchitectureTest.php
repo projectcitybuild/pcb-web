@@ -44,7 +44,7 @@ arch('domains depend on nothing in the HTTP layer except route names')
 arch('review discussions do not depend on the domains that are discussed')
     ->expect('App\Domains\ReviewDiscussions')
     ->not->toUse([
-        'App\Domains\BuilderRankApplications',
+        'App\Domains\MinecraftBuilderRankApplications',
         'App\Domains\StaffApplications',
     ]);
 
@@ -80,16 +80,16 @@ it('makes guarded writes only in the classes that own them', function (string $p
     expect($writers)->toBe($owners);
 })->with([
     'server ban state' => [
-        "/'server_ban_states'/",
-        ['Domains/Bans/Services/ServerBanStateService.php'],
+        "/'minecraft_server_ban_states'/",
+        ['Domains/MinecraftBans/Services/ServerBanStateService.php'],
     ],
     'ending a ban' => [
         "/'unbanned_at' => (?!'datetime')(?!\[)/",
-        ['Domains/Bans/Services/IPBanService.php', 'Domains/Bans/Services/PlayerBanService.php'],
+        ['Domains/MinecraftBans/Services/IPBanService.php', 'Domains/MinecraftBans/Services/PlayerBanService.php'],
     ],
     'the account of a player' => [
         '/[pP]layer->account_id = |[pP]layer->account\(\)->(associate|dissociate|disassociate)\(/',
-        ['Domains/Players/UseCases/ChangePlayerAccount.php'],
+        ['Domains/MinecraftPlayers/UseCases/ChangePlayerAccount.php'],
     ],
     'the roles of an account' => [
         "/->audit(Sync|Attach|Detach)\w*\(\s*'roles'|roles\(\)->(sync|attach|detach|toggle)/",

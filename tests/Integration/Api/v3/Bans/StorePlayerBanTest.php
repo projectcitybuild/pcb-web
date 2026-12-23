@@ -3,10 +3,10 @@
 namespace Tests\Integration\Api\v3\Bans\StorePlayerBanTest;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\Bans\Data\CreatePlayerBan;
-use App\Domains\Bans\Data\UnbanType;
-use App\Domains\Bans\Data\UpdatePlayerBan;
-use App\Domains\Bans\Services\PlayerBanService;
+use App\Domains\MinecraftBans\Data\CreatePlayerBan;
+use App\Domains\MinecraftBans\Data\UnbanType;
+use App\Domains\MinecraftBans\Data\UpdatePlayerBan;
+use App\Domains\MinecraftBans\Services\PlayerBanService;
 use App\Domains\MinecraftEventBus\Events\MinecraftUuidBanned;
 use App\Models\GamePlayerBan;
 use App\Models\MinecraftPlayer;
@@ -25,7 +25,7 @@ const BAN_ENDPOINT = 'http://api.localhost/v3/bans/uuid';
  */
 function banState(ServerToken $serverToken, string $uuid): ?object
 {
-    return DB::table('server_ban_states')
+    return DB::table('minecraft_server_ban_states')
         ->where('server_id', $serverToken->server_id)
         ->where('banned_uuid', (new MinecraftUUID($uuid))->full())
         ->first();
@@ -624,7 +624,7 @@ describe('versioned ban state', function () {
 
         $second->assertOk()->assertExactJson($first->json());
         $this->assertDatabaseCount(GamePlayerBan::tableName(), 1);
-        $this->assertDatabaseCount('server_ban_states', 1);
+        $this->assertDatabaseCount('minecraft_server_ban_states', 1);
         Event::assertDispatchedTimes(MinecraftUuidBanned::class, 1);
     });
 
@@ -735,7 +735,7 @@ describe('versioned ban state', function () {
             'state_version' => 1,
         ])->assertJsonPath('status', 'stale');
 
-        $this->assertDatabaseCount('server_ban_states', 1);
+        $this->assertDatabaseCount('minecraft_server_ban_states', 1);
         $this->assertDatabaseCount(GamePlayerBan::tableName(), 0);
     });
 });

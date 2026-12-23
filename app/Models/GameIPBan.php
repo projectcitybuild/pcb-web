@@ -18,7 +18,7 @@ final class GameIPBan extends Model implements AuditableContract, LinkableAuditM
     use HasFactory;
     use HasStaticTable;
 
-    protected $table = 'game_ip_bans';
+    protected $table = 'minecraft_ip_bans';
     protected $auditInclude = [
         'banner_player_id',
         'unbanner_player_id',

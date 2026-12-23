@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin\Manage\PlayerMail;
 
 use App\Core\Utilities\LikePattern;
+use App\Domains\MinecraftPlayerMail\Data\PlayerMailBroadcastStatus;
+use App\Domains\MinecraftPlayerMail\UseCases\BroadcastPlayerMail;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
-use App\Domains\PlayerMail\Data\PlayerMailBroadcastStatus;
-use App\Domains\PlayerMail\UseCases\BroadcastPlayerMail;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
@@ -45,26 +45,26 @@ class PlayerMailBroadcastController extends WebController
         ]);
 
         $sortableColumns = [
-            'id' => 'player_mail_broadcasts.id',
-            'status' => 'player_mail_broadcasts.status',
-            'subject' => 'player_mails.subject',
+            'id' => 'minecraft_player_mail_broadcasts.id',
+            'status' => 'minecraft_player_mail_broadcasts.status',
+            'subject' => 'minecraft_player_mails.subject',
             'sender' => 'accounts.username',
-            'recipients_count' => 'player_mail_broadcasts.recipients_count',
-            'created_at' => 'player_mail_broadcasts.created_at',
+            'recipients_count' => 'minecraft_player_mail_broadcasts.recipients_count',
+            'created_at' => 'minecraft_player_mail_broadcasts.created_at',
         ];
         $sortState = $this->adminListSortState($request, $sortableColumns);
 
         $query = PlayerMailBroadcast::query()
-            ->leftJoin('player_mails', 'player_mails.id', '=', 'player_mail_broadcasts.mail_id')
-            ->leftJoin('accounts', 'accounts.id', '=', 'player_mails.created_by_account_id')
-            ->select('player_mail_broadcasts.*')
+            ->leftJoin('minecraft_player_mails', 'minecraft_player_mails.id', '=', 'minecraft_player_mail_broadcasts.mail_id')
+            ->leftJoin('accounts', 'accounts.id', '=', 'minecraft_player_mails.created_by_account_id')
+            ->select('minecraft_player_mail_broadcasts.*')
             ->with(['mail.createdByAccount'])
             ->when($filters['search'] ?? null, function (Builder $query, string $search): void {
                 $query->whereHas('mail', fn (Builder $mailQuery) => $mailQuery->where('subject', 'like', LikePattern::contains($search)));
             })
             ->when($filters['status'] ?? null, fn (Builder $query, string $status): Builder => $query->where('status', $status));
 
-        $this->applyAdminListSort($query, $sortableColumns, $sortState, 'player_mail_broadcasts.created_at');
+        $this->applyAdminListSort($query, $sortableColumns, $sortState, 'minecraft_player_mail_broadcasts.created_at');
 
         $broadcasts = $query->paginate(20)
             ->withQueryString()

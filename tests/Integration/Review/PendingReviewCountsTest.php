@@ -1,9 +1,9 @@
 <?php
 
-use App\Domains\BanAppeals\Data\BanAppealStatus;
-use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
-use App\Domains\PlayerReports\Data\PlayerReportStatus;
-use App\Domains\PlayerReports\Data\PlayerReportVisibility;
+use App\Domains\MinecraftBanAppeals\Data\BanAppealStatus;
+use App\Domains\MinecraftBuilderRankApplications\Data\ApplicationStatus;
+use App\Domains\MinecraftPlayerReports\Data\PlayerReportStatus;
+use App\Domains\MinecraftPlayerReports\Data\PlayerReportVisibility;
 use App\Domains\ReviewQueue\PendingReviewCounts;
 use App\Domains\StaffApplications\Data\StaffApplicationStatus;
 use App\Models\Account;

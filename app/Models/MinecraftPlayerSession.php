@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Core\Utilities\Traits\HasStaticTable;
-use App\Domains\Players\Services\MinecraftPlayerPresence;
+use App\Domains\MinecraftPlayers\Services\MinecraftPlayerPresence;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

@@ -1,6 +1,6 @@
 <?php
 
-use App\Domains\Players\Jobs\FetchPlayerAliasJob;
+use App\Domains\MinecraftPlayers\Jobs\FetchPlayerAliasJob;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftVote;
 use App\Models\ServerToken;

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Front;
 
-use App\Domains\PlayerReports\UseCases\SubmitPlayerReport;
+use App\Domains\MinecraftPlayerReports\UseCases\SubmitPlayerReport;
 use App\Http\Controllers\WebController;
 use App\Http\Requests\StorePlayerReportRequest;
 use App\Http\Routes\RoutesWebFront;

@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use App\Core\Utilities\Traits\HasStaticTable;
-use App\Domains\Commands\Data\CommandActorType;
-use App\Domains\Commands\Data\CommandExecutionOutcome;
+use App\Domains\MinecraftCommands\Data\CommandActorType;
+use App\Domains\MinecraftCommands\Data\CommandExecutionOutcome;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasVersion4Uuids as HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -15,7 +15,7 @@ final class CommandExecution extends Model
     use HasStaticTable;
     use HasUuids;
 
-    protected $table = 'command_executions';
+    protected $table = 'minecraft_command_executions';
     protected $fillable = [
         'id',
         'player_id',

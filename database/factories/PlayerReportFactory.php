@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Domains\PlayerReports\Data\PlayerReportStatus;
-use App\Domains\PlayerReports\Data\PlayerReportVisibility;
+use App\Domains\MinecraftPlayerReports\Data\PlayerReportStatus;
+use App\Domains\MinecraftPlayerReports\Data\PlayerReportVisibility;
 use App\Models\PlayerReport;
 use Illuminate\Database\Eloquent\Factories\Factory;
 

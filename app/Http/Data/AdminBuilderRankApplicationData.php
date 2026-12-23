@@ -2,7 +2,7 @@
 
 namespace App\Http\Data;
 
-use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
+use App\Domains\MinecraftBuilderRankApplications\Data\ApplicationStatus;
 use App\Models\BuilderRankApplication;
 use Carbon\CarbonInterface;
 use Spatie\LaravelData\Attributes\WithTransformer;

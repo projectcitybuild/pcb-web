@@ -1,7 +1,7 @@
 <?php
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\Bans\Data\UnbanType;
+use App\Domains\MinecraftBans\Data\UnbanType;
 use App\Domains\MinecraftEventBus\Events\MinecraftUuidBanned;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
@@ -214,7 +214,7 @@ describe('store', function () {
             ->and($ban->additional_info)->toBe('Destroyed the fountain')
             ->and($ban->expires_at->toDateTimeString())->toBe('2026-04-01 00:00:00')
             ->and($ban->created_at->toDateTimeString())->toBe('2026-03-01 12:00:00');
-        expect((bool) DB::table('server_ban_states')
+        expect((bool) DB::table('minecraft_server_ban_states')
             ->where('server_id', $serverToken->server_id)
             ->where('banned_uuid', $bannedUuid->full())
             ->value('is_banned'))->toBeTrue();
@@ -311,7 +311,7 @@ describe('edit and update', function () {
             ->and($ban->unbanned_at->toDateTimeString())->toBe('2026-03-02 12:00:00')
             ->and($ban->unbanner_player_id)->toBe($unbanner->id)
             ->and($ban->unban_type)->toBe(UnbanType::MANUAL);
-        expect((bool) DB::table('server_ban_states')->where('server_id', $serverToken->server_id)->value('is_banned'))->toBeFalse();
+        expect((bool) DB::table('minecraft_server_ban_states')->where('server_id', $serverToken->server_id)->value('is_banned'))->toBeFalse();
         Event::assertDispatched(MinecraftUuidBanned::class, fn (MinecraftUuidBanned $event) => $event->ban->is($ban));
     });
 });
@@ -339,6 +339,6 @@ describe('destroy', function () {
             ->assertSessionHas('success', 'Ban deleted successfully.');
 
         $this->assertModelMissing($ban);
-        expect((bool) DB::table('server_ban_states')->where('server_id', $serverToken->server_id)->sole()->is_banned)->toBeFalse();
+        expect((bool) DB::table('minecraft_server_ban_states')->where('server_id', $serverToken->server_id)->sole()->is_banned)->toBeFalse();
     });
 });

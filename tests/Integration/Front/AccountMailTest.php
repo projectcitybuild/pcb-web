@@ -4,7 +4,7 @@ namespace Tests\Integration\Front;
 
 use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
 use App\Domains\MinecraftEventBus\Events\PlayerMailReceived;
-use App\Domains\PlayerMail\Data\MailCategory;
+use App\Domains\MinecraftPlayerMail\Data\MailCategory;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;

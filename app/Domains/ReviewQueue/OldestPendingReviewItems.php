@@ -2,7 +2,7 @@
 
 namespace App\Domains\ReviewQueue;
 
-use App\Domains\PlayerReports\Data\PlayerReportVisibility;
+use App\Domains\MinecraftPlayerReports\Data\PlayerReportVisibility;
 use App\Domains\SecurityAlerts\Data\SecurityAlertStatus;
 use App\Models\BanAppeal;
 use App\Models\BuilderRankApplication;

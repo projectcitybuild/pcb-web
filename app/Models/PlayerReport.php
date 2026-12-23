@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\Domains\PlayerReports\Data\PlayerReportStatus;
-use App\Domains\PlayerReports\Data\PlayerReportVisibility;
+use App\Domains\MinecraftPlayerReports\Data\PlayerReportStatus;
+use App\Domains\MinecraftPlayerReports\Data\PlayerReportVisibility;
 use App\Domains\ReviewQueue\PendingReviewCountsObserver;
 use Database\Factories\PlayerReportFactory;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -22,6 +22,7 @@ final class PlayerReport extends Model
     use HasFactory;
     use Notifiable;
 
+    protected $table = 'minecraft_player_reports';
     protected $fillable = [
         'reporter_account_id',
         'reporter_name',
@@ -57,7 +58,7 @@ final class PlayerReport extends Model
     /** @return BelongsToMany<Account, $this> */
     public function assignees(): BelongsToMany
     {
-        return $this->belongsToMany(Account::class, 'player_report_assignments')
+        return $this->belongsToMany(Account::class, 'minecraft_player_report_assignments')
             ->withPivot('assigned_by_account_id')
             ->withTimestamps();
     }

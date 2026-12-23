@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Domains\Bans\UseCases\ExpireExpiredPlayerBans;
+use App\Domains\MinecraftBans\UseCases\ExpireExpiredPlayerBans;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 

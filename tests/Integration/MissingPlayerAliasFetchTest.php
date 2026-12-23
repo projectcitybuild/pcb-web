@@ -1,7 +1,7 @@
 <?php
 
 use App\Core\Domains\MinecraftUUID\UseCases\LookupMinecraftUUID;
-use App\Domains\Players\Jobs\FetchPlayerAliasJob;
+use App\Domains\MinecraftPlayers\Jobs\FetchPlayerAliasJob;
 use App\Models\MinecraftPlayer;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;

@@ -6,7 +6,7 @@
     $account = Auth::user();
     $primaryMinecraftUuid = $account->minecraftAccount->first()?->uuid;
     $isSettingsPage = request()->routeIs(RoutesWebFront::FRONT_ACCOUNT_SETTINGS->value.'*');
-    $unreadMailCount = app(\App\Domains\PlayerMail\UseCases\CountUnreadAccountMail::class)->execute($account);
+    $unreadMailCount = app(\App\Domains\MinecraftPlayerMail\UseCases\CountUnreadAccountMail::class)->execute($account);
     $settingsGroups = [
         'Profile' => [
             ['route' => RoutesWebFront::FRONT_ACCOUNT_SETTINGS_USERNAME, 'icon' => 'user', 'label' => 'Username'],

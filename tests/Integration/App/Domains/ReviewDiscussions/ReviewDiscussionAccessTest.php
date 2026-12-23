@@ -1,6 +1,6 @@
 <?php
 
-use App\Domains\BuilderRankApplications\Authorization\BuilderRankDiscussionViewRule;
+use App\Domains\MinecraftBuilderRankApplications\Authorization\BuilderRankDiscussionViewRule;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Domains\ReviewDiscussions\Authorization\ReviewDiscussionAccess;
 use App\Domains\StaffApplications\Authorization\StaffApplicationDiscussionViewRule;

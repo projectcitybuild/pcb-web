@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin\Auditing;
 
 use App\Core\Utilities\LikePattern;
-use App\Domains\Commands\Data\CommandActorType;
-use App\Domains\Commands\Data\CommandExecutionOutcome;
+use App\Domains\MinecraftCommands\Data\CommandActorType;
+use App\Domains\MinecraftCommands\Data\CommandExecutionOutcome;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;

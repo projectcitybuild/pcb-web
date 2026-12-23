@@ -21,7 +21,7 @@ class AccountSendMailRequest extends FormRequest
             'sender_player_id' => [
                 'sometimes',
                 'integer',
-                Rule::exists('players', 'id')->where('account_id', $this->user()->id),
+                Rule::exists('minecraft_players', 'id')->where('account_id', $this->user()->id),
             ],
             'recipient' => ['required', 'string', 'max:16'],
             'subject' => ['required', 'string', 'max:191'],

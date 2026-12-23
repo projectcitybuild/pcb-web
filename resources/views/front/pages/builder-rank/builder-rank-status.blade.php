@@ -1,7 +1,7 @@
 @extends('front.layouts.root-layout')
 
 @php
-    use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
+    use App\Domains\MinecraftBuilderRankApplications\Data\ApplicationStatus;
 @endphp
 
 @section('title', 'Status - Apply for Build Rank')

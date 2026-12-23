@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Domains\BuilderRankApplications\Data\BuilderRank;
+use App\Domains\MinecraftBuilderRankApplications\Data\BuilderRank;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

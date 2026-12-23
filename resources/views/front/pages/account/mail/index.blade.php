@@ -4,7 +4,7 @@
 @section('meta_description', 'Read and send mail to other Project City Build players.')
 
 @use('App\Http\Routes\RoutesWebFront')
-@use('App\Domains\PlayerMail\Data\MailCategory')
+@use('App\Domains\MinecraftPlayerMail\Data\MailCategory')
 
 @section('content')
     @include('front.pages.account.mail._mailbox-header')

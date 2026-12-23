@@ -46,7 +46,7 @@ it('creates and links a player that has never joined the server', function () {
         ->assertRedirect(route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account))
         ->assertSessionHas('success', 'Player linked successfully.');
 
-    $this->assertDatabaseHas('players', [
+    $this->assertDatabaseHas('minecraft_players', [
         'uuid' => '069a79f444e94726a5befca90e38aaf5',
         'alias' => 'Notch',
         'account_id' => $account->id,

@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Domains\ItemContentModeration\Jobs\PruneExpiredItemContentData;
+use App\Domains\MinecraftItemContentModeration\Jobs\PruneExpiredItemContentData;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;

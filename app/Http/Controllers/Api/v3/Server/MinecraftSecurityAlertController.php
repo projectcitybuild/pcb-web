@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Api\v3\Server;
 
+use App\Domains\MinecraftServerEvents\Services\ServerEventIdempotency;
 use App\Domains\SecurityAlerts\Jobs\ProcessSecurityAlertJob;
 use App\Domains\SecurityAlerts\Services\SecurityAlertService;
-use App\Domains\ServerEvents\Services\ServerEventIdempotency;
 use App\Http\Middleware\RequireServerToken;
 use App\Http\Requests\Api\v3\Server\StoreSecurityAlertRequest;
 use Illuminate\Http\JsonResponse;

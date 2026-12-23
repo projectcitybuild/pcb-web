@@ -2,13 +2,13 @@
 
 A server token is the credential that ties an API request to a Minecraft server. Game servers (and trusted first-party tools like PCBridge) use it to call the `/v3/server` endpoints, and the web app uses the same token when it sends events back to a server. Everything about a server's identity on the API side comes from its token.
 
-Tokens are not user accounts or Passport clients. They are plain bearer credentials stored in the `server_tokens` table, one or more per server.
+Tokens are not user accounts or Passport clients. They are plain bearer credentials stored in the `minecraft_server_tokens` table, one or more per server.
 
 ## The model
 
 Data is represented as a `ServerToken` model.
 
-Each row in `server_tokens` links a token string to a server:
+Each row in `minecraft_server_tokens` links a token string to a server:
 
 | Column | Purpose |
 |---|---|

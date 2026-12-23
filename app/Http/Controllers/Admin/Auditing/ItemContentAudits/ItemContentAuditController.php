@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin\Auditing\ItemContentAudits;
 
 use App\Core\Utilities\LikePattern;
-use App\Domains\ItemContentModeration\Data\ItemContentScanStatus;
-use App\Domains\ItemContentModeration\Data\ItemContentType;
+use App\Domains\MinecraftItemContentModeration\Data\ItemContentScanStatus;
+use App\Domains\MinecraftItemContentModeration\Data\ItemContentType;
 use App\Domains\SecurityAlerts\Data\SecurityAlertSeverity;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
@@ -47,31 +47,31 @@ final class ItemContentAuditController extends WebController
         );
 
         $records = ItemContentAudit::query()
-            ->join('item_content_versions as versions', 'versions.id', '=', 'item_content_audits.content_version_id')
-            ->select('item_content_audits.*')
+            ->join('minecraft_item_content_versions as versions', 'versions.id', '=', 'minecraft_item_content_audits.content_version_id')
+            ->select('minecraft_item_content_audits.*')
             ->whereNotNull('versions.content')
             ->when($filters['player'] !== '', function (Builder $query) use ($filters): void {
                 $query->where(function (Builder $query) use ($filters): void {
-                    $query->where('item_content_audits.player_uuid', $filters['player'])
-                        ->orWhere('item_content_audits.player_name', 'like', LikePattern::contains($filters['player']));
+                    $query->where('minecraft_item_content_audits.player_uuid', $filters['player'])
+                        ->orWhere('minecraft_item_content_audits.player_name', 'like', LikePattern::contains($filters['player']));
                 });
             })
             ->when($filters['from'] !== '', fn (Builder $query) => $query->where(
-                'item_content_audits.occurred_at',
+                'minecraft_item_content_audits.occurred_at',
                 '>=',
                 CarbonImmutable::parse($filters['from'])->startOfDay(),
             ))
             ->when($filters['to'] !== '', fn (Builder $query) => $query->where(
-                'item_content_audits.occurred_at',
+                'minecraft_item_content_audits.occurred_at',
                 '<=',
                 CarbonImmutable::parse($filters['to'])->endOfDay(),
             ))
             ->when($filters['content_type'] !== '', fn (Builder $query) => $query->where(
-                'item_content_audits.object_type',
+                'minecraft_item_content_audits.object_type',
                 $filters['content_type'],
             ))
             ->when($filters['moderation_status'] !== '', fn (Builder $query) => $query->where(
-                'item_content_audits.moderation_status',
+                'minecraft_item_content_audits.moderation_status',
                 $filters['moderation_status'],
             ))
             ->when($filters['severity'] !== '', fn (Builder $query) => $query->where(
@@ -91,8 +91,8 @@ final class ItemContentAuditController extends WebController
                 });
             })
             ->with('contentVersion')
-            ->orderByDesc('item_content_audits.occurred_at')
-            ->orderByDesc('item_content_audits.id')
+            ->orderByDesc('minecraft_item_content_audits.occurred_at')
+            ->orderByDesc('minecraft_item_content_audits.id')
             ->paginate(30)
             ->withQueryString()
             ->through(fn (ItemContentAudit $audit): array => AdminItemContentAuditListData::fromModel(

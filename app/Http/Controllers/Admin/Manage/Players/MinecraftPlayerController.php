@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Admin\Manage\Players;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Domains\MinecraftUUID\UseCases\LookupMinecraftUUID;
+use App\Domains\MinecraftPlayers\UseCases\ChangePlayerAccount;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
-use App\Domains\Players\UseCases\ChangePlayerAccount;
 use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;

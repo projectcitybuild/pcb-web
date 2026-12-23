@@ -97,7 +97,7 @@ final class ItemContentModeration
             ...$audit,
         ]);
 
-        DB::table('item_content_moderation_outbox')->insert([
+        DB::table('minecraft_item_content_moderation_outbox')->insert([
             'audit_id' => $createdAudit->id,
             'status' => 'pending',
             'attempt_count' => 0,
@@ -112,6 +112,6 @@ final class ItemContentModeration
 
     public static function outbox(string $auditId): object
     {
-        return DB::table('item_content_moderation_outbox')->where('audit_id', $auditId)->sole();
+        return DB::table('minecraft_item_content_moderation_outbox')->where('audit_id', $auditId)->sole();
     }
 }

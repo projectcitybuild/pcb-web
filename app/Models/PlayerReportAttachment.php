@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 final class PlayerReportAttachment extends Model
 {
+    protected $table = 'minecraft_player_report_attachments';
     protected $fillable = [
         'path',
         'original_name',

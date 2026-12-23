@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Domains\ItemContentModeration\Services\ItemContentModerationOutboxDispatcher;
+use App\Domains\MinecraftItemContentModeration\Services\ItemContentModerationOutboxDispatcher;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;

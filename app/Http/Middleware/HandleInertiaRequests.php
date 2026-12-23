@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Domains\Players\AccountAvatarUuid;
+use App\Domains\MinecraftPlayers\AccountAvatarUuid;
 use App\Domains\ReviewQueue\PendingReviewCounts;
 use App\Http\Data\AdminAccountSummaryData;
 use App\Http\Data\AdminSharedPagePropsData;

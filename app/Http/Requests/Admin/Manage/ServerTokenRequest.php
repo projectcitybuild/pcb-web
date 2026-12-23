@@ -21,7 +21,7 @@ class ServerTokenRequest extends ManageFormRequest
             ...($this->route('server_token') === null ? ['token' => ['required', 'string']] : []),
             'description' => ['required', 'string'],
             'allowed_ips' => ['nullable', 'string'],
-            'server_id' => ['required', 'integer', 'exists:servers,id'],
+            'server_id' => ['required', 'integer', 'exists:minecraft_servers,id'],
         ];
     }
 }

@@ -3,7 +3,7 @@
 namespace App\Http\Data;
 
 use App\Core\Utilities\Redact;
-use App\Domains\BanAppeals\Data\BanAppealStatus;
+use App\Domains\MinecraftBanAppeals\Data\BanAppealStatus;
 use App\Models\Account;
 use App\Models\BanAppeal;
 use Carbon\CarbonInterface;

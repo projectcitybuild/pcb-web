@@ -1,7 +1,7 @@
 <?php
 
+use App\Domains\MinecraftPlayerReports\Data\PlayerReportVisibility;
 use App\Domains\Permissions\WebReviewPermission;
-use App\Domains\PlayerReports\Data\PlayerReportVisibility;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;

@@ -2,8 +2,8 @@
 
 namespace App\Domains\MinecraftStats\UseCases;
 
+use App\Domains\MinecraftServerEvents\Services\ServerEventIdempotency;
 use App\Domains\MinecraftStats\Jobs\IncrementPlayerStatsBatchJob;
-use App\Domains\ServerEvents\Services\ServerEventIdempotency;
 use Illuminate\Support\Facades\Bus;
 
 final class RecoverReservedPlayerStatsEvents

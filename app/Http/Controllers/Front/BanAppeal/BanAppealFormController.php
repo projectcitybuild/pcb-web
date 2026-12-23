@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Front\BanAppeal;
 
-use App\Domains\BanAppeals\UseCases\CreateBanAppeal;
 use App\Domains\Captcha\Rules\CaptchaRule;
 use App\Domains\HoneyPot\Rules\HoneyPotRule;
+use App\Domains\MinecraftBanAppeals\UseCases\CreateBanAppeal;
 use App\Http\Controllers\WebController;
 use App\Models\GamePlayerBan;
 use Illuminate\Http\Request;

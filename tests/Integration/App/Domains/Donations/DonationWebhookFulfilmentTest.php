@@ -94,7 +94,7 @@ it('turns a paid Stripe checkout webhook into a fulfilled donation exactly once'
         'expires_at' => '2026-05-15 12:00:00',
     ]);
     $this->assertDatabaseCount(DonationPerk::tableName(), 1);
-    $this->assertDatabaseHas('roles_accounts', ['account_id' => $account->id, 'role_id' => $donorRole->id]);
+    $this->assertDatabaseHas('account_roles', ['account_id' => $account->id, 'role_id' => $donorRole->id]);
     $this->assertDatabaseHas('payment_fulfilment_outbox', [
         'payment_id' => $payment->id,
         'delivered_at' => '2026-03-15 12:00:00',

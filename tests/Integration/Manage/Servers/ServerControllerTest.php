@@ -38,7 +38,7 @@ it('creates a server', function () {
         ->assertRedirect(route(RoutesWebAdmin::MANAGE_SERVERS_INDEX))
         ->assertSessionHas('success', 'Server created successfully.');
 
-    $this->assertDatabaseHas('servers', [
+    $this->assertDatabaseHas('minecraft_servers', [
         'name' => 'Survival',
         'ip' => '192.0.2.10',
         'port' => '25565',
@@ -57,7 +57,7 @@ it('saves the web port used to push events to the server', function () {
         ])
         ->assertRedirect(route(RoutesWebAdmin::MANAGE_SERVERS_INDEX));
 
-    $this->assertDatabaseHas('servers', [
+    $this->assertDatabaseHas('minecraft_servers', [
         'name' => 'Survival',
         'web_port' => '8123',
     ]);

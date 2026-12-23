@@ -4,7 +4,7 @@ namespace App\Models;
 
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use App\Core\Utilities\Traits\HasStaticTable;
-use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
+use App\Domains\MinecraftBuilderRankApplications\Data\ApplicationStatus;
 use App\Domains\ReviewDiscussions\Concerns\HasReviewDiscussions;
 use App\Domains\ReviewQueue\PendingReviewCountsObserver;
 use App\Http\Routes\RoutesWebAdmin;
@@ -26,7 +26,7 @@ final class BuilderRankApplication extends Model implements AuditableContract, L
     use HasStaticTable;
     use Notifiable;
 
-    protected $table = 'builder_rank_applications';
+    protected $table = 'minecraft_builder_rank_applications';
     protected $auditEvents = ['created'];
     protected $auditInclude = [
         'account_id',

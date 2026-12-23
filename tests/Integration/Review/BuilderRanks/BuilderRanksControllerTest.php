@@ -1,9 +1,9 @@
 <?php
 
 use App\Core\Domains\Discord\Jobs\SyncDiscordRoleJob;
-use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
-use App\Domains\BuilderRankApplications\Notifications\BuilderRankAppApprovedNotification;
-use App\Domains\BuilderRankApplications\Notifications\BuilderRankAppDeclinedNotification;
+use App\Domains\MinecraftBuilderRankApplications\Data\ApplicationStatus;
+use App\Domains\MinecraftBuilderRankApplications\Notifications\BuilderRankAppApprovedNotification;
+use App\Domains\MinecraftBuilderRankApplications\Notifications\BuilderRankAppDeclinedNotification;
 use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Http\Routes\RoutesWebAdmin;

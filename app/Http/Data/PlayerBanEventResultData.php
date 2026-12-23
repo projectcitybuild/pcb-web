@@ -2,7 +2,7 @@
 
 namespace App\Http\Data;
 
-use App\Domains\Bans\Data\PlayerBanEventStatus;
+use App\Domains\MinecraftBans\Data\PlayerBanEventStatus;
 use App\Domains\MinecraftEventBus\Data\MinecraftPlayerBanData;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;

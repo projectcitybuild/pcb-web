@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Admin\Review\BuilderRanks;
 
-use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
-use App\Domains\BuilderRankApplications\UseCases\ApproveBuildRankApplication;
-use App\Domains\BuilderRankApplications\UseCases\DenyBuildRankApplication;
+use App\Domains\MinecraftBuilderRankApplications\Data\ApplicationStatus;
+use App\Domains\MinecraftBuilderRankApplications\UseCases\ApproveBuildRankApplication;
+use App\Domains\MinecraftBuilderRankApplications\UseCases\DenyBuildRankApplication;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Permissions\WebReviewPermission;

@@ -21,7 +21,7 @@ final class ServerToken extends Model implements AuditableContract, LinkableAudi
     use HasFactory;
     use HasStaticTable;
 
-    protected $table = 'server_tokens';
+    protected $table = 'minecraft_server_tokens';
     protected $auditInclude = [
         'description',
         'token',

@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api\v3\Server;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
-use App\Domains\Players\Services\MinecraftPlayerPresence;
+use App\Domains\MinecraftPlayers\Services\MinecraftPlayerPresence;
 use App\Http\Controllers\ApiController;
 use App\Http\Middleware\RequireServerToken;
 use App\Models\MinecraftPlayer;

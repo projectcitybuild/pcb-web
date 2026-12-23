@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Domains\BuilderRankApplications\Services\BuilderRankReminderService;
+use App\Domains\MinecraftBuilderRankApplications\Services\BuilderRankReminderService;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 

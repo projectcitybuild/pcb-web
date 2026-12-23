@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Domains\PlayerMail\Data\PlayerMailBroadcastStatus;
+use App\Domains\MinecraftPlayerMail\Data\PlayerMailBroadcastStatus;
 use Database\Factories\PlayerMailBroadcastFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +13,7 @@ class PlayerMailBroadcast extends Model
     /** @use HasFactory<PlayerMailBroadcastFactory> */
     use HasFactory;
 
+    protected $table = 'minecraft_player_mail_broadcasts';
     protected $fillable = [
         'mail_id',
         'status',

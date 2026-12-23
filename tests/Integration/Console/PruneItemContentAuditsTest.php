@@ -1,6 +1,6 @@
 <?php
 
-use App\Domains\ItemContentModeration\Jobs\PruneExpiredItemContentData;
+use App\Domains\MinecraftItemContentModeration\Jobs\PruneExpiredItemContentData;
 use Illuminate\Support\Facades\Queue;
 
 it('queues the item content cleanup job', function () {

@@ -21,7 +21,7 @@ class HomeController
 
         $recentPlayers = MinecraftPlayer::query()
             ->joinSub($latestSessions, 'latest_sessions', function (JoinClause $join): void {
-                $join->on('players.id', '=', 'latest_sessions.player_id');
+                $join->on('minecraft_players.id', '=', 'latest_sessions.player_id');
             })
             ->withExists(['sessions as is_online' => function (Builder $sessions): void {
                 /** @var Builder<MinecraftPlayerSession> $sessions */
@@ -29,9 +29,9 @@ class HomeController
             }])
             ->with(['latestSession', 'account.roles'])
             ->orderByDesc('latest_sessions.latest_starts_at')
-            ->orderByDesc('players.id')
+            ->orderByDesc('minecraft_players.id')
             ->limit(16)
-            ->get(['players.*']);
+            ->get(['minecraft_players.*']);
 
         $instagramFeedConfigured = $instagramAuth->isConfigured();
         $instagramImages = $instagramFeedConfigured

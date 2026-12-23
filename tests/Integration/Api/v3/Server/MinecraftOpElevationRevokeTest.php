@@ -2,7 +2,7 @@
 
 use App\Core\Data\NotificationChannel;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\Pim\Notifications\OpRevokedNotification;
+use App\Domains\MinecraftPim\Notifications\OpRevokedNotification;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerOpElevation;
 use Illuminate\Support\Facades\Log;

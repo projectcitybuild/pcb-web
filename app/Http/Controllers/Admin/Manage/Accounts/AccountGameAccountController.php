@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Admin\Manage\Accounts;
 
+use App\Domains\MinecraftPlayers\UseCases\ChangePlayerAccount;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
-use App\Domains\Players\UseCases\ChangePlayerAccount;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;
 

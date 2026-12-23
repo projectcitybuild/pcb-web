@@ -7,13 +7,13 @@ import Badge from '../../../../../Components/Badge.vue'
 import { distance } from '../../../../../Utilities/DateFormatter'
 import RelativeTime from '../../../../../Components/RelativeTime.vue'
 
-const statusLabels: Record<App.Domains.BuilderRankApplications.Data.ApplicationStatus, string> = {
+const statusLabels: Record<App.Domains.MinecraftBuilderRankApplications.Data.ApplicationStatus, string> = {
     [ApplicationStatus.pending]: 'Awaiting review',
     [ApplicationStatus.approved]: 'Approved',
     [ApplicationStatus.denied]: 'Denied',
 }
 
-const statusVariants: Record<App.Domains.BuilderRankApplications.Data.ApplicationStatus, 'warning' | 'success' | 'danger'> = {
+const statusVariants: Record<App.Domains.MinecraftBuilderRankApplications.Data.ApplicationStatus, 'warning' | 'success' | 'danger'> = {
     [ApplicationStatus.pending]: 'warning',
     [ApplicationStatus.approved]: 'success',
     [ApplicationStatus.denied]: 'danger',

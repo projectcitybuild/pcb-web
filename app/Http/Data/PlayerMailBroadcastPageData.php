@@ -2,7 +2,7 @@
 
 namespace App\Http\Data;
 
-use App\Domains\PlayerMail\Data\PlayerMailBroadcastStatus;
+use App\Domains\MinecraftPlayerMail\Data\PlayerMailBroadcastStatus;
 use Spatie\LaravelData\Data;
 
 class PlayerMailBroadcastPageData extends Data

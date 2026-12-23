@@ -41,7 +41,12 @@ declare namespace App {
                     "running" | "succeeded" | "failed";
             }
         }
-        export namespace BanAppeals {
+        export namespace Currency {
+            export namespace Data {
+                export type CurrencySource = "staff";
+            }
+        }
+        export namespace MinecraftBanAppeals {
             export namespace Data {
                 export type BanAppealStatus =
                     | "pending"
@@ -50,38 +55,25 @@ declare namespace App {
                     | "denied";
             }
         }
-        export namespace Bans {
+        export namespace MinecraftBans {
             export namespace Data {
                 export type PlayerBanEventStatus = "applied" | "stale";
                 export type UnbanType = "expired" | "manual" | "appealed";
             }
         }
-        export namespace BuilderRankApplications {
+        export namespace MinecraftBuilderRankApplications {
             export namespace Data {
                 export type ApplicationStatus =
                     "pending" | "approved" | "denied";
                 export type BuilderRank = 0 | 1 | 2 | 3;
             }
         }
-        export namespace Commands {
+        export namespace MinecraftCommands {
             export namespace Data {
                 export type CommandActorType =
                     "player" | "console" | "command_block" | "rcon" | "unknown";
                 export type CommandExecutionOutcome =
                     "success" | "failure" | "unknown";
-            }
-        }
-        export namespace Currency {
-            export namespace Data {
-                export type CurrencySource = "staff";
-            }
-        }
-        export namespace ItemContentModeration {
-            export namespace Data {
-                export type ItemContentScanStatus =
-                    "pending" | "clean" | "flagged" | "failed";
-                export type ItemContentType =
-                    "sign" | "book" | "item_rename" | "mail";
             }
         }
         export namespace MinecraftEventBus {
@@ -224,8 +216,8 @@ declare namespace App {
                     last_connected_at: string | null;
                     created_at: string | null;
                     updated_at: string | null;
-                    teleport_mode: App.Domains.Players.Data.TeleportMode;
-                    move_mode: App.Domains.Players.Data.MoveMode;
+                    teleport_mode: App.Domains.MinecraftPlayers.Data.TeleportMode;
+                    move_mode: App.Domains.MinecraftPlayers.Data.MoveMode;
                     last_location_world_uuid: string | null;
                     last_location_x: number | null;
                     last_location_y: number | null;
@@ -251,6 +243,34 @@ declare namespace App {
                     unbanner_player_id: number | null;
                     unban_type: string | null;
                 };
+            }
+        }
+        export namespace MinecraftItemContentModeration {
+            export namespace Data {
+                export type ItemContentScanStatus =
+                    "pending" | "clean" | "flagged" | "failed";
+                export type ItemContentType =
+                    "sign" | "book" | "item_rename" | "mail";
+            }
+        }
+        export namespace MinecraftPlayerMail {
+            export namespace Data {
+                export type MailCategory = "direct" | "announcement" | "system";
+                export type PlayerMailBroadcastStatus =
+                    "queued" | "processing" | "completed" | "failed";
+            }
+        }
+        export namespace MinecraftPlayerReports {
+            export namespace Data {
+                export type PlayerReportStatus = "open" | "completed";
+                export type PlayerReportVisibility =
+                    "standard" | "administrators";
+            }
+        }
+        export namespace MinecraftPlayers {
+            export namespace Data {
+                export type MoveMode = "walk" | "fly";
+                export type TeleportMode = "off" | "request" | "auto";
             }
         }
         export namespace MinecraftStats {
@@ -317,26 +337,6 @@ declare namespace App {
                 | "web.review.security_alerts.update"
                 | "web.review.staff_apps.view"
                 | "web.review.staff_apps.decide";
-        }
-        export namespace PlayerMail {
-            export namespace Data {
-                export type MailCategory = "direct" | "announcement" | "system";
-                export type PlayerMailBroadcastStatus =
-                    "queued" | "processing" | "completed" | "failed";
-            }
-        }
-        export namespace PlayerReports {
-            export namespace Data {
-                export type PlayerReportStatus = "open" | "completed";
-                export type PlayerReportVisibility =
-                    "standard" | "administrators";
-            }
-        }
-        export namespace Players {
-            export namespace Data {
-                export type MoveMode = "walk" | "fly";
-                export type TeleportMode = "off" | "request" | "auto";
-            }
         }
         export namespace ReviewDiscussions {
             export namespace Data {
@@ -666,7 +666,7 @@ declare namespace App {
             };
             export type AdminBanAppealData = {
                 id: number;
-                status: App.Domains.BanAppeals.Data.BanAppealStatus | null;
+                status: App.Domains.MinecraftBanAppeals.Data.BanAppealStatus | null;
                 email: string | null;
                 minecraft_uuid: string | null;
                 date_of_ban: string | null;
@@ -690,7 +690,7 @@ declare namespace App {
                 build_location: string;
                 build_description: string;
                 additional_notes: string | null;
-                status: App.Domains.BuilderRankApplications.Data.ApplicationStatus;
+                status: App.Domains.MinecraftBuilderRankApplications.Data.ApplicationStatus;
                 denied_reason: string | null;
                 closed_at: string | null;
                 created_at: string | null;
@@ -804,7 +804,7 @@ declare namespace App {
                 created_at: string | null;
                 updated_at: string | null;
                 unbanned_at: string | null;
-                unban_type: App.Domains.Bans.Data.UnbanType | null;
+                unban_type: App.Domains.MinecraftBans.Data.UnbanType | null;
                 banner_player?: App.Http.Data.MinecraftPlayerData | null;
                 unbanner_player?: App.Http.Data.MinecraftPlayerData | null;
             };
@@ -820,7 +820,7 @@ declare namespace App {
                 updated_at: string | null;
                 unbanned_at: string | null;
                 unbanner_player_id: number | null;
-                unban_type: App.Domains.Bans.Data.UnbanType | null;
+                unban_type: App.Domains.MinecraftBans.Data.UnbanType | null;
                 banned_player: App.Http.Data.MinecraftPlayerData;
                 banner_player?: App.Http.Data.MinecraftPlayerData | null;
                 unbanner_player?: App.Http.Data.MinecraftPlayerData | null;
@@ -1429,8 +1429,8 @@ declare namespace App {
                 connection_flagged: boolean;
                 walk_speed: number;
                 fly_speed: number;
-                teleport_mode: App.Domains.Players.Data.TeleportMode | null;
-                move_mode: App.Domains.Players.Data.MoveMode | null;
+                teleport_mode: App.Domains.MinecraftPlayers.Data.TeleportMode | null;
+                move_mode: App.Domains.MinecraftPlayers.Data.MoveMode | null;
                 last_location_world_uuid: string | null;
                 last_location_x: number | null;
                 last_location_y: number | null;
@@ -1502,14 +1502,14 @@ declare namespace App {
                 updated_at: string | null;
             };
             export type PlayerBanEventResultData = {
-                status: App.Domains.Bans.Data.PlayerBanEventStatus;
+                status: App.Domains.MinecraftBans.Data.PlayerBanEventStatus;
                 state_version: number;
                 is_banned?: boolean;
                 ban?: App.Domains.MinecraftEventBus.Data.MinecraftPlayerBanData;
             };
             export type PlayerMailApiData = {
                 id: number;
-                category: App.Domains.PlayerMail.Data.MailCategory;
+                category: App.Domains.MinecraftPlayerMail.Data.MailCategory;
                 sender: string;
                 subject: string;
                 body: string;
@@ -1521,7 +1521,7 @@ declare namespace App {
                 subject: string;
                 body: string;
                 sender: string;
-                status: App.Domains.PlayerMail.Data.PlayerMailBroadcastStatus;
+                status: App.Domains.MinecraftPlayerMail.Data.PlayerMailBroadcastStatus;
                 recipients_count: number;
                 created_at: string;
                 started_at: string | null;
@@ -1532,7 +1532,7 @@ declare namespace App {
                 subject: string;
                 sender: string;
                 recipients_count: number;
-                status: App.Domains.PlayerMail.Data.PlayerMailBroadcastStatus;
+                status: App.Domains.MinecraftPlayerMail.Data.PlayerMailBroadcastStatus;
                 created_at: string;
             };
             export type PlayerMailComposePageData = {
@@ -1541,7 +1541,7 @@ declare namespace App {
             };
             export type PlayerMailInboxData = {
                 id: number;
-                category: App.Domains.PlayerMail.Data.MailCategory;
+                category: App.Domains.MinecraftPlayerMail.Data.MailCategory;
                 sender: string;
                 subject: string;
                 read_at: string | null;

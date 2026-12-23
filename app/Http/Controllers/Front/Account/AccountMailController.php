@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Front\Account;
 
-use App\Domains\PlayerMail\Data\MailCategory;
-use App\Domains\PlayerMail\Exceptions\MailToSelfException;
-use App\Domains\PlayerMail\UseCases\GetAccountMailInbox;
-use App\Domains\PlayerMail\UseCases\GetAccountSentMail;
-use App\Domains\PlayerMail\UseCases\MarkPlayerMailRead;
-use App\Domains\PlayerMail\UseCases\MarkPlayerMailUnread;
-use App\Domains\PlayerMail\UseCases\SendPlayerMail;
+use App\Domains\MinecraftPlayerMail\Data\MailCategory;
+use App\Domains\MinecraftPlayerMail\Exceptions\MailToSelfException;
+use App\Domains\MinecraftPlayerMail\UseCases\GetAccountMailInbox;
+use App\Domains\MinecraftPlayerMail\UseCases\GetAccountSentMail;
+use App\Domains\MinecraftPlayerMail\UseCases\MarkPlayerMailRead;
+use App\Domains\MinecraftPlayerMail\UseCases\MarkPlayerMailUnread;
+use App\Domains\MinecraftPlayerMail\UseCases\SendPlayerMail;
 use App\Http\Controllers\WebController;
 use App\Http\Requests\AccountReplyMailRequest;
 use App\Http\Requests\AccountSendMailRequest;

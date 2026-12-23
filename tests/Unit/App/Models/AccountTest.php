@@ -43,7 +43,7 @@ it('lists bans of every linked Minecraft player but not of other accounts', func
     $secondBan = GamePlayerBan::factory()->bannedPlayer(MinecraftPlayer::factory()->for($account))->bannedByConsole()->create();
     GamePlayerBan::factory()->bannedPlayer(MinecraftPlayer::factory()->for(Account::factory()))->bannedByConsole()->create();
 
-    expect($account->gamePlayerBans()->pluck('game_player_bans.id')->sort()->values()->all())
+    expect($account->gamePlayerBans()->pluck('minecraft_player_bans.id')->sort()->values()->all())
         ->toBe([$firstBan->id, $secondBan->id]);
 });
 

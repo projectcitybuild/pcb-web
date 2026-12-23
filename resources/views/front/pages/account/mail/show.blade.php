@@ -4,7 +4,7 @@
 @section('meta_description', 'Read mail sent to you on Project City Build.')
 
 @use('App\Http\Routes\RoutesWebFront')
-@use('App\Domains\PlayerMail\Data\MailCategory')
+@use('App\Domains\MinecraftPlayerMail\Data\MailCategory')
 
 @section('content')
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">

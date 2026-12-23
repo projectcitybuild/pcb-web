@@ -10,7 +10,7 @@ For how server requests are deduplicated before any of this runs, read [server e
 |---|---|---|
 | Model auditing | "Who changed this row, and what was it before?" | [Auditable](../../../app/Models/Server.php), [AuditEventRecorder](../../../app/Core/Domains/Auditing/AuditEventRecorder.php) |
 | Server endpoint auditing | "What did the game server tell us happened?" | [routes/api.php](../../../routes/api.php) |
-| Content scanners | "Is this sign, book, or item text something we should flag?" | [ItemContentModerationService](../../../app/Domains/ItemContentModeration/Services/ItemContentModerationService.php) |
+| Content scanners | "Is this sign, book, or item text something we should flag?" | [ItemContentModerationService](../../../app/Domains/MinecraftItemContentModeration/Services/ItemContentModerationService.php) |
 | Security alerts | "Does a human need to look at this now?" | [SecurityAlertService](../../../app/Domains/SecurityAlerts/Services/SecurityAlertService.php) |
 
 Model auditing and server endpoint auditing are about recording history. Content scanning and security alerts are about detection and follow-up. The two halves meet at the security alert, which is the one thing that gets sent to a human.
@@ -34,7 +34,7 @@ flowchart LR
 
 Three rules hold across all of it:
 
-- Server requests are idempotent. Each event carries an ID, and retries do not create duplicate rows. The mechanism lives in [ServerEventIdempotency](../../../app/Domains/ServerEvents/Services/ServerEventIdempotency.php), covered in the idempotency doc.
+- Server requests are idempotent. Each event carries an ID, and retries do not create duplicate rows. The mechanism lives in [ServerEventIdempotency](../../../app/Domains/MinecraftServerEvents/Services/ServerEventIdempotency.php), covered in the idempotency doc.
 - Web app changes go through the model observers or an explicit `AuditEventRecorder` call. Nothing is audited by accident.
 - Only `SecurityAlertService` creates alerts. Scanners and the security alert endpoint both use it, so grouping and Discord routing work the same way for everything.
 
@@ -89,9 +89,9 @@ If an event includes an `elevation_id`, the service checks that the elevation be
 
 ### OP audits and elevation
 
-Operator (OP) access is handled as a time-limited elevation, not a permanent grant. [OpElevationService](../../../app/Domains/Pim/Services/OpElevationService.php) creates a `PlayerOpElevation` that lasts three hours. A player can have only one active elevation at a time, and a second request raises `AlreadyElevatedException`. Grants and revocations send Discord messages.
+Operator (OP) access is handled as a time-limited elevation, not a permanent grant. [OpElevationService](../../../app/Domains/MinecraftPim/Services/OpElevationService.php) creates a `PlayerOpElevation` that lasts three hours. A player can have only one active elevation at a time, and a second request raises `AlreadyElevatedException`. Grants and revocations send Discord messages.
 
-When a server reports `/op`, [OpAuditService](../../../app/Domains/Pim/Services/OpAuditService.php) stores a `CommandAudit` row and posts to the channel configured by `DISCORD_WEBHOOK_OP_ELEVATION`. If that config key is missing, it throws.
+When a server reports `/op`, [OpAuditService](../../../app/Domains/MinecraftPim/Services/OpAuditService.php) stores a `CommandAudit` row and posts to the channel configured by `DISCORD_WEBHOOK_OP_ELEVATION`. If that config key is missing, it throws.
 
 ## Item Content Scanning
 
@@ -101,7 +101,7 @@ Players can write text into signs, books, and item names. The game server sends 
 
 [MinecraftItemContentAuditController](../../../app/Http/Controllers/Api/v3/Server/MinecraftItemContentAuditController.php) validates the payload and enforces the size limits in [config/item_content_moderation.php](../../../config/item_content_moderation.php) (96 KB per request, 32 KB of content). It then:
 
-1. Hashes the content and stores it in `item_content_versions`. Identical text from the same server is stored once, with an `occurrence_count`.
+1. Hashes the content and stores it in `minecraft_item_content_versions`. Identical text from the same server is stored once, with an `occurrence_count`.
 2. In one transaction, creates an `ItemContentAudit` row and a matching outbox row with status `pending`.
 3. Returns `202 {"status":"accepted"}`.
 
@@ -109,7 +109,7 @@ The endpoint does not scan anything inline. Scanning happens later, so a slow or
 
 ### The outbox
 
-The outbox row is what makes the scan reliable. [ItemContentModerationOutboxDispatcher](../../../app/Domains/ItemContentModeration/Services/ItemContentModerationOutboxDispatcher.php) moves rows through these states:
+The outbox row is what makes the scan reliable. [ItemContentModerationOutboxDispatcher](../../../app/Domains/MinecraftItemContentModeration/Services/ItemContentModerationOutboxDispatcher.php) moves rows through these states:
 
 `pending → dispatching → dispatched → processing → completed`, or `failed`.
 
@@ -126,29 +126,29 @@ Failures retry with exponential backoff starting at 5 seconds and capped at 900 
 
 ### The scan itself
 
-[ScanItemContentAuditJob](../../../app/Domains/ItemContentModeration/Jobs/ScanItemContentAuditJob.php) runs with `tries=1`. Retries are owned by the outbox, not by Laravel's queue. Don't add queue-level retries on this job, or you'll get two retry systems fighting each other.
+[ScanItemContentAuditJob](../../../app/Domains/MinecraftItemContentModeration/Jobs/ScanItemContentAuditJob.php) runs with `tries=1`. Retries are owned by the outbox, not by Laravel's queue. Don't add queue-level retries on this job, or you'll get two retry systems fighting each other.
 
 If the version was already scanned and is `clean` or `flagged`, the job reuses the stored result. Otherwise it calls `ItemContentModerationService::scan()`. The result is written back to the version, along with a retention expiry date. If the content is flagged, the job calls `SecurityAlertService::createOrGroup()`.
 
 ### Scanners
 
-[ItemContentModerationService](../../../app/Domains/ItemContentModeration/Services/ItemContentModerationService.php) always runs the Blasp word filter:
+[ItemContentModerationService](../../../app/Domains/MinecraftItemContentModeration/Services/ItemContentModerationService.php) always runs the Blasp word filter:
 
-- [Blasp](../../../app/Domains/ItemContentModeration/Services/BlaspItemContentModerationProvider.php) uses English rules. Its levels map to severity as follows: Moderate becomes LOW, High becomes MEDIUM, and Extreme becomes HIGH. Mild is not alerted.
+- [Blasp](../../../app/Domains/MinecraftItemContentModeration/Services/BlaspItemContentModerationProvider.php) uses English rules. Its levels map to severity as follows: Moderate becomes LOW, High becomes MEDIUM, and Extreme becomes HIGH. Mild is not alerted.
 
 The OpenAI moderation model is optional and turns on with `ITEM_CONTENT_OPENAI_ENABLED`.
 
-- [OpenAiItemContentModerationProvider](../../../app/Domains/ItemContentModeration/Services/OpenAiItemContentModerationProvider.php) uses `omni-moderation-latest` with a 10-second timeout by default. Each category it flags is mapped to a severity through `item_content_moderation.openai.categories`.
+- [OpenAiItemContentModerationProvider](../../../app/Domains/MinecraftItemContentModeration/Services/OpenAiItemContentModerationProvider.php) uses `omni-moderation-latest` with a 10-second timeout by default. Each category it flags is mapped to a severity through `item_content_moderation.openai.categories`.
 
 Missing `OPENAI_API_KEY` throws when OpenAI is enabled. The job will then fail and the outbox will retry it, so a misconfigured key shows up as a growing backlog, not as silent passes.
 
 ### Retention
 
-Scanned content is kept for a limited time. Clean content is kept 60 days by default, and flagged content 360 days. [PruneExpiredItemContentData](../../../app/Domains/ItemContentModeration/Jobs/PruneExpiredItemContentData.php) runs daily and clears the stored text for expired versions. It skips any version that still has an unresolved HIGH or CRITICAL alert, so an open investigation keeps its evidence.
+Scanned content is kept for a limited time. Clean content is kept 60 days by default, and flagged content 360 days. [PruneExpiredItemContentData](../../../app/Domains/MinecraftItemContentModeration/Jobs/PruneExpiredItemContentData.php) runs daily and clears the stored text for expired versions. It skips any version that still has an unresolved HIGH or CRITICAL alert, so an open investigation keeps its evidence.
 
 ### Monitoring
 
-[ItemContentModerationMonitor](../../../app/Domains/ItemContentModeration/Services/ItemContentModerationMonitor.php) runs every five minutes and checks the backlog and failure counts. When either is above a threshold, it writes a `Log::warning`. This is the only alerting on the content path. It does not post to Discord. Adding a Discord message would be a behavior change, so do that deliberately.
+[ItemContentModerationMonitor](../../../app/Domains/MinecraftItemContentModeration/Services/ItemContentModerationMonitor.php) runs every five minutes and checks the backlog and failure counts. When either is above a threshold, it writes a `Log::warning`. This is the only alerting on the content path. It does not post to Discord. Adding a Discord message would be a behavior change, so do that deliberately.
 
 ## Security Alerts
 

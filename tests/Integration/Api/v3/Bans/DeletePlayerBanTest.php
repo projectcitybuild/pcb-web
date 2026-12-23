@@ -26,7 +26,7 @@ it('returns 404 for an unknown ban', function () {
         ->deleteJson('http://api.localhost/v3/bans/uuid/123')
         ->assertNotFound();
 
-    $this->assertDatabaseCount('server_ban_states', 0);
+    $this->assertDatabaseCount('minecraft_server_ban_states', 0);
 });
 
 it('deletes a ban and records the player as unbanned on every server', function () {
@@ -42,7 +42,7 @@ it('deletes a ban and records the player as unbanned on every server', function 
         ->assertExactJson([]);
 
     $this->assertModelMissing($ban);
-    $states = DB::table('server_ban_states')
+    $states = DB::table('minecraft_server_ban_states')
         ->where('banned_uuid', (new MinecraftUUID($banned->uuid))->full())
         ->orderBy('server_id')
         ->get();
@@ -84,5 +84,5 @@ it('keeps the player banned when deleting an old ban while another ban is active
         ->assertOk();
 
     $this->assertModelMissing($oldBan);
-    expect((bool) DB::table('server_ban_states')->sole()->is_banned)->toBeTrue();
+    expect((bool) DB::table('minecraft_server_ban_states')->sole()->is_banned)->toBeTrue();
 });

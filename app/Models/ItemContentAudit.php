@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Domains\ItemContentModeration\Data\ItemContentScanStatus;
+use App\Domains\MinecraftItemContentModeration\Data\ItemContentScanStatus;
 use Database\Factories\ItemContentAuditFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +14,7 @@ final class ItemContentAudit extends Model
     /** @use HasFactory<ItemContentAuditFactory> */
     use HasFactory;
 
+    protected $table = 'minecraft_item_content_audits';
     public $incrementing = false;
     protected $dateFormat = 'Y-m-d H:i:s.u';
     protected $keyType = 'string';

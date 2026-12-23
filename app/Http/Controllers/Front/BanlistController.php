@@ -42,16 +42,16 @@ final class BanlistController extends WebController
 
         if ($sort !== null && $direction !== null) {
             if ($sort === 'name') {
-                $bans->leftJoin('players as banned_players', 'banned_players.id', '=', 'game_player_bans.banned_player_id')
-                    ->select('game_player_bans.*')
-                    ->orderByRaw("COALESCE(banned_players.alias, game_player_bans.banned_alias_at_time) {$direction}");
+                $bans->leftJoin('minecraft_players as banned_players', 'banned_players.id', '=', 'minecraft_player_bans.banned_player_id')
+                    ->select('minecraft_player_bans.*')
+                    ->orderByRaw("COALESCE(banned_players.alias, minecraft_player_bans.banned_alias_at_time) {$direction}");
             } else {
-                $bans->orderBy("game_player_bans.{$sort}", $direction);
+                $bans->orderBy("minecraft_player_bans.{$sort}", $direction);
             }
 
-            $bans->orderBy('game_player_bans.id');
+            $bans->orderBy('minecraft_player_bans.id');
         } else {
-            $bans->latest('game_player_bans.created_at');
+            $bans->latest('minecraft_player_bans.created_at');
         }
 
         $bans = $bans->paginate(50)

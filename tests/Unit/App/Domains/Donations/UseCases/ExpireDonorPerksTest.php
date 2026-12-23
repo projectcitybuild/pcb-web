@@ -69,7 +69,7 @@ it('removes the donor role, syncs Discord and notifies the donor when their last
 
     $this->useCase->execute();
 
-    $this->assertDatabaseMissing('roles_accounts', [
+    $this->assertDatabaseMissing('account_roles', [
         'account_id' => $this->account->id,
         'role_id' => $this->donorRole->id,
     ]);
@@ -87,7 +87,7 @@ it('keeps the donor role and sends nothing while the donor has another active pe
     $this->useCase->execute();
 
     expect($expiredPerk->refresh()->is_active)->toBeFalse();
-    $this->assertDatabaseHas('roles_accounts', [
+    $this->assertDatabaseHas('account_roles', [
         'account_id' => $this->account->id,
         'role_id' => $this->donorRole->id,
     ]);
@@ -101,7 +101,7 @@ it('keeps the donor role while another perk is still valid', function (?string $
     $this->useCase->execute();
 
     expect($expiredPerk->refresh()->is_active)->toBeFalse();
-    $this->assertDatabaseHas('roles_accounts', [
+    $this->assertDatabaseHas('account_roles', [
         'account_id' => $this->account->id,
         'role_id' => $this->donorRole->id,
     ]);
@@ -131,8 +131,8 @@ it('only removes the donor role from accounts whose perks expired', function () 
 
     $this->useCase->execute();
 
-    $this->assertDatabaseHas('roles_accounts', ['account_id' => $otherDonor->id, 'role_id' => $this->donorRole->id]);
-    $this->assertDatabaseMissing('roles_accounts', ['account_id' => $this->account->id, 'role_id' => $this->donorRole->id]);
+    $this->assertDatabaseHas('account_roles', ['account_id' => $otherDonor->id, 'role_id' => $this->donorRole->id]);
+    $this->assertDatabaseMissing('account_roles', ['account_id' => $this->account->id, 'role_id' => $this->donorRole->id]);
     Notification::assertNothingSentTo($otherDonor);
 });
 
@@ -147,7 +147,7 @@ it('ignores perks that are already inactive or never expire', function () {
     $this->useCase->execute();
 
     expect($permanentPerk->refresh()->is_active)->toBeTrue();
-    $this->assertDatabaseHas('roles_accounts', ['account_id' => $this->account->id, 'role_id' => $this->donorRole->id]);
+    $this->assertDatabaseHas('account_roles', ['account_id' => $this->account->id, 'role_id' => $this->donorRole->id]);
     Notification::assertNothingSent();
 });
 

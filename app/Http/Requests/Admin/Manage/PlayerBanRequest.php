@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Admin\Manage;
 
 use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
-use App\Domains\Bans\Data\UnbanType;
+use App\Domains\MinecraftBans\Data\UnbanType;
 use App\Domains\Permissions\WebManagePermission;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;

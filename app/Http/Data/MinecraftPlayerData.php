@@ -2,8 +2,8 @@
 
 namespace App\Http\Data;
 
-use App\Domains\Players\Data\MoveMode;
-use App\Domains\Players\Data\TeleportMode;
+use App\Domains\MinecraftPlayers\Data\MoveMode;
+use App\Domains\MinecraftPlayers\Data\TeleportMode;
 use App\Models\MinecraftPlayer;
 use Carbon\CarbonInterface;
 use Spatie\LaravelData\Attributes\WithTransformer;

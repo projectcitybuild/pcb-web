@@ -120,7 +120,7 @@ describe('donor role', function () {
     it('grants the donor role to the account', function () {
         ($this->processDonation)();
 
-        $this->assertDatabaseHas('roles_accounts', [
+        $this->assertDatabaseHas('account_roles', [
             'account_id' => $this->account->id,
             'role_id' => $this->donorRole->id,
         ]);
@@ -157,7 +157,7 @@ describe('donor role', function () {
         ]);
 
         $this->assertDatabaseHas(Donation::tableName(), ['payment_id' => $this->payment->id]);
-        $this->assertDatabaseHas('roles_accounts', [
+        $this->assertDatabaseHas('account_roles', [
             'account_id' => $this->account->id,
             'role_id' => $this->donorRole->id,
         ]);
@@ -179,7 +179,7 @@ describe('donation without an account', function () {
             'amount' => 1000,
         ]);
         $this->assertDatabaseCount(DonationPerk::tableName(), 0);
-        $this->assertDatabaseCount('roles_accounts', 0);
+        $this->assertDatabaseCount('account_roles', 0);
         Notification::assertNothingSent();
         Bus::assertNotDispatched(SyncDiscordRoleJob::class);
     });

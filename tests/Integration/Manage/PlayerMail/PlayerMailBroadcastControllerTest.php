@@ -1,9 +1,9 @@
 <?php
 
+use App\Domains\MinecraftPlayerMail\Data\MailCategory;
+use App\Domains\MinecraftPlayerMail\Data\PlayerMailBroadcastStatus;
+use App\Domains\MinecraftPlayerMail\Jobs\DistributePlayerMailJob;
 use App\Domains\Permissions\WebManagePermission;
-use App\Domains\PlayerMail\Data\MailCategory;
-use App\Domains\PlayerMail\Data\PlayerMailBroadcastStatus;
-use App\Domains\PlayerMail\Jobs\DistributePlayerMailJob;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
@@ -43,7 +43,7 @@ it('queues an authorized staff announcement for the captured player audience', f
     $mail = PlayerMail::query()->firstOrFail();
     $broadcast = PlayerMailBroadcast::query()->firstOrFail();
 
-    $this->assertDatabaseHas('player_mails', [
+    $this->assertDatabaseHas('minecraft_player_mails', [
         'id' => $mail->id,
         'category' => MailCategory::ANNOUNCEMENT->value,
         'sender_player_id' => null,
@@ -72,8 +72,8 @@ it('forbids staff without the player mail permission from broadcasting', functio
         ])
         ->assertForbidden();
 
-    $this->assertDatabaseCount('player_mails', 0);
-    $this->assertDatabaseCount('player_mail_broadcasts', 0);
+    $this->assertDatabaseCount('minecraft_player_mails', 0);
+    $this->assertDatabaseCount('minecraft_player_mail_broadcasts', 0);
     Queue::assertNotPushed(DistributePlayerMailJob::class);
 });
 
@@ -205,7 +205,7 @@ it('submits a confirmed manage form through the existing broadcast use case', fu
 
     $broadcast = PlayerMailBroadcast::query()->firstOrFail();
     $response->assertRedirect(route(RoutesWebAdmin::MANAGE_PLAYER_MAIL_SHOW, $broadcast));
-    $this->assertDatabaseHas('player_mails', [
+    $this->assertDatabaseHas('minecraft_player_mails', [
         'id' => $broadcast->mail_id,
         'subject' => 'Server maintenance',
         'created_by_account_id' => $account->id,
@@ -236,8 +236,8 @@ it('forbids staff without the player mail permission from viewing or submitting 
         'body' => 'Must not be queued.',
     ])->assertForbidden();
 
-    $this->assertDatabaseCount('player_mails', 0);
-    $this->assertDatabaseCount('player_mail_broadcasts', 0);
+    $this->assertDatabaseCount('minecraft_player_mails', 0);
+    $this->assertDatabaseCount('minecraft_player_mail_broadcasts', 0);
 });
 
 it('forbids staff without the player mail permission from viewing broadcast details', function () {
@@ -271,8 +271,8 @@ it('rejects invalid announcement content without creating a broadcast', function
             'body' => 'The body may not be greater than 5000 characters.',
         ]);
 
-    $this->assertDatabaseCount('player_mails', 0);
-    $this->assertDatabaseCount('player_mail_broadcasts', 0);
+    $this->assertDatabaseCount('minecraft_player_mails', 0);
+    $this->assertDatabaseCount('minecraft_player_mail_broadcasts', 0);
     Queue::assertNotPushed(DistributePlayerMailJob::class);
 });
 
@@ -339,5 +339,5 @@ it('redirects guests to the login page', function () {
         'body' => 'Must not be queued.',
     ])->assertRedirect(route(RoutesWebFront::FRONT_LOGIN));
 
-    $this->assertDatabaseCount('player_mail_broadcasts', 0);
+    $this->assertDatabaseCount('minecraft_player_mail_broadcasts', 0);
 });

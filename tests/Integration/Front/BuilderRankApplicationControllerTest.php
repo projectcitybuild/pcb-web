@@ -1,9 +1,9 @@
 <?php
 
 use App\Core\Data\NotificationChannel;
-use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
-use App\Domains\BuilderRankApplications\Data\BuilderRank;
-use App\Domains\BuilderRankApplications\Notifications\BuilderRankAppSubmittedNotification;
+use App\Domains\MinecraftBuilderRankApplications\Data\ApplicationStatus;
+use App\Domains\MinecraftBuilderRankApplications\Data\BuilderRank;
+use App\Domains\MinecraftBuilderRankApplications\Notifications\BuilderRankAppSubmittedNotification;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;

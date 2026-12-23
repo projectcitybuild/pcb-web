@@ -1,7 +1,7 @@
 <?php
 
 use App\Core\Data\NotificationChannel;
-use App\Domains\Pim\Notifications\OpCommandUsedNotification;
+use App\Domains\MinecraftPim\Notifications\OpCommandUsedNotification;
 use App\Models\CommandAudit;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;

@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api\v3\Server;
 
 use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
-use App\Domains\Commands\Data\CommandActorType;
-use App\Domains\Commands\Data\CommandExecutionEventData;
-use App\Domains\Commands\Data\CommandExecutionOutcome;
-use App\Domains\Commands\Services\CommandExecutionIngestionService;
+use App\Domains\MinecraftCommands\Data\CommandActorType;
+use App\Domains\MinecraftCommands\Data\CommandExecutionEventData;
+use App\Domains\MinecraftCommands\Data\CommandExecutionOutcome;
+use App\Domains\MinecraftCommands\Services\CommandExecutionIngestionService;
 use App\Http\Middleware\RequireServerToken;
 use Dedoc\Scramble\Attributes\Response as ScrambleResponse;
 use Illuminate\Http\JsonResponse;

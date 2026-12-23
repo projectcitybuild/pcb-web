@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Domains\PlayerMail\Data\MailCategory;
+use App\Domains\MinecraftPlayerMail\Data\MailCategory;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerMail;
 use Illuminate\Database\Eloquent\Factories\Factory;
