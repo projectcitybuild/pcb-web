@@ -14,7 +14,8 @@ trait RegistrationTestHelpers
     {
         return Account::factory()
             ->unactivated()
-            ->make($attributes);
+            // A random username is sometimes longer than the registration form allows
+            ->make(['username' => 'new-builder', ...$attributes]);
     }
 
     /** @return array<string, mixed> */
