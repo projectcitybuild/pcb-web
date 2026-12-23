@@ -2044,7 +2044,6 @@ declare namespace App {
                 | "staff"
                 | "vote"
                 | "map-archive";
-            export type RoutesWebTests = "test-signed";
         }
     }
 }

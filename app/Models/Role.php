@@ -88,11 +88,6 @@ final class Role extends Model implements AuditableContract, LinkableAuditModel
         $query->where('role_type', 'build');
     }
 
-    public function scopeWhereTrustType(Builder $query)
-    {
-        $query->where('role_type', 'trust');
-    }
-
     public function scopeWhereNotDonorType(Builder $query): void
     {
         $query->where(fn (Builder $query) => $query

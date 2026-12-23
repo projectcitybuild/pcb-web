@@ -141,24 +141,6 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
         );
     }
 
-    /** @return HasMany<MinecraftPlayerKill, $this> */
-    public function killsAsAttacker(): HasMany
-    {
-        return $this->hasMany(
-            related: MinecraftPlayerKill::class,
-            foreignKey: 'player_id',
-        );
-    }
-
-    /** @return HasMany<MinecraftPlayerKill, $this> */
-    public function killsAsVictim(): HasMany
-    {
-        return $this->hasMany(
-            related: MinecraftPlayerKill::class,
-            foreignKey: 'victim_player_id',
-        );
-    }
-
     /** @return HasMany<MinecraftPlayerNicknameChange, $this> */
     public function nicknameChanges(): HasMany
     {
