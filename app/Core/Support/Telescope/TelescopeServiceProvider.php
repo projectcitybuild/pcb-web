@@ -3,12 +3,15 @@
 namespace App\Core\Support\Telescope;
 
 use App\Core\Domains\Environment\EnvironmentLevel;
-use Illuminate\Support\Facades\Schedule;
+use App\Core\Domains\Scheduling\SchedulesTasks;
+use App\Core\Domains\Scheduling\TaskSchedule;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Telescope\TelescopeServiceProvider as LaravelTelescopeServiceProvider;
 
 final class TelescopeServiceProvider extends ServiceProvider
 {
+    use SchedulesTasks;
+
     public function boot()
     {
         if (! $this->enabled()) {
@@ -18,8 +21,8 @@ final class TelescopeServiceProvider extends ServiceProvider
         $this->app->register(LaravelTelescopeServiceProvider::class);
         $this->app->register(InternalTelescopeServiceProvider::class);
 
-        $this->app->afterResolving(Schedule::class, function (Schedule $schedule) {
-            $schedule::command('telescope:prune')
+        $this->scheduleTasks(function (TaskSchedule $schedule): void {
+            $schedule->command('telescope:prune', 'Delete old Telescope entries')
                 ->daily();
         });
     }

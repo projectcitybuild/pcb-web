@@ -56,7 +56,7 @@ declare global {
         'manage/Badges/BadgeCreate': {}
         'manage/Badges/BadgeEdit': App.Http.Data.AdminBadgeEditPageData
         'manage/Badges/BadgeAccountList': AdminListSort & {
-            accounts: AdminPaginator<App.Http.Data.AdminAccountData>
+            accounts?: AdminPaginator<App.Http.Data.AdminAccountData>
             badge: App.Http.Data.AdminAccountBadgeData
         }
         'manage/Homes/HomeList': AdminListSort & {
@@ -102,16 +102,14 @@ declare global {
         'manage/Roles/RoleEdit': App.Http.Data.AdminRoleEditPageData
         'manage/Roles/RolePermissionSelect': App.Http.Data.AdminRolePermissionSelectPageData
         'manage/Roles/RoleAccountList': AdminListSort & {
-            accounts: AdminPaginator<App.Http.Data.AdminAccountData>
+            accounts?: AdminPaginator<App.Http.Data.AdminAccountData>
             role: App.Http.Data.AdminRoleData
         }
         'manage/Donations/DonationList': AdminListSort & {
             donations?: AdminPaginator<App.Http.Data.AdminDonationData>
         }
         'manage/Donations/DonationCreate': {}
-        'manage/Donations/DonationShow': {
-            donation: App.Http.Data.AdminDonationData
-        }
+        'manage/Donations/DonationShow': App.Http.Data.AdminDonationPageData
         'manage/Donations/DonationEdit': App.Http.Data.AdminDonationPageData
         'manage/DonationPerks/DonationPerkList': AdminListSort & {
             perks?: AdminPaginator<App.Http.Data.AdminDonationPerkData>

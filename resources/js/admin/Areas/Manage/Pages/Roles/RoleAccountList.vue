@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3'
-import { Paginated } from '../../../../Data/Paginated'
-import Card from '../../../../Components/ManageCard.vue'
+import { Deferred, Head } from '@inertiajs/vue3'
+import ListPage from '../../../../Components/ListPage.vue'
+import TableSkeleton from '../../../../Components/TableSkeleton.vue'
+import { ref } from 'vue'
 import InfinitePagination from '../../../../Components/InfinitePagination.vue'
 import RoleMemberListTable from './Partials/RoleMemberListTable.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 
 defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Roles/RoleAccountList']>()
+
+const itemCount = ref(0)
 </script>
 
 <template>
@@ -18,21 +21,32 @@ defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Roles/RoleAccou
 
     <section>
 
-        <Card padding="none" class="mt-4">
-            <InfinitePagination
-                :initial="accounts"
-                :sort="sort"
-                :direction="direction"
-                v-slot="source"
-            >
-                <RoleMemberListTable
-                    :accounts="source.data"
-                    :sort="source.sort"
-                    :direction="source.direction"
-                    :on-sort="source.onSort"
-                />
-            </InfinitePagination>
-        </Card>
+        <ListPage
+            :count="accounts ? itemCount : undefined"
+            :total="accounts?.total"
+            count-label="accounts"
+        >
+            <Deferred data="accounts">
+                <template #fallback>
+                    <TableSkeleton />
+                </template>
+
+                <InfinitePagination
+                    :initial="accounts"
+                    :sort="sort"
+                    :direction="direction"
+                    v-model:count="itemCount"
+                    v-slot="source"
+                >
+                    <RoleMemberListTable
+                        :accounts="source.data"
+                        :sort="source.sort"
+                        :direction="source.direction"
+                        :on-sort="source.onSort"
+                    />
+                </InfinitePagination>
+            </Deferred>
+        </ListPage>
     </section>
     </div>
 </template>

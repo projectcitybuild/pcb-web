@@ -65,8 +65,10 @@ it('lists only accounts assigned a badge', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('Badges/BadgeAccountList')
             ->where('badge.id', $badge->id)
-            ->where('accounts.data.0.id', $account->id)
-            ->where('accounts.data.0.username', 'BadgeHolder')
-            ->where('accounts.total', 1)
+            ->loadDeferredProps(fn (Assert $deferred) => $deferred
+                ->where('accounts.data.0.id', $account->id)
+                ->where('accounts.data.0.username', 'BadgeHolder')
+                ->where('accounts.total', 1)
+            )
         );
 });

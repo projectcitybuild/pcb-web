@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin\Manage\Roles;
 
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminAccountData;
@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 class RoleAccountController extends WebController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
     use SortsAdminLists;
 
     public function index(Request $request, Role $role)
@@ -29,25 +29,22 @@ class RoleAccountController extends WebController
         ];
         $sortState = $this->adminListSortState($request, $sortableColumns);
 
-        // Default role doesn't have assigned members
-        if ($role->is_default) {
-            $accounts = Account::whereHasDefaultRole();
-        } else {
-            $accounts = $role->accounts();
-        }
-        $this->applyAdminListSort($accounts, $sortableColumns, $sortState, 'accounts.id', 'asc');
-        $accounts = $accounts->paginate(50);
+        $accounts = function () use ($role, $sortableColumns, $sortState) {
+            // Default role doesn't have assigned members
+            $query = $role->is_default ? Account::whereHasDefaultRole() : $role->accounts();
+            $this->applyAdminListSort($query, $sortableColumns, $sortState, 'accounts.id', 'asc');
+
+            return $query->paginate(50);
+        };
         $canViewEmail = $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL);
-        $accounts->through(fn (Account $account): array => AdminAccountData::fromModel($account, $canViewEmail)->toArray());
 
-        if ($request->wantsJson()) {
-            return $accounts;
-        }
-
-        return $this->inertiaRender(
-            'Roles/RoleAccountList',
-            [
-                'accounts' => $accounts,
+        return $this->adminList(
+            $request,
+            component: 'Roles/RoleAccountList',
+            prop: 'accounts',
+            paginate: $accounts,
+            toData: fn (Account $account): AdminAccountData => AdminAccountData::fromModel($account, $canViewEmail),
+            props: [
                 'role' => AdminRoleData::fromModel($role),
                 ...$sortState,
             ],

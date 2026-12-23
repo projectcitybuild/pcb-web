@@ -78,13 +78,12 @@ it('lists donations as JSON, newest first by default', function () {
         ->assertJsonPath('data.1.id', $older->id);
 });
 
-it('shows a donation with its perks and payment', function () {
+it('shows a donation with its donor and payment', function () {
     config(['inertia.ssr.enabled' => false]);
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::DONATIONS_VIEW->value]);
-    $account = Account::factory()->create(['username' => 'shown-donor']);
-    $payment = Payment::factory()->for($account)->create(['stripe_reference' => 'cs_test_shown']);
+    $account = Account::factory()->create(['username' => 'shown-donor', 'email' => 'donor@example.test']);
+    $payment = Payment::factory()->for($account)->create(['paid_unit_amount' => 1234]);
     $donation = Donation::factory()->for($account)->for($payment)->create();
-    $perk = DonationPerk::factory()->for($account)->for($donation)->create();
 
     $this->actingAs($manager)
         ->get(route(RoutesWebAdmin::MANAGE_DONATIONS_SHOW, $donation))
@@ -92,9 +91,9 @@ it('shows a donation with its perks and payment', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('Donations/DonationShow')
             ->where('donation.id', $donation->id)
-            ->where('donation.payment.stripe_reference', 'cs_test_shown')
-            ->where('donation.perks.0.id', $perk->id)
-            ->where('donation.perks.0.account.username', 'shown-donor')
+            ->where('donation.payment.paid_unit_amount', 1234)
+            ->where('donation.account.username', 'shown-donor')
+            ->where('donation.account.email', 'd****@example.test')
         );
 });
 

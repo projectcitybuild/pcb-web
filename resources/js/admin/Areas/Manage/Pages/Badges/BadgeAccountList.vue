@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3'
+import { Deferred, Head } from '@inertiajs/vue3'
 import { Routes } from '../../../../Navigation/Routes'
 import InfinitePagination from '../../../../Components/InfinitePagination.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
-import Card from '../../../../Components/ManageCard.vue'
+import ListPage from '../../../../Components/ListPage.vue'
+import TableSkeleton from '../../../../Components/TableSkeleton.vue'
+import { ref } from 'vue'
 import LinkButton from '../../../../Components/LinkButton.vue'
 import RoleMemberListTable from '../Roles/Partials/RoleMemberListTable.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Badges/BadgeAccountList']>()
+
+const itemCount = ref(0)
 </script>
 
 <template>
@@ -26,21 +30,32 @@ const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/B
         </PageHeader>
 
         <section>
-            <Card padding="none">
-                <InfinitePagination
-                    :initial="props.accounts"
-                    :sort="props.sort"
-                    :direction="props.direction"
-                    v-slot="source"
-                >
-                    <RoleMemberListTable
-                        :accounts="source.data"
-                        :sort="source.sort"
-                        :direction="source.direction"
-                        :on-sort="source.onSort"
-                    />
-                </InfinitePagination>
-            </Card>
+            <ListPage
+                :count="props.accounts ? itemCount : undefined"
+                :total="props.accounts?.total"
+                count-label="accounts"
+            >
+                <Deferred data="accounts">
+                    <template #fallback>
+                        <TableSkeleton />
+                    </template>
+
+                    <InfinitePagination
+                        :initial="props.accounts"
+                        :sort="props.sort"
+                        :direction="props.direction"
+                        v-model:count="itemCount"
+                        v-slot="source"
+                    >
+                        <RoleMemberListTable
+                            :accounts="source.data"
+                            :sort="source.sort"
+                            :direction="source.direction"
+                            :on-sort="source.onSort"
+                        />
+                    </InfinitePagination>
+                </Deferred>
+            </ListPage>
         </section>
     </div>
 </template>

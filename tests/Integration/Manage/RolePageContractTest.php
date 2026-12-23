@@ -80,8 +80,10 @@ it('serializes role members through the account DTO', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('Roles/RoleAccountList')
             ->where('role.id', $role->id)
-            ->where('accounts.data.0.id', $account->id)
-            ->where('accounts.data.0.username', 'contract-member')
-            ->where('accounts.data.0.email', 'c**************@example.test')
+            ->loadDeferredProps(fn (Assert $deferred) => $deferred
+                ->where('accounts.data.0.id', $account->id)
+                ->where('accounts.data.0.username', 'contract-member')
+                ->where('accounts.data.0.email', 'c**************@example.test')
+            )
         );
 });

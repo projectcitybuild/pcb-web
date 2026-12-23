@@ -18,6 +18,7 @@ use App\Models\MinecraftWorld;
 use App\Models\Payment;
 use App\Models\Perk;
 use App\Models\PlayerWarning;
+use App\Models\Role;
 use App\Models\StaffApplication;
 use App\Models\StripeProduct;
 use Tests\Support\StaffAccountFactory;
@@ -30,19 +31,21 @@ it('sends the same rows with the page as when more rows are requested', function
     string $component,
     string $prop,
     Closure $createRow,
+    bool $isListOfRowMembers = false,
 ) {
     config(['inertia.ssr.enabled' => false]);
     $this->actingAs($this->createStaffAccountWithPermissions([$permission->value]));
-    $createRow();
+    $row = $createRow();
+    $url = route($route, $isListOfRowMembers ? $row : []);
 
-    $list = $this->getJson(route($route))->assertOk()->json();
-    $version = $this->withHeader('X-Inertia', 'true')->get(route($route))->headers->get('X-Inertia-Version');
+    $list = $this->getJson($url)->assertOk()->json();
+    $version = $this->withHeader('X-Inertia', 'true')->get($url)->headers->get('X-Inertia-Version');
     $page = $this->withHeaders([
         'X-Inertia' => 'true',
         'X-Inertia-Version' => $version,
         'X-Inertia-Partial-Component' => $component,
         'X-Inertia-Partial-Data' => $prop,
-    ])->get(route($route))->assertOk();
+    ])->get($url)->assertOk();
 
     expect($list['data'])->not->toBeEmpty()
         ->and($page->json("props.{$prop}.data"))->toEqual($list['data']);
@@ -55,6 +58,8 @@ it('sends the same rows with the page as when more rows are requested', function
     'warps' => [WebManagePermission::WARPS_VIEW, RoutesWebAdmin::MANAGE_MINECRAFT_WARPS_INDEX, 'Warps/WarpList', 'warps', fn () => MinecraftWarp::factory()->create()],
     'worlds' => [WebManagePermission::WORLDS_VIEW, RoutesWebAdmin::MANAGE_MINECRAFT_WORLDS_INDEX, 'Worlds/WorldList', 'worlds', fn () => MinecraftWorld::factory()->create()],
     'badges' => [WebManagePermission::BADGES_VIEW, RoutesWebAdmin::MANAGE_BADGES_INDEX, 'Badges/BadgeList', 'badges', fn () => Badge::factory()->create()],
+    'badge holders' => [WebManagePermission::BADGES_VIEW, RoutesWebAdmin::MANAGE_BADGES_ACCOUNTS, 'Badges/BadgeAccountList', 'accounts', fn () => Badge::factory()->hasAttached(Account::factory())->create(), true],
+    'role members' => [WebManagePermission::ROLES_VIEW, RoutesWebAdmin::MANAGE_ROLES_ACCOUNTS_INDEX, 'Roles/RoleAccountList', 'accounts', fn () => Role::factory()->hasAttached(Account::factory())->create(), true],
     'warnings' => [WebManagePermission::WARNINGS_VIEW, RoutesWebAdmin::MANAGE_WARNINGS_INDEX, 'Warnings/WarningList', 'warnings', fn () => PlayerWarning::factory()->warnedPlayer(MinecraftPlayer::factory())->warnedBy(MinecraftPlayer::factory())->create()],
     'players' => [WebManagePermission::PLAYERS_VIEW, RoutesWebAdmin::MANAGE_PLAYERS_INDEX, 'Players/PlayerList', 'players', fn () => MinecraftPlayer::factory()->create()],
     'accounts' => [WebManagePermission::ACCOUNTS_VIEW, RoutesWebAdmin::MANAGE_ACCOUNTS_INDEX, 'Accounts/AccountList', 'accounts', fn () => Account::factory()->create()],

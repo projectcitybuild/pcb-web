@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin\Manage\Badges;
 
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminAccountBadgeData;
@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 class BadgeAccountsController extends WebController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
     use SortsAdminLists;
 
     public function index(Request $request, Badge $badge)
@@ -28,24 +28,25 @@ class BadgeAccountsController extends WebController
             'username' => 'username',
         ];
         $sortState = $this->adminListSortState($request, $sortableColumns);
-        $accounts = $badge->accounts();
-        $this->applyAdminListSort($accounts, $sortableColumns, $sortState, 'accounts.id', 'asc');
-        $accounts = $accounts->paginate(50)->withQueryString();
 
+        $accounts = function () use ($badge, $sortableColumns, $sortState) {
+            $query = $badge->accounts();
+            $this->applyAdminListSort($query, $sortableColumns, $sortState, 'accounts.id', 'asc');
+
+            return $query->paginate(50);
+        };
         $canViewEmail = $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL);
 
-        $accounts->through(fn (Account $account): array => AdminAccountData::fromModel($account, $canViewEmail)->toArray());
-
-        if ($request->wantsJson()) {
-
-            return $accounts;
-
-        }
-
-        return $this->inertiaRender('Badges/BadgeAccountList', [
-            'accounts' => $accounts,
-            'badge' => AdminAccountBadgeData::fromModel($badge),
-            ...$sortState,
-        ]);
+        return $this->adminList(
+            $request,
+            component: 'Badges/BadgeAccountList',
+            prop: 'accounts',
+            paginate: $accounts,
+            toData: fn (Account $account): AdminAccountData => AdminAccountData::fromModel($account, $canViewEmail),
+            props: [
+                'badge' => AdminAccountBadgeData::fromModel($badge),
+                ...$sortState,
+            ],
+        );
     }
 }

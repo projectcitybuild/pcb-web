@@ -56,12 +56,11 @@ class DonationController extends WebController
     {
         $this->requires(WebManagePermission::DONATIONS_VIEW);
 
-        $donation->load('perks', 'perks.account:id,username', 'payment');
+        $donation->load('account', 'payment');
 
-        return $this->inertiaRender(
-            'Donations/DonationShow',
-            compact('donation'),
-        );
+        return $this->inertiaRender('Donations/DonationShow', new AdminDonationPageData(
+            donation: AdminDonationData::fromModel($donation, $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL)),
+        ));
     }
 
     public function create(Request $request)
