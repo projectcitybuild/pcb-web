@@ -439,7 +439,7 @@ Route::prefix('analyze')
         'auth',
         'activated',
         'mfa',
-        'can:access-audit',
+        'can:access-analyze',
         'require-mfa',
         EncryptHistoryMiddleware::class,
         HandlePrecognitiveRequests::class,

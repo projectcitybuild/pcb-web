@@ -2,6 +2,7 @@
 
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\PermissionsRepository;
+use App\Domains\Permissions\WebAnalyzePermission;
 use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Models\Account;
@@ -108,23 +109,25 @@ describe('permission gate', function () {
 });
 
 describe('area gates', function () {
-    it('decides access to each admin area', function (Closure $makeAccount, bool $canManage, bool $canReview, bool $canAudit) {
+    it('decides access to each admin area', function (Closure $makeAccount, bool $canManage, bool $canReview, bool $canAudit, bool $canAnalyze) {
         $this->actingAs($makeAccount());
 
         expect(Gate::allows('access-manage'))->toBe($canManage);
         expect(Gate::allows('access-review'))->toBe($canReview);
         expect(Gate::allows('access-audit'))->toBe($canAudit);
+        expect(Gate::allows('access-analyze'))->toBe($canAnalyze);
     })->with([
-        'administrator' => [fn () => permissionGateTestAccount([], isAdmin: true), true, true, true],
-        'holder of a manage permission' => [fn () => permissionGateTestAccount([WebManagePermission::ACCOUNTS_VIEW->value]), true, false, false],
-        'holder of a review permission' => [fn () => permissionGateTestAccount([WebReviewPermission::BAN_APPEALS_VIEW->value]), false, true, false],
+        'administrator' => [fn () => permissionGateTestAccount([], isAdmin: true), true, true, true, true],
+        'holder of a manage permission' => [fn () => permissionGateTestAccount([WebManagePermission::ACCOUNTS_VIEW->value]), true, false, false, false],
+        'holder of a review permission' => [fn () => permissionGateTestAccount([WebReviewPermission::BAN_APPEALS_VIEW->value]), false, true, false, false],
+        'holder of an analyze permission' => [fn () => permissionGateTestAccount([WebAnalyzePermission::VIEW->value]), false, false, false, true],
         'holder of every manage and review permission' => [fn () => permissionGateTestAccount([
             ...array_map(fn (WebManagePermission $permission): string => $permission->value, WebManagePermission::cases()),
             ...array_map(fn (WebReviewPermission $permission): string => $permission->value, WebReviewPermission::cases()),
-        ]), true, true, false],
-        'staff without permissions' => [fn () => permissionGateTestAccount([]), false, false, false],
-        'account without roles' => [fn () => Account::factory()->create(), false, false, false],
-        'holder of an unrelated permission' => [fn () => permissionGateTestAccount(['minecraft.chat']), false, false, false],
+        ]), true, true, false, false],
+        'staff without permissions' => [fn () => permissionGateTestAccount([]), false, false, false, false],
+        'account without roles' => [fn () => Account::factory()->create(), false, false, false, false],
+        'holder of an unrelated permission' => [fn () => permissionGateTestAccount(['minecraft.chat']), false, false, false, false],
     ]);
 
     it('decides area access for the account asked about rather than the signed-in account', function () {
@@ -139,6 +142,7 @@ describe('area gates', function () {
         expect(Gate::allows('access-manage'))->toBeFalse();
         expect(Gate::allows('access-review'))->toBeFalse();
         expect(Gate::allows('access-audit'))->toBeFalse();
+        expect(Gate::allows('access-analyze'))->toBeFalse();
     });
 });
 

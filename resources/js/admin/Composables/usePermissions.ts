@@ -16,7 +16,7 @@ export default function usePermissions() {
      * Check if the account has a permission.
      * Supports wildcard permissions like 'accounts.*'
      */
-    const can = (permission: App.Domains.Permissions.WebManagePermission | App.Domains.Permissions.WebReviewPermission): boolean => {
+    const can = (permission: App.Domains.Permissions.WebAnalyzePermission | App.Domains.Permissions.WebManagePermission | App.Domains.Permissions.WebReviewPermission): boolean => {
         return isAdmin.value || permissions.value.some(
             (name) => matchPermission(name, permission),
         )
@@ -26,7 +26,7 @@ export default function usePermissions() {
      * Check if the account does not have a permission.
      * Supports wildcard permissions like 'accounts.*'
      */
-    const cannot = (permission: App.Domains.Permissions.WebManagePermission | App.Domains.Permissions.WebReviewPermission): boolean => !can(permission)
+    const cannot = (permission: App.Domains.Permissions.WebAnalyzePermission | App.Domains.Permissions.WebManagePermission | App.Domains.Permissions.WebReviewPermission): boolean => !can(permission)
 
     /**
      * Check if a permission matches a wildcard pattern.

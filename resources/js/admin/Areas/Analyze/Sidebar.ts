@@ -9,11 +9,13 @@ export const sidebarMenu: SidebarSection[] = [
                 title: 'Command Usage',
                 route: Routes.analyze.commandUsage,
                 icon: 'prompt',
+                permission: 'web.analyze.view',
             },
             {
                 title: 'Server',
                 route: Routes.analyze.server,
                 icon: 'servers',
+                permission: 'web.analyze.view',
             },
         ],
     },

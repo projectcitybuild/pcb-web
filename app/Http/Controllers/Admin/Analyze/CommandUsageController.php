@@ -6,6 +6,8 @@ use App\Domains\MinecraftCommands\Data\CommandActorType;
 use App\Domains\MinecraftCommands\Data\CommandExecutionOutcome;
 use App\Domains\MinecraftCommands\Data\CommandUsageFilters;
 use App\Domains\MinecraftCommands\Services\CommandUsageDashboard;
+use App\Domains\Permissions\AuthorizesPermissions;
+use App\Domains\Permissions\WebAnalyzePermission;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
@@ -18,6 +20,7 @@ use Inertia\Response;
 
 final class CommandUsageController extends WebController
 {
+    use AuthorizesPermissions;
     use RendersAdminApp;
     use SortsAdminLists;
     use ValidatesDayRange;
@@ -26,9 +29,7 @@ final class CommandUsageController extends WebController
 
     public function index(Request $request, CommandUsageDashboard $dashboard): Response
     {
-        if (! $request->user()->isAdmin()) {
-            abort(403);
-        }
+        $this->requires(WebAnalyzePermission::VIEW);
 
         $filters = $this->filters($request);
         $sortableColumns = [

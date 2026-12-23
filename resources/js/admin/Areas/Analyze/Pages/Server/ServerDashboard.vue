@@ -8,12 +8,14 @@ import ErrorAlert from '../../../../Components/ErrorAlert.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import ProportionBar from '../../../../Components/ProportionBar.vue'
 import StackedColumnGraph from '../../../../Components/StackedColumnGraph.vue'
+import usePermissions from '../../../../Composables/usePermissions'
 import { formatPlayTime } from '../../../../Utilities/DateFormatter'
 import AnalyticsFilterCard from '../../AnalyticsFilterCard.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['analyze/Server/ServerDashboard']>()
 
 const page = usePage()
+const { can } = usePermissions()
 const filters = reactive({ ...props.filters })
 const isLoading = ref(false)
 
@@ -120,7 +122,7 @@ function applyFilters(): void {
                             <p class="mt-1 text-sm text-muted">Where players spend their time.</p>
                         </div>
                         <Link
-                            v-if="hasUnnamedWorlds"
+                            v-if="hasUnnamedWorlds && can('web.manage.worlds.edit')"
                             prefetch
                             :href="Routes.manage.worlds.list"
                             class="text-sm font-medium text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"

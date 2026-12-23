@@ -9,8 +9,8 @@ final class WebPermissions
      */
     public static function names(): array
     {
-        return collect([...WebManagePermission::cases(), ...WebReviewPermission::cases()])
-            ->map(fn (WebManagePermission|WebReviewPermission $permission): string => $permission->value)
+        return collect([...WebAnalyzePermission::cases(), ...WebManagePermission::cases(), ...WebReviewPermission::cases()])
+            ->map(fn (WebAnalyzePermission|WebManagePermission|WebReviewPermission $permission): string => $permission->value)
             ->sort()
             ->values()
             ->all();

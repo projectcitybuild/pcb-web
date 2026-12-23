@@ -2,7 +2,7 @@ import type { SidebarSection } from '../../Navigation/Sidebar'
 
 export function filterSidebar(
   menu: SidebarSection[],
-  can: (permission: App.Domains.Permissions.WebManagePermission | App.Domains.Permissions.WebReviewPermission) => boolean
+  can: (permission: App.Domains.Permissions.WebAnalyzePermission | App.Domains.Permissions.WebManagePermission | App.Domains.Permissions.WebReviewPermission) => boolean
 ): SidebarSection[] {
 
   return menu

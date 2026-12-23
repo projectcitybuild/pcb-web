@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin\Analyze;
 
 use App\Domains\MinecraftStats\Queries\ServerAnalyticsQuery;
+use App\Domains\Permissions\AuthorizesPermissions;
+use App\Domains\Permissions\WebAnalyzePermission;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminServerAnalyticsPageData;
@@ -11,14 +13,13 @@ use Inertia\Response;
 
 final class ServerAnalyticsController extends WebController
 {
+    use AuthorizesPermissions;
     use RendersAdminApp;
     use ValidatesDayRange;
 
     public function index(Request $request, ServerAnalyticsQuery $analytics): Response
     {
-        if (! $request->user()->isAdmin()) {
-            abort(403);
-        }
+        $this->requires(WebAnalyzePermission::VIEW);
 
         $range = $this->dayRange($request->validate($this->dayRangeRules($request)));
 

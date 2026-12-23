@@ -343,6 +343,7 @@ function paginationLabel(label: string): string {
                         <TableCell align="end" class="whitespace-nowrap"><RelativeTime :value="row.lastUsedAt" /></TableCell>
                         <TableCell align="end" class="whitespace-nowrap">
                             <Link
+                                v-if="props.is_admin"
                                 :href="auditLogUrl(row.command)"
                                 class="font-medium text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
                                 :aria-label="`View /${row.command} in the audit log`"

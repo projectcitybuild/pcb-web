@@ -296,6 +296,7 @@ declare namespace App {
             }
         }
         export namespace Permissions {
+            export type WebAnalyzePermission = "web.analyze.view";
             export type WebManagePermission =
                 | "web.manage.roles.view"
                 | "web.manage.roles.edit"

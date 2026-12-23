@@ -1,12 +1,16 @@
 <?php
 
+use App\Domains\Permissions\WebAnalyzePermission;
+use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
-use App\Models\Account;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerSession;
 use App\Models\MinecraftPlayerWorldTime;
 use App\Models\MinecraftWorld;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\StaffAccountFactory;
+
+uses(StaffAccountFactory::class);
 
 beforeEach(function () {
     config(['inertia.ssr.enabled' => false]);
@@ -23,10 +27,20 @@ function recordPlayerSession(string $startsAt, ?string $endsAt, ?string $lastSee
     ]);
 }
 
-it('forbids non-administrators', function () {
-    $this->actingAs(Account::factory()->create())
+it('forbids staff without the analyze permission', function () {
+    $staff = $this->createStaffAccountWithPermissions([WebManagePermission::WORLDS_VIEW->value]);
+
+    $this->actingAs($staff)
         ->get(route(RoutesWebAdmin::ANALYZE_SERVER))
         ->assertForbidden();
+});
+
+it('allows staff with the analyze permission', function () {
+    $staff = $this->createStaffAccountWithPermissions([WebAnalyzePermission::VIEW->value]);
+
+    $this->actingAs($staff)
+        ->get(route(RoutesWebAdmin::ANALYZE_SERVER))
+        ->assertOk();
 });
 
 it('shows the most players online at once in each hour', function () {

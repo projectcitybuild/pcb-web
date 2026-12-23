@@ -1,11 +1,15 @@
 <?php
 
+use App\Domains\Permissions\WebAnalyzePermission;
+use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
-use App\Models\Account;
 use App\Models\CommandExecution;
 use App\Models\MinecraftPlayer;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\StaffAccountFactory;
+
+uses(StaffAccountFactory::class);
 
 beforeEach(function () {
     config(['inertia.ssr.enabled' => false]);
@@ -32,10 +36,20 @@ it('redirects the area root to command usage', function () {
         ->assertRedirect(route(RoutesWebAdmin::ANALYZE_COMMAND_USAGE));
 });
 
-it('forbids non-administrators', function () {
-    $this->actingAs(Account::factory()->create())
+it('forbids staff without the analyze permission', function () {
+    $staff = $this->createStaffAccountWithPermissions([WebManagePermission::WORLDS_VIEW->value]);
+
+    $this->actingAs($staff)
         ->get(route(RoutesWebAdmin::ANALYZE_COMMAND_USAGE))
         ->assertForbidden();
+});
+
+it('allows staff with the analyze permission', function () {
+    $staff = $this->createStaffAccountWithPermissions([WebAnalyzePermission::VIEW->value]);
+
+    $this->actingAs($staff)
+        ->get(route(RoutesWebAdmin::ANALYZE_COMMAND_USAGE))
+        ->assertOk();
 });
 
 it('summarizes the last 30 days and compares them with the 30 days before', function () {
