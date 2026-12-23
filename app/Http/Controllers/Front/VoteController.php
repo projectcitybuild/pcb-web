@@ -2,20 +2,24 @@
 
 namespace App\Http\Controllers\Front;
 
+use App\Domains\MinecraftStats\Queries\VoteLeaderboardQuery;
 use App\Http\Controllers\WebController;
-use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftVote;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 final class VoteController extends WebController
 {
+    use PresentsPlayers;
+
+    public function __construct(
+        private readonly VoteLeaderboardQuery $voteLeaderboard,
+    ) {}
+
     public function index(Request $request): View
     {
         $now = now();
@@ -64,10 +68,6 @@ final class VoteController extends WebController
     }
 
     /**
-     * Ranks players by vote count. Players with the same number of votes
-     * share a rank (e.g. 1, 2, 2, 4), and are ordered by who reached
-     * that total first.
-     *
      * @return Collection<int, array{
      *     rank: int,
      *     vote_count: int,
@@ -76,37 +76,9 @@ final class VoteController extends WebController
      */
     private function leaderboard(?CarbonInterface $since, int $limit, ?CarbonInterface $until = null): Collection
     {
-        $totals = MinecraftVote::query()
-            ->select('player_id')
-            ->selectRaw('COUNT(*) as vote_count')
-            ->selectRaw('MAX(voted_at) as last_voted_at')
-            ->when($since !== null, fn (Builder $votes) => $votes->where('voted_at', '>=', $since))
-            ->when($until !== null, fn (Builder $votes) => $votes->where('voted_at', '<', $until))
-            ->groupBy('player_id')
-            ->orderByDesc('vote_count')
-            ->orderBy('last_voted_at')
-            ->orderBy('player_id')
-            ->limit($limit)
-            ->with('player:id,uuid,alias')
-            ->get();
-
-        $rank = 0;
-        $previousVoteCount = null;
-
-        return $totals->values()->map(function (MinecraftVote $total, int $index) use (&$rank, &$previousVoteCount): array {
-            $voteCount = (int) $total->getAttribute('vote_count');
-
-            if ($voteCount !== $previousVoteCount) {
-                $rank = $index + 1;
-                $previousVoteCount = $voteCount;
-            }
-
-            return [
-                'rank' => $rank,
-                'vote_count' => $voteCount,
-                'player' => $this->presentPlayer($total->player),
-            ];
-        });
+        return $this->voteLeaderboard
+            ->top(limit: $limit, since: $since, until: $until)
+            ->map(fn (array $entry): array => [...$entry, 'player' => $this->presentPlayer($entry['player'])]);
     }
 
     /**
@@ -155,51 +127,9 @@ final class VoteController extends WebController
             ->get(['id', 'uuid', 'alias'])
             ->map(fn (MinecraftPlayer $player): array => [
                 'player' => $this->presentPlayer($player),
-                'monthly' => $this->standingFor($player, since: $monthStartsAt),
-                'all_time' => $this->standingFor($player, since: null),
+                'monthly' => $this->voteLeaderboard->standingFor($player, since: $monthStartsAt),
+                'all_time' => $this->voteLeaderboard->standingFor($player),
             ]);
-    }
-
-    /**
-     * @return array{rank: int|null, vote_count: int}
-     */
-    private function standingFor(MinecraftPlayer $player, ?CarbonInterface $since): array
-    {
-        $votesInPeriod = fn () => MinecraftVote::query()
-            ->when($since !== null, fn (Builder $votes) => $votes->where('voted_at', '>=', $since));
-
-        $voteCount = $votesInPeriod()->where('player_id', $player->id)->count();
-
-        if ($voteCount === 0) {
-            return ['rank' => null, 'vote_count' => 0];
-        }
-
-        $playersWithMoreVotes = DB::query()
-            ->fromSub(
-                $votesInPeriod()
-                    ->select('player_id')
-                    ->groupBy('player_id')
-                    ->havingRaw('COUNT(*) > ?', [$voteCount]),
-                'players_ahead',
-            )
-            ->count();
-
-        return ['rank' => $playersWithMoreVotes + 1, 'vote_count' => $voteCount];
-    }
-
-    /**
-     * @return array{name: string, uuid: string|null, avatar_url: string|null, profile_url: string|null}
-     */
-    private function presentPlayer(?MinecraftPlayer $player): array
-    {
-        $uuid = $player?->uuid;
-
-        return [
-            'name' => $player?->alias ?? 'Unknown player',
-            'uuid' => $uuid,
-            'avatar_url' => $uuid === null ? null : "https://minotar.net/helm/{$uuid}/64",
-            'profile_url' => $uuid === null ? null : route(RoutesWebFront::FRONT_PROFILE_SHOW, $uuid),
-        ];
     }
 
     /**

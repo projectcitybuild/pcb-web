@@ -4,7 +4,7 @@ namespace App\Domains\Donations\UseCases;
 
 use App\Core\Domains\Payment\Exceptions\InvalidPaymentException;
 use App\Domains\Donations\Notifications\DonationPerkStartedNotification;
-use App\Domains\Entitlements\Events\EntitlementsChanged;
+use App\Domains\Entitlements\UseCases\ChangeAccountRoles;
 use App\Models\Account;
 use App\Models\Donation;
 use App\Models\DonationPerk;
@@ -18,6 +18,10 @@ use Illuminate\Support\Facades\Log;
 
 class ProcessDonation
 {
+    public function __construct(
+        private readonly ChangeAccountRoles $changeAccountRoles,
+    ) {}
+
     public function execute(
         ?Account $account,
         string $productId,
@@ -70,10 +74,6 @@ class ProcessDonation
             );
         });
 
-        if ($account !== null) {
-            EntitlementsChanged::dispatch($account->id);
-        }
-
         Cache::forget(GetAnnualDonationStats::CACHE_KEY);
     }
 
@@ -84,7 +84,7 @@ class ProcessDonation
         int $numberOfMonths,
     ) {
         $donorRole = Role::getDonorOrThrow();
-        $account->auditSyncWithoutDetaching('roles', [$donorRole->id], ['roles.id', 'roles.name']);
+        $this->changeAccountRoles->add($account, $donorRole);
 
         $donationTier = $product->donationTier;
         if ($donationTier === null) {

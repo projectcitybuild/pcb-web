@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminAccountData;
+use App\Http\Data\AdminAccountPageData;
 use App\Http\Filters\EqualFilter;
 use App\Http\Filters\LikeFilter;
 use App\Http\Requests\Admin\Manage\AccountRequest;
@@ -94,12 +95,12 @@ class AccountController extends WebController
             $account->load('emailChangeRequests');
         }
 
-        return $this->inertiaRender('Accounts/AccountShow', [
-            'account' => AdminAccountData::fromModel(
+        return $this->inertiaRender('Accounts/AccountShow', new AdminAccountPageData(
+            account: AdminAccountData::fromModel(
                 $account,
                 $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL),
             ),
-        ]);
+        ));
     }
 
     public function create()

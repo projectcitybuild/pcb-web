@@ -164,18 +164,7 @@ declare global {
                 lastFailedAt: string | null
             }>
         }
-        'audit/BackgroundJobs/Show': {
-            can_retry: boolean
-            back_link: { url: string; label: string }
-            recent_runs: Array<Pick<BackgroundJobRunSummary, 'id' | 'status' | 'is_stuck' | 'duration_ms' | 'queued_at' | 'created_at'>>
-            run: BackgroundJobRunSummary & {
-                max_attempts: number | null
-                started_at: string | null
-                metadata: Record<string, JsonValue>
-                exception_class: string | null
-                error_message: string | null
-            }
-        }
+        'audit/BackgroundJobs/Show': App.Http.Data.AdminBackgroundJobRunPageData
         'audit/CommandExecutions/CommandExecutionList': {
             sort: string | null
             direction: 'asc' | 'desc' | null
@@ -195,9 +184,7 @@ declare global {
                 links: Array<{ url: string | null; label: string; active: boolean }>
             }
         }
-        'manage/Accounts/AccountShow': {
-            account: App.Http.Data.AdminAccountData
-        }
+        'manage/Accounts/AccountShow': App.Http.Data.AdminAccountPageData
         'manage/Accounts/AccountList': {
             sort: string | null
             direction: 'asc' | 'desc' | null
@@ -492,9 +479,7 @@ declare global {
         'manage/Players/PlayerEdit': {
             player: App.Http.Data.MinecraftPlayerData
         }
-        'manage/Players/PlayerShow': {
-            player: App.Http.Data.MinecraftPlayerData
-        }
+        'manage/Players/PlayerShow': App.Http.Data.AdminPlayerPageData
         'review/BuilderRankApplications/BuilderRankApplicationList': {
             applications?: {
                 data: App.Http.Data.AdminBuilderRankApplicationData[]
@@ -507,12 +492,7 @@ declare global {
                 status: string
             }
         }
-            'review/BuilderRankApplications/BuilderRankApplicationShow': {
-            application: App.Http.Data.AdminBuilderRankApplicationData
-            buildRoles: App.Http.Data.AdminRoleData[]
-            canViewDiscussion: boolean
-            discussion: App.Http.Data.AdminReviewDiscussionData | null
-        }
+            'review/BuilderRankApplications/BuilderRankApplicationShow': App.Http.Data.AdminBuilderRankApplicationPageData
         'review/StaffApplications/StaffApplicationList': {
             applications?: {
                 data: App.Http.Data.AdminStaffApplicationData[]
@@ -631,40 +611,7 @@ declare global {
             typeOptions: string[]
             staffOptions: Array<{ id: number; name: string }>
         }
-        'review/SecurityAlerts/SecurityAlertShow': {
-            alert: {
-                id: string
-                event_id: string
-                severity: string
-                status: string
-                type: string
-                detector: string
-                occurred_at: string
-                player: { uuid: string | null; name: string | null } | null
-                title: string
-                description: string
-                deduplication_key: string
-                evidence: Record<string, JsonValue>
-                occurrence_count: number
-                first_seen_at: string
-                last_seen_at: string
-                closed_at: string | null
-                closed_by_name: string | null
-                resolution_reason: string | null
-                assignee: { id: number; name: string } | null
-                activities: Array<{
-                    id: number
-                    action: string
-                    note: string | null
-                    is_own: boolean
-                    actor: string | null
-                    metadata: Record<string, JsonValue> | null
-                    created_at: string
-                }>
-            }
-            relatedAudits: Array<{ id: number; event: string; created_at: string }>
-            canUpdate: boolean
-        }
+        'review/SecurityAlerts/SecurityAlertShow': App.Http.Data.AdminSecurityAlertPageData
         'audit/ItemContentAudits/ItemContentAuditList': {
             records: {
                 data: Array<{

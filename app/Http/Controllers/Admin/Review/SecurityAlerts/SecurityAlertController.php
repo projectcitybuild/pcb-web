@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminSecurityAlertData;
 use App\Http\Data\AdminSecurityAlertListData;
+use App\Http\Data\AdminSecurityAlertPageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\SecurityAlert;
@@ -76,11 +77,11 @@ final class SecurityAlertController extends WebController
         $securityAlert->load(['assignee:id,username', 'closedBy:id,username']);
         $activities = $alertDetailQuery->recentActivities($securityAlert);
 
-        return $this->inertiaRender('SecurityAlerts/SecurityAlertShow', [
-            'alert' => AdminSecurityAlertData::fromModel($securityAlert, $activities, $account->id),
-            'relatedAudits' => $alertDetailQuery->relatedAudits($securityAlert),
-            'canUpdate' => $this->can(WebReviewPermission::SECURITY_ALERTS_UPDATE),
-        ]);
+        return $this->inertiaRender('SecurityAlerts/SecurityAlertShow', new AdminSecurityAlertPageData(
+            alert: AdminSecurityAlertData::fromModel($securityAlert, $activities, $account->id),
+            relatedAudits: $alertDetailQuery->relatedAudits($securityAlert),
+            canUpdate: $this->can(WebReviewPermission::SECURITY_ALERTS_UPDATE),
+        ));
     }
 
     public function assignToSelf(

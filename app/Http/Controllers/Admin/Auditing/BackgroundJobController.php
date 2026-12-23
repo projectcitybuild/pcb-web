@@ -14,6 +14,9 @@ use App\Domains\BackgroundJobs\ScheduledTaskRegistry;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminBackgroundJobRunData;
+use App\Http\Data\AdminBackgroundJobRunPageData;
+use App\Http\Data\AdminRecentBackgroundJobRunData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\BackgroundJobRun;
 use Illuminate\Http\RedirectResponse;
@@ -282,42 +285,19 @@ final class BackgroundJobController extends WebController
             && $run->failed_job_uuid !== null
             && app('queue.failer')->find($run->failed_job_uuid) !== null;
 
-        return $this->inertiaRender('BackgroundJobs/Show', [
-            'can_retry' => $canRetry,
-            'back_link' => $this->runBackLink($request),
-            'recent_runs' => BackgroundJobRun::query()
+        return $this->inertiaRender('BackgroundJobs/Show', new AdminBackgroundJobRunPageData(
+            can_retry: $canRetry,
+            back_link: $this->runBackLink($request),
+            recent_runs: BackgroundJobRun::query()
                 ->where('job_name', $run->job_name)
                 ->whereKeyNot($run->getKey())
                 ->latest('created_at')
                 ->limit(self::RECENT_RUNS_OF_JOB_LIMIT)
                 ->get()
-                ->map(fn (BackgroundJobRun $recentRun): array => [
-                    'id' => $recentRun->getKey(),
-                    'status' => $recentRun->status->value,
-                    'is_stuck' => $recentRun->isStuck(),
-                    'duration_ms' => $recentRun->duration_ms,
-                    'queued_at' => $recentRun->queued_at?->toISOString(),
-                    'created_at' => $recentRun->created_at->toISOString(),
-                ])
+                ->map(fn (BackgroundJobRun $recentRun): AdminRecentBackgroundJobRunData => AdminRecentBackgroundJobRunData::fromModel($recentRun))
                 ->all(),
-            'run' => [
-                'id' => $run->getKey(),
-                'job_name' => $run->job_name,
-                'status' => $run->status->value,
-                'is_stuck' => $run->isStuck(),
-                'queue' => $run->queue,
-                'queue_label' => JobQueue::labelFor($run->queue),
-                'attempts' => $run->attempts,
-                'max_attempts' => $run->max_attempts,
-                'queued_at' => $run->queued_at?->toISOString(),
-                'started_at' => $run->started_at?->toISOString(),
-                'completed_at' => $run->completed_at?->toISOString(),
-                'duration_ms' => $run->duration_ms,
-                'metadata' => $run->metadata ?? [],
-                'exception_class' => $run->exception_class,
-                'error_message' => $run->error_message,
-            ],
-        ]);
+            run: AdminBackgroundJobRunData::fromModel($run),
+        ));
     }
 
     public function retry(Request $request, BackgroundJobRun $run): RedirectResponse

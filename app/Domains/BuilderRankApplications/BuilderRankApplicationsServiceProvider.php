@@ -3,6 +3,8 @@
 namespace App\Domains\BuilderRankApplications;
 
 use App\Core\Data\NotificationChannel;
+use App\Core\Domains\Scheduling\SchedulesTasks;
+use App\Core\Domains\Scheduling\TaskSchedule;
 use App\Domains\BuilderRankApplications\Notifications\BuilderRankAppSubmittedNotification;
 use App\Domains\ReviewDiscussions\Services\ReviewThreadLinker;
 use App\Models\BuilderRankApplication;
@@ -12,6 +14,8 @@ use Illuminate\Support\ServiceProvider;
 
 class BuilderRankApplicationsServiceProvider extends ServiceProvider
 {
+    use SchedulesTasks;
+
     public function register()
     {
         Event::listen(NotificationSent::class, function (NotificationSent $event) {
@@ -28,6 +32,16 @@ class BuilderRankApplicationsServiceProvider extends ServiceProvider
                 response: $event->response,
                 parentChannelId: config('discord.architect_forum_channel_id'),
             );
+        });
+    }
+
+    public function boot(): void
+    {
+        $this->scheduleTasks(function (TaskSchedule $schedule): void {
+            $schedule->command('build-rank-apps:remind', 'Remind architects of open applications')
+                ->runInBackground()
+                ->evenInMaintenanceMode()
+                ->hourly();
         });
     }
 }

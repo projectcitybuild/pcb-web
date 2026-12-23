@@ -261,6 +261,9 @@ declare namespace App {
                     App.Http.Data.AdminEmailChangeData[] | null;
                 activations: App.Http.Data.AdminAccountActivationData[] | null;
             };
+            export type AdminAccountPageData = {
+                account: App.Http.Data.AdminAccountData;
+            };
             export type AdminAccountRoleData = {
                 id: number;
                 name: string;
@@ -321,6 +324,29 @@ declare namespace App {
                 href: string | null;
                 kind: string;
             };
+            export type AdminBackgroundJobRunData = {
+                id: string;
+                job_name: string;
+                status: App.Domains.BackgroundJobs.Data.BackgroundJobRunStatus;
+                is_stuck: boolean;
+                queue: string | null;
+                queue_label: string;
+                attempts: number;
+                max_attempts: number | null;
+                queued_at: string | null;
+                started_at: string | null;
+                completed_at: string | null;
+                duration_ms: number | null;
+                metadata: Record<string, JsonValue>;
+                exception_class: string | null;
+                error_message: string | null;
+            };
+            export type AdminBackgroundJobRunPageData = {
+                can_retry: boolean;
+                back_link: { url: string; label: string };
+                recent_runs: App.Http.Data.AdminRecentBackgroundJobRunData[];
+                run: App.Http.Data.AdminBackgroundJobRunData;
+            };
             export type AdminBanAppealData = {
                 id: number;
                 status: App.Domains.BanAppeals.Data.BanAppealStatus | null;
@@ -350,6 +376,12 @@ declare namespace App {
                 created_at: string | null;
                 updated_at: string | null;
                 account?: App.Http.Data.AdminAccountData | null;
+            };
+            export type AdminBuilderRankApplicationPageData = {
+                application: App.Http.Data.AdminBuilderRankApplicationData;
+                buildRoles: App.Http.Data.AdminRoleData[];
+                canViewDiscussion: boolean;
+                discussion: App.Http.Data.AdminReviewDiscussionData | null;
             };
             export type AdminCommandExecutionData = {
                 id: string;
@@ -465,6 +497,9 @@ declare namespace App {
                 grantor: string | null;
                 showUrl: string;
             };
+            export type AdminPlayerPageData = {
+                player: App.Http.Data.MinecraftPlayerData;
+            };
             export type AdminPlayerReportData = {
                 id: number;
                 reporter_name: string;
@@ -532,6 +567,14 @@ declare namespace App {
                 payment_status: string;
                 perk_status: string;
                 created_at: string | null;
+            };
+            export type AdminRecentBackgroundJobRunData = {
+                id: string;
+                status: App.Domains.BackgroundJobs.Data.BackgroundJobRunStatus;
+                is_stuck: boolean;
+                duration_ms: number | null;
+                queued_at: string | null;
+                created_at: string;
             };
             export type AdminReviewDiscussionData = {
                 id: number;
@@ -620,6 +663,15 @@ declare namespace App {
                 occurrence_count: number;
                 assigned_to: number | null;
                 assignee_name: string | null;
+            };
+            export type AdminSecurityAlertPageData = {
+                alert: App.Http.Data.AdminSecurityAlertData;
+                relatedAudits: Array<{
+                    id: number;
+                    event: string;
+                    created_at: string;
+                }>;
+                canUpdate: boolean;
             };
             export type AdminServerData = {
                 id: number;

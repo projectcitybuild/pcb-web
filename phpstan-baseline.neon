@@ -517,12 +517,6 @@ parameters:
 			path: app/Http/Controllers/Front/HomeController.php
 
 		-
-			message: '#^Method App\\Http\\Controllers\\Front\\LeaderboardController\:\:leaderboard\(\) should return Illuminate\\Support\\Collection\<int, array\{rank\: int, player_id\: int, value\: int, formatted_value\: string, unit_label\: string, player\: array\{name\: string, uuid\: string\|null, avatar_url\: string\|null, profile_url\: string\|null\}\}\> but returns Illuminate\\Support\\Collection\<int, array\{rank\: mixed, player_id\: int, value\: int, formatted_value\: string, unit_label\: string, player\: array\{name\: string, uuid\: string\|null, avatar_url\: string\|null, profile_url\: string\|null\}\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/Front/LeaderboardController.php
-
-		-
 			message: '#^Parameter \#1 \$leaderboard of method App\\Http\\Controllers\\Front\\LeaderboardController\:\:withAfkTime\(\) expects Illuminate\\Support\\Collection\<int, array\{player_id\: int, value\: int\}\>, Illuminate\\Support\\Collection\<int, array\{rank\: int, player_id\: int, value\: int, formatted_value\: string, unit_label\: string, player\: array\{name\: string, uuid\: string\|null, avatar_url\: string\|null, profile_url\: string\|null\}\}\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -538,7 +532,7 @@ parameters:
 			message: '#^Using nullsafe property access "\?\-\>alias" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
-			path: app/Http/Controllers/Front/LeaderboardController.php
+			path: app/Http/Controllers/Front/PresentsPlayers.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>badges" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -547,26 +541,8 @@ parameters:
 			path: app/Http/Controllers/Front/PublicProfileController.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Front/PublicProfileController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\Front\\VoteController\:\:leaderboard\(\) should return Illuminate\\Support\\Collection\<int, array\{rank\: int, vote_count\: int, player\: array\{name\: string, uuid\: string\|null, avatar_url\: string\|null, profile_url\: string\|null\}\}\> but returns Illuminate\\Support\\Collection\<int, array\{rank\: mixed, vote_count\: int, player\: array\{name\: string, uuid\: string\|null, avatar_url\: string\|null, profile_url\: string\|null\}\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/Front/VoteController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\Front\\VoteController\:\:recentVotes\(\) should return Illuminate\\Support\\Collection\<int, array\{player\: array\{name\: string, uuid\: string\|null, avatar_url\: string\|null, profile_url\: string\|null\}, service_name\: string, voted_at\: Carbon\\CarbonInterface\}\> but returns Illuminate\\Support\\Collection\<int, array\{player\: array\{name\: string, uuid\: string\|null, avatar_url\: string\|null, profile_url\: string\|null\}, service_name\: string, voted_at\: Carbon\\Carbon\}\>\.$#'
 			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/Front/VoteController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>alias" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/Front/VoteController.php
 

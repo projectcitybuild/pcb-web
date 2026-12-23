@@ -5,7 +5,7 @@ namespace App\Domains\BuilderRankApplications\UseCases;
 use App\Core\Domains\Auditing\AuditEventRecorder;
 use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
 use App\Domains\BuilderRankApplications\Notifications\BuilderRankAppApprovedNotification;
-use App\Domains\Entitlements\Events\EntitlementsChanged;
+use App\Domains\Entitlements\UseCases\ChangeAccountRoles;
 use App\Models\BuilderRankApplication;
 use App\Models\Role;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +14,7 @@ class ApproveBuildRankApplication
 {
     public function __construct(
         private AuditEventRecorder $auditEventRecorder,
+        private ChangeAccountRoles $changeAccountRoles,
     ) {}
 
     public function execute(
@@ -37,11 +38,10 @@ class ApproveBuildRankApplication
                 ->account
                 ->roles()
                 ->where('role_type', '!=', 'build')
-                ->get()
-                ->push($promoteRole);
+                ->pluck('roles.id')
+                ->push($promoteRole->id);
 
-            $application->account->auditSync('roles', $updatedRoleIds, true, ['roles.id', 'roles.name']);
-            EntitlementsChanged::dispatch($application->account->id);
+            $this->changeAccountRoles->replace($application->account, $updatedRoleIds->all());
 
             return [$application, $oldStatus];
         });

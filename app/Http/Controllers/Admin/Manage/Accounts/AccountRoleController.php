@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Manage\Accounts;
 
-use App\Domains\Entitlements\Events\EntitlementsChanged;
+use App\Domains\Entitlements\UseCases\ChangeAccountRoles;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminApp;
@@ -37,7 +37,7 @@ class AccountRoleController extends WebController
         ]);
     }
 
-    public function update(Request $request, Account $account): RedirectResponse
+    public function update(Request $request, Account $account, ChangeAccountRoles $changeAccountRoles): RedirectResponse
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
         $this->requires(WebManagePermission::ROLES_ASSIGN);
@@ -55,13 +55,7 @@ class AccountRoleController extends WebController
             $this->abortIfAdminRolesWouldChange($account, $requestedRoleIds);
         }
 
-        $account->auditSync(
-            'roles',
-            $requestedRoleIds->all(),
-            true,
-            ['roles.id', 'roles.name'],
-        );
-        EntitlementsChanged::dispatch($account->id);
+        $changeAccountRoles->replace($account, $requestedRoleIds->all());
 
         return to_route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account)
             ->with(['success' => 'Roles updated successfully.']);

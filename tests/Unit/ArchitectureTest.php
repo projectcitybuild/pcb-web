@@ -5,7 +5,6 @@ use App\Core\Domains\Discord\Jobs\SyncDiscordRoleJob;
 use App\Core\Domains\Idempotency\Http\HttpEventIdempotency;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Domains\Scheduling\Jobs\RunScheduledTask;
-use App\Core\Domains\Scheduling\ScheduleRegistry;
 use App\Domains\Activation\UseCases\ActivateUnverifiedAccount;
 use App\Domains\Bans\Services\PlayerBanService;
 use App\Domains\Bans\Services\ServerBanStateService;
@@ -39,7 +38,6 @@ arch('core code does not depend on domains')
     ->not->toUse('App\Domains')
     ->ignoring([
         RunScheduledTask::class,
-        ScheduleRegistry::class,
         SyncDiscordRoleJob::class,
     ]);
 
@@ -120,11 +118,6 @@ it('makes guarded writes only in the classes that own them', function (string $p
     ],
     'the roles of an account' => [
         "/->audit(Sync|Attach|Detach)\w*\(\s*'roles'|roles\(\)->(sync|attach|detach|toggle)/",
-        [
-            'Domains/BuilderRankApplications/UseCases/ApproveBuildRankApplication.php',
-            'Domains/Donations/UseCases/ExpireDonorPerks.php',
-            'Domains/Donations/UseCases/ProcessDonation.php',
-            'Http/Controllers/Admin/Manage/Accounts/AccountRoleController.php',
-        ],
+        ['Domains/Entitlements/UseCases/ChangeAccountRoles.php'],
     ],
 ]);

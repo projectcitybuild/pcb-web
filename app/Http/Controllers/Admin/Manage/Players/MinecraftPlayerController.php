@@ -10,6 +10,7 @@ use App\Domains\Players\UseCases\ChangePlayerAccount;
 use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminPlayerPageData;
 use App\Http\Data\MinecraftPlayerData;
 use App\Http\Filters\LikeFilter;
 use App\Http\Requests\Admin\Manage\PlayerRequest;
@@ -74,9 +75,9 @@ class MinecraftPlayerController extends WebController
 
         $player->load(['account'])->loadCount('votes');
 
-        return $this->inertiaRender('Players/PlayerShow', [
-            'player' => MinecraftPlayerData::fromModel($player, $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL)),
-        ]);
+        return $this->inertiaRender('Players/PlayerShow', new AdminPlayerPageData(
+            player: MinecraftPlayerData::fromModel($player, $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL)),
+        ));
     }
 
     public function create()

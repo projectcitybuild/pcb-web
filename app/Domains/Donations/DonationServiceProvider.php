@@ -3,6 +3,8 @@
 namespace App\Domains\Donations;
 
 use App\Core\Domains\Payment\Events\PaymentCreated;
+use App\Core\Domains\Scheduling\SchedulesTasks;
+use App\Core\Domains\Scheduling\TaskSchedule;
 use App\Domains\Donations\Components\DonationBarComponent;
 use App\Domains\Donations\Components\DonationCardComponent;
 use App\Domains\Donations\Listeners\DonationListener;
@@ -13,6 +15,8 @@ use Illuminate\Support\ServiceProvider;
 
 final class DonationServiceProvider extends ServiceProvider
 {
+    use SchedulesTasks;
+
     /**
      * Bootstrap any application services.
      */
@@ -27,5 +31,10 @@ final class DonationServiceProvider extends ServiceProvider
         );
 
         DonationPerk::observe(DonationPerkObserver::class);
+
+        $this->scheduleTasks(function (TaskSchedule $schedule): void {
+            $schedule->command('donor-perks:expire', 'Expire donor perks')
+                ->everyFiveMinutes();
+        });
     }
 }

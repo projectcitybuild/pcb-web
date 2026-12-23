@@ -13,6 +13,7 @@ use App\Domains\ReviewDiscussions\Services\ReviewDiscussionService;
 use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminBuilderRankApplicationData;
+use App\Http\Data\AdminBuilderRankApplicationPageData;
 use App\Http\Data\AdminReviewDiscussionData;
 use App\Http\Data\AdminRoleData;
 use App\Http\Routes\RoutesWebAdmin;
@@ -66,11 +67,10 @@ class BuilderRanksController extends WebController
             'account.roles',
         );
 
-        $buildRoles = Role::whereBuildType()->get();
-
-        $buildRoles = $buildRoles->map(
-            fn (Role $role): array => AdminRoleData::fromModel($role)->toArray(),
-        );
+        $buildRoles = Role::whereBuildType()
+            ->get()
+            ->map(fn (Role $role): AdminRoleData => AdminRoleData::fromModel($role))
+            ->all();
 
         /** @var Account $viewer */
         $viewer = $request->user();
@@ -81,20 +81,20 @@ class BuilderRanksController extends WebController
 
         return $this->inertiaRender(
             'BuilderRankApplications/BuilderRankApplicationShow',
-            [
-                'application' => AdminBuilderRankApplicationData::fromModel(
+            new AdminBuilderRankApplicationPageData(
+                application: AdminBuilderRankApplicationData::fromModel(
                     $application,
                     canViewEmail: $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL),
                 ),
-                'buildRoles' => $buildRoles,
-                'canViewDiscussion' => $canViewDiscussion,
-                'discussion' => $discussion === null
+                buildRoles: $buildRoles,
+                canViewDiscussion: $canViewDiscussion,
+                discussion: $discussion === null
                     ? null
                     : AdminReviewDiscussionData::fromModel(
                         $discussion,
                         app(ReviewDiscussionService::class)->latestMessages($discussion),
                     ),
-            ],
+            ),
         );
     }
 
