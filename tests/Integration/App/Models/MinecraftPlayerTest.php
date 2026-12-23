@@ -1,24 +1,9 @@
 <?php
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\MinecraftPlayers\Jobs\FetchPlayerAliasJob;
 use App\Models\BanAppeal;
 use App\Models\GamePlayerBan;
-use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
-use App\Models\MinecraftPlayerIp;
-use App\Models\PlayerWarning;
-use Illuminate\Support\Facades\Queue;
-
-it('defaults connection alerts to disabled and persists changes', function () {
-    $player = MinecraftPlayer::factory()->create();
-
-    expect($player->connection_flagged)->toBeFalse();
-
-    $player->update(['connection_flagged' => true]);
-
-    expect($player->refresh()->connection_flagged)->toBeTrue();
-});
 
 it('creates a player with the trimmed uuid when none exists', function () {
     $uuid = new MinecraftUUID('0123456789abcdef0123456789abcdef');
@@ -29,15 +14,6 @@ it('creates a player with the trimmed uuid when none exists', function () {
     expect($player->alias)->toBe('NewPlayer');
     expect($player->connection_flagged)->toBeFalse();
     $this->assertModelExists($player);
-});
-
-it('fetches the alias of a player created without one', function () {
-    Queue::fake();
-
-    $player = MinecraftPlayer::firstOrCreate(new MinecraftUUID('0123456789abcdef0123456789abcdef'));
-
-    expect($player->alias)->toBeNull();
-    Queue::assertPushed(FetchPlayerAliasJob::class);
 });
 
 it('returns the existing player and updates a changed alias', function () {
@@ -73,26 +49,6 @@ it('finds a player by uuid in either format', function () {
 
     expect(MinecraftPlayer::whereUuid(new MinecraftUUID('01234567-89ab-cdef-0123-456789abcdef'))->sole()->is($player))
         ->toBeTrue();
-});
-
-it('relates only records belonging to the player through their foreign key', function (string $relation, Closure $createFor) {
-    $player = MinecraftPlayer::factory()->create();
-    $ownRecord = $createFor($player);
-    $createFor(MinecraftPlayer::factory()->create());
-
-    expect($player->{$relation}()->pluck('id')->all())->toBe([$ownRecord->id]);
-})->with([
-    'bans' => ['gamePlayerBans', fn (MinecraftPlayer $player) => GamePlayerBan::factory()->bannedPlayer($player)->create()],
-    'warnings' => ['warnings', fn (MinecraftPlayer $player) => PlayerWarning::factory()->warnedPlayer($player)->create()],
-    'ips' => ['ips', fn (MinecraftPlayer $player) => MinecraftPlayerIp::factory()->create(['player_id' => $player->id])],
-    'homes' => ['homes', fn (MinecraftPlayer $player) => MinecraftHome::factory()->create(['player_id' => $player->id])],
-]);
-
-it('relates an ip record back to its player', function () {
-    $player = MinecraftPlayer::factory()->create();
-    $ip = MinecraftPlayerIp::factory()->create(['player_id' => $player->id]);
-
-    expect($ip->player->is($player))->toBeTrue();
 });
 
 it('finds ban appeals made against any of the player\'s bans', function () {

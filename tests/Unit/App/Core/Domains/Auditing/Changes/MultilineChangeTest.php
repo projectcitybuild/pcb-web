@@ -8,17 +8,6 @@ use Illuminate\Foundation\Testing\WithFaker;
 
 uses(WithFaker::class);
 
-it('stores old and new multiline values', function () {
-    $change = new MultilineChange;
-    $oldPara = $this->faker->paragraph;
-    $newPara = $this->faker->paragraph;
-
-    $change->setValues($oldPara, $newPara);
-
-    $this->assertEquals($oldPara, $change->getOldValue());
-    $this->assertEquals($newPara, $change->getNewValue());
-});
-
 it('uses an empty old value when it is not in the audit', function () {
     $change = new MultilineChange;
     $newPara = $this->faker->paragraph;

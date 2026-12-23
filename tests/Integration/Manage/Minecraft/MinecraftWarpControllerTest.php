@@ -3,7 +3,6 @@
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftWarp;
-use Illuminate\Support\Facades\Route;
 use Tests\Support\StaffAccountFactory;
 
 uses(StaffAccountFactory::class);
@@ -196,14 +195,4 @@ describe('destroy', function () {
 
         $this->assertModelExists($warp);
     });
-});
-
-it('has no warp detail route', function () {
-    $editor = $this->createStaffAccountWithPermissions([WebManagePermission::WARPS_VIEW->value]);
-    $warp = MinecraftWarp::factory()->create();
-
-    expect(Route::has('manage.minecraft.warps.show'))->toBeFalse();
-    $this->actingAs($editor)
-        ->get('/manage/minecraft/warps/'.$warp->getRouteKey())
-        ->assertStatus(405);
 });

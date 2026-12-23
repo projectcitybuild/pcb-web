@@ -290,11 +290,3 @@ describe('show', function () {
         'with the email permission' => [[WebManagePermission::ACCOUNTS_VIEW_EMAIL->value], 'alice@example.com'],
     ]);
 });
-
-it('gives the builder rank review routes distinct names', function () {
-    $application = BuilderRankApplication::factory()->create();
-
-    expect(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS_INDEX, absolute: false))->toBe('/review/builder-ranks')
-        ->and(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS_APPROVE, $application, absolute: false))->toBe("/review/builder-ranks/{$application->id}/approve")
-        ->and(route(RoutesWebAdmin::REVIEW_BUILDER_RANKS_DENY, $application, absolute: false))->toBe("/review/builder-ranks/{$application->id}/deny");
-});

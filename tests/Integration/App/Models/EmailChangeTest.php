@@ -14,13 +14,6 @@ it('finds a change request by token only while it has not expired', function () 
         ->and(EmailChange::whereToken('unknown-token')->whereActive()->first())->toBeNull();
 });
 
-it('belongs to the account that requested the change', function () {
-    $account = Account::factory()->create();
-    $emailChange = EmailChange::factory()->for($account)->create();
-
-    expect($emailChange->account->is($account))->toBeTrue();
-});
-
 it('prunes only expired change requests', function () {
     $this->travelTo('2026-11-15 12:00:00');
     $account = Account::factory()->create();

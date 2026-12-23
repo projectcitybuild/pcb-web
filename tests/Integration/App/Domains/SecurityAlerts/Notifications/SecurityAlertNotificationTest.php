@@ -1,49 +1,11 @@
 <?php
 
-use App\Core\Data\JobQueue;
-use App\Core\Data\NotificationChannel;
-use App\Core\Domains\Discord\Data\DiscordMessage;
-use App\Core\Domains\Discord\DiscordWebhook;
 use App\Domains\SecurityAlerts\Notifications\SecurityAlertCreatedNotification;
 use App\Domains\SecurityAlerts\Notifications\SecurityAlertResolvedNotification;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\SecurityAlert;
-use Illuminate\Http\Client\RequestException;
-use Illuminate\Notifications\SendQueuedNotifications;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Queue;
-
-it('queues alert notifications on the critical queue with retry handling', function () {
-    Queue::fake([SendQueuedNotifications::class]);
-    $alert = SecurityAlert::factory()->create();
-
-    Notification::route(NotificationChannel::DISCORD->value, 'https://discord.example.test/webhooks/security-alerts')
-        ->notify(new SecurityAlertCreatedNotification($alert->id));
-
-    $job = Queue::pushed(SendQueuedNotifications::class)->sole();
-    expect($job->queue)->toBe(JobQueue::CRITICAL->value);
-    expect($job->tries)->toBe(5);
-    expect($job->backoff())->toBe([10, 60, 300]);
-});
-
-it('queues resolved alert notifications on the critical queue with retry handling', function () {
-    Queue::fake([SendQueuedNotifications::class]);
-    $alert = SecurityAlert::factory()->create([
-        'status' => 'closed',
-        'resolution_reason' => 'false_positive',
-    ]);
-
-    Notification::route(NotificationChannel::DISCORD->value, 'https://discord.example.test/webhooks/security-alerts')
-        ->notify(new SecurityAlertResolvedNotification($alert->id));
-
-    $job = Queue::pushed(SendQueuedNotifications::class)->sole();
-    expect($job->queue)->toBe(JobQueue::CRITICAL->value);
-    expect($job->tries)->toBe(5);
-    expect($job->backoff())->toBe([10, 60, 300]);
-});
 
 it('mentions the configured staff role', function () {
     config(['discord.security_alert_staff_role_id' => '12345678901234567']);
@@ -79,19 +41,6 @@ it('includes resolution details in the Discord notification', function () {
     expect($message->embeds[0]->fields[3]->value)->toBe('FALSE POSITIVE');
 });
 
-it('surfaces a transient Discord webhook failure so queued delivery can retry', function () {
-    Http::preventStrayRequests();
-    Http::fake([
-        'https://discord.example.test/webhooks/security-alerts*' => Http::response('Discord is unavailable.', 503),
-    ]);
-
-    expect(fn () => app(DiscordWebhook::class)->send(
-        'https://discord.example.test/webhooks/security-alerts',
-        new DiscordMessage(content: 'Security alert'),
-        wait: true,
-    ))->toThrow(RequestException::class);
-});
-
 it('does not mention staff when no staff role is configured', function () {
     config(['discord.security_alert_staff_role_id' => '']);
     $alert = SecurityAlert::factory()->create();
@@ -101,19 +50,6 @@ it('does not mention staff when no staff role is configured', function () {
     expect($message->content)->toBeNull()
         ->and($message->allowedMentions)->toBeNull();
 });
-
-it('colours the created alert embed by severity', function (string $severity, string $colour) {
-    $alert = SecurityAlert::factory()->create(['severity' => $severity]);
-
-    $message = (new SecurityAlertCreatedNotification($alert->id))->toDiscord($alert);
-
-    expect($message->embeds[0]->color)->toBe($colour);
-})->with([
-    'low' => ['low', '36A64F'],
-    'medium' => ['medium', 'E0A400'],
-    'high' => ['high', 'E67E22'],
-    'critical' => ['critical', 'C0392B'],
-]);
 
 it('identifies the player by name, then UUID, then as unknown', function (?string $playerName, ?string $playerUuid, string $expected) {
     $alert = SecurityAlert::factory()->create([

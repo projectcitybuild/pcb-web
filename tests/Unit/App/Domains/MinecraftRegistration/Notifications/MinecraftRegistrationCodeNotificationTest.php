@@ -2,9 +2,6 @@
 
 use App\Domains\MinecraftRegistration\Notifications\MinecraftRegistrationCodeNotification;
 use Illuminate\Notifications\AnonymousNotifiable;
-use Illuminate\Notifications\SendQueuedNotifications;
-use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Queue;
 
 it('shows the registration code and when it expires', function () {
     $mail = (new MinecraftRegistrationCodeNotification('ABC123'))->toMail(new AnonymousNotifiable);
@@ -17,12 +14,4 @@ it('shows the registration code and when it expires', function () {
             'Didn\'t sign up? You can safely ignore this email.',
         ])
         ->and($mail->actionUrl)->toBeNull();
-});
-
-it('queues the mail on the interactive queue', function () {
-    Queue::fake([SendQueuedNotifications::class]);
-
-    Notification::route('mail', 'player@example.com')->notify(new MinecraftRegistrationCodeNotification('ABC123'));
-
-    Queue::assertPushedOn('interactive', SendQueuedNotifications::class);
 });

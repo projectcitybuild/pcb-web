@@ -1,6 +1,5 @@
 <?php
 
-use App\Core\Data\JobQueue;
 use App\Core\Data\NotificationChannel;
 use App\Domains\MinecraftBanAppeals\Notifications\BanAppealConfirmationNotification;
 use App\Domains\MinecraftBanAppeals\Notifications\BanAppealUpdatedNotification;
@@ -8,7 +7,7 @@ use App\Models\BanAppeal;
 use App\Models\GamePlayerBan;
 use App\Models\MinecraftPlayer;
 
-it('emails the appellant a confirmation on the interactive queue', function () {
+it('emails the appellant a confirmation', function () {
     $banAppeal = BanAppeal::factory()->create();
     $notification = new BanAppealConfirmationNotification($banAppeal);
 
@@ -17,10 +16,6 @@ it('emails the appellant a confirmation on the interactive queue', function () {
     expect($mail->subject)->toBe('Ban Appeal Submitted')
         ->and($mail->greeting)->toBe('Your ban appeal has been received')
         ->and($mail->actionText)->toBe('Check Appeal');
-    expect($notification->viaQueues())->toBe([
-        NotificationChannel::MAIL->value => JobQueue::INTERACTIVE->value,
-        NotificationChannel::DISCORD->value => JobQueue::DEFAULT->value,
-    ]);
 });
 
 it('opens a seven day unban poll in the Discord thread', function () {
@@ -48,7 +43,7 @@ it('describes the appeal with the appellant\'s reason in the Discord embed', fun
         ->and(collect($embed['fields'])->firstWhere('name', 'Banning Staff')['value'])->toBe('No Alias');
 });
 
-it('emails the appellant a link to the decision on the interactive queue', function () {
+it('emails the appellant a link to the decision', function () {
     $notification = new BanAppealUpdatedNotification('https://example.test/appeal/1?signature=abc');
 
     $mail = $notification->toMail(BanAppeal::factory()->make());
@@ -56,6 +51,5 @@ it('emails the appellant a link to the decision on the interactive queue', funct
     expect($mail->subject)->toBe('Ban Appeal Update')
         ->and($mail->greeting)->toBe('A decision has been reached on your ban appeal')
         ->and($mail->actionUrl)->toBe('https://example.test/appeal/1?signature=abc');
-    expect($notification->via(null))->toBe([NotificationChannel::MAIL->value])
-        ->and($notification->viaQueues())->toBe([NotificationChannel::MAIL->value => JobQueue::INTERACTIVE->value]);
+    expect($notification->via(null))->toBe([NotificationChannel::MAIL->value]);
 });

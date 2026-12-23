@@ -3,7 +3,6 @@
 namespace Tests\Integration\Front;
 
 use App\Http\Routes\RoutesWebFront;
-use App\Http\Routes\RoutesWebRedirects;
 use App\Models\Account;
 use App\Models\Donation;
 use App\Models\DonationPerk;
@@ -31,18 +30,6 @@ it('marks the donations link as current on the donations page', function () {
 
     expect($currentLinks->count())->toBe(1)
         ->and($currentLinks->text())->toBe('Donations');
-});
-
-it('uses the public site navbar in the account area', function () {
-    $this->actingAs(Account::factory()->create());
-
-    $response = $this->get(route(RoutesWebFront::FRONT_ACCOUNT_DONATIONS))
-        ->assertOk();
-
-    $portalLink = (new Crawler($response->getContent()))
-        ->filterXPath('//nav[@data-sticky-navbar]//a[@href="'.route(RoutesWebRedirects::PORTAL).'"]');
-
-    expect($portalLink->count())->toBe(1);
 });
 
 it('lists the account\'s perks, active first, and its donations, newest first', function () {

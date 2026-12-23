@@ -13,6 +13,7 @@ function precognitiveForms(): array
 {
     return [
         'accounts' => ['manage.accounts.store', WebManagePermission::ACCOUNTS_EDIT, 'email'],
+        'badges' => ['manage.badges.store', WebManagePermission::BADGES_EDIT, 'display_name'],
         'donations' => ['manage.donations.store', WebManagePermission::DONATIONS_EDIT, 'amount'],
         'donation perks' => ['manage.donation-perks.store', WebManagePermission::DONATIONS_EDIT, 'account_id'],
         'events' => ['manage.events.store', WebManagePermission::EVENTS_EDIT, 'title'],

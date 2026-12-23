@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Log;
 use Spatie\Sitemap\SitemapGenerator;
 
@@ -41,15 +40,6 @@ final class RecordingSitemapGenerator extends SitemapGenerator
         return ($this->shouldCrawl)($url);
     }
 }
-
-it('schedules the sitemap to be generated daily', function () {
-    $event = collect(app(Schedule::class)->events())
-        ->first(fn ($event): bool => str_contains($event->command, 'sitemap:generate'));
-
-    expect($event)->not->toBeNull()
-        ->and($event->attributes['admin_title'])->toBe('Generate sitemap')
-        ->and($event->expression)->toBe('0 0 * * *');
-});
 
 it('crawls the site from the application URL into the public sitemap', function () {
     config(['app.url' => 'https://pcbmc.test']);

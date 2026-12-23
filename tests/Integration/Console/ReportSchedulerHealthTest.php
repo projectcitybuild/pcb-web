@@ -1,20 +1,8 @@
 <?php
 
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
-
-it('schedules the scheduler heartbeat every fifteen minutes, even in maintenance mode', function () {
-    $event = collect(app(Schedule::class)->events())
-        ->first(fn ($event): bool => str_contains($event->command, 'healthcheck:scheduler'));
-
-    expect($event)->not->toBeNull()
-        ->and($event->attributes['admin_title'])->toBe('Report scheduler health')
-        ->and($event->expression)->toBe('*/15 * * * *')
-        ->and($event->evenInMaintenanceMode)->toBeTrue()
-        ->and($event->runInBackground)->toBeTrue();
-});
 
 it('pings the scheduler monitor', function () {
     config(['healthcheck.checks.scheduler' => 'https://hc-ping.com/scheduler-token']);

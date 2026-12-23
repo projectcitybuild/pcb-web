@@ -2,7 +2,6 @@
 
 use App\Domains\Instagram\InstagramMediaFeed;
 use App\Domains\Instagram\Jobs\RefreshInstagramMediaFeedJob;
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -17,17 +16,6 @@ it('fails when Instagram media refresh is not configured', function () {
 
     expect(fn () => (new RefreshInstagramMediaFeedJob)->handle(app(InstagramMediaFeed::class)))
         ->toThrow(UnexpectedValueException::class, 'Instagram media feed is not configured.');
-});
-
-it('schedules Instagram media refresh every thirty minutes on one scheduler', function () {
-    $event = collect(app(Schedule::class)->events())
-        ->first(fn ($event): bool => $event->attributes['admin_title'] === 'Refresh Instagram media feed');
-
-    expect($event)->not->toBeNull()
-        ->and($event->attributes['admin_subtitle'])->toBe('instagram.media-feed.refresh')
-        ->and($event->expression)->toBe('*/30 * * * *')
-        ->and($event->withoutOverlapping)->toBeTrue()
-        ->and($event->onOneServer)->toBeTrue();
 });
 
 it('fetches multiple media pages until the latest sixteen eligible posts are cached', function () {

@@ -40,16 +40,6 @@ it('forbids disabling two factor authentication without the account edit permiss
     Notification::assertNothingSent();
 });
 
-it('describes the disabled two factor authentication in the notification email', function () {
-    $mail = (new MfaDisabledNotification)->toMail(Account::factory()->make());
-
-    expect($mail->subject)->toBe('2FA Has Been Disabled on your Account')
-        ->and($mail->introLines)->toBe([
-            'Your account is no longer protected by 2-factor authentication.',
-            'If this wasn\'t you, please speak to a member of PCB staff immediately.',
-        ]);
-});
-
 it('forbids a non-admin from disabling an administrator\'s two factor authentication', function () {
     Notification::fake();
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);

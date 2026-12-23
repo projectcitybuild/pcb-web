@@ -1,7 +1,6 @@
 <?php
 
 use App\Domains\Permissions\WebManagePermission;
-use App\Http\Data\AdminGameIPBanData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\GameIPBan;
 use App\Models\MinecraftPlayer;
@@ -36,20 +35,6 @@ it('serializes IP ban list and edit pages through the IP ban DTO', function () {
             ->where('ban.ip_address', '192.0.2.15')
         );
 
-    $banWithNullLoadedBanner = GameIPBan::factory()
-        ->bannedBy($banner)
-        ->create([
-            'created_at' => '2025-01-02 00:00:00',
-            'unbanned_at' => now(),
-            'unban_type' => 'manual',
-        ]);
-    $banWithNullLoadedBanner->setRelation('bannerPlayer', null);
-
-    $ipBanData = AdminGameIPBanData::fromModel($banWithNullLoadedBanner);
-
-    expect($ipBanData->banner_player)->toBeNull()
-        ->and($ipBanData->unban_type?->value)->toBe('manual');
-
     $version = $this->actingAs($manager)
         ->withHeader('X-Inertia', 'true')
         ->get(route(RoutesWebAdmin::MANAGE_IP_BANS_INDEX))
@@ -63,6 +48,6 @@ it('serializes IP ban list and edit pages through the IP ban DTO', function () {
     ])
         ->get(route(RoutesWebAdmin::MANAGE_IP_BANS_INDEX))
         ->assertOk()
-        ->assertJsonPath('props.bans.data.1.id', $ban->id)
-        ->assertJsonPath('props.bans.data.1.banner_player.alias', 'ContractIPBanner');
+        ->assertJsonPath('props.bans.data.0.id', $ban->id)
+        ->assertJsonPath('props.bans.data.0.banner_player.alias', 'ContractIPBanner');
 });

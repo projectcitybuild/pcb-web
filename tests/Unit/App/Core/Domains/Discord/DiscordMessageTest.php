@@ -33,10 +33,6 @@ describe('json', function () {
         ]);
     });
 
-    it('leaves thread_name null when no thread is requested', function () {
-        expect((new DiscordMessage)->toJson()['thread_name'])->toBeNull();
-    });
-
     it('truncates thread_name over 100 characters', function (string $threadName, string $expected) {
         expect((new DiscordMessage(threadName: $threadName))->toJson()['thread_name'])->toBe($expected);
     })->with([

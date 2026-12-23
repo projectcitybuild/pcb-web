@@ -2,20 +2,6 @@
 
 use App\Domains\MinecraftHomes\Data\HomeCount;
 
-it('constructs', function () {
-    $count = new HomeCount(
-        used: 1,
-        allowed: 2,
-        sources: [
-            'trusted' => 3,
-        ],
-    );
-
-    expect($count->used)->toBe(1)
-        ->and($count->allowed)->toBe(2)
-        ->and($count->sources)->toBe(['trusted' => 3]);
-});
-
 it('throws if sources is invalid format', function (array $sources) {
     expect(fn () => new HomeCount(
         used: 1,

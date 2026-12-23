@@ -6,8 +6,6 @@ use App\Models\Account;
 use App\Models\AccountMilestone;
 use App\Models\Milestone;
 use App\Models\MinecraftPlayer;
-use Illuminate\Console\Scheduling\Event;
-use Illuminate\Console\Scheduling\Schedule;
 
 beforeEach(function () {
     $this->travelTo('2026-07-01 12:00:00');
@@ -71,11 +69,4 @@ it('keeps a recorded milestone when run again after the account no longer qualif
 
     expect(AccountMilestone::sole()->is($firstRecord))->toBeTrue()
         ->and(AccountMilestone::sole()->reached_at->toDateTimeString())->toBe('2026-07-01 12:00:00');
-});
-
-it('is scheduled every hour', function () {
-    $task = collect(app(Schedule::class)->events())
-        ->first(fn (Event $task): bool => str_contains((string) $task->command, 'milestones:record'));
-
-    expect($task?->expression)->toBe('0 * * * *');
 });

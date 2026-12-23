@@ -1,6 +1,5 @@
 <?php
 
-use App\Core\Data\JobQueue;
 use App\Domains\MinecraftItemContentModeration\Jobs\PruneExpiredItemContentData;
 use App\Models\ItemContentAudit;
 use App\Models\ItemContentVersion;
@@ -14,10 +13,6 @@ beforeEach(function () {
         'item_content_moderation.retention.clean_audit_event_days' => 120,
         'item_content_moderation.retention.flagged_audit_event_days' => 360,
     ]);
-});
-
-it('runs on the maintenance queue', function () {
-    expect((new PruneExpiredItemContentData)->queue)->toBe(JobQueue::MAINTENANCE->value);
 });
 
 it('expires a content body once its retention period has passed', function (

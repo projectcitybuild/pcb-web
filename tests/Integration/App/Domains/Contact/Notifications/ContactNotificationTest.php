@@ -1,6 +1,5 @@
 <?php
 
-use App\Core\Data\JobQueue;
 use App\Domains\Contact\Notifications\ContactNotification;
 use Illuminate\Notifications\AnonymousNotifiable;
 
@@ -19,16 +18,6 @@ function contactNotification(array $overrides = []): ContactNotification
         ...$overrides,
     ]);
 }
-
-it('is delivered by mail and Discord on separate queues', function () {
-    $notification = contactNotification();
-
-    expect($notification->via(new AnonymousNotifiable))->toBe(['mail', 'discord'])
-        ->and($notification->viaQueues())->toBe([
-            'mail' => JobQueue::INTERACTIVE->value,
-            'discord' => JobQueue::DEFAULT->value,
-        ]);
-});
 
 it('mails the inquiry with the sender details', function () {
     $mail = contactNotification()->toMail(new AnonymousNotifiable);

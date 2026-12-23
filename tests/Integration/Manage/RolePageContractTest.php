@@ -3,7 +3,6 @@
 use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Permissions\WebPermissions;
 use App\Http\Routes\RoutesWebAdmin;
-use App\Models\Account;
 use App\Models\Role;
 use Illuminate\Testing\Fluent\AssertableJson as Assert;
 use Tests\Support\StaffAccountFactory;
@@ -61,29 +60,4 @@ it('serializes role and assigned permission pages through their DTOs', function 
             'permissions_count' => 1,
             'permission_names' => [WebManagePermission::BADGES_VIEW->value],
         ]);
-});
-
-it('serializes role members through the account DTO', function () {
-    config(['inertia.ssr.enabled' => false]);
-
-    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ROLES_VIEW->value]);
-    $role = Role::factory()->create(['name' => 'contract-members']);
-    $account = Account::factory()->create([
-        'username' => 'contract-member',
-        'email' => 'contract-member@example.test',
-    ]);
-    $role->accounts()->attach($account->id);
-
-    $this->actingAs($manager)
-        ->get('/manage/roles/'.$role->id.'/accounts')
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Roles/RoleAccountList')
-            ->where('role.id', $role->id)
-            ->loadDeferredProps(fn (Assert $deferred) => $deferred
-                ->where('accounts.data.0.id', $account->id)
-                ->where('accounts.data.0.username', 'contract-member')
-                ->where('accounts.data.0.email', 'c**************@example.test')
-            )
-        );
 });

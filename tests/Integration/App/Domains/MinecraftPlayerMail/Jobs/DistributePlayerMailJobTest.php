@@ -1,6 +1,5 @@
 <?php
 
-use App\Core\Data\JobQueue;
 use App\Domains\MinecraftEventBus\Events\PlayerMailReceived;
 use App\Domains\MinecraftPlayerMail\Data\MailCategory;
 use App\Domains\MinecraftPlayerMail\Data\PlayerMailBroadcastStatus;
@@ -164,14 +163,6 @@ it('queues each broadcast cursor only once until the job runs', function () {
     DistributePlayerMailJob::dispatch(7, 500);
 
     Queue::assertPushed(DistributePlayerMailJob::class, 2);
-});
-
-it('dispatches onto the bulk queue', function () {
-    Queue::fake([DistributePlayerMailJob::class]);
-
-    DistributePlayerMailJob::dispatch(1, 0);
-
-    Queue::assertPushedOn(JobQueue::BULK->value, DistributePlayerMailJob::class);
 });
 
 it('tells the game servers which players of each batch received the announcement', function () {

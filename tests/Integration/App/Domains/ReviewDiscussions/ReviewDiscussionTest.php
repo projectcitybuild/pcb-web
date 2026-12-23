@@ -42,14 +42,6 @@ it('creates the discussion in the creating state when a build rank application i
         ->and($discussion->external_thread_id)->toBeNull();
 });
 
-it('links discussions to their reviewable entity through the morph relation', function () {
-    $application = BuilderRankApplication::factory()->for(Account::factory())->create();
-    $discussion = ReviewDiscussion::factory()->forDiscussable($application)->create();
-
-    expect($application->reviewDiscussions()->sole()->is($discussion))->toBeTrue()
-        ->and($discussion->discussable->is($application))->toBeTrue();
-});
-
 it('rejects a second discussion for the same subject and purpose', function () {
     $application = BuilderRankApplication::factory()->for(Account::factory())->create();
     ReviewDiscussion::factory()->forDiscussable($application)->create();

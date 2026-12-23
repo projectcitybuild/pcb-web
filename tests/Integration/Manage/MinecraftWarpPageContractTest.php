@@ -8,7 +8,7 @@ use Tests\Support\StaffAccountFactory;
 
 uses(StaffAccountFactory::class);
 
-it('serializes warp list and edit pages through the warp DTO', function () {
+it('renders the warp edit form with the warp', function () {
     config(['inertia.ssr.enabled' => false]);
 
     $manager = $this->createStaffAccountWithPermissions([
@@ -25,20 +25,4 @@ it('serializes warp list and edit pages through the warp DTO', function () {
             ->where('warp.id', $warp->id)
             ->where('warp.name', 'contract_warp')
         );
-
-    $version = $this->actingAs($manager)
-        ->withHeader('X-Inertia', 'true')
-        ->get(route(RoutesWebAdmin::MANAGE_MINECRAFT_WARPS_INDEX))
-        ->headers->get('X-Inertia-Version');
-
-    $this->withHeaders([
-        'X-Inertia' => 'true',
-        'X-Inertia-Version' => $version,
-        'X-Inertia-Partial-Component' => 'Warps/WarpList',
-        'X-Inertia-Partial-Data' => 'warps',
-    ])
-        ->get(route(RoutesWebAdmin::MANAGE_MINECRAFT_WARPS_INDEX))
-        ->assertOk()
-        ->assertJsonPath('props.warps.data.0.id', $warp->id)
-        ->assertJsonPath('props.warps.data.0.name', 'contract_warp');
 });

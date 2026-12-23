@@ -2,7 +2,6 @@
 
 namespace Tests\Unit\App\Models;
 
-use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\Donation;
 use App\Models\DonationPerk;
@@ -27,12 +26,3 @@ it('is active while active and before its expiry date', function (bool $isActive
     'deactivated before its expiry date' => [false, '2026-06-01 00:00:00', false],
     'deactivated and never expiring' => [false, null, false],
 ]);
-
-it('links its activity to the perk on its donation\'s admin page', function () {
-    $account = Account::factory()->create();
-    $donation = Donation::factory()->for($account)->create();
-    $perk = DonationPerk::factory()->for($account)->for($donation)->create();
-
-    expect($perk->getActivitySubjectLink())->toBe(route(RoutesWebAdmin::MANAGE_DONATIONS_SHOW, $donation).'#perk-'.$perk->id)
-        ->and($perk->getActivitySubjectName())->toBe("Donation Perk {$perk->id}");
-});

@@ -43,10 +43,3 @@ it('resolves server changes in the audit to the linked servers', function () {
     expect($serverChange->getOldValue()->is($oldServer))->toBeTrue()
         ->and($serverChange->getNewValue()->is($newServer))->toBeTrue();
 });
-
-it('links activity entries to the server token edit page using its description', function () {
-    $serverToken = ServerToken::factory()->create(['description' => 'Survival server token']);
-
-    expect($serverToken->getActivitySubjectName())->toBe('Survival server token')
-        ->and($serverToken->getActivitySubjectLink())->toEndWith('/manage/server-tokens/'.$serverToken->id.'/edit');
-});

@@ -186,6 +186,7 @@ describe('edit', function () {
                 ->component('Homes/HomeEdit')
                 ->where('home.id', $home->id)
                 ->where('home.name', 'base')
+                ->where('home.player.id', $home->player_id)
             );
     });
 

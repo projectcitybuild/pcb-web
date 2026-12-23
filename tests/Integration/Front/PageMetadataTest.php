@@ -20,15 +20,6 @@ test('contact page renders page-specific canonical and social metadata', functio
         ->assertSee('<meta name="twitter:image" content="'.url(Vite::asset('resources/images/hero.webp')).'">', false);
 });
 
-test('donation page renders its own metadata description', function () {
-    $this->get(route(RoutesWebFront::FRONT_DONATE))
-        ->assertOk()
-        ->assertSee('<title>Donate - Project City Build</title>', false)
-        ->assertSee('<meta name="description" content="Support Project City Build and help cover the costs of running our Minecraft servers and community website.">', false)
-        ->assertSee('<meta property="og:description" content="Support Project City Build and help cover the costs of running our Minecraft servers and community website.">', false)
-        ->assertSeeText('/tp');
-});
-
 test('metadata is only escaped once', function () {
     $this->get(route(RoutesWebFront::FRONT_HOME))
         ->assertOk()

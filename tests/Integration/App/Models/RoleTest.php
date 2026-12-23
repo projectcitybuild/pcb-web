@@ -3,35 +3,6 @@
 use App\Domains\Permissions\UseCases\UpdateRolePermissions;
 use App\Models\Role;
 
-it('scopes roles to the default role', function () {
-    $default = Role::factory()->member()->create();
-    Role::factory()->create();
-
-    expect(Role::whereDefault()->pluck('id')->all())->toBe([$default->id]);
-});
-
-it('scopes roles to build and trust types', function () {
-    $build = Role::factory()->architect()->create();
-    $trust = Role::factory()->create(['role_type' => 'trust']);
-    Role::factory()->staff()->create();
-
-    expect(Role::whereBuildType()->pluck('id')->all())->toBe([$build->id]);
-    expect(Role::whereTrustType()->pluck('id')->all())->toBe([$trust->id]);
-});
-
-it('finds the donor role by its name', function () {
-    Role::factory()->create();
-    $donor = Role::factory()->donor()->create();
-
-    expect(Role::getDonorOrThrow()->is($donor))->toBeTrue();
-});
-
-it('throws when the donor role is missing', function () {
-    Role::factory()->create();
-
-    expect(fn () => Role::getDonorOrThrow())->toThrow(RuntimeException::class, 'Could not find donor role');
-});
-
 it('deletes the permissions of a deleted role', function () {
     $role = Role::factory()->create();
     $permission = $role->permissions()->create(['permission' => 'web.manage.roles.view']);

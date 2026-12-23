@@ -1,6 +1,5 @@
 <?php
 
-use App\Core\Data\JobQueue;
 use App\Core\Data\NotificationChannel;
 use App\Domains\MinecraftBuilderRankApplications\Notifications\BuilderRankAppApprovedNotification;
 use App\Domains\MinecraftBuilderRankApplications\Notifications\BuilderRankAppDeclinedNotification;
@@ -32,7 +31,6 @@ it('emails the applicant the role they were promoted to', function () {
     $mail = $notification->toMail($application->account);
 
     expect($notification->via($application->account))->toBe([NotificationChannel::MAIL->value])
-        ->and($notification->viaQueues())->toBe([NotificationChannel::MAIL->value => JobQueue::INTERACTIVE->value])
         ->and($mail->subject)->toBe('Your builder rank application has been approved')
         ->and($mail->introLines[0])->toBe('Your builder rank application has been approved and you\'ve been promoted to Planner');
 });

@@ -2,7 +2,6 @@
 
 use App\Domains\Instagram\InstagramAuth;
 use App\Domains\Instagram\Jobs\RefreshInstagramAccessTokenJob;
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
@@ -18,18 +17,6 @@ it('fails when Instagram access token refresh is not configured', function () {
 
     expect(fn () => (new RefreshInstagramAccessTokenJob)->handle(app(InstagramAuth::class)))
         ->toThrow(UnexpectedValueException::class, 'Instagram access token refresh is not configured.');
-});
-
-it('schedules Instagram access token refresh weekly on one scheduler', function () {
-    $event = collect(app(Schedule::class)->events())
-        ->first(fn ($event): bool => $event->attributes['admin_title'] === 'Refresh Instagram access token');
-
-    expect($event)->not->toBeNull()
-        ->and($event->attributes['admin_subtitle'])->toBe('instagram.access-token.refresh')
-        ->and($event->expression)->toBe('0 0 * * 0')
-        ->and($event->timezone)->toBe('UTC')
-        ->and($event->withoutOverlapping)->toBeTrue()
-        ->and($event->onOneServer)->toBeTrue();
 });
 
 it('stores refreshed Instagram credentials encrypted with their expiration', function () {

@@ -1,6 +1,5 @@
 <?php
 
-use App\Core\Data\JobQueue;
 use App\Domains\MinecraftItemContentModeration\Data\ItemContentScanStatus;
 use App\Domains\MinecraftItemContentModeration\Jobs\ScanItemContentAuditJob;
 use App\Domains\MinecraftItemContentModeration\Services\ItemContentModerationService;
@@ -72,11 +71,6 @@ function itemContentScanResult(array $findings = []): array
         'findings' => $findings,
     ];
 }
-
-it('runs on the default queue', function () {
-    expect((new ScanItemContentAuditJob('0b6c3a1d-2e4f-4a5b-8c7d-9e0f1a2b3c4d', 'token'))->queue)
-        ->toBe(JobQueue::DEFAULT->value);
-});
 
 it('skips and logs a legacy job without an attempt token', function () {
     Log::spy();

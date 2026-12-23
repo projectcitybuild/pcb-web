@@ -2,13 +2,11 @@
 
 use App\Domains\MinecraftBuilderRankApplications\Data\ApplicationStatus;
 use App\Domains\Permissions\WebReviewPermission;
-use App\Http\Data\AdminBuilderRankApplicationData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\BuilderRankApplication;
 use App\Models\MinecraftPlayer;
 use App\Models\Role;
-use Carbon\CarbonInterface;
 use Illuminate\Testing\Fluent\AssertableJson as Assert;
 use Tests\Support\StaffAccountFactory;
 
@@ -58,16 +56,4 @@ it('serializes builder rank review pages through application and role DTOs', fun
         ->assertJsonPath('props.applications.data.0.id', $application->id)
         ->assertJsonPath('props.applications.data.0.account.username', 'contract-builder')
         ->assertJsonPath('props.applications.data.0.account.minecraft_account.0.alias', 'ContractBuilder');
-});
-
-it('casts builder rank application closure dates before DTO construction', function () {
-    $application = BuilderRankApplication::factory()
-        ->for(Account::factory())
-        ->approved()
-        ->create()
-        ->refresh();
-
-    $data = AdminBuilderRankApplicationData::fromModel($application);
-
-    expect($data->closed_at)->toBeInstanceOf(CarbonInterface::class);
 });

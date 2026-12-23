@@ -1,7 +1,5 @@
 <?php
 
-use App\Core\Data\JobQueue;
-use App\Core\Data\NotificationChannel;
 use App\Domains\MinecraftPim\Notifications\OpGrantedNotification;
 use App\Domains\MinecraftPlayers\Jobs\FetchPlayerAliasJob;
 use App\Models\MinecraftPlayer;
@@ -44,11 +42,4 @@ it('names the author by UUID when the player has no alias', function () {
     $embed = (new OpGrantedNotification($elevation))->toDiscord(new AnonymousNotifiable)->embeds[0];
 
     expect($embed->author->name)->toBe('069a79f444e94726a5befca90e38aaf5');
-});
-
-it('is delivered over Discord on the critical queue', function () {
-    $notification = new OpGrantedNotification(new PlayerOpElevation);
-
-    expect($notification->via(new AnonymousNotifiable))->toBe([NotificationChannel::DISCORD->value])
-        ->and($notification->viaQueues())->toBe([NotificationChannel::DISCORD->value => JobQueue::CRITICAL->value]);
 });

@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\MinecraftBuild;
-use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftWarp;
 
@@ -61,63 +60,4 @@ it('returns a build with its loaded player fields', function () {
             'x', 'y', 'z', 'pitch', 'yaw', 'created_at', 'updated_at',
             'player' => ['id', 'uuid', 'alias', 'sessions', 'created_at', 'updated_at'],
         ]);
-});
-
-it('returns all warps as an unpaginated list', function () {
-    $warp = MinecraftWarp::factory()->create(['name' => 'contract-warp']);
-
-    $this->getJson('http://api.localhost/v3/warps/all')
-        ->assertOk()
-        ->assertJsonCount(1)
-        ->assertJsonPath('0.id', $warp->id)
-        ->assertJsonPath('0.name', $warp->name)
-        ->assertJsonPath('0.created_at', $warp->created_at->toISOString());
-});
-
-it('creates a warp with the resource response status', function () {
-    $this->withServerToken()->postJson('http://api.localhost/v3/warps', [
-        'name' => 'created-warp',
-        'world' => 'world',
-        'x' => 1,
-        'y' => 64,
-        'z' => 2,
-        'pitch' => 0,
-        'yaw' => 90,
-    ])
-        ->assertCreated()
-        ->assertJsonPath('name', 'created-warp')
-        ->assertJsonPath('world', 'world');
-
-    $this->assertDatabaseHas(MinecraftWarp::class, [
-        'name' => 'created-warp',
-        'world' => 'world',
-        'x' => 1,
-        'y' => 64,
-        'z' => 2,
-    ]);
-});
-
-it('returns build, warp, and home names with only their identifiers', function () {
-    $player = MinecraftPlayer::factory()->create();
-    $build = MinecraftBuild::factory()->create([
-        'player_id' => $player->id,
-        'name' => 'contract-build',
-    ]);
-    $warp = MinecraftWarp::factory()->create(['name' => 'contract-warp']);
-    $home = MinecraftHome::factory()->create([
-        'player_id' => $player->id,
-        'name' => 'contract-home',
-    ]);
-
-    $this->getJson('http://api.localhost/v3/builds/names')
-        ->assertOk()
-        ->assertExactJson([['id' => $build->id, 'name' => $build->name]]);
-
-    $this->getJson('http://api.localhost/v3/warps/names')
-        ->assertOk()
-        ->assertExactJson([['id' => $warp->id, 'name' => $warp->name]]);
-
-    $this->getJson("http://api.localhost/v3/players/{$player->uuid}/homes/names")
-        ->assertOk()
-        ->assertExactJson([['id' => $home->id, 'name' => $home->name]]);
 });

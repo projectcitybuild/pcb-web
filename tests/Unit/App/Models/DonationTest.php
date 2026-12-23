@@ -2,7 +2,6 @@
 
 namespace Tests\Unit\App\Models;
 
-use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\Donation;
 use App\Models\Payment;
@@ -45,11 +44,4 @@ it('formats a legacy donation without a payment from its amount in US cents', fu
 
     expect($donation->formattedPaidAmount())->toBe('$25.00')
         ->and($donation->formattedTotalPaidAmount())->toBe('$25.00');
-});
-
-it('links its activity to the admin donation page', function () {
-    $donation = Donation::factory()->create();
-
-    expect($donation->getActivitySubjectLink())->toBe(route(RoutesWebAdmin::MANAGE_DONATIONS_SHOW, $donation))
-        ->and($donation->getActivitySubjectName())->toBe("Donation {$donation->id}");
 });

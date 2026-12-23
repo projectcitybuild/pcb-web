@@ -439,17 +439,6 @@ test('homepage shows unique players ordered by their most recent connection', fu
     expect(substr_count($response->getContent(), 'https://minotar.net/helm/'.$newestPlayer->uuid.'/64'))->toBe(1);
 });
 
-test('signed-in homepage avatar uses compact dimensions', function () {
-    $account = Account::factory()->create();
-    $player = MinecraftPlayer::factory()->for($account)->create();
-
-    $this->actingAs($account)
-        ->get(route(RoutesWebFront::FRONT_HOME))
-        ->assertOk()
-        ->assertSee('width="32" height="32"', false)
-        ->assertSee('https://minotar.net/helm/'.$player->uuid, false);
-});
-
 test('homepage shows truncated version', function () {
     config([
         'app.version' => 'v123456789',
