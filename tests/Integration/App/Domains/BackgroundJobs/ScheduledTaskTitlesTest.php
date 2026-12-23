@@ -14,3 +14,10 @@ it('gives every scheduled task a title for the background jobs page', function (
     expect($tasks)->not->toBeEmpty()
         ->and($untitledTasks->all())->toBe([]);
 });
+
+it('schedules the purge of expired login tokens', function () {
+    $task = collect(app(Schedule::class)->events())
+        ->first(fn (Event $task): bool => str_contains((string) $task->command, 'passport:purge'));
+
+    expect($task?->expression)->toBe('0 * * * *');
+});

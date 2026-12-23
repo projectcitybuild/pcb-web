@@ -2,14 +2,17 @@
 
 namespace App\Core\Support\Passport;
 
+use App\Core\Domains\Scheduling\SchedulesTasks;
+use App\Core\Domains\Scheduling\TaskSchedule;
 use App\Http\Controllers\Api\OAuthController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Passport;
 
 final class PassportServiceProvider extends ServiceProvider
 {
+    use SchedulesTasks;
+
     public function boot()
     {
         // For legacy compatibility with non-UUID client IDs (BookStack)
@@ -20,8 +23,9 @@ final class PassportServiceProvider extends ServiceProvider
                 ->middleware('auth:api');
         }
 
-        $this->app->afterResolving(Schedule::class, function (Schedule $schedule) {
-            $schedule::command('passport:purge')
+        $this->scheduleTasks(function (TaskSchedule $schedule): void {
+            $schedule->command('passport:purge', 'Purge expired login tokens')
+                ->withoutOverlapping()
                 ->hourly();
         });
 
