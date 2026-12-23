@@ -54,6 +54,16 @@
                 'hover:bg-red-400/5',
                 'active:bg-red-400/10',
             ];
+        } elseif ($scheme == 'dark') {
+            // For light backgrounds, where the default outline is unreadable
+            $class = [
+                ...$class,
+                'text-gray-900',
+                'border-gray-300',
+                'border-2',
+                'hover:border-gray-400',
+                'active:bg-gray-200',
+            ];
         } else {
             $class = [
                 ...$class,

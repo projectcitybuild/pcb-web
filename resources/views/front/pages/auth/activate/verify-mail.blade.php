@@ -23,6 +23,6 @@
         @csrf
         <x-front::button type="submit" variant="filled">Resend email</x-button>
 
-        <x-front::button variant="outlined" href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_LOGOUT) }}">Logout</x-button>
+        <x-front::button variant="outlined" scheme="dark" href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_LOGOUT) }}">Logout</x-button>
     </form>
 @endsection
