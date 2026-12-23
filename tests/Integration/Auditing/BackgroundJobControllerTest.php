@@ -188,7 +188,8 @@ it('queues a scheduled task for execution by a queue worker', function () {
     Queue::assertPushed(
         RunScheduledTask::class,
         fn (RunScheduledTask $job): bool => $job->taskId === $task['id']
-            && $job->displayName() === 'Queue test task',
+            && $job->displayName() === 'Queue test task'
+            && $job->queue === JobQueue::LONG_RUNNING->value,
     );
     expect($runs)->toBe(0);
 

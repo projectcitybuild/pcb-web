@@ -48,6 +48,9 @@ services:
   queue-maintenance:
     <<: *dev-queue-worker
 
+  queue-long-running:
+    <<: *dev-queue-worker
+
   scheduler:
     build:
       context: ..

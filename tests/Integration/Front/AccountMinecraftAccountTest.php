@@ -2,9 +2,11 @@
 
 namespace Tests\Integration\Front;
 
+use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;
+use Illuminate\Support\Facades\Event;
 
 it('shows linked Minecraft accounts and public profile buttons on the overview', function () {
     $account = Account::factory()->create();
@@ -80,4 +82,23 @@ it('forbids unlinking another account Minecraft account', function () {
         ->assertForbidden();
 
     expect($mcPlayer->fresh()->account_id)->toBe($account->id);
+});
+
+it('tells the Minecraft servers when an account unlinks its Minecraft account', function () {
+    $account = Account::factory()->create();
+    $mcPlayer = MinecraftPlayer::factory()->for($account)->create();
+    Event::fake([MinecraftPlayerUpdated::class]);
+
+    $this->actingAs($account)
+        ->delete(route(RoutesWebFront::FRONT_ACCOUNT_GAMES_DELETE, $mcPlayer->id));
+
+    Event::assertDispatched(MinecraftPlayerUpdated::class, fn (MinecraftPlayerUpdated $event): bool => $event->player->is($mcPlayer));
+});
+
+it('forbids unlinking a Minecraft account that has no account', function () {
+    $mcPlayer = MinecraftPlayer::factory()->create(['account_id' => null]);
+
+    $this->actingAs(Account::factory()->create())
+        ->delete(route(RoutesWebFront::FRONT_ACCOUNT_GAMES_DELETE, $mcPlayer->id))
+        ->assertForbidden();
 });

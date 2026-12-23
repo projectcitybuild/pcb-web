@@ -66,6 +66,12 @@ services:
     command: php artisan queue:work redis --sleep=3 --tries=3 --timeout=90 --queue=maintenance
     scale: 1
 
+  # Runs jobs such as manually started backups. The timeout must match RunScheduledTask.
+  queue-long-running:
+    <<: *queue-worker
+    command: php artisan queue:work redis-long-running --sleep=3 --tries=3 --timeout=3600 --queue=long-running
+    scale: 1
+
   scheduler:
     image: ${IMAGE_REPO:-pcb-web}:${IMAGE_TAG:-local}-fpm
     user: www-data

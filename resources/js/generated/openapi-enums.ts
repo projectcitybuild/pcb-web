@@ -72,6 +72,7 @@ export const JobQueue = {
     "default": "default",
     "bulk": "bulk",
     "maintenance": "maintenance",
+    "longRunning": "long-running",
 } as const
 
 export const LeaderboardStat = {

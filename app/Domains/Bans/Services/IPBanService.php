@@ -4,6 +4,7 @@ namespace App\Domains\Bans\Services;
 
 use App\Domains\Bans\Data\CreateIPBan;
 use App\Domains\Bans\Data\DeleteIPBan;
+use App\Domains\Bans\Data\UpdateIPBan;
 use App\Domains\Bans\Exceptions\AlreadyBannedException;
 use App\Domains\Bans\Exceptions\BanNotFoundException;
 use App\Domains\MinecraftEventBus\Events\IpAddressBanned;
@@ -22,9 +23,7 @@ class IPBanService
     public function create(CreateIPBan $req): GameIPBan
     {
         throw_if(
-            GameIPBan::where('ip_address', $req->ip)
-                ->whereNull('unbanned_at')
-                ->exists(),
+            $this->find($req->ip) !== null,
             new AlreadyBannedException('IP address already banned ('.$req->ip.')'),
         );
 
@@ -37,6 +36,7 @@ class IPBanService
             'ip_address' => $req->ip,
             'reason' => $req->reason,
             'banner_player_id' => $bannerPlayer->id,
+            'created_at' => $req->createdAt ?? now(),
         ]);
 
         IpAddressBanned::dispatch($ban);
@@ -44,7 +44,37 @@ class IPBanService
         return $ban;
     }
 
-    // TODO: generalize into update and delete
+    /**
+     * @throws AlreadyBannedException if the ban is active and another active ban has the same IP address
+     */
+    public function update(UpdateIPBan $req): GameIPBan
+    {
+        $ban = GameIPBan::findOrFail($req->id);
+
+        throw_if(
+            $ban->unbanned_at === null
+                && GameIPBan::where('ip_address', $req->ip)
+                    ->whereNull('unbanned_at')
+                    ->whereKeyNot($ban->id)
+                    ->exists(),
+            new AlreadyBannedException('IP address already banned ('.$req->ip.')'),
+        );
+
+        $bannerPlayer = MinecraftPlayer::firstOrCreate(
+            uuid: $req->bannerUuid,
+            alias: $req->bannerAlias,
+        );
+
+        $ban->update([
+            'ip_address' => $req->ip,
+            'reason' => $req->reason,
+            'banner_player_id' => $bannerPlayer->id,
+            'created_at' => $req->createdAt,
+        ]);
+
+        return $ban;
+    }
+
     public function delete(DeleteIPBan $req): GameIPBan
     {
         $existingBan = GameIPBan::where('ip_address', $req->ip)

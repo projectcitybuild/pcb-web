@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Data\JobQueue;
+use App\Core\Domains\Scheduling\Jobs\RunScheduledTask;
 
 return [
 
@@ -26,6 +27,9 @@ return [
     | is used by your application. A default configuration has been added
     | for each back-end shipped with Laravel. You are free to add more.
     |
+    | Each retry_after must be longer than the --timeout of the workers that use
+    | the connection. Otherwise a slow job is run again while still running.
+    |
     | Drivers: "sync", "database", "beanstalkd", "sqs", "redis", "null"
     |
     */
@@ -40,14 +44,24 @@ return [
             'driver' => 'database',
             'table' => 'jobs',
             'queue' => JobQueue::DEFAULT->value,
-            'retry_after' => 90,
+            'retry_after' => 120,
         ],
 
         'redis' => [
             'driver' => 'redis',
             'connection' => 'default',
             'queue' => env('REDIS_QUEUE', JobQueue::DEFAULT->value),
-            'retry_after' => 90,
+            'retry_after' => 120,
+            'block_for' => null,
+        ],
+
+        // Only used by the worker of the `long-running` queue. Redis applies the retry_after of the connection that
+        // reserves a job, so jobs are still dispatched through the default connection.
+        'redis-long-running' => [
+            'driver' => 'redis',
+            'connection' => 'default',
+            'queue' => JobQueue::LONG_RUNNING->value,
+            'retry_after' => RunScheduledTask::TIMEOUT_SECONDS + 60,
             'block_for' => null,
         ],
 

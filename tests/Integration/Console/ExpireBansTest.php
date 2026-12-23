@@ -1,8 +1,11 @@
 <?php
 
+use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\Bans\Data\UnbanType;
 use App\Models\GamePlayerBan;
 use App\Models\MinecraftPlayer;
+use App\Models\Server;
+use Illuminate\Support\Facades\DB;
 
 it('expires due active bans without changing future, permanent or manually ended bans', function () {
     $this->travelTo('2026-12-08 14:00:00');
@@ -52,4 +55,25 @@ it('expires a ban at its expiry time rather than at the start of that day', func
 
     expect($endedEarlierToday->fresh()->unban_type)->toBe(UnbanType::EXPIRED)
         ->and($endsLaterToday->fresh()->unbanned_at)->toBeNull();
+});
+
+it('records the player as unbanned in the ban state of every server', function () {
+    $ban = GamePlayerBan::factory()
+        ->bannedPlayer(MinecraftPlayer::factory())
+        ->create(['expires_at' => now()->subMinute(), 'unbanned_at' => null]);
+    $server = Server::factory()->create();
+    DB::table('server_ban_states')->insert([
+        'server_id' => $server->id,
+        'banned_uuid' => (new MinecraftUUID($ban->bannedPlayer->uuid))->full(),
+        'state_version' => 2,
+        'is_banned' => true,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $this->artisan('bans:expire')->assertSuccessful();
+
+    $state = DB::table('server_ban_states')->where('server_id', $server->id)->sole();
+    expect((bool) $state->is_banned)->toBeFalse()
+        ->and($state->state_version)->toBeGreaterThan(2);
 });

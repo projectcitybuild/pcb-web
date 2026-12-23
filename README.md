@@ -118,7 +118,7 @@ The log shows a `whsec_...` signing secret. Set it as `STRIPE_WEBHOOK_SECRET` in
 
 ```sh
 docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml up -d --force-recreate \
-    fpm queue-critical queue-interactive queue-default queue-bulk queue-maintenance scheduler
+    fpm queue-critical queue-interactive queue-default queue-bulk queue-maintenance queue-long-running scheduler
 ```
 
 Stop forwarding with `docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml --profile stripe stop stripe-cli`. The host command is needed because the Dev Container does not mount the Docker socket.

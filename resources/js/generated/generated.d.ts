@@ -2,7 +2,12 @@ declare namespace App {
     export namespace Core {
         export namespace Data {
             export type JobQueue =
-                "critical" | "interactive" | "default" | "bulk" | "maintenance";
+                | "critical"
+                | "interactive"
+                | "default"
+                | "bulk"
+                | "maintenance"
+                | "long-running";
             export type NotificationChannel = "mail" | "discord";
         }
         export namespace Domains {

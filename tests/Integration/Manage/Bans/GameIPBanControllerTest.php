@@ -198,3 +198,27 @@ describe('destroy', function () {
         $this->assertModelMissing($ban);
     });
 });
+
+it('refuses to create or change a ban when its IP address already has an active ban', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::IP_BANS_EDIT->value]);
+    GameIPBan::factory()->bannedBy(MinecraftPlayer::factory())->create(['ip_address' => '192.0.2.1']);
+    $otherBan = GameIPBan::factory()->bannedBy(MinecraftPlayer::factory())->create(['ip_address' => '192.0.2.2']);
+    $input = [
+        'banner_uuid' => MinecraftUUID::random()->full(),
+        'banner_alias' => 'Moderator',
+        'ip_address' => '192.0.2.1',
+        'reason' => 'Alt accounts',
+        'created_at' => '2026-03-01 12:00:00',
+    ];
+    Event::fake([IpAddressBanned::class]);
+
+    $this->actingAs($manager)
+        ->post(ipBanRoute('store'), $input)
+        ->assertInvalid(['ip_address' => 'IP address already banned (192.0.2.1)']);
+    $this->put(ipBanRoute('update', $otherBan), $input)
+        ->assertInvalid(['ip_address' => 'IP address already banned (192.0.2.1)']);
+
+    $this->assertDatabaseCount(GameIPBan::tableName(), 2);
+    expect($otherBan->refresh()->ip_address)->toBe('192.0.2.2');
+    Event::assertNotDispatched(IpAddressBanned::class);
+});

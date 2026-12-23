@@ -2,6 +2,7 @@
 
 namespace App\Core\Domains\Payment\UseCases;
 
+use App\Core\Domains\Payment\Exceptions\InvalidPaymentException;
 use App\Models\Payment;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Laravel\Cashier\Cashier;
@@ -27,20 +28,17 @@ final class RecordPayment
         array $metadata = [],
         ?string $paymentIntentId = null,
     ): Payment {
-        abort_if(
+        throw_if(
             $paidUnitAmount->isZero() || $paidUnitAmount->isNegative(),
-            code: 400,
-            message: 'Paid amount was zero or less',
+            new InvalidPaymentException('Paid amount was zero or less'),
         );
-        abort_if(
+        throw_if(
             $originalUnitAmount->isZero() || $originalUnitAmount->isNegative(),
-            code: 400,
-            message: 'Expected amount was zero or less',
+            new InvalidPaymentException('Expected amount was zero or less'),
         );
-        abort_if(
+        throw_if(
             $unitQuantity <= 0,
-            code: 400,
-            message: 'Quantity purchased was zero',
+            new InvalidPaymentException('Quantity purchased was zero'),
         );
 
         $existingPayment = Payment::where('stripe_reference', $stripeReference)->first();

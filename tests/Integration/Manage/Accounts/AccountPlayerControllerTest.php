@@ -1,9 +1,11 @@
 <?php
 
+use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;
+use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\StaffAccountFactory;
 
@@ -136,4 +138,21 @@ it('forbids unlinking a player without the account edit permission', function ()
         ->assertForbidden();
 
     expect($player->fresh()->account_id)->toBe($account->id);
+});
+
+it('tells the Minecraft servers when a player is linked or unlinked', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $account = Account::factory()->create();
+    $player = MinecraftPlayer::factory()->create(['account_id' => null]);
+    Event::fake([MinecraftPlayerUpdated::class]);
+
+    $this->actingAs($manager)->post(route(RoutesWebAdmin::MANAGE_ACCOUNTS_PLAYERS_STORE, $account), [
+        'uuid' => $player->uuid,
+        'alias' => $player->alias,
+    ]);
+    Event::assertDispatchedTimes(MinecraftPlayerUpdated::class, 1);
+
+    $this->delete(route(RoutesWebAdmin::MANAGE_ACCOUNTS_PLAYERS_DESTROY, [$account, $player]));
+    Event::assertDispatchedTimes(MinecraftPlayerUpdated::class, 2);
+    Event::assertDispatched(MinecraftPlayerUpdated::class, fn (MinecraftPlayerUpdated $event): bool => $event->player->is($player));
 });

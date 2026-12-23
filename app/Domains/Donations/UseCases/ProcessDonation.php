@@ -2,6 +2,7 @@
 
 namespace App\Domains\Donations\UseCases;
 
+use App\Core\Domains\Payment\Exceptions\InvalidPaymentException;
 use App\Domains\Donations\Notifications\DonationPerkStartedNotification;
 use App\Domains\Entitlements\Events\EntitlementsChanged;
 use App\Models\Account;
@@ -26,8 +27,8 @@ class ProcessDonation
         int $unitQuantity,
         bool $isPublic = false,
     ) {
-        abort_if($unitAmount <= 0, code: 400, message: 'Amount paid was zero');
-        abort_if($unitQuantity <= 0, code: 400, message: 'Quantity purchased was zero');
+        throw_if($unitAmount <= 0, new InvalidPaymentException('Amount paid was zero'));
+        throw_if($unitQuantity <= 0, new InvalidPaymentException('Quantity purchased was zero'));
 
         DB::transaction(function () use ($account, $productId, $priceId, $paymentId, $unitAmount, $unitQuantity, $isPublic) {
             // Locks the payment so concurrent deliveries of the same payment are serialised

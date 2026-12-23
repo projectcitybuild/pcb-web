@@ -1,11 +1,12 @@
 <?php
 
+use App\Core\Domains\Payment\Exceptions\InvalidPaymentException;
 use App\Core\Domains\Payment\UseCases\RecordPayment;
 use App\Models\Account;
 use App\Models\Payment;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Money\Money;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * @param  array<string, mixed>  $overrides
@@ -91,10 +92,7 @@ it('rethrows a unique violation that is not on the Stripe reference', function (
 
 it('rejects a payment with an invalid amount or quantity', function (array $overrides, string $message) {
     expect(fn () => recordTestPayment($overrides))
-        ->toThrow(function (HttpException $exception) use ($message) {
-            expect($exception->getStatusCode())->toBe(400)
-                ->and($exception->getMessage())->toBe($message);
-        });
+        ->toThrow(InvalidPaymentException::class, $message);
 
     $this->assertDatabaseCount(Payment::tableName(), 0);
 })->with([
@@ -119,4 +117,9 @@ it('accepts the smallest valid amount and quantity', function () {
         'original_unit_amount' => 1,
         'unit_quantity' => 1,
     ]);
+});
+
+it('reports an invalid payment, since queued listeners have no response to show it in', function () {
+    expect(app(ExceptionHandler::class)->shouldReport(new InvalidPaymentException('Quantity purchased was zero')))
+        ->toBeTrue();
 });

@@ -7,6 +7,7 @@ use App\Domains\Bans\Data\CreatePlayerBan;
 use App\Domains\Bans\Data\UnbanType;
 use App\Domains\Bans\Data\UpdatePlayerBan;
 use App\Domains\Bans\Exceptions\AlreadyBannedException;
+use App\Domains\Bans\Exceptions\BanNotFoundException;
 use App\Domains\MinecraftEventBus\Events\MinecraftUuidBanned;
 use App\Models\GamePlayerBan;
 use App\Models\MinecraftPlayer;
@@ -181,6 +182,49 @@ class PlayerBanService
 
             return $ban;
         });
+    }
+
+    /**
+     * Ends a ban because its appeal was accepted.
+     *
+     * @throws BanNotFoundException if the ban has already ended
+     */
+    public function liftForAppeal(GamePlayerBan $ban, MinecraftPlayer $unbanner): void
+    {
+        $this->serverBanStateService->applyAdminMutation(
+            [$this->fullUuid($ban->bannedPlayer->uuid)],
+            function () use ($ban, $unbanner): void {
+                $lockedBan = GamePlayerBan::lockForUpdate()->findOrFail($ban->id);
+                throw_unless($lockedBan->isActive(), new BanNotFoundException);
+
+                $lockedBan->update([
+                    'unbanned_at' => now(),
+                    'unbanner_player_id' => $unbanner->id,
+                    'unban_type' => UnbanType::APPEALED->value,
+                ]);
+            },
+        );
+    }
+
+    /**
+     * Ends a ban that has reached its expiry time. Does nothing if the ban has since ended or been extended.
+     */
+    public function expire(GamePlayerBan $ban): void
+    {
+        $this->serverBanStateService->applyAdminMutation(
+            [$this->fullUuid($ban->bannedPlayer->uuid)],
+            function () use ($ban): void {
+                GamePlayerBan::whereKey($ban->id)
+                    ->whereNull('unbanned_at')
+                    ->where('expires_at', '<=', now())
+                    ->lockForUpdate()
+                    ->first()
+                    ?->update([
+                        'unbanned_at' => now(),
+                        'unban_type' => UnbanType::EXPIRED->value,
+                    ]);
+            },
+        );
     }
 
     public function delete(int $id): void

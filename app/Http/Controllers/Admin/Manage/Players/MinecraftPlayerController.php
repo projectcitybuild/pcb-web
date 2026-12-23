@@ -6,6 +6,7 @@ use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Domains\MinecraftUUID\UseCases\LookupMinecraftUUID;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
+use App\Domains\Players\UseCases\ChangePlayerAccount;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
@@ -16,6 +17,7 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftPlayer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Pipeline;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -87,8 +89,11 @@ class MinecraftPlayerController extends WebController
         return $this->inertiaRender('Players/PlayerCreate');
     }
 
-    public function store(PlayerRequest $request, LookupMinecraftUUID $lookupMinecraftUUID)
-    {
+    public function store(
+        PlayerRequest $request,
+        LookupMinecraftUUID $lookupMinecraftUUID,
+        ChangePlayerAccount $changePlayerAccount,
+    ) {
         $validated = $request->validated();
 
         $uuid = MinecraftUUID::tryParse($validated['uuid']);
@@ -100,14 +105,9 @@ class MinecraftPlayerController extends WebController
             ]);
         }
 
-        $player = MinecraftPlayer::updateOrCreate(
-            [
-                'uuid' => $uuid->trimmed(),
-            ], [
-                'alias' => $validated['alias'],
-                'account_id' => $validated['account_id'] ?? null,
-            ],
-        );
+        $player = MinecraftPlayer::firstOrNew(['uuid' => $uuid->trimmed()])
+            ->fill(['alias' => $validated['alias']]);
+        $changePlayerAccount->execute($player, $this->accountId($validated));
 
         return to_route(RoutesWebAdmin::MANAGE_PLAYERS_SHOW, $player)
             ->with(['success' => 'Player created successfully.']);
@@ -122,16 +122,28 @@ class MinecraftPlayerController extends WebController
         ]);
     }
 
-    public function update(PlayerRequest $request, MinecraftPlayer $player)
+    public function update(PlayerRequest $request, MinecraftPlayer $player, ChangePlayerAccount $changePlayerAccount)
     {
         $validated = $request->validated();
         // Players are stored and looked up by trimmed UUID, so a dashed UUID would no longer match the player.
         $validated['uuid'] = (new MinecraftUUID($validated['uuid']))->trimmed();
 
-        $player->update($validated);
+        $player->fill(Arr::except($validated, 'account_id'));
+        $changePlayerAccount->execute(
+            $player,
+            array_key_exists('account_id', $validated) ? $this->accountId($validated) : $player->account_id,
+        );
 
         return to_route(RoutesWebAdmin::MANAGE_PLAYERS_SHOW, $player)
             ->with(['success' => 'Player updated successfully.']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    private function accountId(array $validated): ?int
+    {
+        return isset($validated['account_id']) ? (int) $validated['account_id'] : null;
     }
 
     public function updateConnectionFlag(Request $request, MinecraftPlayer $player): JsonResponse

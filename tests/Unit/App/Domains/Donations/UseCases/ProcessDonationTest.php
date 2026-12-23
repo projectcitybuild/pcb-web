@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Domains\Discord\Jobs\SyncDiscordRoleJob;
+use App\Core\Domains\Payment\Exceptions\InvalidPaymentException;
 use App\Domains\Donations\Notifications\DonationPerkStartedNotification;
 use App\Domains\Donations\UseCases\GetAnnualDonationStats;
 use App\Domains\Donations\UseCases\ProcessDonation;
@@ -17,7 +18,6 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 
 beforeEach(function () {
     $this->donorRole = Role::factory()->donor()->create();
@@ -75,10 +75,7 @@ describe('Donation', function () {
 
     it('rejects an invalid amount or quantity without recording anything', function (array $overrides, string $message) {
         expect(fn () => ($this->processDonation)($overrides))
-            ->toThrow(function (HttpException $exception) use ($message) {
-                expect($exception->getStatusCode())->toBe(400)
-                    ->and($exception->getMessage())->toBe($message);
-            });
+            ->toThrow(InvalidPaymentException::class, $message);
 
         $this->assertDatabaseCount(Donation::tableName(), 0);
         $this->assertDatabaseCount(DonationPerk::tableName(), 0);

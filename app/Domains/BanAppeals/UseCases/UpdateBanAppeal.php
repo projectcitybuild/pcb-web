@@ -4,22 +4,20 @@ namespace App\Domains\BanAppeals\UseCases;
 
 use App\Core\Data\Exceptions\NotImplementedException;
 use App\Core\Domains\Auditing\AuditEventRecorder;
-use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\BanAppeals\Data\BanAppealStatus;
 use App\Domains\BanAppeals\Exceptions\AppealAlreadyDecidedException;
 use App\Domains\BanAppeals\Exceptions\NoPlayerForActionException;
-use App\Domains\Bans\Data\UnbanType;
 use App\Domains\Bans\Exceptions\BanNotFoundException;
+use App\Domains\Bans\Services\PlayerBanService;
 use App\Models\Account;
 use App\Models\BanAppeal;
-use App\Models\MinecraftPlayer;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 
 class UpdateBanAppeal
 {
     public function __construct(
         private AuditEventRecorder $auditEventRecorder,
+        private PlayerBanService $playerBanService,
     ) {}
 
     /**
@@ -39,9 +37,7 @@ class UpdateBanAppeal
         string $decisionNote,
         BanAppealStatus $status,
     ): void {
-        if ($banAppeal->status != BanAppealStatus::PENDING) {
-            throw new AppealAlreadyDecidedException;
-        }
+        $this->requirePending($banAppeal);
 
         if ($status == BanAppealStatus::ACCEPTED_TEMPBAN) {
             // TODO: create unban with tempban implementation when tempbans are sorted
@@ -54,39 +50,40 @@ class UpdateBanAppeal
 
         $decidingPlayer = $decidingAccount->minecraftAccount->first();
 
-        // An appeal can be made without choosing a ban, and the ban may already have been lifted. Either way there is
-        // nothing to unban, so the appeal is left undecided.
-        $ban = $banAppeal->gamePlayerBan;
-        if ($status == BanAppealStatus::ACCEPTED_UNBAN && ($ban === null || ! $ban->isActive())) {
-            throw new BanNotFoundException;
-        }
-
-        DB::transaction(function () use ($banAppeal, $decidingPlayer, $decisionNote, $status, $ban): void {
-            $banAppeal->decision_note = $decisionNote;
-            $banAppeal->decider_player_minecraft_id = $decidingPlayer->id;
-            $banAppeal->status = $status;
-            $banAppeal->decided_at = now();
-            $oldStatus = $banAppeal->getOriginal('status');
-            $banAppeal->save();
-
-            $this->auditEventRecorder->record(
-                subject: $banAppeal,
-                event: strtolower($status->humanReadable()),
-                oldValues: ['status' => $oldStatus instanceof BanAppealStatus ? $oldStatus->value : $oldStatus],
-                newValues: ['status' => $status->value],
-            );
+        // The appeal is locked while it is checked and decided, so two reviewers deciding at once cannot both succeed.
+        DB::transaction(function () use ($banAppeal, $decidingPlayer, $decisionNote, $status): void {
+            $lockedAppeal = BanAppeal::lockForUpdate()->findOrFail($banAppeal->id);
+            $this->requirePending($lockedAppeal);
 
             if ($status == BanAppealStatus::ACCEPTED_UNBAN) {
-                $unbannerUuid = new MinecraftUUID($decidingPlayer->uuid);
-                $unbannerPlayer = MinecraftPlayer::whereUuid($unbannerUuid)->first()
-                    ?? throw new ModelNotFoundException('Unbanner player not found');
-
-                $ban->update([
-                    'unbanned_at' => now(),
-                    'unbanner_player_id' => $unbannerPlayer->id,
-                    'unban_type' => UnbanType::APPEALED->value,
-                ]);
+                // An appeal can be made without choosing a ban, and the ban may already have been lifted. Either way
+                // there is nothing to unban, so the appeal is left undecided.
+                $ban = $lockedAppeal->gamePlayerBan ?? throw new BanNotFoundException;
+                $this->playerBanService->liftForAppeal($ban, unbanner: $decidingPlayer);
             }
+
+            $oldStatus = $lockedAppeal->status;
+            $lockedAppeal->decision_note = $decisionNote;
+            $lockedAppeal->decider_player_minecraft_id = $decidingPlayer->id;
+            $lockedAppeal->status = $status;
+            $lockedAppeal->decided_at = now();
+            $lockedAppeal->save();
+
+            $this->auditEventRecorder->record(
+                subject: $lockedAppeal,
+                event: strtolower($status->humanReadable()),
+                oldValues: ['status' => $oldStatus->value],
+                newValues: ['status' => $status->value],
+            );
         });
+
+        $banAppeal->refresh();
+    }
+
+    private function requirePending(BanAppeal $banAppeal): void
+    {
+        if ($banAppeal->status != BanAppealStatus::PENDING) {
+            throw new AppealAlreadyDecidedException;
+        }
     }
 }

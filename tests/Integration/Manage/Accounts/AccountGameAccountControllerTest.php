@@ -1,9 +1,11 @@
 <?php
 
+use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\StaffAccountFactory;
 
 uses(StaffAccountFactory::class);
@@ -57,4 +59,16 @@ it('forbids detaching a game account without the account edit permission', funct
         ->assertForbidden();
 
     expect($player->fresh()->account_id)->toBe($account->id);
+});
+
+it('tells the Minecraft servers when a game account is detached', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $account = Account::factory()->create();
+    $player = MinecraftPlayer::factory()->for($account)->create();
+    Event::fake([MinecraftPlayerUpdated::class]);
+
+    $this->actingAs($manager)
+        ->delete(route(RoutesWebAdmin::MANAGE_ACCOUNTS_PLAYER_DESTROY, [$account, $player]));
+
+    Event::assertDispatched(MinecraftPlayerUpdated::class, fn (MinecraftPlayerUpdated $event): bool => $event->player->is($player));
 });

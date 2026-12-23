@@ -2,18 +2,21 @@
 
 namespace App\Domains\Bans\UseCases;
 
-use App\Domains\Bans\Data\UnbanType;
+use App\Domains\Bans\Services\PlayerBanService;
 use App\Models\GamePlayerBan;
 
 final class ExpireExpiredPlayerBans
 {
+    public function __construct(
+        private readonly PlayerBanService $playerBanService,
+    ) {}
+
     public function execute(): void
     {
         GamePlayerBan::whereNull('unbanned_at')
             ->where('expires_at', '<=', now())
-            ->update([
-                'unbanned_at' => now(),
-                'unban_type' => UnbanType::EXPIRED->value,
-            ]);
+            ->with('bannedPlayer')
+            ->lazyById(100)
+            ->each(fn (GamePlayerBan $ban) => $this->playerBanService->expire($ban));
     }
 }

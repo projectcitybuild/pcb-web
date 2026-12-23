@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Data\Exceptions\NotImplementedException;
+use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\BanAppeals\Data\BanAppealStatus;
 use App\Domains\BanAppeals\Exceptions\AppealAlreadyDecidedException;
 use App\Domains\BanAppeals\Exceptions\NoPlayerForActionException;
@@ -11,6 +12,7 @@ use App\Models\Account;
 use App\Models\BanAppeal;
 use App\Models\GamePlayerBan;
 use App\Models\MinecraftPlayer;
+use App\Models\Server;
 use Illuminate\Support\Facades\DB;
 
 it('does not support converting a ban to a tempban yet', function () {
@@ -104,3 +106,55 @@ it('refuses to accept an unban when the appeal has no ban in force', function (C
         'unban_type' => UnbanType::MANUAL->value,
     ])->id],
 ]);
+
+it('records the player as unbanned in the ban state of every server', function () {
+    $decider = Account::factory()->create();
+    $deciderPlayer = MinecraftPlayer::factory()->for($decider)->create();
+    $ban = GamePlayerBan::factory()->bannedPlayer(MinecraftPlayer::factory())->create();
+    $banAppeal = BanAppeal::factory()->create(['game_ban_id' => $ban->id]);
+    $server = Server::factory()->create();
+    DB::table('server_ban_states')->insert([
+        'server_id' => $server->id,
+        'banned_uuid' => (new MinecraftUUID($ban->bannedPlayer->uuid))->full(),
+        'state_version' => 2,
+        'is_banned' => true,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    app(UpdateBanAppeal::class)->execute(
+        banAppeal: $banAppeal,
+        decidingAccount: $decider,
+        decisionNote: 'Unbanned',
+        status: BanAppealStatus::ACCEPTED_UNBAN,
+    );
+
+    expect($ban->refresh())
+        ->unban_type->toBe(UnbanType::APPEALED)
+        ->unbanner_player_id->toBe($deciderPlayer->id);
+    expect($banAppeal->status)->toBe(BanAppealStatus::ACCEPTED_UNBAN);
+    $state = DB::table('server_ban_states')->where('server_id', $server->id)->sole();
+    expect((bool) $state->is_banned)->toBeFalse()
+        ->and($state->state_version)->toBeGreaterThan(2);
+});
+
+it('refuses a decision when another reviewer decided the appeal after it was loaded', function () {
+    $decider = Account::factory()->create();
+    MinecraftPlayer::factory()->for($decider)->create();
+    $ban = GamePlayerBan::factory()->bannedPlayer(MinecraftPlayer::factory())->create();
+    $banAppeal = BanAppeal::factory()->create(['game_ban_id' => $ban->id]);
+    BanAppeal::whereKey($banAppeal->id)->update([
+        'status' => BanAppealStatus::DENIED->value,
+        'decision_note' => 'Original',
+    ]);
+
+    expect(fn () => app(UpdateBanAppeal::class)->execute(
+        banAppeal: $banAppeal,
+        decidingAccount: $decider,
+        decisionNote: 'Unbanned',
+        status: BanAppealStatus::ACCEPTED_UNBAN,
+    ))->toThrow(AppealAlreadyDecidedException::class);
+
+    expect($banAppeal->refresh()->decision_note)->toBe('Original')
+        ->and($ban->refresh()->unbanned_at)->toBeNull();
+});

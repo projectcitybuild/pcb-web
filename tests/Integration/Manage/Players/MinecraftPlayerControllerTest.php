@@ -1,9 +1,11 @@
 <?php
 
+use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\StaffAccountFactory;
@@ -166,3 +168,26 @@ it('shows the linked account\'s full email only to staff allowed to view emails'
     'without the email permission' => [[], 'a****@example.com'],
     'with the email permission' => [[WebManagePermission::ACCOUNTS_VIEW_EMAIL->value], 'alice@example.com'],
 ]);
+
+it('tells the Minecraft servers only when an edit changes the account of a player', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_EDIT->value]);
+    $account = Account::factory()->create();
+    $player = MinecraftPlayer::factory()->for($account)->create();
+    $url = route(RoutesWebAdmin::MANAGE_PLAYERS_UPDATE, $player);
+    Event::fake([MinecraftPlayerUpdated::class]);
+
+    $this->actingAs($manager)->put($url, [
+        'uuid' => $player->uuid,
+        'alias' => 'Renamed',
+        'account_id' => (string) $account->id,
+    ])->assertSessionHasNoErrors();
+    $this->put($url, ['uuid' => $player->uuid, 'alias' => 'RenamedAgain'])->assertSessionHasNoErrors();
+
+    expect($player->refresh())->alias->toBe('RenamedAgain')->account_id->toBe($account->id);
+    Event::assertNotDispatched(MinecraftPlayerUpdated::class);
+
+    $this->put($url, ['uuid' => $player->uuid, 'alias' => 'RenamedAgain', 'account_id' => null]);
+
+    expect($player->refresh()->account_id)->toBeNull();
+    Event::assertDispatchedTimes(MinecraftPlayerUpdated::class, 1);
+});

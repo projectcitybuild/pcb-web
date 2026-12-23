@@ -19,6 +19,9 @@ enum JobQueue: string
     // Periodic housekeeping and recovery operations.
     case MAINTENANCE = 'maintenance';
 
+    // Operations that can take many minutes, such as backups. Has its own worker with a longer timeout.
+    case LONG_RUNNING = 'long-running';
+
     public function label(): string
     {
         return match ($this) {
@@ -27,6 +30,7 @@ enum JobQueue: string
             self::DEFAULT => 'Default',
             self::BULK => 'Bulk',
             self::MAINTENANCE => 'Maintenance',
+            self::LONG_RUNNING => 'Long running',
         };
     }
 

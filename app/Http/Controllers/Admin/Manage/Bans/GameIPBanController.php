@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Admin\Manage\Bans;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\MinecraftEventBus\Events\IpAddressBanned;
+use App\Domains\Bans\Data\CreateIPBan;
+use App\Domains\Bans\Data\UpdateIPBan;
+use App\Domains\Bans\Exceptions\AlreadyBannedException;
+use App\Domains\Bans\Services\IPBanService;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminApp;
@@ -13,8 +16,9 @@ use App\Http\Data\AdminGameIPBanData;
 use App\Http\Requests\Admin\Manage\IPBanRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\GameIPBan;
-use App\Models\MinecraftPlayer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class GameIPBanController extends WebController
@@ -22,6 +26,10 @@ class GameIPBanController extends WebController
     use AuthorizesPermissions;
     use RendersAdminApp;
     use SortsAdminLists;
+
+    public function __construct(
+        private readonly IPBanService $ipBanService,
+    ) {}
 
     public function index(Request $request)
     {
@@ -62,9 +70,19 @@ class GameIPBanController extends WebController
 
     public function store(IPBanRequest $request)
     {
-        $ban = GameIPBan::create($this->banAttributes($request));
+        $validated = $request->validated();
 
-        IpAddressBanned::dispatch($ban);
+        try {
+            $this->ipBanService->create(new CreateIPBan(
+                ip: $validated['ip_address'],
+                reason: $validated['reason'],
+                bannerUuid: new MinecraftUUID($validated['banner_uuid']),
+                bannerAlias: $validated['banner_alias'],
+                createdAt: Carbon::parse($validated['created_at']),
+            ));
+        } catch (AlreadyBannedException $exception) {
+            throw $this->alreadyBanned($exception);
+        }
 
         return to_route(RoutesWebAdmin::MANAGE_IP_BANS_INDEX)
             ->with(['success' => 'Ban created successfully']);
@@ -83,7 +101,20 @@ class GameIPBanController extends WebController
 
     public function update(IPBanRequest $request, GameIPBan $ipBan)
     {
-        $ipBan->update($this->banAttributes($request));
+        $validated = $request->validated();
+
+        try {
+            $this->ipBanService->update(new UpdateIPBan(
+                id: $ipBan->id,
+                ip: $validated['ip_address'],
+                reason: $validated['reason'],
+                bannerUuid: new MinecraftUUID($validated['banner_uuid']),
+                bannerAlias: $validated['banner_alias'],
+                createdAt: Carbon::parse($validated['created_at']),
+            ));
+        } catch (AlreadyBannedException $exception) {
+            throw $this->alreadyBanned($exception);
+        }
 
         return to_route(RoutesWebAdmin::MANAGE_IP_BANS_INDEX)
             ->with(['success' => 'Ban updated successfully']);
@@ -100,18 +131,10 @@ class GameIPBanController extends WebController
     }
 
     /**
-     * The validated fields with the banner UUID and alias resolved to a player.
-     *
-     * @return array<string, mixed>
+     * The API renders the exception as a JSON 409, which an Inertia form cannot show.
      */
-    private function banAttributes(IPBanRequest $request): array
+    private function alreadyBanned(AlreadyBannedException $exception): ValidationException
     {
-        $validated = $request->validated();
-
-        $bannerUuid = MinecraftUUID::tryParse($validated['banner_uuid']);
-        $bannerPlayer = MinecraftPlayer::firstOrCreate($bannerUuid, alias: $validated['banner_alias']);
-        $validated['banner_player_id'] = $bannerPlayer->id;
-
-        return $validated;
+        return ValidationException::withMessages(['ip_address' => $exception->getMessage()]);
     }
 }

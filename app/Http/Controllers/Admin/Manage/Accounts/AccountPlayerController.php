@@ -6,6 +6,7 @@ use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
+use App\Domains\Players\UseCases\ChangePlayerAccount;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
 use App\Http\Routes\RoutesWebAdmin;
@@ -17,6 +18,10 @@ class AccountPlayerController extends WebController
 {
     use AuthorizesPermissions;
     use RendersAdminApp;
+
+    public function __construct(
+        private readonly ChangePlayerAccount $changePlayerAccount,
+    ) {}
 
     public function create(Request $request, Account $account)
     {
@@ -39,8 +44,7 @@ class AccountPlayerController extends WebController
         $uuid = MinecraftUUID::tryParse($validated['uuid']);
         $player = MinecraftPlayer::firstOrCreate($uuid, alias: $validated['alias']);
 
-        $player->account()->associate($account);
-        $player->save();
+        $this->changePlayerAccount->execute($player, $account->id);
 
         return to_route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account)
             ->with(['success' => 'Player linked successfully.']);
@@ -54,8 +58,7 @@ class AccountPlayerController extends WebController
             abort(404);
         }
 
-        $player->account()->disassociate();
-        $player->save();
+        $this->changePlayerAccount->execute($player, accountId: null);
 
         return to_route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account)
             ->with(['success' => 'Player unlinked successfully.']);

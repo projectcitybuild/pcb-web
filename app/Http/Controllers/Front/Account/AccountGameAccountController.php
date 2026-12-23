@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Front\Account;
 
+use App\Domains\Players\UseCases\ChangePlayerAccount;
 use App\Http\Controllers\WebController;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\MinecraftPlayer;
@@ -15,14 +16,13 @@ class AccountGameAccountController extends WebController
         return redirect()->route(RoutesWebFront::FRONT_ACCOUNT_PROFILE);
     }
 
-    public function destroy(MinecraftPlayer $minecraftPlayer, Request $request)
+    public function destroy(MinecraftPlayer $minecraftPlayer, Request $request, ChangePlayerAccount $changePlayerAccount)
     {
-        if ($minecraftPlayer->account->id !== $request->user()->id) {
+        if ($minecraftPlayer->account_id !== $request->user()->id) {
             abort(403, 'You cannot unlink an account that belongs to a different user');
         }
 
-        $minecraftPlayer->account_id = null;
-        $minecraftPlayer->save();
+        $changePlayerAccount->execute($minecraftPlayer, accountId: null);
 
         return redirect()->back();
     }

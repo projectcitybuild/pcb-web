@@ -3,6 +3,7 @@
 namespace App\Domains\Bans\Data;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
+use Carbon\Carbon;
 
 class CreateIPBan
 {
@@ -11,5 +12,6 @@ class CreateIPBan
         public readonly string $reason,
         public readonly MinecraftUUID $bannerUuid,
         public readonly string $bannerAlias,
+        public readonly ?Carbon $createdAt = null,
     ) {}
 }

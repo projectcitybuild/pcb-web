@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Manage\Accounts;
 
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
+use App\Domains\Players\UseCases\ChangePlayerAccount;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;
 
@@ -11,7 +12,7 @@ class AccountGameAccountController
 {
     use AuthorizesPermissions;
 
-    public function delete(Account $account, MinecraftPlayer $minecraftPlayer)
+    public function delete(Account $account, MinecraftPlayer $minecraftPlayer, ChangePlayerAccount $changePlayerAccount)
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
 
@@ -19,8 +20,7 @@ class AccountGameAccountController
             abort(422);
         }
 
-        $minecraftPlayer->account_id = null;
-        $minecraftPlayer->save();
+        $changePlayerAccount->execute($minecraftPlayer, accountId: null);
 
         return redirect()->back();
     }

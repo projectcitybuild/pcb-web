@@ -6,6 +6,7 @@ use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Domains\PlayerReports\Data\PlayerReportStatus;
 use App\Domains\PlayerReports\Data\PlayerReportVisibility;
+use App\Domains\PlayerReports\Exceptions\PlayerReportAlreadyCompletedException;
 use App\Domains\PlayerReports\Queries\AssignablePlayerReportAccountsQuery;
 use App\Domains\PlayerReports\Queries\PlayerReportListQuery;
 use App\Domains\PlayerReports\UseCases\AssignPlayerReportAssignees;
@@ -195,11 +196,15 @@ final class PlayerReportController extends WebController
 
         /** @var Account $account */
         $account = $request->user();
-        $completePlayerReport->execute(
-            $playerReport,
-            $account,
-            $validated['completion_message'] ?? null,
-        );
+        try {
+            $completePlayerReport->execute(
+                $playerReport,
+                $account,
+                $validated['completion_message'] ?? null,
+            );
+        } catch (PlayerReportAlreadyCompletedException) {
+            throw $this->alreadyCompleted();
+        }
 
         return to_route(RoutesWebAdmin::REVIEW_PLAYER_REPORTS_SHOW, $playerReport)
             ->with(['success' => 'Player report marked as complete.']);
@@ -256,9 +261,14 @@ final class PlayerReportController extends WebController
     private function ensureOpen(PlayerReport $playerReport): void
     {
         if ($playerReport->status !== PlayerReportStatus::OPEN) {
-            throw ValidationException::withMessages([
-                'status' => 'This report has already been completed.',
-            ]);
+            throw $this->alreadyCompleted();
         }
+    }
+
+    private function alreadyCompleted(): ValidationException
+    {
+        return ValidationException::withMessages([
+            'status' => 'This report has already been completed.',
+        ]);
     }
 }

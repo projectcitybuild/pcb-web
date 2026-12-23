@@ -4,29 +4,43 @@ namespace App\Domains\PlayerReports\UseCases;
 
 use App\Core\Data\NotificationChannel;
 use App\Domains\PlayerReports\Data\PlayerReportStatus;
+use App\Domains\PlayerReports\Exceptions\PlayerReportAlreadyCompletedException;
 use App\Models\Account;
 use App\Models\PlayerReport;
 use App\Notifications\PlayerReportCompletedNotification;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
 final class CompletePlayerReport
 {
+    /**
+     * @throws PlayerReportAlreadyCompletedException if the report has already been completed
+     */
     public function execute(PlayerReport $playerReport, Account $resolvedBy, ?string $completionMessage): void
     {
-        $playerReport->forceFill([
-            'status' => PlayerReportStatus::COMPLETED,
-            'completion_message' => $completionMessage,
-            'resolved_by_account_id' => $resolvedBy->getAuthIdentifier(),
-            'resolved_at' => now(),
-        ])->save();
+        // The report is locked while it is checked and completed, so two reviewers completing it at once cannot both
+        // succeed.
+        $completedReport = DB::transaction(function () use ($playerReport, $resolvedBy, $completionMessage): PlayerReport {
+            $lockedReport = PlayerReport::lockForUpdate()->findOrFail($playerReport->id);
+            throw_if($lockedReport->status !== PlayerReportStatus::OPEN, new PlayerReportAlreadyCompletedException);
 
-        if ($playerReport->reporter_email !== null && filled($playerReport->completion_message)) {
+            $lockedReport->forceFill([
+                'status' => PlayerReportStatus::COMPLETED,
+                'completion_message' => $completionMessage,
+                'resolved_by_account_id' => $resolvedBy->getAuthIdentifier(),
+                'resolved_at' => now(),
+            ])->save();
+
+            return $lockedReport;
+        });
+
+        if ($completedReport->reporter_email !== null && filled($completedReport->completion_message)) {
             $notification = new PlayerReportCompletedNotification(
-                reportId: $playerReport->id,
-                reportSubject: $playerReport->subject,
-                message: $playerReport->completion_message,
+                reportId: $completedReport->id,
+                reportSubject: $completedReport->subject,
+                message: $completedReport->completion_message,
             );
-            Notification::route(NotificationChannel::MAIL->value, $playerReport->reporter_email)
+            Notification::route(NotificationChannel::MAIL->value, $completedReport->reporter_email)
                 ->notify($notification);
         }
     }
