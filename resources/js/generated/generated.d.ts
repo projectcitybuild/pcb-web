@@ -210,6 +210,17 @@ declare namespace App {
     }
     export namespace Http {
         export namespace Data {
+            export type AccountApiData = {
+                id: number;
+                email: string;
+                last_login_at: string | null;
+                created_at: string | null;
+                updated_at: string | null;
+                username: string | null;
+                activated: boolean;
+                is_totp_enabled: boolean;
+                terms_accepted: boolean;
+            };
             export type AdminAccountActivationData = {
                 id: number;
                 account_id: number;
@@ -671,6 +682,17 @@ declare namespace App {
                 incoming: App.Http.Data.SocialAccountData[];
                 outgoing: App.Http.Data.SocialAccountData[];
             };
+            export type GameIPBanApiData = {
+                id: number;
+                banner_player_id: number;
+                ip_address: string;
+                reason: string;
+                created_at: string | null;
+                updated_at: string | null;
+                unbanned_at: string | null;
+                unbanner_player_id: number | null;
+                unban_type: string | null;
+            };
             export type ItemContentAuditMetadataData = {
                 world_uuid?: string;
                 x?: number;
@@ -832,7 +854,7 @@ declare namespace App {
             };
             export type MinecraftConnectionBansData = {
                 uuid: App.Http.Data.MinecraftPlayerBanData | null;
-                ip: Record<string, JsonValue> | null;
+                ip: App.Http.Data.GameIPBanApiData | null;
             };
             export type MinecraftConnectionPermissionGroupData = {
                 name: string;
@@ -847,9 +869,9 @@ declare namespace App {
                 badges: App.Http.Data.MinecraftConnectionBadgeData[];
                 permission_groups: App.Http.Data.MinecraftConnectionPermissionGroupData[];
                 permission_nodes: App.Http.Data.MinecraftConnectionPermissionNodeData[];
-                account: Record<string, JsonValue> | null;
-                player: Record<string, JsonValue>;
-                elevation: Record<string, JsonValue> | null;
+                account: App.Http.Data.AccountApiData | null;
+                player: App.Http.Data.MinecraftPlayerApiData;
+                elevation: App.Http.Data.PlayerOpElevationApiData | null;
                 social: App.Http.Data.MinecraftConnectionSocialData;
             };
             export type MinecraftConnectionRoleData = {
@@ -878,6 +900,38 @@ declare namespace App {
                 created_at: string | null;
                 updated_at: string | null;
                 player?: App.Http.Data.MinecraftPlayerData | null;
+            };
+            export type MinecraftPlayerApiData = {
+                id: number;
+                uuid: string;
+                alias: string | null;
+                nickname: string | null;
+                muted: number;
+                walk_speed: number;
+                fly_speed: number;
+                blocks_travelled: number;
+                blocks_destroyed: number;
+                blocks_placed: number;
+                play_time: number;
+                afk_time: number;
+                sessions: number;
+                account_id: number | null;
+                last_seen_at: string | null;
+                last_connected_at: string | null;
+                created_at: string | null;
+                updated_at: string | null;
+                teleport_mode: App.Domains.Players.Data.TeleportMode;
+                move_mode: App.Domains.Players.Data.MoveMode;
+                last_location_world_uuid: string | null;
+                last_location_x: number | null;
+                last_location_y: number | null;
+                last_location_z: number | null;
+                last_location_pitch: number | null;
+                last_location_yaw: number | null;
+                deaths: number;
+                mob_kills: number;
+                player_kills: number;
+                connection_flagged: boolean;
             };
             export type MinecraftPlayerBanData = {
                 id: number;
@@ -1019,6 +1073,13 @@ declare namespace App {
                 subject: string;
                 read_at: string | null;
                 received_at: string | null;
+            };
+            export type PlayerOpElevationApiData = {
+                id: number;
+                player_id: number;
+                reason: string;
+                started_at: string;
+                ended_at: string;
             };
             export type ReviewHomeOldestPendingData = {
                 pending_appeals: string | null;

@@ -12,7 +12,7 @@ use App\Domains\Bans\Exceptions\BanNotFoundException;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Permissions\WebReviewPermission;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Data\AdminBanAppealData;
 use App\Http\Requests\BanAppealUpdateRequest;
 use App\Http\Routes\RoutesWebAdmin;
@@ -20,12 +20,11 @@ use App\Models\BanAppeal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
 
 class BanAppealController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
 
     public function index(Request $request)
     {
@@ -47,18 +46,14 @@ class BanAppealController
 
         $canViewEmail = $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL);
 
-        if ($request->wantsJson()) {
-            return $banAppeals()->through(
-                fn (BanAppeal $appeal): array => AdminBanAppealData::fromModel($appeal, $canViewEmail)->toArray(),
-            );
-        }
-
-        return $this->inertiaRender('BanAppeals/BanAppealList', [
-            'banAppeals' => Inertia::defer(fn () => $banAppeals()->through(
-                fn (BanAppeal $appeal): array => AdminBanAppealData::fromModel($appeal, $canViewEmail)->toArray(),
-            )),
-            'filters' => ['status' => $statusFilter],
-        ]);
+        return $this->adminList(
+            $request,
+            component: 'BanAppeals/BanAppealList',
+            prop: 'banAppeals',
+            paginate: $banAppeals,
+            toData: fn (BanAppeal $appeal): AdminBanAppealData => AdminBanAppealData::fromModel($appeal, $canViewEmail),
+            props: ['filters' => ['status' => $statusFilter]],
+        );
     }
 
     public function show(BanAppeal $banAppeal)

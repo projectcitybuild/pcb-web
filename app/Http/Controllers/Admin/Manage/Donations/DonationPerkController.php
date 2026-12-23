@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin\Manage\Donations;
 use App\Core\Utilities\LikePattern;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminDonationPerkData;
@@ -15,12 +15,11 @@ use App\Models\DonationPerk;
 use App\Models\DonationTier;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 
 class DonationPerkController extends WebController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
     use SortsAdminLists;
 
     public function index(Request $request)
@@ -73,19 +72,17 @@ class DonationPerkController extends WebController
 
             $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
 
-            return $query->paginate(50)->through(
-                fn (DonationPerk $perk): array => AdminDonationPerkData::fromModel($perk)->toArray(),
-            );
+            return $query->paginate(50);
         };
 
-        if ($request->wantsJson()) {
-            return $perks();
-        }
-
-        return $this->inertiaRender('DonationPerks/DonationPerkList', [
-            'perks' => Inertia::defer($perks),
-            ...$sortState,
-        ]);
+        return $this->adminList(
+            $request,
+            component: 'DonationPerks/DonationPerkList',
+            prop: 'perks',
+            paginate: $perks,
+            toData: fn (DonationPerk $perk): AdminDonationPerkData => AdminDonationPerkData::fromModel($perk),
+            props: $sortState,
+        );
     }
 
     public function create()

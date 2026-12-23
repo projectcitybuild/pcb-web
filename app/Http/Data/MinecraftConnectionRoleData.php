@@ -2,6 +2,7 @@
 
 namespace App\Http\Data;
 
+use App\Models\Role;
 use Dedoc\Scramble\Attributes\SchemaName;
 use Spatie\LaravelData\Data;
 
@@ -17,4 +18,17 @@ class MinecraftConnectionRoleData extends Data
         public ?string $role_type,
         public ?int $display_priority,
     ) {}
+
+    public static function fromModel(Role $role): self
+    {
+        return new self(
+            id: $role->id,
+            name: $role->name,
+            minecraft_name: $role->minecraft_name,
+            minecraft_hover_text: $role->minecraft_hover_text,
+            minecraft_display_name: $role->minecraft_display_name,
+            role_type: $role->role_type,
+            display_priority: $role->display_priority,
+        );
+    }
 }

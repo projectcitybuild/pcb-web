@@ -29,3 +29,15 @@ it('forbids listing ban appeals without the account view permission', function (
         ->getJson(route(RoutesWebAdmin::MANAGE_ACCOUNTS_BAN_APPEALS_INDEX, $account))
         ->assertForbidden();
 });
+
+it('hides the appeal email from staff who cannot view emails', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_VIEW->value]);
+    $account = Account::factory()->create();
+    BanAppeal::factory()->for($account)->create(['email' => 'private-appeal@example.test']);
+
+    $this->actingAs($manager)
+        ->getJson(route(RoutesWebAdmin::MANAGE_ACCOUNTS_BAN_APPEALS_INDEX, $account))
+        ->assertOk()
+        ->assertJsonPath('total', 1)
+        ->assertDontSee('private-appeal@example.test');
+});

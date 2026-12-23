@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin\Manage\Donations;
 use App\Domains\Donations\UseCases\GetAnnualDonationStats;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminDonationData;
@@ -15,12 +15,11 @@ use App\Models\Donation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
 
 class DonationController extends WebController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
     use SortsAdminLists;
 
     public function index(Request $request)
@@ -35,21 +34,20 @@ class DonationController extends WebController
         $sortState = $this->adminListSortState($request, $sortableColumns);
 
         $donations = function () use ($sortableColumns, $sortState) {
-            $query = Donation::with('account', 'perks', 'payment');
+            $query = Donation::with('account', 'payment');
             $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
 
             return $query->paginate(50);
         };
 
-        if (request()->wantsJson()) {
-            return $donations();
-        }
-        return $this->inertiaRender('Donations/DonationList', [
-            'donations' => Inertia::defer(fn () => $donations()->through(
-                fn (Donation $donation): array => AdminDonationData::fromModel($donation)->toArray(),
-            )),
-            ...$sortState,
-        ]);
+        return $this->adminList(
+            $request,
+            component: 'Donations/DonationList',
+            prop: 'donations',
+            paginate: $donations,
+            toData: fn (Donation $donation): AdminDonationData => AdminDonationData::fromModel($donation),
+            props: $sortState,
+        );
     }
 
     public function show(Donation $donation)

@@ -216,7 +216,7 @@ class LaravelDataToSchemaExtension extends TypeToSchemaExtension
             'object' => new MixedType,
             'string' => new StringType,
             default => is_a($nativeType, \DateTimeInterface::class, true)
-                ? new StringType
+                ? $this->applyFormat(new StringType, 'date-time')
                 : (class_exists($nativeType) ? new ObjectType($nativeType) : null),
         };
     }

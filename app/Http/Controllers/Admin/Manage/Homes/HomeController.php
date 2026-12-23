@@ -9,7 +9,7 @@ use App\Domains\Homes\Exceptions\HomeLimitReachedException;
 use App\Domains\Homes\Services\HomeService;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\MinecraftHomeData;
@@ -20,12 +20,11 @@ use App\Models\MinecraftPlayer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
 
 class HomeController extends WebController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
     use SortsAdminLists;
     use ValidatesCoordinates;
 
@@ -55,18 +54,17 @@ class HomeController extends WebController
             $query = MinecraftHome::with('player');
             $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
 
-            return $query->paginate(50)->withQueryString();
+            return $query->paginate(50);
         };
 
-        if (request()->wantsJson()) {
-            return $homes();
-        }
-        return $this->inertiaRender('Homes/HomeList', [
-            'homes' => Inertia::defer(fn () => $homes()->through(
-                fn (MinecraftHome $home): array => MinecraftHomeData::fromModel($home)->toArray(),
-            )),
-            ...$sortState,
-        ]);
+        return $this->adminList(
+            $request,
+            component: 'Homes/HomeList',
+            prop: 'homes',
+            paginate: $homes,
+            toData: fn (MinecraftHome $home): MinecraftHomeData => MinecraftHomeData::fromModel($home),
+            props: $sortState,
+        );
     }
 
     public function create(Request $request)

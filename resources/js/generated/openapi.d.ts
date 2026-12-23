@@ -838,8 +838,11 @@ export interface components {
         AdminAccountActivationData: {
             id: number;
             account_id: number;
+            /** Format: date-time */
             created_at: string | null;
+            /** Format: date-time */
             updated_at: string | null;
+            /** Format: date-time */
             expires_at: string;
         };
         /** AdminAccountBadgeData */
@@ -848,7 +851,9 @@ export interface components {
             display_name: string;
             unicode_icon: string;
             list_hidden: boolean;
+            /** Format: date-time */
             created_at: string | null;
+            /** Format: date-time */
             updated_at: string | null;
             accounts_count?: number | null;
             pivot?: components["schemas"]["AdminAccountBadgePivotData"] | null;
@@ -865,9 +870,12 @@ export interface components {
             email: string;
             activated: boolean;
             terms_accepted: number | boolean | null;
+            /** Format: date-time */
             last_login_at: string | null;
             is_totp_enabled: boolean;
+            /** Format: date-time */
             created_at: string | null;
+            /** Format: date-time */
             updated_at: string | null;
             roles: components["schemas"]["AdminAccountRoleData"][] | null;
             badges: components["schemas"]["AdminAccountBadgeData"][] | null;
@@ -907,7 +915,9 @@ export interface components {
             id: number;
             account_id: number | null;
             amount: number;
+            /** Format: date-time */
             created_at: string | null;
+            /** Format: date-time */
             updated_at: string | null;
             account?: components["schemas"]["AdminAccountData"] | null;
             payment?: components["schemas"]["AdminPaymentData"] | null;
@@ -917,8 +927,11 @@ export interface components {
             id: number;
             account_id: number;
             email: string;
+            /** Format: date-time */
             created_at: string | null;
+            /** Format: date-time */
             updated_at: string | null;
+            /** Format: date-time */
             expires_at: string;
         };
         /** AdminPaymentData */
@@ -929,7 +942,9 @@ export interface components {
             original_currency: string;
             original_unit_amount: number;
             unit_quantity: number;
+            /** Format: date-time */
             created_at: string | null;
+            /** Format: date-time */
             updated_at: string | null;
         };
         /**
@@ -1007,7 +1022,9 @@ export interface components {
             z: number;
             pitch: string;
             yaw: string;
+            /** Format: date-time */
             created_at: string | null;
+            /** Format: date-time */
             updated_at: string | null;
             player?: components["schemas"]["MinecraftPlayerData"] | null;
         };
@@ -1120,8 +1137,11 @@ export interface components {
                 };
             } | null;
             version: number | null;
+            /** Format: date-time */
             created_at: string | null;
+            /** Format: date-time */
             updated_at: string | null;
+            /** Format: date-time */
             deleted_at: string | null;
         };
         /** MinecraftConnectionAuthData */
@@ -1186,7 +1206,9 @@ export interface components {
             z: number;
             pitch: string;
             yaw: string;
+            /** Format: date-time */
             created_at: string | null;
+            /** Format: date-time */
             updated_at: string | null;
             player?: components["schemas"]["MinecraftPlayerData"] | null;
         };
@@ -1271,9 +1293,13 @@ export interface components {
             mob_kills: number;
             player_kills: number;
             account_id: number | null;
+            /** Format: date-time */
             last_seen_at: string | null;
+            /** Format: date-time */
             last_connected_at: string | null;
+            /** Format: date-time */
             created_at: string | null;
+            /** Format: date-time */
             updated_at: string | null;
             account?: components["schemas"]["AdminAccountData"] | null;
         };
@@ -1304,7 +1330,9 @@ export interface components {
             z: number;
             pitch: string;
             yaw: string;
+            /** Format: date-time */
             created_at: string | null;
+            /** Format: date-time */
             updated_at: string | null;
         };
         /** MinecraftWarpNameData */
@@ -1357,7 +1385,9 @@ export interface components {
             sender: string;
             subject: string;
             body: string;
+            /** Format: date-time */
             read_at: string | null;
+            /** Format: date-time */
             received_at: string | null;
         };
         /** PlayerMailInboxData */
@@ -1366,7 +1396,9 @@ export interface components {
             category: components["schemas"]["MailCategory"];
             sender: string;
             subject: string;
+            /** Format: date-time */
             read_at: string | null;
+            /** Format: date-time */
             received_at: string | null;
         };
         /** PlayerOpElevation */
@@ -1378,20 +1410,6 @@ export interface components {
             started_at: string;
             /** Format: date-time */
             ended_at: string;
-        };
-        /** Role */
-        Role: {
-            id: number;
-            name: string;
-            alias: string | null;
-            is_default: boolean;
-            is_admin: boolean;
-            minecraft_name: string | null;
-            minecraft_display_name: string | null;
-            minecraft_hover_text: string | null;
-            display_priority: number | null;
-            role_type: string | null;
-            additional_homes: number | null;
         };
         /** SecurityAlertEvidence */
         SecurityAlertEvidence: {
@@ -1423,6 +1441,7 @@ export interface components {
         SocialAccountData: {
             name: string;
             uuids: string[];
+            /** Format: date-time */
             since: string;
         };
         /** StoreItemContentAuditRequest */
@@ -2187,7 +2206,7 @@ export interface operations {
         };
         responses: {
             /** @description `PlayerOpElevation` */
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

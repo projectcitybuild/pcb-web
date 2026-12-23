@@ -9,7 +9,7 @@ use App\Domains\ReviewDiscussions\Services\ReviewDiscussionService;
 use App\Domains\StaffApplications\Data\StaffApplicationStatus;
 use App\Domains\StaffApplications\UseCases\ApproveStaffApplication;
 use App\Domains\StaffApplications\UseCases\DenyStaffApplication;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminReviewDiscussionData;
 use App\Http\Data\AdminStaffApplicationData;
@@ -20,13 +20,12 @@ use App\Models\StaffApplication;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Inertia\Response;
 
 final class StaffApplicationsController extends WebController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
 
     public function index(Request $request): mixed
     {
@@ -40,17 +39,16 @@ final class StaffApplicationsController extends WebController
             ->orderByRaw('status = ? DESC', [StaffApplicationStatus::PENDING->value])
             ->with('account.minecraftAccount')
             ->orderByDesc('created_at')
-            ->paginate(50)
-            ->through(fn (StaffApplication $application): array => AdminStaffApplicationData::fromModel($application)->toArray());
+            ->paginate(50);
 
-        if ($request->wantsJson()) {
-            return $applications();
-        }
-
-        return $this->inertiaRender('StaffApplications/StaffApplicationList', [
-            'applications' => Inertia::defer($applications),
-            'filters' => ['status' => $statusFilter],
-        ]);
+        return $this->adminList(
+            $request,
+            component: 'StaffApplications/StaffApplicationList',
+            prop: 'applications',
+            paginate: $applications,
+            toData: fn (StaffApplication $application): AdminStaffApplicationData => AdminStaffApplicationData::fromModel($application),
+            props: ['filters' => ['status' => $statusFilter]],
+        );
     }
 
     public function show(

@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin\Manage\Minecraft;
 use App\Core\Domains\MinecraftCoordinate\ValidatesCoordinates;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\MinecraftWarpData;
@@ -14,12 +14,11 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftWarp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 
 class MinecraftWarpController extends WebController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
     use SortsAdminLists;
     use ValidatesCoordinates;
 
@@ -48,15 +47,14 @@ class MinecraftWarpController extends WebController
             return $query->paginate(50);
         };
 
-        if (request()->wantsJson()) {
-            return $warps();
-        }
-        return $this->inertiaRender('Warps/WarpList', [
-            'warps' => Inertia::defer(fn () => $warps()->through(
-                fn (MinecraftWarp $warp): array => MinecraftWarpData::fromModel($warp)->toArray(),
-            )),
-            ...$sortState,
-        ]);
+        return $this->adminList(
+            $request,
+            component: 'Warps/WarpList',
+            prop: 'warps',
+            paginate: $warps,
+            toData: fn (MinecraftWarp $warp): MinecraftWarpData => MinecraftWarpData::fromModel($warp),
+            props: $sortState,
+        );
     }
 
     public function create(Request $request)

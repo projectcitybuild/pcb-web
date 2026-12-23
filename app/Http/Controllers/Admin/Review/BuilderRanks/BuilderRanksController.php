@@ -10,7 +10,7 @@ use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Domains\ReviewDiscussions\Authorization\ReviewDiscussionAccess;
 use App\Domains\ReviewDiscussions\Services\ReviewDiscussionService;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminBuilderRankApplicationData;
 use App\Http\Data\AdminReviewDiscussionData;
@@ -23,12 +23,11 @@ use App\Models\Role;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Inertia\Inertia;
 
 class BuilderRanksController extends WebController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
 
     public function index(Request $request)
     {
@@ -47,18 +46,15 @@ class BuilderRanksController extends WebController
         };
 
         $canViewEmail = $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL);
-        $transformedApplications = fn () => $applications()->through(
-            fn (BuilderRankApplication $application): array => AdminBuilderRankApplicationData::fromModel($application, $canViewEmail)->toArray(),
+
+        return $this->adminList(
+            $request,
+            component: 'BuilderRankApplications/BuilderRankApplicationList',
+            prop: 'applications',
+            paginate: $applications,
+            toData: fn (BuilderRankApplication $application): AdminBuilderRankApplicationData => AdminBuilderRankApplicationData::fromModel($application, $canViewEmail),
+            props: ['filters' => ['status' => $statusFilter]],
         );
-
-        if ($request->wantsJson()) {
-            return $transformedApplications();
-        }
-
-        return $this->inertiaRender('BuilderRankApplications/BuilderRankApplicationList', [
-            'applications' => Inertia::defer($transformedApplications),
-            'filters' => ['status' => $statusFilter],
-        ]);
     }
 
     public function show(Request $request, BuilderRankApplication $application, ReviewDiscussionAccess $reviewDiscussionAccess)

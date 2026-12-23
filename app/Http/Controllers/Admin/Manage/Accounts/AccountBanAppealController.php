@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin\Manage\Accounts;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminBanAppealData;
 use App\Models\Account;
+use App\Models\BanAppeal;
 
 class AccountBanAppealController extends WebController
 {
@@ -15,8 +17,10 @@ class AccountBanAppealController extends WebController
     {
         $this->requires(WebManagePermission::ACCOUNTS_VIEW);
 
-        $appeals = $account->banAppeals()->paginate(100);
+        $canViewEmail = $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL);
 
-        return $appeals;
+        return $account->banAppeals()
+            ->paginate(100)
+            ->through(fn (BanAppeal $appeal): array => AdminBanAppealData::fromModel($appeal, $canViewEmail)->toArray());
     }
 }

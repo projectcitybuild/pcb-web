@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin\Manage\Minecraft;
 
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\MinecraftWorldData;
@@ -13,12 +13,11 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftWorld;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 
 class MinecraftWorldController extends WebController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
     use SortsAdminLists;
 
     public function index(Request $request)
@@ -41,15 +40,14 @@ class MinecraftWorldController extends WebController
             return $query->paginate(50);
         };
 
-        if (request()->wantsJson()) {
-            return $worlds();
-        }
-        return $this->inertiaRender('Worlds/WorldList', [
-            'worlds' => Inertia::defer(fn () => $worlds()->through(
-                fn (MinecraftWorld $world): array => MinecraftWorldData::fromModel($world)->toArray(),
-            )),
-            ...$sortState,
-        ]);
+        return $this->adminList(
+            $request,
+            component: 'Worlds/WorldList',
+            prop: 'worlds',
+            paginate: $worlds,
+            toData: fn (MinecraftWorld $world): MinecraftWorldData => MinecraftWorldData::fromModel($world),
+            props: $sortState,
+        );
     }
 
     public function create(Request $request)

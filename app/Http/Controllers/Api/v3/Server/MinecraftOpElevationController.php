@@ -6,6 +6,9 @@ use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
 use App\Domains\Pim\Services\OpElevationService;
 use App\Http\Controllers\ApiController;
+use App\Http\Data\PlayerOpElevationApiData;
+use Dedoc\Scramble\Attributes\Response as OpenApiResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 final class MinecraftOpElevationController extends ApiController
@@ -14,7 +17,8 @@ final class MinecraftOpElevationController extends ApiController
         private readonly OpElevationService $opElevationService,
     ) {}
 
-    public function grant(Request $request)
+    #[OpenApiResponse(status: JsonResponse::HTTP_CREATED, type: PlayerOpElevationApiData::class)]
+    public function grant(Request $request): JsonResponse
     {
         $validated = collect($request->validate([
             'uuid' => ['required', new MinecraftUUIDRule],
@@ -23,13 +27,16 @@ final class MinecraftOpElevationController extends ApiController
 
         $uuid = new MinecraftUUID($validated->get('uuid'));
 
-        return $this->opElevationService->elevate(
+        $elevation = $this->opElevationService->elevate(
             playerUuid: $uuid,
             reason: $validated->get('reason'),
         );
+
+        return response()->json(PlayerOpElevationApiData::fromModel($elevation), JsonResponse::HTTP_CREATED);
     }
 
-    public function revoke(Request $request)
+    #[OpenApiResponse(status: 200, type: PlayerOpElevationApiData::class)]
+    public function revoke(Request $request): JsonResponse
     {
         $validated = collect($request->validate([
             'uuid' => ['required', new MinecraftUUIDRule],
@@ -37,6 +44,8 @@ final class MinecraftOpElevationController extends ApiController
 
         $uuid = new MinecraftUUID($validated->get('uuid'));
 
-        return $this->opElevationService->end($uuid);
+        $elevation = $this->opElevationService->end($uuid);
+
+        return response()->json(PlayerOpElevationApiData::fromModel($elevation));
     }
 }

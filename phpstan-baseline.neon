@@ -469,12 +469,6 @@ parameters:
 			path: app/Http/Controllers/Api/v3/Discord/ReviewDiscussionAssociationController.php
 
 		-
-			message: '#^Expression on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.expr
-			count: 1
-			path: app/Http/Controllers/Api/v3/Server/MinecraftConnectionAuthController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>permissionGroups" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1

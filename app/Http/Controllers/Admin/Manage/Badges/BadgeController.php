@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin\Manage\Badges;
 
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminAccountBadgeData;
@@ -12,12 +12,11 @@ use App\Http\Requests\Admin\Manage\BadgeRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Badge;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 
 class BadgeController extends WebController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
     use SortsAdminLists;
 
     public function index(Request $request)
@@ -38,18 +37,17 @@ class BadgeController extends WebController
             $query = Badge::withCount('accounts');
             $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
 
-            return $query->paginate(50)->withQueryString();
+            return $query->paginate(50);
         };
 
-        if ($request->wantsJson()) {
-            return $badges();
-        }
-        return $this->inertiaRender('Badges/BadgeList', [
-            'badges' => Inertia::defer(fn () => $badges()->through(
-                fn (Badge $badge): array => AdminAccountBadgeData::fromModel($badge)->toArray(),
-            )),
-            ...$sortState,
-        ]);
+        return $this->adminList(
+            $request,
+            component: 'Badges/BadgeList',
+            prop: 'badges',
+            paginate: $badges,
+            toData: fn (Badge $badge): AdminAccountBadgeData => AdminAccountBadgeData::fromModel($badge),
+            props: $sortState,
+        );
     }
 
     public function create(Request $request)

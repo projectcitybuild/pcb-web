@@ -9,7 +9,7 @@ use App\Domains\Bans\Exceptions\AlreadyBannedException;
 use App\Domains\Bans\Services\IPBanService;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminGameIPBanData;
@@ -19,12 +19,11 @@ use App\Models\GameIPBan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
 
 class GameIPBanController extends WebController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
     use SortsAdminLists;
 
     public function __construct(
@@ -50,15 +49,14 @@ class GameIPBanController extends WebController
             return $query->paginate(50);
         };
 
-        if (request()->wantsJson()) {
-            return $bans();
-        }
-        return $this->inertiaRender('IPBans/IPBanList', [
-            'bans' => Inertia::defer(fn () => $bans()->through(
-                fn (GameIPBan $ban): array => AdminGameIPBanData::fromModel($ban)->toArray(),
-            )),
-            ...$sortState,
-        ]);
+        return $this->adminList(
+            $request,
+            component: 'IPBans/IPBanList',
+            prop: 'bans',
+            paginate: $bans,
+            toData: fn (GameIPBan $ban): AdminGameIPBanData => AdminGameIPBanData::fromModel($ban),
+            props: $sortState,
+        );
     }
 
     public function create(Request $request)

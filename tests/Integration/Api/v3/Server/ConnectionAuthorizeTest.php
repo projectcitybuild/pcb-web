@@ -58,7 +58,7 @@ it('creates new player', function () {
                     ->where('updated_at', $now->toISOString())
                     ->etc()
                 )
-                ->missing('player.player.last_seen_at') // null for first-time joiners
+                ->where('player.player.last_seen_at', null) // null for first-time joiners
                 ->where('player.account', null)
                 ->where('player.roles', [])
                 ->where('player.badges', [])
@@ -364,10 +364,8 @@ describe('existing player', function () {
             ->assertJson(fn (AssertableJson $json) => $json
                 ->count('player.badges', 2)
                 ->has('player.badges.0', fn (AssertableJson $json) => $json
-                    ->where('id', $badge->id)
                     ->where('unicode_icon', $badge->unicode_icon)
                     ->where('display_name', $badge->display_name)
-                    ->etc()
                 )
                 ->has('player.badges.1', fn (AssertableJson $json) => $json
                     ->where('unicode_icon', '⌚')
@@ -570,4 +568,38 @@ it('returns empty social data for players without an account', function () {
         ->assertOk()
         ->assertJsonPath('player.social.blocked_uuids', [])
         ->assertJsonPath('player.social.incoming_friend_requests', 0);
+});
+
+it('sends exactly the documented fields, since PCBridge generates its models from them', function () {
+    $this->travelTo('2026-12-21 10:00:00');
+    Role::factory()->member()->create();
+    $account = Account::factory()->create();
+    $account->badges()->attach(Badge::factory()->create());
+    $player = MinecraftPlayer::factory()->for($account)->create(['last_seen_at' => '2026-12-14 10:00:00']);
+    PlayerOpElevation::factory()->active()->create(['player_id' => $player->id]);
+    $bannedPlayer = MinecraftPlayer::factory()->create();
+    GamePlayerBan::factory()->bannedPlayer($bannedPlayer)->create();
+    GameIPBan::factory()->bannedBy(MinecraftPlayer::factory())->create(['ip_address' => '192.0.2.1']);
+    $authorize = fn (array $input) => $this->withServerToken()
+        ->postJson('http://api.localhost/v3/server/connection/authorize', $input)
+        ->assertOk();
+
+    $permitted = $authorize(['uuid' => $player->uuid])->json('player');
+    $newPlayer = $authorize(['uuid' => MinecraftUUID::random()->trimmed(), 'alias' => 'foo'])->json('player');
+    $bans = $authorize(['uuid' => $bannedPlayer->uuid, 'ip' => '192.0.2.1'])->json('bans');
+
+    $schemas = json_decode(file_get_contents(base_path('docs/openapi/v3.json')), true)['components']['schemas'];
+    $documented = fn (string $schema): array => collect($schemas[$schema]['properties'])->keys()->sort()->values()->all();
+    $sent = fn (array $data): array => collect($data)->keys()->sort()->values()->all();
+
+    expect($sent($permitted))->toBe($documented('MinecraftConnectionPlayerData'))
+        ->and($sent($permitted['account']))->toBe($documented('Account'))
+        ->and($sent($permitted['player']))->toBe($documented('MinecraftPlayer'))
+        ->and($sent($permitted['roles'][0]))->toBe($documented('MinecraftConnectionRoleData'))
+        ->and($sent($permitted['badges'][0]))->toBe($documented('MinecraftConnectionBadgeData'))
+        ->and($sent($permitted['elevation']))->toBe($documented('PlayerOpElevation'))
+        ->and($sent($newPlayer['player']))->toBe($documented('MinecraftPlayer'))
+        ->and($sent($bans['uuid']))->toBe($documented('MinecraftPlayerBanData'))
+        ->and($sent($bans['ip']))->toBe($documented('GameIPBan'));
+    expect($permitted['player']['last_seen_at'])->toBe('2026-12-21T10:00:00.000000Z');
 });

@@ -10,11 +10,19 @@ use App\Domains\Bans\Services\PlayerBanService;
 use App\Domains\Entitlements\Services\EntitlementService;
 use App\Domains\Social\Services\SocialRelationships;
 use App\Http\Controllers\ApiController;
+use App\Http\Data\AccountApiData;
+use App\Http\Data\GameIPBanApiData;
 use App\Http\Data\MinecraftConnectionAuthData;
+use App\Http\Data\MinecraftConnectionBadgeData;
+use App\Http\Data\MinecraftConnectionBansData;
 use App\Http\Data\MinecraftConnectionPermissionGroupData;
 use App\Http\Data\MinecraftConnectionPermissionNodeData;
+use App\Http\Data\MinecraftConnectionPlayerData;
+use App\Http\Data\MinecraftConnectionRoleData;
 use App\Http\Data\MinecraftConnectionSocialData;
+use App\Http\Data\MinecraftPlayerApiData;
 use App\Http\Data\MinecraftPlayerBanData;
+use App\Http\Data\PlayerOpElevationApiData;
 use App\Models\Account;
 use App\Models\AccountFriendRequest;
 use App\Models\MinecraftPlayer;
@@ -47,6 +55,9 @@ final class MinecraftConnectionAuthController extends ApiController
         $now = now();
         $uuid = MinecraftUUID::tryParse($validated->get('uuid'));
         $player = MinecraftPlayer::firstOrCreate($uuid, alias: $validated->get('alias'));
+        if ($player->wasRecentlyCreated) {
+            $player->refresh(); // Loads the database defaults
+        }
         $player->load(['account.roles', 'account.donationPerks.donationTier.role']);
         $player->last_connected_at = $now;
 
@@ -82,29 +93,24 @@ final class MinecraftConnectionAuthController extends ApiController
             );
         }
 
-        return response()->json([
-            'bans' => $bans,
-            'player' => $playerData,
-        ]);
+        return response()->json(new MinecraftConnectionAuthData(bans: $bans, player: $playerData));
     }
 
-    private function getBans(MinecraftPlayer $player, ?string $ip): ?array
+    private function getBans(MinecraftPlayer $player, ?string $ip): ?MinecraftConnectionBansData
     {
         $ipBan = optional($ip, fn ($ip) => $this->ipBanService->find(ip: $ip));
-        $uuidBan = optional($player, fn ($player) => $this->playerBanService->firstActive($player));
+        $uuidBan = $this->playerBanService->firstActive($player);
 
         if ($ipBan === null && $uuidBan === null) {
             return null;
         }
-        return [
-            'uuid' => $uuidBan === null
-                ? null
-                : MinecraftPlayerBanData::fromModel($uuidBan)->toArray(),
-            'ip' => $ipBan,
-        ];
+        return new MinecraftConnectionBansData(
+            uuid: $uuidBan === null ? null : MinecraftPlayerBanData::fromModel($uuidBan),
+            ip: $ipBan === null ? null : GameIPBanApiData::fromModel($ipBan),
+        );
     }
 
-    private function getPlayerData(MinecraftPlayer $player): array
+    private function getPlayerData(MinecraftPlayer $player): MinecraftConnectionPlayerData
     {
         $account = $player->account;
         $entitlements = $account === null ? null : $this->entitlementService->for($account);
@@ -113,22 +119,22 @@ final class MinecraftConnectionAuthController extends ApiController
             ->whereActive()
             ->first();
 
-        return [
-            'account' => $account?->withoutRelations(),
-            'player' => $player->withoutRelations(),
-            'roles' => $entitlements?->roles ?? [],
-            'permission_groups' => array_map(
+        return new MinecraftConnectionPlayerData(
+            account: $account === null ? null : AccountApiData::fromModel($account),
+            player: MinecraftPlayerApiData::fromModel($player),
+            roles: array_map(MinecraftConnectionRoleData::fromModel(...), $entitlements?->roles ?? []),
+            badges: $this->getBadges->execute($player)->map(MinecraftConnectionBadgeData::fromModel(...))->all(),
+            permission_groups: array_map(
                 MinecraftConnectionPermissionGroupData::fromEntitlement(...),
                 $entitlements?->permissionGroups ?? [],
             ),
-            'permission_nodes' => array_map(
+            permission_nodes: array_map(
                 MinecraftConnectionPermissionNodeData::fromEntitlement(...),
                 $entitlements?->permissionNodes ?? [],
             ),
-            'badges' => optional($player, fn ($it) => $this->getBadges->execute($it)) ?? collect(),
-            'elevation' => $elevation,
-            'social' => $this->getSocialData($account)->toArray(),
-        ];
+            elevation: $elevation === null ? null : PlayerOpElevationApiData::fromModel($elevation),
+            social: $this->getSocialData($account),
+        );
     }
 
     private function getSocialData(?Account $account): MinecraftConnectionSocialData

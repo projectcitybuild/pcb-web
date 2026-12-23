@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin\Manage\Warnings;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminPlayerWarningData;
@@ -14,12 +14,11 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerWarning;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 
 class PlayerWarningController extends WebController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
     use SortsAdminLists;
 
     public function index(Request $request)
@@ -40,15 +39,14 @@ class PlayerWarningController extends WebController
             return $query->paginate(50);
         };
 
-        if (request()->wantsJson()) {
-            return $warnings();
-        }
-        return $this->inertiaRender('Warnings/WarningList', [
-            'warnings' => Inertia::defer(fn () => $warnings()->through(
-                fn (PlayerWarning $warning): array => AdminPlayerWarningData::fromModel($warning)->toArray(),
-            )),
-            ...$sortState,
-        ]);
+        return $this->adminList(
+            $request,
+            component: 'Warnings/WarningList',
+            prop: 'warnings',
+            paginate: $warnings,
+            toData: fn (PlayerWarning $warning): AdminPlayerWarningData => AdminPlayerWarningData::fromModel($warning),
+            props: $sortState,
+        );
     }
 
     public function create(Request $request)

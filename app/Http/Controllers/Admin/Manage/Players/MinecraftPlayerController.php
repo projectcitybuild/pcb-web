@@ -7,7 +7,7 @@ use App\Core\Domains\MinecraftUUID\UseCases\LookupMinecraftUUID;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Players\UseCases\ChangePlayerAccount;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\MinecraftPlayerData;
@@ -20,12 +20,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Pipeline;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
 
 class MinecraftPlayerController extends WebController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
     use SortsAdminLists;
 
     public function index(Request $request)
@@ -54,21 +53,19 @@ class MinecraftPlayerController extends WebController
 
             $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
 
-            return $query->paginate(50)->withQueryString();
+            return $query->paginate(50);
         };
 
         $canViewEmail = $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL);
-        $transformedPlayers = fn () => $players()->through(
-            fn (MinecraftPlayer $player): array => MinecraftPlayerData::fromModel($player, $canViewEmail)->toArray(),
-        );
 
-        if (request()->wantsJson()) {
-            return $transformedPlayers();
-        }
-        return $this->inertiaRender('Players/PlayerList', [
-            'players' => Inertia::defer($transformedPlayers),
-            ...$sortState,
-        ]);
+        return $this->adminList(
+            $request,
+            component: 'Players/PlayerList',
+            prop: 'players',
+            paginate: $players,
+            toData: fn (MinecraftPlayer $player): MinecraftPlayerData => MinecraftPlayerData::fromModel($player, $canViewEmail),
+            props: $sortState,
+        );
     }
 
     public function show(MinecraftPlayer $player)

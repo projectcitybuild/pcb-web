@@ -5,19 +5,19 @@ namespace App\Http\Controllers\Admin\Manage\Shop;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Shop\UseCases\RevokePurchase;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminPurchaseData;
 use App\Models\Payment;
 use App\Models\StripeProduct;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
+use Illuminate\Support\Collection;
 
 class PurchaseController extends WebController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
     use SortsAdminLists;
 
     public function index(Request $request)
@@ -34,24 +34,27 @@ class PurchaseController extends WebController
             $query = Payment::whereForShop()->with(['account:id,username', 'perkGrants']);
             $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
 
-            $productNames = StripeProduct::whereForShop()->pluck('name', 'price_id');
-
-            return $query->paginate(50)->through(
-                fn (Payment $payment): array => AdminPurchaseData::fromModel(
-                    $payment,
-                    productName: $productNames[$payment->stripe_price],
-                )->toArray(),
-            );
+            return $query->paginate(50);
         };
+        return $this->adminList(
+            $request,
+            component: 'Purchases/PurchaseList',
+            prop: 'purchases',
+            paginate: $purchases,
+            toData: fn (Payment $payment): AdminPurchaseData => AdminPurchaseData::fromModel(
+                $payment,
+                productName: $this->productNames()[$payment->stripe_price],
+            ),
+            props: $sortState,
+        );
+    }
 
-        if ($request->wantsJson()) {
-            return $purchases();
-        }
-
-        return $this->inertiaRender('Purchases/PurchaseList', [
-            'purchases' => Inertia::defer($purchases),
-            ...$sortState,
-        ]);
+    /**
+     * @return Collection<string, string> Product names by Stripe price ID
+     */
+    private function productNames(): Collection
+    {
+        return once(fn (): Collection => StripeProduct::whereForShop()->pluck('name', 'price_id'));
     }
 
     public function revoke(Payment $payment, RevokePurchase $revokePurchase)

@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin\Manage\Shop;
 use App\Domains\Perks\UseCases\SavePerk;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminPerkData;
@@ -13,12 +13,11 @@ use App\Http\Requests\Admin\Manage\PerkRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Perk;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 
 class PerkController extends WebController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
     use SortsAdminLists;
 
     public function index(Request $request)
@@ -37,19 +36,17 @@ class PerkController extends WebController
             $query = Perk::with('permissions')->withExists(['grants', 'products']);
             $this->applyAdminListSort($query, $sortableColumns, $sortState, 'name', 'asc');
 
-            return $query->paginate(50)->through(
-                fn (Perk $perk): array => AdminPerkData::fromModel($perk)->toArray(),
-            );
+            return $query->paginate(50);
         };
 
-        if ($request->wantsJson()) {
-            return $perks();
-        }
-
-        return $this->inertiaRender('Perks/PerkList', [
-            'perks' => Inertia::defer($perks),
-            ...$sortState,
-        ]);
+        return $this->adminList(
+            $request,
+            component: 'Perks/PerkList',
+            prop: 'perks',
+            paginate: $perks,
+            toData: fn (Perk $perk): AdminPerkData => AdminPerkData::fromModel($perk),
+            props: $sortState,
+        );
     }
 
     public function create()

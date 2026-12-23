@@ -10,7 +10,7 @@ use App\Domains\Bans\Exceptions\AlreadyBannedException;
 use App\Domains\Bans\Services\PlayerBanService;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminGamePlayerBanData;
@@ -27,12 +27,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Pipeline;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
 
 class GamePlayerBanController extends WebController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
     use SortsAdminLists;
 
     public function __construct(
@@ -71,18 +70,17 @@ class GamePlayerBanController extends WebController
 
             $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
 
-            return $query->paginate(50)->withQueryString();
+            return $query->paginate(50);
         };
 
-        if ($request->wantsJson()) {
-            return $bans();
-        }
-        return $this->inertiaRender('PlayerBans/PlayerBanList', [
-            'bans' => Inertia::defer(fn () => $bans()->through(
-                fn (GamePlayerBan $ban): array => AdminGamePlayerBanData::fromModel($ban)->toArray(),
-            )),
-            ...$sortState,
-        ]);
+        return $this->adminList(
+            $request,
+            component: 'PlayerBans/PlayerBanList',
+            prop: 'bans',
+            paginate: $bans,
+            toData: fn (GamePlayerBan $ban): AdminGamePlayerBanData => AdminGamePlayerBanData::fromModel($ban),
+            props: $sortState,
+        );
     }
 
     public function create(Request $request)

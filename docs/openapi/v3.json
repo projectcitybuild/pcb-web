@@ -1238,7 +1238,7 @@
                     }
                 },
                 "responses": {
-                    "200": {
+                    "201": {
                         "description": "`PlayerOpElevation`",
                         "content": {
                             "application/json": {
@@ -4289,16 +4289,19 @@
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "updated_at": {
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "expires_at": {
-                        "type": "string"
+                        "type": "string",
+                        "format": "date-time"
                     }
                 },
                 "required": [
@@ -4329,13 +4332,15 @@
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "updated_at": {
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "accounts_count": {
                         "type": [
@@ -4406,7 +4411,8 @@
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "is_totp_enabled": {
                         "type": "boolean"
@@ -4415,13 +4421,15 @@
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "updated_at": {
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "roles": {
                         "type": [
@@ -4638,13 +4646,15 @@
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "updated_at": {
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "account": {
                         "anyOf": [
@@ -4692,16 +4702,19 @@
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "updated_at": {
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "expires_at": {
-                        "type": "string"
+                        "type": "string",
+                        "format": "date-time"
                     }
                 },
                 "required": [
@@ -4739,13 +4752,15 @@
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "updated_at": {
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     }
                 },
                 "required": [
@@ -4981,13 +4996,15 @@
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "updated_at": {
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "player": {
                         "anyOf": [
@@ -5358,19 +5375,22 @@
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "updated_at": {
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "deleted_at": {
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     }
                 },
                 "required": [
@@ -5667,13 +5687,15 @@
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "updated_at": {
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "player": {
                         "anyOf": [
@@ -6084,25 +6106,29 @@
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "last_connected_at": {
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "created_at": {
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "updated_at": {
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "account": {
                         "anyOf": [
@@ -6221,13 +6247,15 @@
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "updated_at": {
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     }
                 },
                 "required": [
@@ -6394,13 +6422,15 @@
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "received_at": {
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     }
                 },
                 "required": [
@@ -6433,13 +6463,15 @@
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     },
                     "received_at": {
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "format": "date-time"
                     }
                 },
                 "required": [
@@ -6481,79 +6513,6 @@
                     "ended_at"
                 ],
                 "title": "PlayerOpElevation"
-            },
-            "Role": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "alias": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "is_default": {
-                        "type": "boolean"
-                    },
-                    "is_admin": {
-                        "type": "boolean"
-                    },
-                    "minecraft_name": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "minecraft_display_name": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "minecraft_hover_text": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "display_priority": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
-                    },
-                    "role_type": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "additional_homes": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
-                    }
-                },
-                "required": [
-                    "id",
-                    "name",
-                    "alias",
-                    "is_default",
-                    "is_admin",
-                    "minecraft_name",
-                    "minecraft_display_name",
-                    "minecraft_hover_text",
-                    "display_priority",
-                    "role_type",
-                    "additional_homes"
-                ],
-                "title": "Role"
             },
             "SecurityAlertEvidence": {
                 "type": "object",
@@ -6646,7 +6605,8 @@
                         }
                     },
                     "since": {
-                        "type": "string"
+                        "type": "string",
+                        "format": "date-time"
                     }
                 },
                 "required": [

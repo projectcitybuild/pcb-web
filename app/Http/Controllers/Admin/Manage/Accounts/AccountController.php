@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin\Manage\Accounts;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Registration\UseCases\CreateUnactivatedAccount;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminAccountData;
@@ -17,12 +17,11 @@ use App\Models\Account;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Pipeline;
-use Inertia\Inertia;
 
 class AccountController extends WebController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
     use SortsAdminLists;
 
     public function index(Request $request)
@@ -65,30 +64,17 @@ class AccountController extends WebController
 
             $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
 
-            return $query->paginate(50)->withQueryString();
+            return $query->paginate(50);
         };
 
-        $transform = function () use ($accounts, $canViewEmail) {
-            $paginator = $accounts();
-            return [
-                'data' => array_map(
-                    fn (Account $account): array => AdminAccountData::fromModel($account, $canViewEmail)->toArray(),
-                    $paginator->items(),
-                ),
-                'current_page' => $paginator->currentPage(),
-                'total' => $paginator->total(),
-                'path' => $paginator->path(),
-                'next_page_url' => $paginator->nextPageUrl(),
-            ];
-        };
-
-        if ($request->wantsJson()) {
-            return $transform();
-        }
-        return $this->inertiaRender('Accounts/AccountList', [
-            'accounts' => Inertia::defer($transform),
-            ...$sortState,
-        ]);
+        return $this->adminList(
+            $request,
+            component: 'Accounts/AccountList',
+            prop: 'accounts',
+            paginate: $accounts,
+            toData: fn (Account $account): AdminAccountData => AdminAccountData::fromModel($account, $canViewEmail),
+            props: $sortState,
+        );
     }
 
     public function show(Account $account)

@@ -6,7 +6,7 @@ use App\Core\Domains\Payment\Data\ProductKind;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Shop\UseCases\SaveProduct;
-use App\Http\Controllers\Admin\RendersAdminApp;
+use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminProductData;
@@ -15,7 +15,6 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Perk;
 use App\Models\StripeProduct;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 
 /**
  * Manages shop products. Donation products are not shown, because they are not managed here.
@@ -25,7 +24,7 @@ use Inertia\Inertia;
 class ProductController extends WebController
 {
     use AuthorizesPermissions;
-    use RendersAdminApp;
+    use RendersAdminLists;
     use SortsAdminLists;
 
     public function index(Request $request)
@@ -44,19 +43,17 @@ class ProductController extends WebController
             $query = StripeProduct::whereForShop()->with('perks.perk');
             $this->applyAdminListSort($query, $sortableColumns, $sortState, 'name', 'asc');
 
-            return $query->paginate(50)->through(
-                fn (StripeProduct $product): array => AdminProductData::fromModel($product)->toArray(),
-            );
+            return $query->paginate(50);
         };
 
-        if ($request->wantsJson()) {
-            return $products();
-        }
-
-        return $this->inertiaRender('Products/ProductList', [
-            'products' => Inertia::defer($products),
-            ...$sortState,
-        ]);
+        return $this->adminList(
+            $request,
+            component: 'Products/ProductList',
+            prop: 'products',
+            paginate: $products,
+            toData: fn (StripeProduct $product): AdminProductData => AdminProductData::fromModel($product),
+            props: $sortState,
+        );
     }
 
     public function create()
