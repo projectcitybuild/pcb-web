@@ -50,7 +50,7 @@ Leave `allowed_ips` empty to accept the token from any address. When it's set, t
 
 ## Outbound events: the web app calling a server
 
-The relationship also works in reverse. When the web app needs to push something to a game server, `PostEventToServer` decrypts the server's token and sends it as a bearer header to the server's web port.
+The relationship also works in reverse. When the web app needs to push something to a game server, `PostEventToServer` decrypts the server's token and sends it as a bearer header to the server's web port. See [game server events](game-server-events.md) for which events are sent and when.
 
 Note that this lookup is simpler than the inbound one. It finds the first token that matches the server, with no ordering:
 

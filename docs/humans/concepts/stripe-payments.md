@@ -37,7 +37,7 @@ Stripe never tells us about a payment through the browser redirect. The success 
 | Webhook listener | `app/Core/Domains/Payment/Listeners/StripeEventListener.php` |
 | Payment record creation | `app/Core/Domains/Payment/UseCases/RecordPayment.php` |
 | Fulfilment outbox (delivery and retries) | `app/Core/Domains/Payment/Services/PaymentFulfilmentOutbox.php` |
-| Scheduled outbox redispatch | `app/Console/Commands/DispatchPaymentFulfilments.php` (`payment-fulfilments:dispatch`, every minute in `routes/console.php`) |
+| Scheduled outbox redispatch | `app/Console/Commands/DispatchPaymentFulfilments.php` (`payment-fulfilments:dispatch`, every minute, scheduled in `PaymentServiceProvider`) |
 | Event deduplication | `app/Core/Domains/Idempotency/EventIdempotency.php` |
 | Donation fulfilment listener | `app/Domains/Donations/Listeners/DonationListener.php` |
 | Donation fulfilment | `app/Domains/Donations/UseCases/ProcessDonation.php` |

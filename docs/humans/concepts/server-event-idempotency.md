@@ -76,7 +76,7 @@ Because `reserve()` only records the event, the controller can respond as soon a
 
 ## Recovering stalled work
 
-Async jobs can fail or be lost after `reserve()` has committed. Such a receipt is left with no stored response. The `server-events:recover-stats` and `server-events:recover-security-alerts` commands run every minute (see `routes/console.php`). They look for receipts that:
+Async jobs can fail or be lost after `reserve()` has committed. Such a receipt is left with no stored response. The `server-events:recover-stats` and `server-events:recover-security-alerts` commands run every minute (they're [scheduled](queues-and-scheduled-tasks.md#scheduling-a-task) in the `MinecraftStats` and `SecurityAlerts` service providers). They look for receipts that:
 
 - have no stored response,
 - still have a `processing_payload`, and
