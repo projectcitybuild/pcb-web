@@ -144,6 +144,14 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         );
     }
 
+    public function currencyTransactions(): HasMany
+    {
+        return $this->hasMany(
+            related: CurrencyTransaction::class,
+            foreignKey: 'account_id',
+        );
+    }
+
     public function donationPerks(): HasMany
     {
         return $this->hasMany(

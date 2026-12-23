@@ -44,6 +44,10 @@ final class ScheduleRegistry
         $withAdminTitle($schedule->command('donor-perks:expire'), 'Expire donor perks')
             ->everyFiveMinutes();
 
+        $withAdminTitle($schedule->command('currency:check'), 'Check in-game currency balances')
+            ->withoutOverlapping()
+            ->daily();
+
         $withAdminTitle($schedule->command('bans:expire'), 'Expire player bans')
             ->everyFifteenMinutes();
 
