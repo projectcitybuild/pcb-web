@@ -59,6 +59,22 @@ declare global {
             accounts?: AdminPaginator<App.Http.Data.AdminAccountData>
             badge: App.Http.Data.AdminAccountBadgeData
         }
+        'manage/Trophies/TrophyList': AdminListSort & {
+            trophies?: AdminPaginator<App.Http.Data.AdminTrophyData>
+            event: App.Http.Data.AdminEventOptionData | null
+        }
+        'manage/Trophies/TrophyCreate': App.Http.Data.AdminTrophyCreatePageData
+        'manage/Trophies/TrophyEdit': App.Http.Data.AdminTrophyEditPageData
+        'manage/Milestones/MilestoneList': AdminListSort & {
+            milestones?: AdminPaginator<App.Http.Data.AdminMilestoneData>
+        }
+        'manage/Milestones/MilestoneCreate': App.Http.Data.AdminMilestoneCreatePageData
+        'manage/Milestones/MilestoneEdit': App.Http.Data.AdminMilestoneEditPageData
+        'manage/Events/EventList': AdminListSort & {
+            events?: AdminPaginator<App.Http.Data.AdminEventData>
+        }
+        'manage/Events/EventCreate': {}
+        'manage/Events/EventEdit': App.Http.Data.AdminEventEditPageData
         'manage/Homes/HomeList': AdminListSort & {
             homes?: AdminPaginator<App.Http.Data.MinecraftHomeData>
         }

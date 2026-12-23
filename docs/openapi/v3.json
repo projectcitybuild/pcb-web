@@ -4445,6 +4445,24 @@
                             "$ref": "#/components/schemas/AdminAccountBadgeData"
                         }
                     },
+                    "trophies": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "$ref": "#/components/schemas/AdminTrophyData"
+                        }
+                    },
+                    "milestones": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "$ref": "#/components/schemas/AdminAccountMilestoneData"
+                        }
+                    },
                     "minecraft_account": {
                         "type": [
                             "array",
@@ -4504,12 +4522,63 @@
                     "updated_at",
                     "roles",
                     "badges",
+                    "trophies",
+                    "milestones",
                     "minecraft_account",
                     "donations",
                     "email_change_requests",
                     "activations"
                 ],
                 "title": "AdminAccountData"
+            },
+            "AdminAccountMilestoneData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "type_label": {
+                        "type": "string"
+                    },
+                    "requirement": {
+                        "type": "string"
+                    },
+                    "display_name": {
+                        "type": "string"
+                    },
+                    "unicode_icon": {
+                        "type": "string"
+                    },
+                    "reached_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "type_label",
+                    "requirement",
+                    "display_name",
+                    "unicode_icon",
+                    "reached_at"
+                ],
+                "title": "AdminAccountMilestoneData"
+            },
+            "AdminAccountOptionData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "username": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "username"
+                ],
+                "title": "AdminAccountOptionData"
             },
             "AdminAccountRoleData": {
                 "type": "object",
@@ -4770,6 +4839,54 @@
                     "updated_at"
                 ],
                 "title": "AdminPaymentData"
+            },
+            "AdminTrophyData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "account": {
+                        "$ref": "#/components/schemas/AdminAccountOptionData"
+                    },
+                    "event_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "event_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "event_title": {
+                        "type": "string"
+                    },
+                    "placement": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "awarded_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "account",
+                    "event_id",
+                    "event_name",
+                    "event_title",
+                    "placement",
+                    "awarded_on"
+                ],
+                "title": "AdminTrophyData"
             },
             "CommandActorType": {
                 "type": "string",

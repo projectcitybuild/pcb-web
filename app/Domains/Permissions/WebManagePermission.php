@@ -23,6 +23,12 @@ enum WebManagePermission: string
     case PLAYERS_VIEW_IPS = 'web.manage.players.view_ips';
     case BADGES_VIEW = 'web.manage.badges.view';
     case BADGES_EDIT = 'web.manage.badges.edit';
+    case TROPHIES_VIEW = 'web.manage.trophies.view';
+    case TROPHIES_EDIT = 'web.manage.trophies.edit';
+    case MILESTONES_VIEW = 'web.manage.milestones.view';
+    case MILESTONES_EDIT = 'web.manage.milestones.edit';
+    case EVENTS_VIEW = 'web.manage.events.view';
+    case EVENTS_EDIT = 'web.manage.events.edit';
     case WARPS_VIEW = 'web.manage.warps.view';
     case WARPS_EDIT = 'web.manage.warps.edit';
     case WORLDS_VIEW = 'web.manage.worlds.view';

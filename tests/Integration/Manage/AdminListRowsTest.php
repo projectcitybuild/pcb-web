@@ -9,8 +9,10 @@ use App\Models\BanAppeal;
 use App\Models\BuilderRankApplication;
 use App\Models\Donation;
 use App\Models\DonationPerk;
+use App\Models\Event;
 use App\Models\GameIPBan;
 use App\Models\GamePlayerBan;
+use App\Models\Milestone;
 use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftWarp;
@@ -21,6 +23,7 @@ use App\Models\PlayerWarning;
 use App\Models\Role;
 use App\Models\StaffApplication;
 use App\Models\StripeProduct;
+use App\Models\Trophy;
 use Tests\Support\StaffAccountFactory;
 
 uses(StaffAccountFactory::class);
@@ -58,6 +61,9 @@ it('sends the same rows with the page as when more rows are requested', function
     'warps' => [WebManagePermission::WARPS_VIEW, RoutesWebAdmin::MANAGE_MINECRAFT_WARPS_INDEX, 'Warps/WarpList', 'warps', fn () => MinecraftWarp::factory()->create()],
     'worlds' => [WebManagePermission::WORLDS_VIEW, RoutesWebAdmin::MANAGE_MINECRAFT_WORLDS_INDEX, 'Worlds/WorldList', 'worlds', fn () => MinecraftWorld::factory()->create()],
     'badges' => [WebManagePermission::BADGES_VIEW, RoutesWebAdmin::MANAGE_BADGES_INDEX, 'Badges/BadgeList', 'badges', fn () => Badge::factory()->create()],
+    'trophies' => [WebManagePermission::TROPHIES_VIEW, RoutesWebAdmin::MANAGE_TROPHIES_INDEX, 'Trophies/TrophyList', 'trophies', fn () => Trophy::factory()->create()],
+    'milestones' => [WebManagePermission::MILESTONES_VIEW, RoutesWebAdmin::MANAGE_MILESTONES_INDEX, 'Milestones/MilestoneList', 'milestones', fn () => Milestone::factory()->create()],
+    'events' => [WebManagePermission::EVENTS_VIEW, RoutesWebAdmin::MANAGE_EVENTS_INDEX, 'Events/EventList', 'events', fn () => Event::factory()->create()],
     'badge holders' => [WebManagePermission::BADGES_VIEW, RoutesWebAdmin::MANAGE_BADGES_ACCOUNTS, 'Badges/BadgeAccountList', 'accounts', fn () => Badge::factory()->hasAttached(Account::factory())->create(), true],
     'role members' => [WebManagePermission::ROLES_VIEW, RoutesWebAdmin::MANAGE_ROLES_ACCOUNTS_INDEX, 'Roles/RoleAccountList', 'accounts', fn () => Role::factory()->hasAttached(Account::factory())->create(), true],
     'warnings' => [WebManagePermission::WARNINGS_VIEW, RoutesWebAdmin::MANAGE_WARNINGS_INDEX, 'Warnings/WarningList', 'warnings', fn () => PlayerWarning::factory()->warnedPlayer(MinecraftPlayer::factory())->warnedBy(MinecraftPlayer::factory())->create()],

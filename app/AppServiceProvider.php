@@ -16,8 +16,10 @@ use App\Models\DiscordRoleMapping;
 use App\Models\Donation;
 use App\Models\DonationPerk;
 use App\Models\DonationTier;
+use App\Models\Event;
 use App\Models\GameIPBan;
 use App\Models\GamePlayerBan;
+use App\Models\Milestone;
 use App\Models\MinecraftBuild;
 use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
@@ -32,6 +34,7 @@ use App\Models\Server;
 use App\Models\ServerToken;
 use App\Models\StaffApplication;
 use App\Models\StripeProduct;
+use App\Models\Trophy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
@@ -114,8 +117,10 @@ final class AppServiceProvider extends ServiceProvider
             'donation' => Donation::class,
             'donation_perk' => DonationPerk::class,
             'donation_tier' => DonationTier::class,
+            'event' => Event::class,
             'game_player_ban' => GamePlayerBan::class,
             'game_ip_ban' => GameIPBan::class,
+            'milestone' => Milestone::class,
             'minecraft_player' => MinecraftPlayer::class,
             'minecraft_build' => MinecraftBuild::class,
             'minecraft_home' => MinecraftHome::class,
@@ -130,6 +135,7 @@ final class AppServiceProvider extends ServiceProvider
             'staff_application' => StaffApplication::class,
             'stripe_product' => StripeProduct::class,
             'player_warning' => PlayerWarning::class,
+            'trophy' => Trophy::class,
         ]);
     }
 

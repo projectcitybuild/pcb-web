@@ -18,6 +18,24 @@ export const sidebarMenu: SidebarSection[] = [
             permission: 'web.manage.badges.view',
         },
         {
+            title: 'Trophies',
+            icon: 'trophy',
+            route: Routes.manage.trophies.list,
+            permission: 'web.manage.trophies.view',
+        },
+        {
+            title: 'Milestones',
+            icon: 'hourglass',
+            route: Routes.manage.milestones.list,
+            permission: 'web.manage.milestones.view',
+        },
+        {
+            title: 'Events',
+            icon: 'event',
+            route: Routes.manage.events.list,
+            permission: 'web.manage.events.view',
+        },
+        {
             title: 'Roles & Mappings',
             icon: 'roles',
             route: Routes.manage.roles.list,

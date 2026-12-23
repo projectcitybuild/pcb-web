@@ -88,6 +88,12 @@ export const MailCategory = {
     "system": "system",
 } as const
 
+export const MilestoneType = {
+    "accountAge": "account_age",
+    "playTime": "play_time",
+    "blocksPlaced": "blocks_placed",
+} as const
+
 export const MinecraftOpAuditStoreRequestActor = {
     "console": "console",
     "commandBlock": "command_block",

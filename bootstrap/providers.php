@@ -20,6 +20,7 @@ use App\Domains\Entitlements\EntitlementsServiceProvider;
 use App\Domains\HealthCheck\HealthCheckServiceProvider;
 use App\Domains\Instagram\InstagramServiceProvider;
 use App\Domains\Mfa\MfaServiceProvider;
+use App\Domains\Milestones\MilestonesServiceProvider;
 use App\Domains\MinecraftBans\MinecraftBansServiceProvider;
 use App\Domains\MinecraftBuilderRankApplications\MinecraftBuilderRankApplicationsServiceProvider;
 use App\Domains\MinecraftEventBus\MinecraftEventBusServiceProvider;
@@ -58,6 +59,7 @@ return [
     InstagramServiceProvider::class,
     MinecraftItemContentModerationServiceProvider::class,
     MfaServiceProvider::class,
+    MilestonesServiceProvider::class,
     MinecraftEventBusServiceProvider::class,
     MinecraftStatsServiceProvider::class,
     PermissionsServiceProvider::class,

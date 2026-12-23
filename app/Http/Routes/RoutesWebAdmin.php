@@ -92,6 +92,16 @@ enum RoutesWebAdmin: string
     case MANAGE_BADGES_ACCOUNTS = 'manage.badges.accounts';
     case MANAGE_BADGES_EDIT = 'manage.badges.edit';
     case MANAGE_BADGES = 'manage.badges';
+    case MANAGE_TROPHIES = 'manage.trophies';
+    case MANAGE_TROPHIES_INDEX = 'manage.trophies.index';
+    case MANAGE_TROPHIES_EDIT = 'manage.trophies.edit';
+    case MANAGE_MILESTONES = 'manage.milestones';
+    case MANAGE_MILESTONES_INDEX = 'manage.milestones.index';
+    case MANAGE_MILESTONES_EDIT = 'manage.milestones.edit';
+    case MANAGE_EVENTS = 'manage.events';
+    case MANAGE_EVENTS_INDEX = 'manage.events.index';
+    case MANAGE_EVENTS_EDIT = 'manage.events.edit';
+    case MANAGE_TROPHIES_ACCOUNTS_SEARCH = 'manage.trophies.accounts.search';
     case MANAGE_DISCORD_ROLE_MAPPINGS_DESTROY = 'manage.discord-role-mappings.destroy';
     case MANAGE_DISCORD_ROLE_MAPPINGS_STORE = 'manage.discord-role-mappings.store';
     case MANAGE_DISCORD_ROLE_MAPPINGS_UPDATE = 'manage.discord-role-mappings.update';

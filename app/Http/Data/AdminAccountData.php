@@ -18,6 +18,8 @@ class AdminAccountData extends Data
     /**
      * @param  array<AdminAccountRoleData>|null  $roles
      * @param  array<AdminAccountBadgeData>|null  $badges
+     * @param  array<AdminTrophyData>|null  $trophies
+     * @param  array<AdminAccountMilestoneData>|null  $milestones
      * @param  array<MinecraftPlayerData>|null  $minecraft_account
      * @param  AdminDiscordAccountData|null  $discord_account
      * @param  array<AdminDonationData>|null  $donations
@@ -39,6 +41,8 @@ class AdminAccountData extends Data
         public ?CarbonInterface $updated_at,
         public Optional|array|null $roles,
         public Optional|array|null $badges,
+        public Optional|array|null $trophies,
+        public Optional|array|null $milestones,
         public Optional|array|null $minecraft_account,
         public Optional|AdminDiscordAccountData|null $discord_account,
         public Optional|array|null $donations,
@@ -60,6 +64,8 @@ class AdminAccountData extends Data
             updated_at: $account->updated_at,
             roles: self::loadedRelation($account, 'roles', AdminAccountRoleData::fromModel(...)),
             badges: self::loadedRelation($account, 'badges', AdminAccountBadgeData::fromModel(...)),
+            trophies: self::loadedRelation($account, 'trophies', AdminTrophyData::fromModel(...)),
+            milestones: self::loadedRelation($account, 'milestones', AdminAccountMilestoneData::fromModel(...)),
             minecraft_account: self::loadedRelation($account, 'minecraftAccount', fn (MinecraftPlayer $player) => MinecraftPlayerData::fromModel($player, $canViewEmail)),
             discord_account: match (true) {
                 ! $account->relationLoaded('discordAccount') => Optional::create(),

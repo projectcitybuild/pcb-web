@@ -24,8 +24,10 @@ use App\Http\Controllers\Admin\Manage\Bans\GamePlayerBanController;
 use App\Http\Controllers\Admin\Manage\DiscordRoleMappingController;
 use App\Http\Controllers\Admin\Manage\Donations\DonationController as ManageDonationController;
 use App\Http\Controllers\Admin\Manage\Donations\DonationPerkController;
+use App\Http\Controllers\Admin\Manage\Events\EventController;
 use App\Http\Controllers\Admin\Manage\HomeController as HomeIndexController;
 use App\Http\Controllers\Admin\Manage\Homes\HomeController;
+use App\Http\Controllers\Admin\Manage\Milestones\MilestoneController;
 use App\Http\Controllers\Admin\Manage\Minecraft\MinecraftConfigController;
 use App\Http\Controllers\Admin\Manage\Minecraft\MinecraftWarpController;
 use App\Http\Controllers\Admin\Manage\Minecraft\MinecraftWorldController;
@@ -48,6 +50,8 @@ use App\Http\Controllers\Admin\Manage\Servers\ServerTokenController;
 use App\Http\Controllers\Admin\Manage\Shop\PerkController;
 use App\Http\Controllers\Admin\Manage\Shop\ProductController;
 use App\Http\Controllers\Admin\Manage\Shop\PurchaseController;
+use App\Http\Controllers\Admin\Manage\Trophies\TrophyAccountSearchController;
+use App\Http\Controllers\Admin\Manage\Trophies\TrophyController;
 use App\Http\Controllers\Admin\Manage\Warnings\PlayerWarningController;
 use App\Http\Controllers\Admin\Review\BanAppeals\BanAppealController;
 use App\Http\Controllers\Admin\Review\BuilderRanks\BuilderRankDiscussionMessagesController;
@@ -222,6 +226,20 @@ Route::prefix('manage')
             ->name(RoutesWebAdmin::MANAGE_BADGES_ACCOUNTS);
         Route::resource('badges', BadgeController::class)
             ->names(RoutesWebAdmin::MANAGE_BADGES->value);
+
+        Route::get('trophies/accounts', TrophyAccountSearchController::class)
+            ->name(RoutesWebAdmin::MANAGE_TROPHIES_ACCOUNTS_SEARCH);
+        Route::resource('trophies', TrophyController::class)
+            ->except(['show'])
+            ->names(RoutesWebAdmin::MANAGE_TROPHIES->value);
+
+        Route::resource('milestones', MilestoneController::class)
+            ->except(['show'])
+            ->names(RoutesWebAdmin::MANAGE_MILESTONES->value);
+
+        Route::resource('events', EventController::class)
+            ->except(['show'])
+            ->names(RoutesWebAdmin::MANAGE_EVENTS->value);
 
         Route::resource('donations', ManageDonationController::class)
             ->names(RoutesWebAdmin::MANAGE_DONATIONS->value);

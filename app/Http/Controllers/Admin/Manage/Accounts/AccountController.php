@@ -15,6 +15,7 @@ use App\Http\Filters\LikeFilter;
 use App\Http\Requests\Admin\Manage\AccountRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Pipeline;
@@ -94,6 +95,14 @@ class AccountController extends WebController
 
         if ($this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL)) {
             $account->load('emailChangeRequests');
+        }
+
+        if ($this->can(WebManagePermission::TROPHIES_VIEW)) {
+            $account->load(['trophies.event', 'trophies.account']);
+        }
+
+        if ($this->can(WebManagePermission::MILESTONES_VIEW)) {
+            $account->load(['milestones' => fn (Relation $query) => $query->with('milestone')->orderByDesc('reached_at')]);
         }
 
         return $this->inertiaRender('Accounts/AccountShow', new AdminAccountPageData(

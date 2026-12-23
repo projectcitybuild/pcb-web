@@ -10,6 +10,8 @@ import { Icons } from '../../../../../Components/SvgIcon.vue'
 import AccountPlayersTable from './AccountPlayersTable.vue'
 import AccountRolesTable from './AccountRolesTable.vue'
 import AccountBadgesTable from './AccountBadgesTable.vue'
+import AccountTrophiesTable from './AccountTrophiesTable.vue'
+import AccountMilestonesTable from './AccountMilestonesTable.vue'
 import TabPanel from '../../../../../Components/TabPanel.vue'
 import LinkButton from '../../../../../Components/LinkButton.vue'
 import FilledButton from '../../../../../Components/FilledButton.vue'
@@ -129,6 +131,29 @@ function forceSyncDiscordAccount(): void {
             </div>
             <div class="overflow-x-auto">
                 <AccountBadgesTable :badges="props.account.badges ?? []" />
+            </div>
+        </Card>
+
+        <Card v-if="can('web.manage.trophies.view')" padding="none">
+            <div class="flex items-center justify-between gap-4 border-b border-border p-4">
+                <h2 class="text-base font-semibold text-foreground">Trophies</h2>
+                <LinkButton v-if="can('web.manage.trophies.edit')" :href="Routes.manage.trophies.createForAccount(props.account.id)" variant="outline">
+                    <SvgIcon :svg="Icons.plus" />
+                    Award trophy
+                </LinkButton>
+            </div>
+            <div class="overflow-x-auto">
+                <AccountTrophiesTable :trophies="props.account.trophies ?? []" />
+            </div>
+        </Card>
+
+        <Card v-if="can('web.manage.milestones.view')" padding="none">
+            <div class="border-b border-border p-4">
+                <h2 class="text-base font-semibold text-foreground">Milestones</h2>
+                <p class="mt-1 text-sm text-muted dark:text-subtle">Reached automatically, and checked every hour</p>
+            </div>
+            <div class="overflow-x-auto">
+                <AccountMilestonesTable :milestones="props.account.milestones ?? []" />
             </div>
         </Card>
 

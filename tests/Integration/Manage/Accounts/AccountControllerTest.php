@@ -8,8 +8,10 @@ use App\Models\AccountActivation;
 use App\Models\Badge;
 use App\Models\EmailChange;
 use App\Models\ExternalAccount;
+use App\Models\Milestone;
 use App\Models\MinecraftPlayer;
 use App\Models\Role;
+use App\Models\Trophy;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Testing\Fluent\AssertableJson as Assert;
 use Tests\Support\StaffAccountFactory;
@@ -576,4 +578,28 @@ it('filters accounts by email only for managers with email permission', function
 })->with([
     'with permission' => [[WebManagePermission::ACCOUNTS_VIEW_EMAIL->value], 1],
     'without permission' => [[], 2],
+]);
+
+it('shows trophies and reached milestones only to staff who may view them', function (array $extraPermissions, bool $isVisible) {
+    $staff = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_VIEW->value, ...$extraPermissions]);
+    $account = Account::factory()->create();
+    $trophy = Trophy::factory()->for($account)->create();
+    $reached = $account->milestones()->create([
+        'milestone_id' => Milestone::factory()->create()->id,
+        'reached_at' => now(),
+    ]);
+    Milestone::factory()->create();
+
+    $this->actingAs($staff)
+        ->get(route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $isVisible
+            ? $page->where('account.trophies.0.id', $trophy->id)
+                ->has('account.milestones', 1)
+                ->where('account.milestones.0.id', $reached->id)
+            : $page->missing('account.trophies')->missing('account.milestones')
+        );
+})->with([
+    'with permission' => [[WebManagePermission::TROPHIES_VIEW->value, WebManagePermission::MILESTONES_VIEW->value], true],
+    'without permission' => [[], false],
 ]);

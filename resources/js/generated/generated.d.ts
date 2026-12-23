@@ -46,6 +46,12 @@ declare namespace App {
                 export type CurrencySource = "staff";
             }
         }
+        export namespace Milestones {
+            export namespace Data {
+                export type MilestoneType =
+                    "account_age" | "play_time" | "blocks_placed";
+            }
+        }
         export namespace MinecraftBanAppeals {
             export namespace Data {
                 export type BanAppealStatus =
@@ -310,6 +316,12 @@ declare namespace App {
                 | "web.manage.players.view_ips"
                 | "web.manage.badges.view"
                 | "web.manage.badges.edit"
+                | "web.manage.trophies.view"
+                | "web.manage.trophies.edit"
+                | "web.manage.milestones.view"
+                | "web.manage.milestones.edit"
+                | "web.manage.events.view"
+                | "web.manage.events.edit"
                 | "web.manage.warps.view"
                 | "web.manage.warps.edit"
                 | "web.manage.worlds.view"
@@ -427,12 +439,26 @@ declare namespace App {
                 updated_at: string | null;
                 roles: App.Http.Data.AdminAccountRoleData[] | null;
                 badges: App.Http.Data.AdminAccountBadgeData[] | null;
+                trophies: App.Http.Data.AdminTrophyData[] | null;
+                milestones: App.Http.Data.AdminAccountMilestoneData[] | null;
                 minecraft_account: App.Http.Data.MinecraftPlayerData[] | null;
                 discord_account: App.Http.Data.AdminDiscordAccountData | null;
                 donations: App.Http.Data.AdminDonationData[] | null;
                 email_change_requests:
                     App.Http.Data.AdminEmailChangeData[] | null;
                 activations: App.Http.Data.AdminAccountActivationData[] | null;
+            };
+            export type AdminAccountMilestoneData = {
+                id: number;
+                type_label: string;
+                requirement: string;
+                display_name: string;
+                unicode_icon: string;
+                reached_at: string;
+            };
+            export type AdminAccountOptionData = {
+                id: number;
+                username: string;
             };
             export type AdminAccountPageData = {
                 account: App.Http.Data.AdminAccountData;
@@ -795,6 +821,21 @@ declare namespace App {
                 updated_at: string | null;
                 expires_at: string;
             };
+            export type AdminEventData = {
+                id: number;
+                title: string;
+                description: string | null;
+                starts_on: string;
+                ends_on: string;
+                trophies_count: number;
+            };
+            export type AdminEventEditPageData = {
+                event: App.Http.Data.AdminEventData;
+            };
+            export type AdminEventOptionData = {
+                id: number;
+                title: string;
+            };
             export type AdminGameIPBanData = {
                 id: number;
                 banner_player_id: number | null;
@@ -870,6 +911,29 @@ declare namespace App {
             export type AdminManageHomePageData = {
                 recentActivities: App.Http.Data.ManageHomeRecentActivityData[];
                 activityUrl?: string;
+            };
+            export type AdminMilestoneCreatePageData = {
+                types: App.Http.Data.AdminMilestoneTypeData[];
+            };
+            export type AdminMilestoneData = {
+                id: number;
+                type: App.Domains.Milestones.Data.MilestoneType;
+                type_label: string;
+                threshold: number;
+                requirement: string;
+                display_name: string;
+                unicode_icon: string;
+                accounts_count: number;
+            };
+            export type AdminMilestoneEditPageData = {
+                milestone: App.Http.Data.AdminMilestoneData;
+                types: App.Http.Data.AdminMilestoneTypeData[];
+            };
+            export type AdminMilestoneTypeData = {
+                value: App.Domains.Milestones.Data.MilestoneType;
+                label: string;
+                unit: string;
+                max_threshold: number;
             };
             export type AdminMinecraftConfigPageData = {
                 config: App.Http.Data.MinecraftConfigPageData;
@@ -1304,6 +1368,24 @@ declare namespace App {
                 canDecide: boolean;
                 discussion: App.Http.Data.AdminReviewDiscussionData | null;
             };
+            export type AdminTrophyCreatePageData = {
+                events: App.Http.Data.AdminEventOptionData[];
+                account: App.Http.Data.AdminAccountOptionData | null;
+                event_id: number | null;
+            };
+            export type AdminTrophyData = {
+                id: number;
+                account: App.Http.Data.AdminAccountOptionData;
+                event_id: number | null;
+                event_name: string | null;
+                event_title: string;
+                placement: number | null;
+                awarded_on: string | null;
+            };
+            export type AdminTrophyEditPageData = {
+                trophy: App.Http.Data.AdminTrophyData;
+                events: App.Http.Data.AdminEventOptionData[];
+            };
             export type AdminWarningEditPageData = {
                 warning: App.Http.Data.AdminPlayerWarningData;
             };
@@ -1692,6 +1774,16 @@ declare namespace App {
                 | "manage.badges.accounts"
                 | "manage.badges.edit"
                 | "manage.badges"
+                | "manage.trophies"
+                | "manage.trophies.index"
+                | "manage.trophies.edit"
+                | "manage.milestones"
+                | "manage.milestones.index"
+                | "manage.milestones.edit"
+                | "manage.events"
+                | "manage.events.index"
+                | "manage.events.edit"
+                | "manage.trophies.accounts.search"
                 | "manage.discord-role-mappings.destroy"
                 | "manage.discord-role-mappings.store"
                 | "manage.discord-role-mappings.update"

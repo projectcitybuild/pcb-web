@@ -141,6 +141,18 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         );
     }
 
+    /** @return HasMany<Trophy, $this> */
+    public function trophies(): HasMany
+    {
+        return $this->hasMany(Trophy::class);
+    }
+
+    /** @return HasMany<AccountMilestone, $this> */
+    public function milestones(): HasMany
+    {
+        return $this->hasMany(AccountMilestone::class);
+    }
+
     /** @return HasMany<Donation, $this> */
     public function donations(): HasMany
     {

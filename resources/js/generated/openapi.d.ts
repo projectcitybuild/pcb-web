@@ -878,11 +878,28 @@ export interface components {
             updated_at: string | null;
             roles: components["schemas"]["AdminAccountRoleData"][] | null;
             badges: components["schemas"]["AdminAccountBadgeData"][] | null;
+            trophies: components["schemas"]["AdminTrophyData"][] | null;
+            milestones: components["schemas"]["AdminAccountMilestoneData"][] | null;
             minecraft_account: components["schemas"]["MinecraftPlayerData"][] | null;
             discord_account?: components["schemas"]["AdminDiscordAccountData"] | null;
             donations: components["schemas"]["AdminDonationData"][] | null;
             email_change_requests: components["schemas"]["AdminEmailChangeData"][] | null;
             activations: components["schemas"]["AdminAccountActivationData"][] | null;
+        };
+        /** AdminAccountMilestoneData */
+        AdminAccountMilestoneData: {
+            id: number;
+            type_label: string;
+            requirement: string;
+            display_name: string;
+            unicode_icon: string;
+            /** Format: date-time */
+            reached_at: string;
+        };
+        /** AdminAccountOptionData */
+        AdminAccountOptionData: {
+            id: number;
+            username: string;
         };
         /** AdminAccountRoleData */
         AdminAccountRoleData: {
@@ -945,6 +962,16 @@ export interface components {
             created_at: string | null;
             /** Format: date-time */
             updated_at: string | null;
+        };
+        /** AdminTrophyData */
+        AdminTrophyData: {
+            id: number;
+            account: components["schemas"]["AdminAccountOptionData"];
+            event_id: number | null;
+            event_name: string | null;
+            event_title: string;
+            placement: number | null;
+            awarded_on: string | null;
         };
         /**
          * CommandActorType
