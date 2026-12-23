@@ -30,11 +30,6 @@ return [
             'cooldown_hours' => 24,
         ],
         [
-            'name' => 'Minecraft-Server.net',
-            'url' => 'https://minecraft-server.net/vote/ProjectCityBuild/',
-            'cooldown_hours' => 24,
-        ],
-        [
             'name' => 'TopG',
             'url' => 'https://topg.org/minecraft-servers/server-678366#vote',
             'cooldown_hours' => 24,
