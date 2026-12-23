@@ -109,12 +109,12 @@ class CommandUsageDashboard
     private function timeline(CommandUsageFilters $filters): array
     {
         [$interval, $bucketSeconds] = match (true) {
-            $filters->days() <= self::MAX_DAYS_BY_HOUR => ['hour', 60 * 60],
-            $filters->days() <= self::MAX_DAYS_BY_DAY => ['day', 24 * 60 * 60],
+            $filters->range->days() <= self::MAX_DAYS_BY_HOUR => ['hour', 60 * 60],
+            $filters->range->days() <= self::MAX_DAYS_BY_DAY => ['day', 24 * 60 * 60],
             default => ['week', 7 * 24 * 60 * 60],
         };
-        $startsAt = $filters->startsAt();
-        $bucketCount = (int) ceil(($filters->endsAt()->getTimestamp() - $startsAt->getTimestamp()) / $bucketSeconds);
+        $startsAt = $filters->range->startsAt();
+        $bucketCount = (int) ceil(($filters->range->endsAt()->getTimestamp() - $startsAt->getTimestamp()) / $bucketSeconds);
 
         $rows = $filters->currentPeriod()
             ->selectRaw(

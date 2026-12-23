@@ -2,6 +2,7 @@
 
 namespace App\Domains\MinecraftCommands\Data;
 
+use App\Core\Data\DayRange;
 use App\Core\Utilities\LikePattern;
 use App\Models\CommandExecution;
 use App\Models\MinecraftPlayer;
@@ -9,7 +10,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Which command executions the usage dashboard covers. Days are whole UTC days, and both ends are included.
+ * Which command executions the usage dashboard covers.
  */
 final readonly class CommandUsageFilters
 {
@@ -19,8 +20,7 @@ final readonly class CommandUsageFilters
     public const OUTCOME_NOT_RECORDED = 'not_recorded';
 
     public function __construct(
-        public CarbonImmutable $firstDay,
-        public CarbonImmutable $lastDay,
+        public DayRange $range,
         public ?string $command = null,
         public ?string $input = null,
         public ?string $player = null,
@@ -29,33 +29,12 @@ final readonly class CommandUsageFilters
         public ?bool $wasOp = null,
     ) {}
 
-    public function startsAt(): CarbonImmutable
-    {
-        return $this->firstDay->startOfDay();
-    }
-
-    /**
-     * The first moment after the range. A range that includes today stops now, so that it is only compared with the
-     * same part of the previous period.
-     */
-    public function endsAt(): CarbonImmutable
-    {
-        return $this->lastDay->addDay()->startOfDay()
-            ->min(CarbonImmutable::now('UTC')->addSecond())
-            ->max($this->startsAt());
-    }
-
-    public function days(): int
-    {
-        return (int) $this->firstDay->startOfDay()->diffInDays($this->lastDay->startOfDay()) + 1;
-    }
-
     /**
      * @return Builder<CommandExecution>
      */
     public function currentPeriod(): Builder
     {
-        return $this->executionsBetween($this->startsAt(), $this->endsAt());
+        return $this->executionsBetween($this->range->startsAt(), $this->range->endsAt());
     }
 
     /**
@@ -66,8 +45,8 @@ final readonly class CommandUsageFilters
     public function previousPeriod(): Builder
     {
         return $this->executionsBetween(
-            $this->startsAt()->subDays($this->days()),
-            $this->endsAt()->subDays($this->days()),
+            $this->range->startsAt()->subDays($this->range->days()),
+            $this->range->endsAt()->subDays($this->range->days()),
         );
     }
 

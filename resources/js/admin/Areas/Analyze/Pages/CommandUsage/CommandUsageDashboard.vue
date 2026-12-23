@@ -3,22 +3,22 @@ import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import { computed, reactive, ref, watch } from 'vue'
 import { Routes } from '../../../../Navigation/Routes'
 import BarList from '../../../../Components/BarList.vue'
-import Button from '../../../../Components/Button.vue'
 import Card from '../../../../Components/Card.vue'
 import ErrorAlert from '../../../../Components/ErrorAlert.vue'
-import OutlinedButton from '../../../../Components/OutlinedButton.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import RelativeTime from '../../../../Components/RelativeTime.vue'
 import StackedColumnGraph from '../../../../Components/StackedColumnGraph.vue'
 import StatTile from '../../../../Components/StatTile.vue'
-import SvgIcon, { Icons } from '../../../../Components/SvgIcon.vue'
+import { Icons } from '../../../../Components/SvgIcon.vue'
 import Table from '../../../../Components/Table.vue'
 import TableCell from '../../../../Components/TableCell.vue'
 import TableHead from '../../../../Components/TableHead.vue'
 import TableRow from '../../../../Components/TableRow.vue'
 import { useServerListSorting } from '../../../../Composables/useTableSorting'
-import { formatDate } from '../../../../Utilities/DateFormatter'
 import { percentChange } from '../../../../Utilities/PeriodComparison'
+import AnalyticsFilterCard from '../../AnalyticsFilterCard.vue'
+import { dayCount } from '../../days'
+import { filterFieldClasses, filterLabelClasses } from '../../filterStyles'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['analyze/CommandUsage/CommandUsageDashboard']>()
 
@@ -30,16 +30,6 @@ const areFiltersExpanded = ref(false)
 /** The props that change when only the commands table is sorted or paged. */
 const tableProps = ['commands', 'sort', 'direction']
 const onSort = useServerListSorting(() => ({ sort: props.sort, direction: props.direction }), tableProps)
-
-const dayInMilliseconds = 86_400_000
-
-const rangePresets = [
-    { days: 1, label: 'Today' },
-    { days: 7, label: '7 days' },
-    { days: 30, label: '30 days' },
-    { days: 90, label: '90 days' },
-    { days: 365, label: '1 year' },
-]
 
 const actorTypes = [
     { value: 'player', label: 'Player' },
@@ -71,11 +61,8 @@ const columns = [
 ] as const
 
 const chartSeries = [
-    { key: 'executions', label: 'Executions', fillClass: 'fill-chart-highlight', keyClass: 'bg-chart-highlight' },
+    { key: 'executions', label: 'Executions', fillClass: 'fill-accent', keyClass: 'bg-accent' },
 ]
-
-const fieldClasses = 'min-h-10 w-full rounded-md border border-border-strong bg-surface px-3 text-sm text-foreground placeholder:text-muted focus:border-primary focus:ring-focus'
-const labelClasses = 'flex flex-col gap-1.5 text-sm font-medium text-foreground'
 
 const errors = computed(() => page.props.errors ?? {})
 const hasErrors = computed(() => Object.keys(errors.value).length > 0)
@@ -91,13 +78,6 @@ const executionsComparison = computed(() => percentChange(current.value.executio
 
 const rangeDays = computed(() => dayCount(props.filters.from, props.filters.to))
 const comparisonLabel = computed(() => rangeDays.value === 1 ? 'vs the day before' : `vs previous ${rangeDays.value} days`)
-const activePresetDays = computed(() => props.filters.to === utcDay(0) ? rangeDays.value : null)
-const rangeLabel = computed(() => {
-    const from = calendarDayLabel(props.filters.from)
-    const to = calendarDayLabel(props.filters.to)
-
-    return from === to ? from : `${from} – ${to}`
-})
 
 /** The applied filters besides the dates, which stay visible while the panel is collapsed. */
 const activeFilters = computed(() => ([
@@ -108,13 +88,6 @@ const activeFilters = computed(() => ([
     { key: 'outcome', label: 'Outcome', value: optionLabel(outcomes, props.filters.outcome) },
     { key: 'op', label: 'OP status', value: optionLabel(opStatuses, props.filters.op) },
 ] as const).filter(filter => filter.value !== ''))
-
-// A rejected value has to be visible to be corrected.
-watch(hasErrors, (isInvalid) => {
-    if (isInvalid) {
-        areFiltersExpanded.value = true
-    }
-}, { immediate: true })
 
 const chartColumns = computed(() => props.dashboard.timeline.map(bucket => ({
     timestamp: bucket.start,
@@ -129,19 +102,6 @@ const actorBars = computed(() => props.dashboard.actorTypes.map(row => ({
 
 function optionLabel(options: Array<{ value: string, label: string }>, value: string): string {
     return options.find(option => option.value === value)?.label ?? value
-}
-
-/** A UTC calendar day, as the server counts days. */
-function utcDay(daysAgo: number): string {
-    return new Date(Date.now() - daysAgo * dayInMilliseconds).toISOString().slice(0, 10)
-}
-
-function calendarDayLabel(day: string): string {
-    return formatDate(new Date(`${day}T00:00:00`)) ?? day
-}
-
-function dayCount(from: string, to: string): number {
-    return Math.round((Date.parse(to) - Date.parse(from)) / dayInMilliseconds) + 1
 }
 
 function applyFilters(): void {
@@ -164,12 +124,6 @@ function applyFilters(): void {
             isLoading.value = false
         },
     })
-}
-
-function applyPreset(days: number): void {
-    filters.from = utcDay(days - 1)
-    filters.to = utcDay(0)
-    applyFilters()
 }
 
 function clearFilters(): void {
@@ -212,156 +166,78 @@ function paginationLabel(label: string): string {
 
         <ErrorAlert v-if="hasErrors" :errors="errors" />
 
-        <Card padding="none">
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
-                <div class="flex flex-wrap gap-1 rounded-lg bg-surface-muted p-1" role="group" aria-label="Date range presets">
-                    <button
-                        v-for="preset in rangePresets"
-                        :key="preset.days"
-                        type="button"
-                        :aria-pressed="activePresetDays === preset.days"
-                        class="min-h-8 rounded-md px-2.5 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus sm:px-3"
-                        :class="activePresetDays === preset.days
-                            ? 'bg-surface text-foreground shadow-xs'
-                            : 'text-muted hover:text-foreground'"
-                        @click="applyPreset(preset.days)"
+        <AnalyticsFilterCard
+            v-model:from="filters.from"
+            v-model:to="filters.to"
+            :applied-from="props.filters.from"
+            :applied-to="props.filters.to"
+            :active-filters="activeFilters"
+            :is-loading="isLoading"
+            :has-errors="hasErrors"
+            @apply="applyFilters"
+            @clear="clearFilters"
+            @remove="removeFilter"
+        >
+                <label for="usage-command" :class="filterLabelClasses">
+                    Command
+                    <input
+                        id="usage-command"
+                        v-model.trim="filters.command"
+                        type="search"
+                        list="usage-command-options"
+                        maxlength="191"
+                        autocomplete="off"
+                        placeholder="All commands"
+                        :class="filterFieldClasses"
                     >
-                        {{ preset.label }}
-                    </button>
-                </div>
-                <p class="text-sm text-muted">{{ rangeLabel }} (UTC)</p>
-
-                <Button
-                    variant="outline"
-                    class="ml-auto"
-                    :aria-expanded="areFiltersExpanded"
-                    aria-controls="usage-filters"
-                    :aria-label="areFiltersExpanded ? 'Hide filters' : 'Show filters'"
-                    @click="areFiltersExpanded = !areFiltersExpanded"
-                >
-                    <SvgIcon :svg="Icons.filter" aria-hidden="true" />
-                    <span>Filters</span>
-                    <span
-                        v-if="activeFilters.length > 0"
-                        class="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-xs font-semibold text-primary-foreground"
-                        aria-hidden="true"
+                    <datalist id="usage-command-options">
+                        <option v-for="command in commandOptions" :key="command" :value="command" />
+                    </datalist>
+                </label>
+                <label for="usage-input" :class="filterLabelClasses">
+                    Full command contains
+                    <input
+                        id="usage-input"
+                        v-model.trim="filters.input"
+                        type="search"
+                        maxlength="255"
+                        placeholder="e.g. creative"
+                        :class="filterFieldClasses"
                     >
-                        {{ activeFilters.length }}
-                    </span>
-                    <span v-if="activeFilters.length > 0" class="sr-only">{{ activeFilters.length }} active</span>
-                </Button>
-            </div>
-
-            <ul v-if="activeFilters.length > 0" class="flex flex-wrap gap-2 px-4 pb-4" aria-label="Active filters">
-                <li v-for="filter in activeFilters" :key="filter.key" class="max-w-full">
-                    <button
-                        type="button"
-                        class="inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-full border border-border bg-surface-muted pl-3 pr-2 text-xs text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
-                        :aria-label="`Remove filter ${filter.label}: ${filter.value}`"
-                        @click="removeFilter(filter.key)"
+                </label>
+                <label for="usage-player" :class="filterLabelClasses">
+                    Player
+                    <input
+                        id="usage-player"
+                        v-model.trim="filters.player"
+                        type="search"
+                        maxlength="255"
+                        placeholder="Player name"
+                        :class="filterFieldClasses"
                     >
-                        <span class="text-muted">{{ filter.label }}</span>
-                        <span class="truncate font-medium">{{ filter.value }}</span>
-                        <SvgIcon :svg="Icons.close" class="size-3 shrink-0 text-muted" aria-hidden="true" />
-                    </button>
-                </li>
-            </ul>
-
-            <div
-                id="usage-filters"
-                :inert="!areFiltersExpanded"
-                class="grid transition-[grid-template-rows] duration-base ease-out"
-                :class="areFiltersExpanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
-            >
-                <div class="min-h-0 overflow-hidden">
-                    <form
-                        class="space-y-4 border-t border-border bg-surface-muted p-4 transition-opacity duration-base"
-                        :class="areFiltersExpanded ? 'opacity-100' : 'opacity-0'"
-                        aria-label="Filters"
-                        @submit.prevent="applyFilters"
-                    >
-                        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                            <label for="usage-from" :class="labelClasses">
-                                From
-                                <input id="usage-from" v-model="filters.from" type="date" :max="filters.to" required :class="fieldClasses">
-                            </label>
-                            <label for="usage-to" :class="labelClasses">
-                                To
-                                <input id="usage-to" v-model="filters.to" type="date" :min="filters.from" required :class="fieldClasses">
-                            </label>
-                            <label for="usage-command" :class="labelClasses">
-                                Command
-                                <input
-                                    id="usage-command"
-                                    v-model.trim="filters.command"
-                                    type="search"
-                                    list="usage-command-options"
-                                    maxlength="191"
-                                    autocomplete="off"
-                                    placeholder="All commands"
-                                    :class="fieldClasses"
-                                >
-                                <datalist id="usage-command-options">
-                                    <option v-for="command in commandOptions" :key="command" :value="command" />
-                                </datalist>
-                            </label>
-                            <label for="usage-input" :class="labelClasses">
-                                Full command contains
-                                <input
-                                    id="usage-input"
-                                    v-model.trim="filters.input"
-                                    type="search"
-                                    maxlength="255"
-                                    placeholder="e.g. creative"
-                                    :class="fieldClasses"
-                                >
-                            </label>
-                            <label for="usage-player" :class="labelClasses">
-                                Player
-                                <input
-                                    id="usage-player"
-                                    v-model.trim="filters.player"
-                                    type="search"
-                                    maxlength="255"
-                                    placeholder="Player name"
-                                    :class="fieldClasses"
-                                >
-                            </label>
-                            <label for="usage-actor" :class="labelClasses">
-                                Run by
-                                <select id="usage-actor" v-model="filters.actor_type" :class="fieldClasses">
-                                    <option value="">Anyone</option>
-                                    <option v-for="option in actorTypes" :key="option.value" :value="option.value">{{ option.label }}</option>
-                                </select>
-                            </label>
-                            <label for="usage-outcome" :class="labelClasses">
-                                Outcome
-                                <select id="usage-outcome" v-model="filters.outcome" :class="fieldClasses">
-                                    <option value="">All outcomes</option>
-                                    <option v-for="option in outcomes" :key="option.value" :value="option.value">{{ option.label }}</option>
-                                </select>
-                            </label>
-                            <label for="usage-op" :class="labelClasses">
-                                OP status
-                                <select id="usage-op" v-model="filters.op" :class="fieldClasses">
-                                    <option value="">With or without OP</option>
-                                    <option v-for="option in opStatuses" :key="option.value" :value="option.value">{{ option.label }}</option>
-                                </select>
-                            </label>
-                        </div>
-
-                        <div class="flex flex-wrap justify-end gap-2">
-                            <OutlinedButton variant="secondary" :disabled="activeFilters.length === 0" @click="clearFilters">
-                                Clear filters
-                            </OutlinedButton>
-                            <OutlinedButton variant="secondary" type="submit" :disabled="isLoading">
-                                Apply filters
-                            </OutlinedButton>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </Card>
+                </label>
+                <label for="usage-actor" :class="filterLabelClasses">
+                    Run by
+                    <select id="usage-actor" v-model="filters.actor_type" :class="filterFieldClasses">
+                        <option value="">Anyone</option>
+                        <option v-for="option in actorTypes" :key="option.value" :value="option.value">{{ option.label }}</option>
+                    </select>
+                </label>
+                <label for="usage-outcome" :class="filterLabelClasses">
+                    Outcome
+                    <select id="usage-outcome" v-model="filters.outcome" :class="filterFieldClasses">
+                        <option value="">All outcomes</option>
+                        <option v-for="option in outcomes" :key="option.value" :value="option.value">{{ option.label }}</option>
+                    </select>
+                </label>
+                <label for="usage-op" :class="filterLabelClasses">
+                    OP status
+                    <select id="usage-op" v-model="filters.op" :class="filterFieldClasses">
+                        <option value="">With or without OP</option>
+                        <option v-for="option in opStatuses" :key="option.value" :value="option.value">{{ option.label }}</option>
+                    </select>
+                </label>
+        </AnalyticsFilterCard>
 
         <div class="space-y-6 transition-opacity" :class="isLoading ? 'opacity-60' : ''" :aria-busy="isLoading">
             <section class="grid gap-4 sm:grid-cols-2" aria-label="Summary for the selected range">

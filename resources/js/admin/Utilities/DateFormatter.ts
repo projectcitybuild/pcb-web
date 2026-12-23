@@ -74,3 +74,18 @@ export const formatDuration = (seconds: number): string => {
 
     return parts.join(', ') || '0 seconds'
 }
+
+/** A length of time in one unit, so that values in a chart compare at a glance, e.g. "45 min" or "1,204 hours". */
+export const formatPlayTime = (seconds: number): string => {
+    if (seconds < 60) {
+        return `${seconds} sec`
+    }
+
+    if (seconds < 3600) {
+        return `${Math.round(seconds / 60)} min`
+    }
+
+    const hours = seconds / 3600
+
+    return `${hours.toLocaleString(undefined, { maximumFractionDigits: hours < 10 ? 1 : 0 })} hours`
+}

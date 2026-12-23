@@ -47,6 +47,7 @@ declare global {
             commandOptions: string[]
             commands: AdminPaginator<App.Http.Data.AdminCommandUsageRowData>
         }
+        'analyze/Server/ServerDashboard': App.Http.Data.AdminServerAnalyticsPageData
         'manage/Accounts/AccountShow': App.Http.Data.AdminAccountPageData
         'manage/Accounts/AccountList': AdminListSort & {
             accounts?: AdminPaginator<App.Http.Data.AdminAccountData>

@@ -24,8 +24,8 @@ final class AdminCommandUsageFiltersData extends Data
     public static function fromFilters(CommandUsageFilters $filters): self
     {
         return new self(
-            from: $filters->firstDay->toDateString(),
-            to: $filters->lastDay->toDateString(),
+            from: $filters->range->firstDay->toDateString(),
+            to: $filters->range->lastDay->toDateString(),
             command: $filters->command ?? '',
             input: $filters->input ?? '',
             player: $filters->player ?? '',

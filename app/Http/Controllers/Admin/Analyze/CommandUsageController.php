@@ -12,19 +12,16 @@ use App\Http\Controllers\WebController;
 use App\Http\Data\AdminCommandUsageDashboardData;
 use App\Http\Data\AdminCommandUsageFiltersData;
 use App\Http\Data\AdminCommandUsageRowData;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Inertia\Response;
 
 final class CommandUsageController extends WebController
 {
     use RendersAdminApp;
     use SortsAdminLists;
+    use ValidatesDayRange;
 
-    private const DEFAULT_RANGE_DAYS = 30;
-    private const MAX_RANGE_DAYS = 366;
     private const COMMANDS_PER_PAGE = 25;
 
     public function index(Request $request, CommandUsageDashboard $dashboard): Response
@@ -68,8 +65,7 @@ final class CommandUsageController extends WebController
     private function filters(Request $request): CommandUsageFilters
     {
         $validated = $request->validate([
-            'from' => ['nullable', 'date_format:Y-m-d'],
-            'to' => ['nullable', 'date_format:Y-m-d', Rule::when($request->filled('from'), 'after_or_equal:from')],
+            ...$this->dayRangeRules($request),
             'command' => ['nullable', 'string', 'max:191'],
             'input' => ['nullable', 'string', 'max:255'],
             'player' => ['nullable', 'string', 'max:255'],
@@ -81,17 +77,11 @@ final class CommandUsageController extends WebController
             'op' => ['nullable', 'string', Rule::in(['yes', 'no'])],
         ]);
 
-        $from = isset($validated['from']) ? CarbonImmutable::parse($validated['from'], 'UTC') : null;
-        $lastDay = isset($validated['to'])
-            ? CarbonImmutable::parse($validated['to'], 'UTC')
-            : CarbonImmutable::today('UTC')->max($from ?? CarbonImmutable::today('UTC'));
-
         // Commands are recorded without their slash, but people often type it.
         $command = ltrim($validated['command'] ?? '', '/');
 
-        $filters = new CommandUsageFilters(
-            firstDay: $from ?? $lastDay->subDays(self::DEFAULT_RANGE_DAYS - 1),
-            lastDay: $lastDay,
+        return new CommandUsageFilters(
+            range: $this->dayRange($validated),
             command: $command === '' ? null : $command,
             input: $validated['input'] ?? null,
             player: $validated['player'] ?? null,
@@ -99,13 +89,5 @@ final class CommandUsageController extends WebController
             outcome: $validated['outcome'] ?? null,
             wasOp: isset($validated['op']) ? $validated['op'] === 'yes' : null,
         );
-
-        if ($filters->days() > self::MAX_RANGE_DAYS) {
-            throw ValidationException::withMessages([
-                'from' => 'The date range cannot be longer than '.self::MAX_RANGE_DAYS.' days.',
-            ]);
-        }
-
-        return $filters;
     }
 }

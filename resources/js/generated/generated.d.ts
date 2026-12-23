@@ -1320,6 +1320,32 @@ declare namespace App {
                 }>;
                 canUpdate: boolean;
             };
+            export type AdminServerAnalyticsPageData = {
+                filters: {
+                    from: string;
+                    to: string;
+                };
+                interval: "hour" | "day" | "week";
+                peak: number;
+                average: number;
+                timeline: {
+                    start: string;
+                    players: number;
+                }[];
+                worldPlayTime: {
+                    totalSeconds: number;
+                    otherSeconds: number;
+                    worlds: {
+                        uuid: string;
+                        name: string | null;
+                        seconds: number;
+                    }[];
+                };
+                gameModePlayTime: {
+                    survivalSeconds: number;
+                    creativeSeconds: number;
+                };
+            };
             export type AdminServerData = {
                 id: number;
                 name: string;
@@ -1805,6 +1831,7 @@ declare namespace App {
                 | "auditing.op-elevations.show"
                 | "analyze.index"
                 | "analyze.command-usage"
+                | "analyze.server"
                 | "manage.accounts.discord.destroy"
                 | "manage.accounts.discord.sync"
                 | "manage.accounts.edit"

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\Analyze\CommandUsageController;
+use App\Http\Controllers\Admin\Analyze\ServerAnalyticsController;
 use App\Http\Controllers\Admin\Auditing\ActivityController;
 use App\Http\Controllers\Admin\Auditing\BackgroundJobController;
 use App\Http\Controllers\Admin\Auditing\CommandExecutionController;
@@ -449,4 +450,7 @@ Route::prefix('analyze')
 
         Route::get('command-usage', [CommandUsageController::class, 'index'])
             ->name(RoutesWebAdmin::ANALYZE_COMMAND_USAGE);
+
+        Route::get('server', [ServerAnalyticsController::class, 'index'])
+            ->name(RoutesWebAdmin::ANALYZE_SERVER);
     });

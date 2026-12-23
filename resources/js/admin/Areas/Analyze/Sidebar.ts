@@ -10,6 +10,11 @@ export const sidebarMenu: SidebarSection[] = [
                 route: Routes.analyze.commandUsage,
                 icon: 'prompt',
             },
+            {
+                title: 'Server',
+                route: Routes.analyze.server,
+                icon: 'servers',
+            },
         ],
     },
 ]

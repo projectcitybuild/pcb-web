@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 /**
- * Horizontal bars that rank categories by a count. Each bar shows its value and its share of the total.
+ * Horizontal bars that rank categories by a count or an amount. Each bar shows its value and its share of the total.
  */
 type BarListItem = {
     key: string
@@ -16,12 +16,15 @@ const props = withDefaults(defineProps<{
     total: number
     /** Accessible name for the list. */
     label: string
+    /** Formats the values. Defaults to a plain number. */
+    formatValue?: (value: number) => string
     emptyMessage?: string
     /** Makes each bar a button. */
     onSelect?: (key: string) => void
     /** Describes what selecting a bar does, e.g. "Filter by". */
     selectLabel?: string
 }>(), {
+    formatValue: (value: number) => value.toLocaleString(),
     emptyMessage: 'Nothing to show',
     onSelect: undefined,
     selectLabel: 'Select',
@@ -54,13 +57,13 @@ function shareLabel(value: number): string {
                 <span class="flex items-baseline justify-between gap-3 text-sm">
                     <span class="truncate font-medium text-foreground">{{ item.label }}</span>
                     <span class="shrink-0 tabular-nums text-foreground">
-                        {{ item.value.toLocaleString() }}
+                        {{ formatValue(item.value) }}
                         <span class="inline-block w-10 text-right text-xs text-muted">{{ shareLabel(item.value) }}</span>
                     </span>
                 </span>
                 <span class="mt-1.5 block h-2" aria-hidden="true">
                     <span
-                        class="block h-full min-w-0.5 rounded-r-sm bg-chart-highlight"
+                        class="block h-full min-w-0.5 rounded-r-sm bg-accent"
                         :style="{ width: `${(item.value / largestValue) * 100}%` }"
                     />
                 </span>

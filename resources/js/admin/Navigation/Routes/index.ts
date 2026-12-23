@@ -226,5 +226,6 @@ export const Routes = {
     analyze: {
         overview: analyze(),
         commandUsage: analyze('command-usage'),
+        server: analyze('server'),
     },
 } as const

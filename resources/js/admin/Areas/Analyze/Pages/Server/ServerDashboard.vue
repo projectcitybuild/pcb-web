@@ -1,0 +1,155 @@
+<script setup lang="ts">
+import { Head, Link, router, usePage } from '@inertiajs/vue3'
+import { computed, reactive, ref, watch } from 'vue'
+import { Routes } from '../../../../Navigation/Routes'
+import BarList from '../../../../Components/BarList.vue'
+import Card from '../../../../Components/Card.vue'
+import ErrorAlert from '../../../../Components/ErrorAlert.vue'
+import PageHeader from '../../../../Components/PageHeader.vue'
+import ProportionBar from '../../../../Components/ProportionBar.vue'
+import StackedColumnGraph from '../../../../Components/StackedColumnGraph.vue'
+import { formatPlayTime } from '../../../../Utilities/DateFormatter'
+import AnalyticsFilterCard from '../../AnalyticsFilterCard.vue'
+
+const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['analyze/Server/ServerDashboard']>()
+
+const page = usePage()
+const filters = reactive({ ...props.filters })
+const isLoading = ref(false)
+
+const errors = computed(() => page.props.errors ?? {})
+const hasErrors = computed(() => Object.keys(errors.value).length > 0)
+
+watch(() => props.filters, (currentFilters) => {
+    Object.assign(filters, currentFilters)
+}, { deep: true })
+
+const chartSeries = [
+    { key: 'players', label: 'Players online', fillClass: 'fill-accent', keyClass: 'bg-accent' },
+]
+const chartColumns = computed(() => props.timeline.map(bucket => ({
+    timestamp: bucket.start,
+    values: { players: bucket.players },
+})))
+
+const hasUnnamedWorlds = computed(() => props.worldPlayTime.worlds.some(world => world.name === null))
+const worldBars = computed(() => {
+    const bars = props.worldPlayTime.worlds.map(world => ({
+        key: world.uuid,
+        label: world.name ?? `Unnamed world (${world.uuid.slice(0, 8)})`,
+        value: world.seconds,
+    }))
+
+    return props.worldPlayTime.otherSeconds > 0
+        ? [...bars, { key: 'other', label: 'All other worlds', value: props.worldPlayTime.otherSeconds }]
+        : bars
+})
+
+const gameModeSegments = computed(() => [
+    { key: 'survival', label: 'Survival', value: props.gameModePlayTime.survivalSeconds, barClass: 'bg-chart-context' },
+    { key: 'creative', label: 'Creative', value: props.gameModePlayTime.creativeSeconds, barClass: 'bg-accent' },
+])
+
+function applyFilters(): void {
+    router.get(Routes.analyze.server, { ...filters }, {
+        preserveScroll: true,
+        preserveState: true,
+        replace: true,
+        onStart: () => {
+            isLoading.value = true
+        },
+        onFinish: () => {
+            isLoading.value = false
+        },
+    })
+}
+</script>
+
+<template>
+    <div class="space-y-6">
+        <Head title="Analyze Server" />
+
+        <PageHeader
+            title="Server"
+            description="How many players are online, and how they spend their time."
+        />
+
+        <ErrorAlert v-if="hasErrors" :errors="errors" />
+
+        <AnalyticsFilterCard
+            v-model:from="filters.from"
+            v-model:to="filters.to"
+            :applied-from="props.filters.from"
+            :applied-to="props.filters.to"
+            :is-loading="isLoading"
+            :has-errors="hasErrors"
+            @apply="applyFilters"
+        />
+
+        <Card class="space-y-4 transition-opacity" :class="isLoading ? 'opacity-60' : ''" :aria-busy="isLoading">
+            <div>
+                <h2 class="text-base font-semibold text-foreground">Players online</h2>
+                <p class="mt-1 text-sm text-muted">
+                    The most players online at once per {{ interval }}.
+                    Peak {{ peak.toLocaleString() }}, average {{ average.toLocaleString() }}.
+                </p>
+            </div>
+            <StackedColumnGraph
+                :series="chartSeries"
+                :columns="chartColumns"
+                :unit="interval === 'hour' ? 'moment' : 'day'"
+                :label="`Most players online at once per ${interval}`"
+                empty-title="Nobody was online in this range"
+                empty-description="Try a longer date range."
+            />
+        </Card>
+
+        <section class="space-y-4" aria-labelledby="playtime-heading">
+            <div>
+                <h2 id="playtime-heading" class="text-lg font-semibold text-foreground">All-time playtime</h2>
+                <p class="mt-1 text-sm text-muted">
+                    Playtime is recorded as a running total without dates, so the date range does not apply here.
+                </p>
+            </div>
+
+            <div class="grid items-start gap-4 xl:grid-cols-2">
+                <Card class="space-y-4">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <h3 class="text-base font-semibold text-foreground">Worlds</h3>
+                            <p class="mt-1 text-sm text-muted">Where players spend their time.</p>
+                        </div>
+                        <Link
+                            v-if="hasUnnamedWorlds"
+                            prefetch
+                            :href="Routes.manage.worlds.list"
+                            class="text-sm font-medium text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
+                        >
+                            Name worlds
+                        </Link>
+                    </div>
+                    <BarList
+                        :items="worldBars"
+                        :total="worldPlayTime.totalSeconds"
+                        :format-value="formatPlayTime"
+                        label="Playtime per world"
+                        empty-message="No playtime recorded yet."
+                    />
+                </Card>
+
+                <Card class="space-y-4">
+                    <div>
+                        <h3 class="text-base font-semibold text-foreground">Survival vs Creative</h3>
+                        <p class="mt-1 text-sm text-muted">Playtime in the two main game modes. Adventure and spectator are left out.</p>
+                    </div>
+                    <ProportionBar
+                        :segments="gameModeSegments"
+                        :format-value="formatPlayTime"
+                        label="Playtime in survival and creative"
+                        empty-message="No playtime recorded yet."
+                    />
+                </Card>
+            </div>
+        </section>
+    </div>
+</template>
