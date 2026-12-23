@@ -8,6 +8,7 @@ use App\Domains\Permissions\WebPermissions;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminPermissionData;
+use App\Http\Data\AdminPermissionListPageData;
 
 class PermissionsController extends WebController
 {
@@ -18,11 +19,11 @@ class PermissionsController extends WebController
     {
         $this->requires(WebManagePermission::PERMISSIONS_VIEW);
 
-        return $this->inertiaRender('Permissions/PermissionList', [
-            'permissions' => array_map(
+        return $this->inertiaRender('Permissions/PermissionList', new AdminPermissionListPageData(
+            available_permissions: array_map(
                 fn (string $name): AdminPermissionData => new AdminPermissionData($name),
                 WebPermissions::names(),
             ),
-        ]);
+        ));
     }
 }

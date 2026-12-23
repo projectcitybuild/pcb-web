@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminSecurityAlertData;
 use App\Http\Data\AdminSecurityAlertListData;
+use App\Http\Data\AdminSecurityAlertListPageData;
 use App\Http\Data\AdminSecurityAlertPageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
@@ -57,12 +58,12 @@ final class SecurityAlertController extends WebController
             ->withQueryString()
             ->through(fn (SecurityAlert $alert): array => AdminSecurityAlertListData::fromModel($alert)->toArray());
 
-        return $this->inertiaRender('SecurityAlerts/SecurityAlertList', [
-            'alerts' => $alerts,
-            'filters' => $filters,
-            'typeOptions' => $alertListQuery->typeOptions(),
-            'staffOptions' => $alertListQuery->staffOptions(),
-        ]);
+        return $this->inertiaRender('SecurityAlerts/SecurityAlertList', new AdminSecurityAlertListPageData(
+            alerts: $alerts->toArray(),
+            filters: $filters,
+            typeOptions: $alertListQuery->typeOptions(),
+            staffOptions: $alertListQuery->staffOptions(),
+        ));
     }
 
     public function show(

@@ -8,6 +8,8 @@ use App\Domains\ItemContentModeration\Data\ItemContentType;
 use App\Domains\SecurityAlerts\Data\SecurityAlertSeverity;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminItemContentAuditListData;
+use App\Http\Data\AdminItemContentAuditListPageData;
 use App\Models\ItemContentAudit;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -93,37 +95,27 @@ final class ItemContentAuditController extends WebController
             ->orderByDesc('item_content_audits.id')
             ->paginate(30)
             ->withQueryString()
-            ->through(fn (ItemContentAudit $audit): array => [
-                'id' => $audit->id,
-                'event_id' => $audit->event_id,
-                'occurred_at' => $audit->occurred_at->toIso8601String(),
-                'player' => [
-                    'uuid' => $audit->player_uuid,
-                    'name' => $audit->player_name,
-                ],
-                'content_type' => $audit->object_type,
-                'moderation_status' => $audit->moderation_status->value,
-                'severity' => $audit->contentVersion->severity?->value,
-                'content_fields' => $this->contentFields($audit),
-                'findings' => $audit->contentVersion->findings ?? [],
-            ]);
+            ->through(fn (ItemContentAudit $audit): array => AdminItemContentAuditListData::fromModel(
+                $audit,
+                $this->contentFields($audit),
+            )->toArray());
 
-        return $this->inertiaRender('ItemContentAudits/ItemContentAuditList', [
-            'records' => $records,
-            'filters' => $filters,
-            'contentTypes' => array_map(
+        return $this->inertiaRender('ItemContentAudits/ItemContentAuditList', new AdminItemContentAuditListPageData(
+            records: $records->toArray(),
+            filters: $filters,
+            contentTypes: array_map(
                 fn (ItemContentType $type): string => $type->value,
                 ItemContentType::cases(),
             ),
-            'moderationStatuses' => array_map(
+            moderationStatuses: array_map(
                 fn (ItemContentScanStatus $status): string => $status->value,
                 ItemContentScanStatus::cases(),
             ),
-            'severities' => array_map(
+            severities: array_map(
                 fn (SecurityAlertSeverity $severity): string => $severity->value,
                 SecurityAlertSeverity::cases(),
             ),
-        ]);
+        ));
     }
 
     /**

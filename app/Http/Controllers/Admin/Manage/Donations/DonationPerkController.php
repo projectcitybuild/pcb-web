@@ -8,7 +8,9 @@ use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminDonationPerkCreatePageData;
 use App\Http\Data\AdminDonationPerkData;
+use App\Http\Data\AdminDonationPerkEditPageData;
 use App\Http\Requests\Admin\Manage\DonationPerkRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\DonationPerk;
@@ -89,9 +91,9 @@ class DonationPerkController extends WebController
     {
         $this->requires(WebManagePermission::DONATIONS_EDIT);
 
-        return $this->inertiaRender('DonationPerks/DonationPerkCreate', [
-            'tiers' => $this->donationTiers(),
-        ]);
+        return $this->inertiaRender('DonationPerks/DonationPerkCreate', new AdminDonationPerkCreatePageData(
+            tiers: $this->donationTiers(),
+        ));
     }
 
     public function store(DonationPerkRequest $request)
@@ -111,10 +113,10 @@ class DonationPerkController extends WebController
             'donationTier:id,name',
         ]);
 
-        return $this->inertiaRender('DonationPerks/DonationPerkEdit', [
-            'perk' => AdminDonationPerkData::fromModel($donationPerk),
-            'tiers' => $this->donationTiers(),
-        ]);
+        return $this->inertiaRender('DonationPerks/DonationPerkEdit', new AdminDonationPerkEditPageData(
+            perk: AdminDonationPerkData::fromModel($donationPerk),
+            tiers: $this->donationTiers(),
+        ));
     }
 
     public function update(DonationPerkRequest $request, DonationPerk $donationPerk)

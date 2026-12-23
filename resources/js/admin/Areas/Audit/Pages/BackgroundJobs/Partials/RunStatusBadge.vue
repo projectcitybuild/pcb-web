@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import Badge from '../../../../../Components/Badge.vue'
 
 const props = withDefaults(defineProps<{
-    status: BackgroundJobRunSummary['status'],
+    status: App.Domains.BackgroundJobs.Data.BackgroundJobRunStatus,
     /** Queued or running, but no longer making progress. */
     isStuck?: boolean,
     size?: 'sm' | 'md',

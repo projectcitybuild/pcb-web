@@ -14,6 +14,7 @@ use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Data\AdminBanAppealData;
+use App\Http\Data\AdminBanAppealPageData;
 use App\Http\Requests\BanAppealUpdateRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\BanAppeal;
@@ -67,12 +68,12 @@ class BanAppealController
             'deciderPlayer',
         ]);
 
-        return $this->inertiaRender('BanAppeals/BanAppealShow', [
-            'banAppeal' => AdminBanAppealData::fromModel(
+        return $this->inertiaRender('BanAppeals/BanAppealShow', new AdminBanAppealPageData(
+            banAppeal: AdminBanAppealData::fromModel(
                 $banAppeal,
                 $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL),
             ),
-        ]);
+        ));
     }
 
     public function update(

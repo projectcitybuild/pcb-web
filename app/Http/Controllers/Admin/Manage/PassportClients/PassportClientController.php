@@ -6,6 +6,9 @@ use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminPassportClientData;
+use App\Http\Data\AdminPassportClientEditPageData;
+use App\Http\Data\AdminPassportClientListPageData;
 use App\Http\Routes\RoutesWebAdmin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,16 +26,16 @@ final class PassportClientController extends WebController
     {
         $this->requires(WebManagePermission::SERVER_TOKENS_VIEW);
 
-        return $this->inertiaRender('PassportClients/PassportClientList', [
-            'clients' => Client::query()
+        return $this->inertiaRender('PassportClients/PassportClientList', new AdminPassportClientListPageData(
+            clients: Client::query()
                 ->orderByDesc('id')
                 ->get()
-                ->map(fn (Client $client): array => $this->serializeClient($client))
+                ->map(fn (Client $client): AdminPassportClientData => AdminPassportClientData::fromModel($client))
                 ->all(),
-            'created_client_secret' => $this->can(WebManagePermission::SERVER_TOKENS_EDIT)
+            created_client_secret: $this->can(WebManagePermission::SERVER_TOKENS_EDIT)
                 ? $request->session()->get('created_client_secret')
                 : null,
-        ]);
+        ));
     }
 
     public function create(): Response
@@ -82,13 +85,13 @@ final class PassportClientController extends WebController
         $regeneratedClientSecret = $request->session()->get('regenerated_client_secret');
         $regeneratedClientId = $request->session()->get('regenerated_client_id');
 
-        return $this->inertiaRender('PassportClients/PassportClientEdit', [
-            'client' => $this->serializeClient($passportClient),
-            'regenerated_client_secret' => is_string($regeneratedClientSecret)
+        return $this->inertiaRender('PassportClients/PassportClientEdit', new AdminPassportClientEditPageData(
+            client: AdminPassportClientData::fromModel($passportClient),
+            regenerated_client_secret: is_string($regeneratedClientSecret)
                 && (string) $regeneratedClientId === (string) $passportClient->getKey()
                     ? $regeneratedClientSecret
                     : null,
-        ]);
+        ));
     }
 
     public function update(Request $request, Client $passportClient): RedirectResponse
@@ -154,21 +157,6 @@ final class PassportClientController extends WebController
 
         return to_route(RoutesWebAdmin::MANAGE_PASSPORT_CLIENTS_INDEX)
             ->with(['success' => 'Passport client and its active tokens were revoked.']);
-    }
-
-    /**
-     * @return array{id: int, name: string, grant_types: list<string>, redirect_uris: list<string>, confidential: bool, revoked: bool}
-     */
-    private function serializeClient(Client $client): array
-    {
-        return [
-            'id' => (int) $client->getKey(),
-            'name' => $client->name,
-            'grant_types' => array_values($client->grant_types),
-            'redirect_uris' => array_values($client->redirect_uris),
-            'confidential' => $client->confidential(),
-            'revoked' => $client->revoked,
-        ];
     }
 
     private function normalizeRedirectUris(Request $request): void

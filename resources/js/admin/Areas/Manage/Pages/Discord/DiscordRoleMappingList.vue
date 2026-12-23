@@ -15,28 +15,9 @@ import { Routes } from '../../../../Navigation/Routes'
 import RoleManagementTabs from '../Roles/Partials/RoleManagementTabs.vue'
 import Pill from '../../../../Components/Pill.vue'
 
-interface RoleOption {
-    id: number,
-    name: string,
-}
+type RoleMapping = App.Http.Data.AdminDiscordRoleMappingListPageData['mappings'][number]
 
-interface RoleMapping {
-    id: number,
-    role_id: number,
-    role_name: string,
-    discord_role_id: string,
-    enabled: boolean,
-}
-
-interface Props {
-    guild_id: string | null,
-    guild_configured: boolean,
-    roles: RoleOption[],
-    mappings: RoleMapping[],
-    success?: string,
-}
-
-const props = defineProps<AdminSharedPageProps & Props>()
+const props = defineProps<AdminPageProps<'manage/Discord/DiscordRoleMappingList'>>()
 const { can } = usePermissions()
 const form = useForm<{ role_id: number | string, discord_role_id: string }>({
     role_id: '',

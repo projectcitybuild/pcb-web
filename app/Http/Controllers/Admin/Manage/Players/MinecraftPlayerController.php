@@ -115,9 +115,9 @@ class MinecraftPlayerController extends WebController
     {
         $this->requires(WebManagePermission::PLAYERS_EDIT);
 
-        return $this->inertiaRender('Players/PlayerEdit', [
-            'player' => MinecraftPlayerData::fromModel($player),
-        ]);
+        return $this->inertiaRender('Players/PlayerEdit', new AdminPlayerPageData(
+            player: MinecraftPlayerData::fromModel($player),
+        ));
     }
 
     public function update(PlayerRequest $request, MinecraftPlayer $player, ChangePlayerAccount $changePlayerAccount)

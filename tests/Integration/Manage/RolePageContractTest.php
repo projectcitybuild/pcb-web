@@ -38,7 +38,7 @@ it('serializes role and assigned permission pages through their DTOs', function 
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Roles/RolePermissionSelect')
-            ->where('permissions', array_map(fn (string $name): array => ['name' => $name], WebPermissions::names()))
+            ->where('available_permissions', array_map(fn (string $name): array => ['name' => $name], WebPermissions::names()))
             ->where('role_permissions', [WebManagePermission::BADGES_VIEW->value])
         );
 

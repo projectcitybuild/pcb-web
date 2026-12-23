@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminGameIPBanData;
+use App\Http\Data\AdminIPBanEditPageData;
 use App\Http\Requests\Admin\Manage\IPBanRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\GameIPBan;
@@ -92,9 +93,9 @@ class GameIPBanController extends WebController
 
         $ipBan->load('bannerPlayer');
 
-        return $this->inertiaRender('IPBans/IPBanEdit', [
-            'ban' => AdminGameIPBanData::fromModel($ipBan),
-        ]);
+        return $this->inertiaRender('IPBans/IPBanEdit', new AdminIPBanEditPageData(
+            ban: AdminGameIPBanData::fromModel($ipBan),
+        ));
     }
 
     public function update(IPBanRequest $request, GameIPBan $ipBan)

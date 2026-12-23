@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminAccountBadgeData;
+use App\Http\Data\AdminBadgeEditPageData;
 use App\Http\Requests\Admin\Manage\BadgeRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Badge;
@@ -69,9 +70,9 @@ class BadgeController extends WebController
     {
         $this->requires(WebManagePermission::BADGES_EDIT);
 
-        return $this->inertiaRender('Badges/BadgeEdit', [
-            'badge' => AdminAccountBadgeData::fromModel($badge),
-        ]);
+        return $this->inertiaRender('Badges/BadgeEdit', new AdminBadgeEditPageData(
+            badge: AdminAccountBadgeData::fromModel($badge),
+        ));
     }
 
     public function update(BadgeRequest $request, Badge $badge)

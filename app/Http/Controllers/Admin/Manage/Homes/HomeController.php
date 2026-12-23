@@ -12,6 +12,7 @@ use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminHomeEditPageData;
 use App\Http\Data\MinecraftHomeData;
 use App\Http\Requests\Admin\Manage\HomeRequest;
 use App\Http\Routes\RoutesWebAdmin;
@@ -105,9 +106,9 @@ class HomeController extends WebController
 
         $home->load('player');
 
-        return $this->inertiaRender('Homes/HomeEdit', [
-            'home' => MinecraftHomeData::fromModel($home),
-        ]);
+        return $this->inertiaRender('Homes/HomeEdit', new AdminHomeEditPageData(
+            home: MinecraftHomeData::fromModel($home),
+        ));
     }
 
     public function update(HomeRequest $request, MinecraftHome $home)

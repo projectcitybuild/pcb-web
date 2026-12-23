@@ -8,6 +8,7 @@ use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminAccountRoleData;
+use App\Http\Data\AdminAccountRoleSelectPageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\Role;
@@ -28,13 +29,13 @@ class AccountRoleController extends WebController
         $roles = Role::where('is_default', false)
             ->when(! $request->user()->isAdmin(), fn ($query) => $query->where('is_admin', false))
             ->get();
-        $accountRoleIds = $account->roles->pluck(Role::primaryKey());
+        $accountRoleIds = $account->roles->pluck(Role::primaryKey())->all();
 
-        return $this->inertiaRender('Accounts/AccountRoleSelect', [
-            'roles' => $roles->map(AdminAccountRoleData::fromModel(...))->all(),
-            'account_role_ids' => $accountRoleIds ?? [],
-            'account_id' => $account->id,
-        ]);
+        return $this->inertiaRender('Accounts/AccountRoleSelect', new AdminAccountRoleSelectPageData(
+            roles: $roles->map(AdminAccountRoleData::fromModel(...))->all(),
+            account_role_ids: $accountRoleIds,
+            account_id: $account->id,
+        ));
     }
 
     public function update(Request $request, Account $account, ChangeAccountRoles $changeAccountRoles): RedirectResponse

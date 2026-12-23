@@ -6,19 +6,7 @@ import { Routes } from '../../../../Navigation/Routes'
 import type { InertiaForm } from '@inertiajs/vue3'
 import CopyIconButton from '../../../../Components/CopyIconButton.vue'
 
-interface PassportClient {
-    id: number,
-    name: string,
-    grant_types: string[],
-    redirect_uris: string[],
-    confidential: boolean,
-    revoked: boolean,
-}
-
-const props = defineProps<AdminSharedPageProps & {
-    client: PassportClient,
-    regenerated_client_secret?: string | null,
-}>()
+const props = defineProps<AdminPageProps<'manage/PassportClients/PassportClientEdit'>>()
 
 function submit(form: InertiaForm<PassportClientFormData>): void {
     form.put(Routes.manage.passportClients.update(props.client.id))

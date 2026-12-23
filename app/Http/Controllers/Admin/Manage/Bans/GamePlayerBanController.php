@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminGamePlayerBanData;
+use App\Http\Data\AdminPlayerBanEditPageData;
 use App\Http\Filters\BannedByPlayerFilter;
 use App\Http\Filters\BannedPlayerFilter;
 use App\Http\Filters\DateFilter;
@@ -83,16 +84,11 @@ class GamePlayerBanController extends WebController
         );
     }
 
-    public function create(Request $request)
+    public function create()
     {
         $this->requires(WebManagePermission::UUID_BANS_EDIT);
 
-        $account = $request->user();
-        $account->load('minecraftAccount');
-
-        return $this->inertiaRender('PlayerBans/PlayerBanCreate', [
-            'account' => $account,
-        ]);
+        return $this->inertiaRender('PlayerBans/PlayerBanCreate');
     }
 
     public function store(PlayerBanRequest $request)
@@ -132,9 +128,9 @@ class GamePlayerBanController extends WebController
 
         $playerBan->load('bannedPlayer', 'bannerPlayer', 'unbannerPlayer');
 
-        return $this->inertiaRender('PlayerBans/PlayerBanEdit', [
-            'ban' => AdminGamePlayerBanData::fromModel($playerBan),
-        ]);
+        return $this->inertiaRender('PlayerBans/PlayerBanEdit', new AdminPlayerBanEditPageData(
+            ban: AdminGamePlayerBanData::fromModel($playerBan),
+        ));
     }
 
     public function update(PlayerBanRequest $request, GamePlayerBan $playerBan)

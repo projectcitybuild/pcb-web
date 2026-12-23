@@ -121,18 +121,16 @@ it('refuses the ban list without the view permission', function () {
         ->assertForbidden();
 });
 
-it('renders the create page with the signed-in account and its player', function () {
+it('renders the create page without sending the signed-in account', function () {
     config(['inertia.ssr.enabled' => false]);
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::UUID_BANS_EDIT->value]);
-    $player = MinecraftPlayer::factory()->create(['account_id' => $manager->id, 'alias' => 'StaffAlias']);
 
     $this->actingAs($manager)
         ->get(route(RoutesWebAdmin::MANAGE_PLAYER_BANS->value.'.create'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('PlayerBans/PlayerBanCreate')
-            ->where('account.id', $manager->id)
-            ->where('account.minecraft_account.0.id', $player->id)
+            ->missing('account')
         );
 });
 

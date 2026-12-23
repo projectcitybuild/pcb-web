@@ -18,6 +18,8 @@ use App\Domains\PlayerReports\UseCases\DeletePlayerReport;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminPlayerReportData;
+use App\Http\Data\AdminPlayerReportListPageData;
+use App\Http\Data\AdminPlayerReportPageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\PlayerReport;
@@ -50,10 +52,10 @@ final class PlayerReportController extends WebController
         $reports = $reportListQuery->paginate($account, $status)
             ->through(fn (PlayerReport $report): array => AdminPlayerReportData::fromModel($report, $canViewEmail)->toArray());
 
-        return $this->inertiaRender('PlayerReports/PlayerReportList', [
-            'reports' => $reports,
-            'filters' => ['status' => $statusFilter],
-        ]);
+        return $this->inertiaRender('PlayerReports/PlayerReportList', new AdminPlayerReportListPageData(
+            reports: $reports->toArray(),
+            filters: ['status' => $statusFilter],
+        ));
     }
 
     public function show(
@@ -70,17 +72,17 @@ final class PlayerReportController extends WebController
             'attachments',
         ]);
 
-        return $this->inertiaRender('PlayerReports/PlayerReportShow', [
-            'report' => AdminPlayerReportData::fromModel(
+        return $this->inertiaRender('PlayerReports/PlayerReportShow', new AdminPlayerReportPageData(
+            report: AdminPlayerReportData::fromModel(
                 $playerReport,
                 $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL),
             ),
-            'currentAccountId' => $request->user()->getAuthIdentifier(),
-            'canAssignCurrentAccount' => $assignableAccounts->forReport($playerReport)
+            currentAccountId: $request->user()->getAuthIdentifier(),
+            canAssignCurrentAccount: $assignableAccounts->forReport($playerReport)
                 ->whereKey($request->user()->getAuthIdentifier())
                 ->exists(),
-            'canUpdate' => $this->can(WebReviewPermission::PLAYER_REPORTS_UPDATE),
-        ]);
+            canUpdate: $this->can(WebReviewPermission::PLAYER_REPORTS_UPDATE),
+        ));
     }
 
     public function destroy(

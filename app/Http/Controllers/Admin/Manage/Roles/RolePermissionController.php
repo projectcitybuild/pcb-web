@@ -9,6 +9,7 @@ use App\Domains\Permissions\WebPermissions;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminPermissionData;
+use App\Http\Data\AdminRolePermissionSelectPageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Role;
 use Illuminate\Http\Request;
@@ -25,15 +26,15 @@ class RolePermissionController extends WebController
 
         $names = WebPermissions::names();
 
-        return $this->inertiaRender('Roles/RolePermissionSelect', [
-            'permissions' => array_map(
+        return $this->inertiaRender('Roles/RolePermissionSelect', new AdminRolePermissionSelectPageData(
+            available_permissions: array_map(
                 fn (string $name): AdminPermissionData => new AdminPermissionData($name),
                 $names,
             ),
             // Leaves out names that no longer exist, which are removed when the form is saved
-            'role_permissions' => $role->permissions()->whereIn('permission', $names)->pluck('permission'),
-            'role_id' => $role->id,
-        ]);
+            role_permissions: $role->permissions()->whereIn('permission', $names)->pluck('permission')->all(),
+            role_id: $role->id,
+        ));
     }
 
     public function update(Request $request, Role $role, UpdateRolePermissions $updateRolePermissions)

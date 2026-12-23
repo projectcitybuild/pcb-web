@@ -14,9 +14,15 @@ use App\Domains\BackgroundJobs\ScheduledTaskRegistry;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminBackgroundJobDashboardData;
+use App\Http\Data\AdminBackgroundJobOverviewPageData;
 use App\Http\Data\AdminBackgroundJobRunData;
+use App\Http\Data\AdminBackgroundJobRunListData;
+use App\Http\Data\AdminBackgroundJobRunListPageData;
 use App\Http\Data\AdminBackgroundJobRunPageData;
+use App\Http\Data\AdminBackgroundJobStatisticsPageData;
 use App\Http\Data\AdminRecentBackgroundJobRunData;
+use App\Http\Data\AdminScheduledTaskListPageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\BackgroundJobRun;
 use Illuminate\Http\RedirectResponse;
@@ -57,11 +63,11 @@ final class BackgroundJobController extends WebController
         ]);
         $range = BackgroundJobRange::from($validated['range'] ?? BackgroundJobRange::LAST_DAY->value);
 
-        return $this->inertiaRender('BackgroundJobs/Overview', [
-            'range' => $range->value,
-            'queue' => $validated['queue'] ?? null,
-            'dashboard' => fn (): array => $dashboard->forRange($range),
-        ]);
+        return $this->inertiaRender('BackgroundJobs/Overview', new AdminBackgroundJobOverviewPageData(
+            range: $range,
+            queue: $validated['queue'] ?? null,
+            dashboard: AdminBackgroundJobDashboardData::from($dashboard->forRange($range)),
+        ));
     }
 
     public function scheduledTasks(Request $request, ScheduledTaskHistory $history): Response
@@ -70,10 +76,10 @@ final class BackgroundJobController extends WebController
             abort(403);
         }
 
-        return $this->inertiaRender('BackgroundJobs/ScheduledTasks', [
-            'generatedAt' => now('UTC')->toISOString(),
-            'scheduledTasks' => $history->tasks(),
-        ]);
+        return $this->inertiaRender('BackgroundJobs/ScheduledTasks', new AdminScheduledTaskListPageData(
+            generatedAt: now('UTC')->toISOString(),
+            scheduledTasks: $history->tasks(),
+        ));
     }
 
     public function jobs(Request $request, BackgroundJobStatistics $statistics): Response
@@ -90,10 +96,10 @@ final class BackgroundJobController extends WebController
         ]);
         $range = BackgroundJobRange::from($validated['range'] ?? BackgroundJobRange::LAST_WEEK->value);
 
-        return $this->inertiaRender('BackgroundJobs/Jobs', [
-            'range' => $range->value,
-            'jobs' => $statistics->forRange($range),
-        ]);
+        return $this->inertiaRender('BackgroundJobs/Jobs', new AdminBackgroundJobStatisticsPageData(
+            range: $range,
+            jobs: $statistics->forRange($range),
+        ));
     }
 
     public function queueTask(Request $request, string $taskId, ScheduledTaskRegistry $scheduledTasks): RedirectResponse
@@ -177,26 +183,14 @@ final class BackgroundJobController extends WebController
             ->pluck('id')
             ->flip();
 
-        return $this->inertiaRender('BackgroundJobs/RunList', [
-            'runs' => $runs->through(fn (BackgroundJobRun $run): array => [
-                'id' => $run->getKey(),
-                'job_name' => $run->job_name,
-                'status' => $run->status->value,
-                'is_stuck' => $run->isStuck(),
-                'can_retry' => $retryableRunIds->has($run->getKey()),
-                'queue' => $run->queue,
-                'queue_label' => JobQueue::labelFor($run->queue),
-                'attempts' => $run->attempts,
-                'max_attempts' => $run->max_attempts,
-                'duration_ms' => $run->duration_ms,
-                'exception_class' => $run->exception_class,
-                'queued_at' => $run->queued_at?->toISOString(),
-                'completed_at' => $run->completed_at?->toISOString(),
-                'created_at' => $run->created_at->toISOString(),
-                'show_url' => route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_SHOW, $run),
-            ]),
-            'queueOptions' => $this->queueOptions(),
-            'filters' => [
+        return $this->inertiaRender('BackgroundJobs/RunList', new AdminBackgroundJobRunListPageData(
+            ...$sortState,
+            runs: $runs->through(fn (BackgroundJobRun $run): array => AdminBackgroundJobRunListData::fromModel(
+                $run,
+                canRetry: $retryableRunIds->has($run->getKey()),
+            )->toArray())->toArray(),
+            queueOptions: $this->queueOptions(),
+            filters: [
                 'search' => $filters['search'] ?? '',
                 'status' => $filters['status'] ?? '',
                 'queue' => $filters['queue'] ?? '',
@@ -204,9 +198,8 @@ final class BackgroundJobController extends WebController
                 'from' => $filters['from'] ?? '',
                 'to' => $filters['to'] ?? '',
             ],
-            'indexUrl' => route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_RUNS),
-            ...$sortState,
-        ]);
+            indexUrl: route(RoutesWebAdmin::AUDITING_BACKGROUND_JOBS_RUNS),
+        ));
     }
 
     /**

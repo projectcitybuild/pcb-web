@@ -8,6 +8,7 @@ use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminWarpEditPageData;
 use App\Http\Data\MinecraftWarpData;
 use App\Http\Requests\Admin\Manage\WarpRequest;
 use App\Http\Routes\RoutesWebAdmin;
@@ -78,9 +79,9 @@ class MinecraftWarpController extends WebController
     {
         $this->requires(WebManagePermission::WARPS_EDIT);
 
-        return $this->inertiaRender('Warps/WarpEdit', [
-            'warp' => MinecraftWarpData::fromModel($warp),
-        ]);
+        return $this->inertiaRender('Warps/WarpEdit', new AdminWarpEditPageData(
+            warp: MinecraftWarpData::fromModel($warp),
+        ));
     }
 
     public function update(WarpRequest $request, MinecraftWarp $warp)

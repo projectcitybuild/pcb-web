@@ -9,6 +9,7 @@ use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Players\UseCases\ChangePlayerAccount;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminAccountPlayerSelectPageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;
@@ -27,9 +28,9 @@ class AccountPlayerController extends WebController
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
 
-        return $this->inertiaRender('Accounts/AccountPlayerSelect', [
-            'account_id' => $account->id,
-        ]);
+        return $this->inertiaRender('Accounts/AccountPlayerSelect', new AdminAccountPlayerSelectPageData(
+            account_id: $account->id,
+        ));
     }
 
     public function store(Request $request, Account $account)

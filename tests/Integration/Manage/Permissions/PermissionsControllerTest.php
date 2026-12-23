@@ -16,7 +16,7 @@ it('lists permissions alphabetically by default', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Permissions/PermissionList')
-            ->where('permissions', fn ($permissions) => collect($permissions)->pluck('name')->all() === collect($permissions)->pluck('name')->sort()->values()->all())
+            ->where('available_permissions', fn ($permissions) => collect($permissions)->pluck('name')->all() === collect($permissions)->pluck('name')->sort()->values()->all())
         );
 });
 

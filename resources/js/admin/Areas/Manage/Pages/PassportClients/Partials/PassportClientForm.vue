@@ -17,15 +17,6 @@ import SvgIcon from '../../../../../Components/SvgIcon.vue'
 import { Icons } from '../../../../../Components/SvgIcon.vue'
 import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUnsavedChangesWarning'
 
-interface PassportClient {
-    id: number,
-    name: string,
-    grant_types: string[],
-    redirect_uris: string[],
-    confidential: boolean,
-    revoked: boolean,
-}
-
 export interface PassportClientFormData {
     name: string,
     grant_type: 'authorization_code' | 'client_credentials',
@@ -34,7 +25,7 @@ export interface PassportClientFormData {
 }
 
 interface Props {
-    client?: PassportClient,
+    client?: App.Http.Data.AdminPassportClientData,
     submit: (form: InertiaForm<PassportClientFormData>) => void,
 }
 

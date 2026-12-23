@@ -15,8 +15,8 @@ const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/P
 
     <section>
 
-        <ListPage :count="props.permissions.length" count-label="permissions">
-            <PermissionListTable :permissions="props.permissions" />
+        <ListPage :count="props.available_permissions.length" count-label="permissions">
+            <PermissionListTable :permissions="props.available_permissions" />
         </ListPage>
     </section>
     </div>

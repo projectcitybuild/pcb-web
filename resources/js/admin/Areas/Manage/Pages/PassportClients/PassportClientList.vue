@@ -13,21 +13,7 @@ import usePermissions from '../../../../Composables/usePermissions'
 import CopyIconButton from '../../../../Components/CopyIconButton.vue'
 import Pill from '../../../../Components/Pill.vue'
 
-interface PassportClient {
-    id: number,
-    name: string,
-    grant_types: string[],
-    redirect_uris: string[],
-    confidential: boolean,
-    revoked: boolean,
-}
-
-interface Props {
-    clients: PassportClient[],
-    created_client_secret?: string | null,
-}
-
-const props = defineProps<AdminSharedPageProps & Props>()
+const props = defineProps<AdminPageProps<'manage/PassportClients/PassportClientList'>>()
 const { can } = usePermissions()
 const statusFilter = ref('active')
 

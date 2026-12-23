@@ -12,676 +12,165 @@ declare global {
     type AdminSharedPageProps = Pick<App.Http.Data.AdminSharedPagePropsData, 'is_admin' | 'permissions'>
         & Partial<Omit<App.Http.Data.AdminSharedPagePropsData, 'is_admin' | 'permissions'>>
 
-    type BackgroundJobRunSummary = {
-        id: string
-        job_name: string
-        status: 'queued' | 'running' | 'succeeded' | 'failed'
-        /** Queued or running, but no longer making progress. */
-        is_stuck: boolean
-        queue: string | null
-        queue_label: string
-        attempts: number
-        max_attempts: number | null
-        duration_ms: number | null
-        queued_at: string | null
-        completed_at: string | null
-        created_at: string
+    /** A page of rows, as Laravel's LengthAwarePaginator sends it. */
+    type AdminPaginator<Row> = {
+        data: Row[]
+        current_page: number
+        last_page: number
+        total: number
+        from: number | null
+        to: number | null
+        path: string
+        next_page_url: string | null
+        links: Array<{ url: string | null; label: string; active: boolean }>
     }
 
-    type BackgroundJobPeriodSummary = {
-        processed: number
-        failed: number
-        failureRate: number | null
-        p95DurationMs: number | null
-        p95WaitMs: number | null
+    type AdminListSort = {
+        sort: string | null
+        direction: 'asc' | 'desc' | null
     }
 
-    type BackgroundJobRunListEntry = BackgroundJobRunSummary & {
-        show_url: string
-        /** Failed, and its failed queue record still exists. */
-        can_retry: boolean
-        exception_class: string | null
-    }
-
+    /**
+     * Pages with data of their own use a generated page data class. Lists that RendersAdminLists renders load their
+     * rows later, so they combine the generated row type with the shared list types here.
+     */
     interface AdminInertiaPageProps {
-        'audit/BackgroundJobs/Overview': {
-            range: '1h' | '24h' | '7d' | '30d'
-            queue: string | null
-            dashboard: {
-                generatedAt: string
-                health: {
-                    status: 'healthy' | 'warning' | 'critical'
-                    issues: Array<{
-                        severity: 'warning' | 'critical'
-                        message: string
-                        /** The page that shows what is behind this issue, if any. */
-                        page: 'runs' | 'scheduled-tasks' | null
-                        /** Run list filters, when the page is the run list. */
-                        filters: Record<string, string>
-                    }>
-                    waiting: number | null
-                    running: number | null
-                }
-                summary: Record<'current' | 'previous', BackgroundJobPeriodSummary>
-                buckets: Array<{
-                    timestamp: string
-                    succeeded: number
-                    failed: number
-                }>
-                queueBuckets: Array<{
-                    queue: string
-                    buckets: Array<{
-                        succeeded: number
-                        failed: number
-                    }>
-                }>
-                queues: Array<{
-                    queue: string
-                    label: string
-                    processed: number
-                    failed: number
-                    failureRate: number | null
-                    /** Live from the queue backend; null when it could not be read. */
-                    waiting: number | null
-                    delayed: number | null
-                    running: number | null
-                    oldestWaitingAt: string | null
-                }>
-                recentFailures: Array<{
-                    id: string
-                    job_name: string
-                    exception_class: string | null
-                    queue_label: string
-                    failed_at: string | null
-                }>
-                driver: string
-                liveSizesAvailable: boolean
-            }
-        }
-        'audit/BackgroundJobs/RunList': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            indexUrl: string
-            queueOptions: Array<{ value: string; label: string }>
-            filters: {
-                search: string
-                status: BackgroundJobRunSummary['status'] | 'stuck' | 'retryable' | ''
-                queue: string
-                job: string
-                /** Dispatch date range, as Y-m-d. */
-                from: string
-                to: string
-            }
-            runs: {
-                data: BackgroundJobRunListEntry[]
-                current_page: number
-                total: number
-                from: number | null
-                to: number | null
-                last_page: number
-                links: Array<{ url: string | null; label: string; active: boolean }>
-            }
-        }
-        'audit/BackgroundJobs/ScheduledTasks': {
-            generatedAt: string
-            scheduledTasks: Array<{
-                id: string
-                name: string
-                subtitle: string
-                expression: string
-                frequency: string
-                timezone: string
-                nextRunAt: string
-                secondsUntilNextRun: number
-                lastDueAt: string
-                /** False when the task is limited to other environments or paused for maintenance. */
-                expectedToRun: boolean
-                /** Oldest first. */
-                recentRuns: Array<{
-                    id: string
-                    status: 'running' | 'succeeded' | 'failed'
-                    startedAt: string
-                    finishedAt: string | null
-                    durationMs: number | null
-                    exitCode: number | null
-                    exceptionClass: string | null
-                }>
-                lastSkippedAt: string | null
-                /** Did not run, and was not deliberately skipped, when it was last due. */
-                missed: boolean
-            }>
-        }
-        'audit/BackgroundJobs/Jobs': {
-            range: '1h' | '24h' | '7d' | '30d'
-            jobs: Array<{
-                jobName: string
-                processed: number
-                failed: number
-                failureRate: number | null
-                medianDurationMs: number | null
-                p95DurationMs: number | null
-                lastSucceededAt: string | null
-                lastFailedAt: string | null
-            }>
-        }
+        'audit/BackgroundJobs/Overview': App.Http.Data.AdminBackgroundJobOverviewPageData
+        'audit/BackgroundJobs/RunList': App.Http.Data.AdminBackgroundJobRunListPageData
+        'audit/BackgroundJobs/ScheduledTasks': App.Http.Data.AdminScheduledTaskListPageData
+        'audit/BackgroundJobs/Jobs': App.Http.Data.AdminBackgroundJobStatisticsPageData
         'audit/BackgroundJobs/Show': App.Http.Data.AdminBackgroundJobRunPageData
-        'audit/CommandExecutions/CommandExecutionList': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            indexUrl: string
-            filters: {
-                search: string
-                actor_type: string
-                outcome: string
-            }
-            executions: {
-                data: Array<App.Http.Data.AdminCommandExecutionData & { player: string | null }>
-                current_page: number
-                total: number
-                from: number | null
-                to: number | null
-                last_page: number
-                links: Array<{ url: string | null; label: string; active: boolean }>
-            }
-        }
+        'audit/CommandExecutions/CommandExecutionList': App.Http.Data.AdminCommandExecutionListPageData
         'manage/Accounts/AccountShow': App.Http.Data.AdminAccountPageData
-        'manage/Accounts/AccountList': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            accounts?: {
-                data: App.Http.Data.AdminAccountData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
+        'manage/Accounts/AccountList': AdminListSort & {
+            accounts?: AdminPaginator<App.Http.Data.AdminAccountData>
         }
-        'manage/Accounts/AccountEdit': {
-            account: App.Http.Data.AdminAccountData
-        }
+        'manage/Accounts/AccountEdit': App.Http.Data.AdminAccountPageData
         'manage/Accounts/AccountCreate': {}
-        'manage/Accounts/AccountPlayerSelect': {
-            account_id: number
-        }
-        'manage/Accounts/AccountRoleSelect': {
-            roles: App.Http.Data.AdminAccountRoleData[]
-            account_role_ids: number[]
-            account_id: number
-        }
-        'manage/Accounts/AccountBadgeSelect': {
-            badges: App.Http.Data.AdminAccountBadgeData[]
-            account_badge_ids: number[]
-            account_id: number
-        }
-        'manage/Badges/BadgeList': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            badges?: {
-                data: App.Http.Data.AdminAccountBadgeData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
+        'manage/Accounts/AccountPlayerSelect': App.Http.Data.AdminAccountPlayerSelectPageData
+        'manage/Accounts/AccountRoleSelect': App.Http.Data.AdminAccountRoleSelectPageData
+        'manage/Accounts/AccountBadgeSelect': App.Http.Data.AdminAccountBadgeSelectPageData
+        'manage/Badges/BadgeList': AdminListSort & {
+            badges?: AdminPaginator<App.Http.Data.AdminAccountBadgeData>
         }
         'manage/Badges/BadgeCreate': {}
-        'manage/Badges/BadgeEdit': {
+        'manage/Badges/BadgeEdit': App.Http.Data.AdminBadgeEditPageData
+        'manage/Badges/BadgeAccountList': AdminListSort & {
+            accounts: AdminPaginator<App.Http.Data.AdminAccountData>
             badge: App.Http.Data.AdminAccountBadgeData
         }
-        'manage/Badges/BadgeAccountList': {
-            badge: App.Http.Data.AdminAccountBadgeData
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            accounts: {
-                data: App.Http.Data.AdminAccountData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
-        }
-        'manage/Homes/HomeList': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            homes?: {
-                data: App.Http.Data.MinecraftHomeData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
+        'manage/Homes/HomeList': AdminListSort & {
+            homes?: AdminPaginator<App.Http.Data.MinecraftHomeData>
         }
         'manage/Homes/HomeCreate': {}
-        'manage/Homes/HomeEdit': {
-            home: App.Http.Data.MinecraftHomeData
-        }
-        'manage/Warps/WarpList': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            warps?: {
-                data: App.Http.Data.MinecraftWarpData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
+        'manage/Homes/HomeEdit': App.Http.Data.AdminHomeEditPageData
+        'manage/Warps/WarpList': AdminListSort & {
+            warps?: AdminPaginator<App.Http.Data.MinecraftWarpData>
         }
         'manage/Warps/WarpCreate': {}
-        'manage/Warps/WarpEdit': {
-            warp: App.Http.Data.MinecraftWarpData
-        }
-        'manage/Worlds/WorldList': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            worlds?: {
-                data: App.Http.Data.MinecraftWorldData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
+        'manage/Warps/WarpEdit': App.Http.Data.AdminWarpEditPageData
+        'manage/Worlds/WorldList': AdminListSort & {
+            worlds?: AdminPaginator<App.Http.Data.MinecraftWorldData>
         }
         'manage/Worlds/WorldCreate': {}
-        'manage/Worlds/WorldEdit': {
-            world: App.Http.Data.MinecraftWorldData
-        }
-        'manage/Servers/ServerList': {
-            servers: App.Http.Data.AdminServerData[]
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-        }
+        'manage/Worlds/WorldEdit': App.Http.Data.AdminWorldEditPageData
+        'manage/Servers/ServerList': App.Http.Data.AdminServerListPageData
         'manage/Servers/ServerCreate': {}
-        'manage/Servers/ServerEdit': {
-            server: App.Http.Data.AdminServerData
-        }
-        'manage/ServerTokens/ServerTokensList': {
-            tokens: App.Http.Data.AdminServerTokenData[]
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            revealed_token: string | null
-        }
-        'manage/ServerTokens/ServerTokenCreate': {
-            servers: { id: number, name: string }[]
-        }
-        'manage/ServerTokens/ServerTokenEdit': {
-            token: App.Http.Data.AdminServerTokenData
-            servers: { id: number, name: string }[]
-        }
-        'manage/PlayerBans/PlayerBanList': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            bans?: {
-                data: App.Http.Data.AdminGamePlayerBanData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
+        'manage/Servers/ServerEdit': App.Http.Data.AdminServerEditPageData
+        'manage/ServerTokens/ServerTokensList': App.Http.Data.AdminServerTokenListPageData
+        'manage/ServerTokens/ServerTokenCreate': App.Http.Data.AdminServerTokenCreatePageData
+        'manage/ServerTokens/ServerTokenEdit': App.Http.Data.AdminServerTokenEditPageData
+        'manage/PlayerBans/PlayerBanList': AdminListSort & {
+            bans?: AdminPaginator<App.Http.Data.AdminGamePlayerBanData>
         }
         'manage/PlayerBans/PlayerBanCreate': {}
-        'manage/PlayerBans/PlayerBanEdit': {
-            ban: App.Http.Data.AdminGamePlayerBanData
-        }
-        'manage/IPBans/IPBanList': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            bans?: {
-                data: App.Http.Data.AdminGameIPBanData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
+        'manage/PlayerBans/PlayerBanEdit': App.Http.Data.AdminPlayerBanEditPageData
+        'manage/IPBans/IPBanList': AdminListSort & {
+            bans?: AdminPaginator<App.Http.Data.AdminGameIPBanData>
         }
         'manage/IPBans/IPBanCreate': {}
-        'manage/IPBans/IPBanEdit': {
-            ban: App.Http.Data.AdminGameIPBanData
-        }
-        'manage/Warnings/WarningList': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            warnings?: {
-                data: App.Http.Data.AdminPlayerWarningData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
+        'manage/IPBans/IPBanEdit': App.Http.Data.AdminIPBanEditPageData
+        'manage/Warnings/WarningList': AdminListSort & {
+            warnings?: AdminPaginator<App.Http.Data.AdminPlayerWarningData>
         }
         'manage/Warnings/WarningCreate': {}
-        'manage/Warnings/WarningEdit': {
-            warning: App.Http.Data.AdminPlayerWarningData
-        }
-        'manage/Roles/RoleList': {
+        'manage/Warnings/WarningEdit': App.Http.Data.AdminWarningEditPageData
+        'manage/Roles/RoleList': AdminListSort & {
             roles?: App.Http.Data.AdminRoleData[]
-            sort: string | null
-            direction: 'asc' | 'desc' | null
         }
         'manage/Roles/RoleCreate': {}
-        'manage/Roles/RoleEdit': {
+        'manage/Roles/RoleEdit': App.Http.Data.AdminRoleEditPageData
+        'manage/Roles/RolePermissionSelect': App.Http.Data.AdminRolePermissionSelectPageData
+        'manage/Roles/RoleAccountList': AdminListSort & {
+            accounts: AdminPaginator<App.Http.Data.AdminAccountData>
             role: App.Http.Data.AdminRoleData
         }
-        'manage/Roles/RolePermissionSelect': {
-            permissions: App.Http.Data.AdminPermissionData[]
-            role_permissions: string[]
-            role_id: number
-        }
-        'manage/Roles/RoleAccountList': {
-            role: App.Http.Data.AdminRoleData
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            accounts: {
-                data: App.Http.Data.AdminAccountData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
-        }
-        'manage/Donations/DonationList': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            donations?: {
-                data: App.Http.Data.AdminDonationData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
+        'manage/Donations/DonationList': AdminListSort & {
+            donations?: AdminPaginator<App.Http.Data.AdminDonationData>
         }
         'manage/Donations/DonationCreate': {}
         'manage/Donations/DonationShow': {
             donation: App.Http.Data.AdminDonationData
         }
-        'manage/Donations/DonationEdit': {
-            donation: App.Http.Data.AdminDonationData
+        'manage/Donations/DonationEdit': App.Http.Data.AdminDonationPageData
+        'manage/DonationPerks/DonationPerkList': AdminListSort & {
+            perks?: AdminPaginator<App.Http.Data.AdminDonationPerkData>
         }
-        'manage/DonationPerks/DonationPerkList': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            perks?: {
-                data: App.Http.Data.AdminDonationPerkData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
+        'manage/DonationPerks/DonationPerkCreate': App.Http.Data.AdminDonationPerkCreatePageData
+        'manage/DonationPerks/DonationPerkEdit': App.Http.Data.AdminDonationPerkEditPageData
+        'manage/Perks/PerkList': AdminListSort & {
+            perks?: AdminPaginator<App.Http.Data.AdminPerkData>
         }
-        'manage/DonationPerks/DonationPerkCreate': {
-            tiers: { id: number, name: string }[]
+        'manage/Perks/PerkCreate': App.Http.Data.AdminPerkCreatePageData
+        'manage/Perks/PerkEdit': App.Http.Data.AdminPerkEditPageData
+        'manage/Products/ProductList': AdminListSort & {
+            products?: AdminPaginator<App.Http.Data.AdminProductData>
         }
-        'manage/DonationPerks/DonationPerkEdit': {
-            perk: App.Http.Data.AdminDonationPerkData
-            tiers: { id: number, name: string }[]
+        'manage/Products/ProductCreate': App.Http.Data.AdminProductCreatePageData
+        'manage/Products/ProductEdit': App.Http.Data.AdminProductEditPageData
+        'manage/Purchases/PurchaseList': AdminListSort & {
+            purchases?: AdminPaginator<App.Http.Data.AdminPurchaseData>
         }
-        'manage/Perks/PerkList': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            perks?: {
-                data: App.Http.Data.AdminPerkData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
-        }
-        'manage/Perks/PerkCreate': {
-            allowed_permission_nodes: string[]
-        }
-        'manage/Perks/PerkEdit': {
-            perk: App.Http.Data.AdminPerkData
-            allowed_permission_nodes: string[]
-        }
-        'manage/Products/ProductList': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            products?: {
-                data: App.Http.Data.AdminProductData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
-        }
-        'manage/Products/ProductCreate': {
-            perks: { id: number, name: string }[]
-        }
-        'manage/Products/ProductEdit': {
-            product: App.Http.Data.AdminProductData
-            perks: { id: number, name: string }[]
-        }
-        'manage/Purchases/PurchaseList': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            purchases?: {
-                data: App.Http.Data.AdminPurchaseData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
-        }
-        'manage/Permissions/PermissionList': {
-            permissions: App.Http.Data.AdminPermissionData[]
-        }
-        'manage/Players/PlayerList': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            players?: {
-                data: App.Http.Data.MinecraftPlayerData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
+        'manage/Permissions/PermissionList': App.Http.Data.AdminPermissionListPageData
+        'manage/Players/PlayerList': AdminListSort & {
+            players?: AdminPaginator<App.Http.Data.MinecraftPlayerData>
         }
         'manage/Players/PlayerCreate': {}
-        'manage/Players/PlayerEdit': {
-            player: App.Http.Data.MinecraftPlayerData
-        }
+        'manage/Players/PlayerEdit': App.Http.Data.AdminPlayerPageData
         'manage/Players/PlayerShow': App.Http.Data.AdminPlayerPageData
         'review/BuilderRankApplications/BuilderRankApplicationList': {
-            applications?: {
-                data: App.Http.Data.AdminBuilderRankApplicationData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
-            filters: {
-                status: string
-            }
+            applications?: AdminPaginator<App.Http.Data.AdminBuilderRankApplicationData>
+            filters: { status: string }
         }
-            'review/BuilderRankApplications/BuilderRankApplicationShow': App.Http.Data.AdminBuilderRankApplicationPageData
+        'review/BuilderRankApplications/BuilderRankApplicationShow': App.Http.Data.AdminBuilderRankApplicationPageData
         'review/StaffApplications/StaffApplicationList': {
-            applications?: {
-                data: App.Http.Data.AdminStaffApplicationData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
-            filters: {
-                status: string
-            }
+            applications?: AdminPaginator<App.Http.Data.AdminStaffApplicationData>
+            filters: { status: string }
         }
-        'review/StaffApplications/StaffApplicationShow': {
-            application: App.Http.Data.AdminStaffApplicationData
-            canViewDiscussion: boolean
-            canDecide: boolean
-            discussion: App.Http.Data.AdminReviewDiscussionData | null
-        }
-        'audit/OpElevations/OpElevationList': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            elevations: {
-                data: App.Http.Data.AdminPlayerOpElevationData[]
-                current_page: number
-                total: number
-                from: number | null
-                to: number | null
-                last_page: number
-                links: Array<{ url: string | null; label: string; active: boolean }>
-            }
-        }
-        'audit/OpElevations/OpElevationShow': {
-            elevation: App.Http.Data.AdminPlayerOpElevationData
-            commands: {
-                data: App.Http.Data.AdminCommandExecutionData[]
-                current_page: number
-                total: number
-                from: number | null
-                to: number | null
-                last_page: number
-                links: Array<{ url: string | null; label: string; active: boolean }>
-            }
-        }
-        'audit/Activity/AuditList': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            audits: {
-                data: App.Http.Data.AdminAuditListEntryData[]
-                current_page: number
-                from: number | null
-                last_page: number
-                links: Array<{ url: string | null; label: string; active: boolean }>
-                to: number | null
-                total: number
-            }
-            auditableTypes: App.Http.Data.AdminAuditTypeData[]
-            auditEvents: string[]
-            filters: {
-                auditable_type: string
-                audit_event: string
-            }
-            indexUrl: string
-        }
-        'audit/Activity/AuditShow': {
-            audit: App.Http.Data.AdminAuditDetailData
-            indexUrl: string
-        }
-        'review/BanAppeals/BanAppealShow': {
-            banAppeal: App.Http.Data.AdminBanAppealData
-        }
+        'review/StaffApplications/StaffApplicationShow': App.Http.Data.AdminStaffApplicationPageData
+        'audit/OpElevations/OpElevationList': App.Http.Data.AdminOpElevationListPageData
+        'audit/OpElevations/OpElevationShow': App.Http.Data.AdminOpElevationPageData
+        'audit/Activity/AuditList': App.Http.Data.AdminAuditListPageData
+        'audit/Activity/AuditShow': App.Http.Data.AdminAuditPageData
+        'review/BanAppeals/BanAppealShow': App.Http.Data.AdminBanAppealPageData
         'review/BanAppeals/BanAppealList': {
-            banAppeals?: {
-                data: App.Http.Data.AdminBanAppealData[]
-                current_page: number
-                total: number
-                path: string
-                next_page_url: string | null
-            }
-            filters: {
-                status: string
-            }
+            banAppeals?: AdminPaginator<App.Http.Data.AdminBanAppealData>
+            filters: { status: string }
         }
-        'review/PlayerReports/PlayerReportList': {
-            reports: {
-                data: App.Http.Data.AdminPlayerReportData[]
-                current_page: number
-                total: number
-                last_page: number
-                links: Array<{ url: string | null; label: string; active: boolean }>
-            }
-            filters: {
-                status: string
-            }
-        }
-        'review/PlayerReports/PlayerReportShow': {
-            report: App.Http.Data.AdminPlayerReportData
-            currentAccountId: number
-            canAssignCurrentAccount: boolean
-            canUpdate: boolean
-        }
-        'review/SecurityAlerts/SecurityAlertList': {
-            alerts: {
-                data: App.Http.Data.AdminSecurityAlertListData[]
-                current_page: number
-                total: number
-                last_page: number
-                links: Array<{ url: string | null; label: string; active: boolean }>
-            }
-            filters: {
-                status: string
-                severity: string
-                type: string
-                player: string
-                assigned_to: string
-            }
-            typeOptions: string[]
-            staffOptions: Array<{ id: number; name: string }>
-        }
+        'review/PlayerReports/PlayerReportList': App.Http.Data.AdminPlayerReportListPageData
+        'review/PlayerReports/PlayerReportShow': App.Http.Data.AdminPlayerReportPageData
+        'review/SecurityAlerts/SecurityAlertList': App.Http.Data.AdminSecurityAlertListPageData
         'review/SecurityAlerts/SecurityAlertShow': App.Http.Data.AdminSecurityAlertPageData
-        'audit/ItemContentAudits/ItemContentAuditList': {
-            records: {
-                data: Array<{
-                    id: string
-                    event_id: string
-                    occurred_at: string
-                    player: { uuid: string; name: string | null }
-                    content_type: string
-                    moderation_status: string
-                    severity: string | null
-                    content_fields: Record<string, string>
-                    findings: Array<{
-                        field_path?: string
-                        category: string
-                        severity: string
-                        provider?: string
-                        match_count?: number
-                    }>
-                }>
-                current_page: number
-                total: number
-                last_page: number
-                links: Array<{ url: string | null; label: string; active: boolean }>
-            }
-            filters: {
-                player: string
-                from: string
-                to: string
-                content_type: string
-                moderation_status: string
-                category: string
-                severity: string
-                content: string
-            }
-            contentTypes: string[]
-            moderationStatuses: string[]
-            severities: string[]
-        }
-        'manage/Home': {
-            recentActivities: App.Http.Data.ManageHomeRecentActivityData[]
-            activityUrl?: string
-        }
-        'review/Home': {
-            oldestPending: App.Http.Data.ReviewHomeOldestPendingData
-        }
-        'manage/MinecraftConfig/MinecraftConfig': {
-            config: App.Http.Data.MinecraftConfigPageData
-        }
-        'manage/PlayerMail/Index': {
-            sort: string | null
-            direction: 'asc' | 'desc' | null
-            broadcasts: {
-                data: App.Http.Data.PlayerMailBroadcastSummaryData[]
-                current_page: number
-                last_page: number
-                from: number | null
-                to: number | null
-                total: number
-            }
-            filters: {
-                search: string
-                status: string
-            }
-        }
+        'audit/ItemContentAudits/ItemContentAuditList': App.Http.Data.AdminItemContentAuditListPageData
+        'manage/Discord/DiscordRoleMappingList': App.Http.Data.AdminDiscordRoleMappingListPageData
+        'manage/PassportClients/PassportClientList': App.Http.Data.AdminPassportClientListPageData
+        'manage/PassportClients/PassportClientEdit': App.Http.Data.AdminPassportClientEditPageData
+        'manage/Home': App.Http.Data.AdminManageHomePageData
+        'review/Home': App.Http.Data.AdminReviewHomePageData
+        'manage/MinecraftConfig/MinecraftConfig': App.Http.Data.AdminMinecraftConfigPageData
+        'manage/PlayerMail/Index': App.Http.Data.AdminPlayerMailListPageData
         'manage/PlayerMail/Create': App.Http.Data.PlayerMailComposePageData
-        'manage/PlayerMail/Show': {
-            broadcast: App.Http.Data.PlayerMailBroadcastPageData
-            audienceEstimate: number
-            backUrl: string
-        }
+        'manage/PlayerMail/Show': App.Http.Data.AdminPlayerMailPageData
     }
 
     type AdminPageProps<Component extends keyof AdminInertiaPageProps> =

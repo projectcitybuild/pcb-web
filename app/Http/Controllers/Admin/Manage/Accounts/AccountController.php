@@ -132,9 +132,9 @@ class AccountController extends WebController
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
 
-        return $this->inertiaRender('Accounts/AccountEdit', [
-            'account' => AdminAccountData::fromModel($account, $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL)),
-        ]);
+        return $this->inertiaRender('Accounts/AccountEdit', new AdminAccountPageData(
+            account: AdminAccountData::fromModel($account, $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL)),
+        ));
     }
 
     public function update(AccountRequest $request, Account $account)

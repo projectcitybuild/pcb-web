@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Manage;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminManageHomePageData;
 use App\Http\Data\ManageHomeRecentActivityData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
@@ -12,6 +13,7 @@ use App\Models\Audit;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\Request;
 use Inertia\Response;
+use Spatie\LaravelData\Optional;
 
 class HomeController extends WebController
 {
@@ -33,13 +35,13 @@ class HomeController extends WebController
             ->orderByDesc('id')
             ->limit(8)
             ->get()
-            ->map(function (Audit $audit): array {
+            ->map(function (Audit $audit): ManageHomeRecentActivityData {
                 $user = $audit->user;
                 $subjectType = $audit->auditable
                     ? class_basename($audit->auditable)
                     : ucfirst(class_basename($audit->auditable_type ?? 'Unknown item'));
 
-                return (new ManageHomeRecentActivityData(
+                return new ManageHomeRecentActivityData(
                     id: 'audit-'.$audit->id,
                     actor: $user?->getAttribute('username')
                         ?? $user?->getAttribute('name')
@@ -51,17 +53,16 @@ class HomeController extends WebController
                     event: $audit->event,
                     subject: $subjectType.($audit->auditable_id !== null ? ' #'.$audit->auditable_id : ''),
                     createdAt: $audit->created_at?->toIso8601String() ?? '',
-                ))->toArray();
+                );
             })
             ->values()
             ->all();
 
-        $props = ['recentActivities' => $recentActivities];
-
-        if ($request->user()->isAdmin()) {
-            $props['activityUrl'] = route(RoutesWebAdmin::AUDITING_INDEX);
-        }
-
-        return $this->inertiaRender('Home', $props);
+        return $this->inertiaRender('Home', new AdminManageHomePageData(
+            recentActivities: $recentActivities,
+            activityUrl: $request->user()->isAdmin()
+                ? route(RoutesWebAdmin::AUDITING_INDEX)
+                : Optional::create(),
+        ));
     }
 }

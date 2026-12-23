@@ -155,7 +155,7 @@ function shortClassName(name: string): string {
     return name.split('\\').pop() ?? name
 }
 
-function attemptsLabel(run: BackgroundJobRunListEntry): string {
+function attemptsLabel(run: App.Http.Data.AdminBackgroundJobRunListData): string {
     return run.max_attempts === null ? `${run.attempts}` : `${run.attempts}/${run.max_attempts}`
 }
 

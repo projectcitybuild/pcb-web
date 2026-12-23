@@ -2,6 +2,7 @@
 
 namespace App\Domains\BackgroundJobs;
 
+use App\Domains\BackgroundJobs\Data\ScheduledTaskRunStatus;
 use App\Models\ScheduledTaskRun;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -32,7 +33,7 @@ class ScheduledTaskHistory
      *     secondsUntilNextRun: int,
      *     lastDueAt: string,
      *     expectedToRun: bool,
-     *     recentRuns: list<array{id: string, status: string, startedAt: string, finishedAt: string|null, durationMs: int|null, exitCode: int|null, exceptionClass: string|null}>,
+     *     recentRuns: list<array{id: string, status: ScheduledTaskRunStatus, startedAt: string, finishedAt: string|null, durationMs: int|null, exitCode: int|null, exceptionClass: string|null}>,
      *     lastSkippedAt: string|null,
      *     missed: bool
      * }>
@@ -69,7 +70,7 @@ class ScheduledTaskHistory
      * The latest runs of each task, oldest first, in one query.
      *
      * @param  list<string>  $taskIds
-     * @return array<string, list<array{id: string, status: string, startedAt: string, finishedAt: string|null, durationMs: int|null, exitCode: int|null, exceptionClass: string|null}>>
+     * @return array<string, list<array{id: string, status: ScheduledTaskRunStatus, startedAt: string, finishedAt: string|null, durationMs: int|null, exitCode: int|null, exceptionClass: string|null}>>
      */
     private function recentRunsByTask(array $taskIds): array
     {
@@ -90,7 +91,7 @@ class ScheduledTaskHistory
             ->groupBy('task_id')
             ->map(fn ($runs): array => $runs->map(fn (ScheduledTaskRun $run): array => [
                 'id' => $run->getKey(),
-                'status' => $run->status->value,
+                'status' => $run->status,
                 'startedAt' => $run->started_at->toISOString(),
                 'finishedAt' => $run->finished_at?->toISOString(),
                 'durationMs' => $run->duration_ms,

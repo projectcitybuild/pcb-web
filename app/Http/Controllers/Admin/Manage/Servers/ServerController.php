@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminServerData;
+use App\Http\Data\AdminServerEditPageData;
+use App\Http\Data\AdminServerListPageData;
 use App\Http\Requests\Admin\Manage\ServerRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Server;
@@ -36,9 +38,12 @@ class ServerController extends WebController
         $query = Server::query();
         $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
         $servers = $query->get()
-            ->map(fn (Server $server): array => AdminServerData::fromModel($server)->toArray());
+            ->map(fn (Server $server): AdminServerData => AdminServerData::fromModel($server));
 
-        return $this->inertiaRender('Servers/ServerList', compact('servers') + $sortState);
+        return $this->inertiaRender('Servers/ServerList', new AdminServerListPageData(
+            ...$sortState,
+            servers: $servers->all(),
+        ));
     }
 
     public function create(Request $request)
@@ -62,9 +67,9 @@ class ServerController extends WebController
     {
         $this->requires(WebManagePermission::SERVERS_EDIT);
 
-        return $this->inertiaRender('Servers/ServerEdit', [
-            'server' => AdminServerData::fromModel($server),
-        ]);
+        return $this->inertiaRender('Servers/ServerEdit', new AdminServerEditPageData(
+            server: AdminServerData::fromModel($server),
+        ));
     }
 
     public function update(ServerRequest $request, Server $server)

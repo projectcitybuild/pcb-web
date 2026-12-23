@@ -20,6 +20,8 @@ it('serializes the permission list page through the permission DTO', function ()
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Permissions/PermissionList')
-            ->where('permissions', array_map(fn (string $name): array => ['name' => $name], WebPermissions::names()))
+            ->where('available_permissions', array_map(fn (string $name): array => ['name' => $name], WebPermissions::names()))
+            // The navigation reads the viewer's own permissions from this shared prop
+            ->where('permissions', [WebManagePermission::PERMISSIONS_VIEW->value])
         );
 });

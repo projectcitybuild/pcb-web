@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminRoleData;
+use App\Http\Data\AdminRoleEditPageData;
 use App\Http\Requests\Admin\Manage\RoleRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
@@ -94,9 +95,9 @@ class RoleController extends WebController
     {
         $this->requires(WebManagePermission::ROLES_EDIT);
 
-        return $this->inertiaRender('Roles/RoleEdit', [
-            'role' => AdminRoleData::fromModel($role),
-        ]);
+        return $this->inertiaRender('Roles/RoleEdit', new AdminRoleEditPageData(
+            role: AdminRoleData::fromModel($role),
+        ));
     }
 
     public function update(RoleRequest $request, Role $role): RedirectResponse

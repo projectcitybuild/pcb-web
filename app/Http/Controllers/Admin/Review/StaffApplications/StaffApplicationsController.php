@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminReviewDiscussionData;
 use App\Http\Data\AdminStaffApplicationData;
+use App\Http\Data\AdminStaffApplicationPageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\ReviewDiscussion;
@@ -70,17 +71,17 @@ final class StaffApplicationsController extends WebController
             ? $application->reviewDiscussions()->purpose(ReviewDiscussion::PURPOSE_REVIEW)->first()
             : null;
 
-        return $this->inertiaRender('StaffApplications/StaffApplicationShow', [
-            'application' => AdminStaffApplicationData::fromModel(
+        return $this->inertiaRender('StaffApplications/StaffApplicationShow', new AdminStaffApplicationPageData(
+            application: AdminStaffApplicationData::fromModel(
                 $application,
                 $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL),
             ),
-            'canViewDiscussion' => $canViewDiscussion,
-            'canDecide' => $this->can(WebReviewPermission::STAFF_APPS_DECIDE),
-            'discussion' => $discussion === null
+            canViewDiscussion: $canViewDiscussion,
+            canDecide: $this->can(WebReviewPermission::STAFF_APPS_DECIDE),
+            discussion: $discussion === null
                 ? null
                 : AdminReviewDiscussionData::fromModel($discussion, $reviewDiscussionService->latestMessages($discussion)),
-        ]);
+        ));
     }
 
     public function approve(StaffApplication $application, ApproveStaffApplication $approveStaffApplication): RedirectResponse

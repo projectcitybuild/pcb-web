@@ -7,6 +7,7 @@ use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Data\AdminAccountBadgeData;
+use App\Http\Data\AdminAccountBadgeSelectPageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\Badge;
@@ -23,13 +24,13 @@ class AccountBadgeController
         $this->requires(WebManagePermission::ACCOUNTS_VIEW);
 
         $badges = Badge::get();
-        $accountBadgeIds = $account->badges->pluck(Badge::primaryKey());
+        $accountBadgeIds = $account->badges->pluck(Badge::primaryKey())->all();
 
-        return $this->inertiaRender('Accounts/AccountBadgeSelect', [
-            'badges' => $badges->map(AdminAccountBadgeData::fromModel(...))->all(),
-            'account_badge_ids' => $accountBadgeIds ?? [],
-            'account_id' => $account->id,
-        ]);
+        return $this->inertiaRender('Accounts/AccountBadgeSelect', new AdminAccountBadgeSelectPageData(
+            badges: $badges->map(AdminAccountBadgeData::fromModel(...))->all(),
+            account_badge_ids: $accountBadgeIds,
+            account_id: $account->id,
+        ));
     }
 
     public function update(Request $request, Account $account)

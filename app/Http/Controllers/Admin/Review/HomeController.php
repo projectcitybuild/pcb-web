@@ -7,6 +7,7 @@ use App\Domains\Permissions\WebReviewPermission;
 use App\Domains\ReviewQueue\OldestPendingReviewItems;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminReviewHomePageData;
 use App\Http\Data\ReviewHomeOldestPendingData;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -22,8 +23,8 @@ class HomeController extends WebController
     {
         $this->requires('web.review.*');
 
-        return $this->inertiaRender('Home', [
-            'oldestPending' => new ReviewHomeOldestPendingData(
+        return $this->inertiaRender('Home', new AdminReviewHomePageData(
+            oldestPending: new ReviewHomeOldestPendingData(
                 pending_appeals: $this->oldestIfPermitted(
                     WebReviewPermission::BAN_APPEALS_VIEW,
                     fn () => $oldestPending->banAppeal(),
@@ -45,7 +46,7 @@ class HomeController extends WebController
                     fn () => $oldestPending->staffApplication(),
                 ),
             ),
-        ]);
+        ));
     }
 
     /**

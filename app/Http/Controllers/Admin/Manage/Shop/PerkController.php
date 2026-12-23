@@ -8,7 +8,9 @@ use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminPerkCreatePageData;
 use App\Http\Data\AdminPerkData;
+use App\Http\Data\AdminPerkEditPageData;
 use App\Http\Requests\Admin\Manage\PerkRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Perk;
@@ -53,9 +55,9 @@ class PerkController extends WebController
     {
         $this->requires(WebManagePermission::SHOP_EDIT);
 
-        return $this->inertiaRender('Perks/PerkCreate', [
-            'allowed_permission_nodes' => config('perks.allowed_permission_nodes'),
-        ]);
+        return $this->inertiaRender('Perks/PerkCreate', new AdminPerkCreatePageData(
+            allowed_permission_nodes: config('perks.allowed_permission_nodes'),
+        ));
     }
 
     public function store(PerkRequest $request, SavePerk $savePerk)
@@ -72,10 +74,10 @@ class PerkController extends WebController
 
         $perk->load('permissions')->loadExists(['grants', 'products']);
 
-        return $this->inertiaRender('Perks/PerkEdit', [
-            'perk' => AdminPerkData::fromModel($perk),
-            'allowed_permission_nodes' => config('perks.allowed_permission_nodes'),
-        ]);
+        return $this->inertiaRender('Perks/PerkEdit', new AdminPerkEditPageData(
+            perk: AdminPerkData::fromModel($perk),
+            allowed_permission_nodes: config('perks.allowed_permission_nodes'),
+        ));
     }
 
     public function update(PerkRequest $request, Perk $perk, SavePerk $savePerk)

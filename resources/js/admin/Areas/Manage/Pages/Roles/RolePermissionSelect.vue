@@ -15,19 +15,12 @@ import TableCell from '../../../../Components/TableCell.vue'
 import TableHead from '../../../../Components/TableHead.vue'
 import TableRow from '../../../../Components/TableRow.vue'
 
-interface Props {
-    success?: string,
-    permissions: App.Http.Data.AdminPermissionData[],
-    role_permissions: string[],
-    role_id: number,
-}
-
 interface PermissionGroup {
     name: string,
     permissions: App.Http.Data.AdminPermissionData[],
 }
 
-const props = defineProps<Props>()
+const props = defineProps<AdminPageProps<'manage/Roles/RolePermissionSelect'>>()
 const form = useForm({
     role_permissions: props.role_permissions,
 })
@@ -36,7 +29,7 @@ const search = ref('')
 const filteredPermissions = computed(() => {
     const query = search.value.trim().toLowerCase()
 
-    return props.permissions.filter(permission => permission.name.toLowerCase().includes(query))
+    return props.available_permissions.filter(permission => permission.name.toLowerCase().includes(query))
 })
 const permissionGroups = computed<PermissionGroup[]>(() => {
     const groups = new Map<string, App.Http.Data.AdminPermissionData[]>()
@@ -60,8 +53,8 @@ const permissionGroups = computed<PermissionGroup[]>(() => {
     }))
 })
 const selectedCount = computed(() => form.role_permissions.length)
-const allSelected = computed(() => props.permissions.length > 0
-    && selectedCount.value === props.permissions.length)
+const allSelected = computed(() => props.available_permissions.length > 0
+    && selectedCount.value === props.available_permissions.length)
 
 useUnsavedChangesWarning(form)
 
@@ -72,7 +65,7 @@ function submit(): void {
 }
 
 function selectAll(): void {
-    form.role_permissions = props.permissions.map(permission => permission.name)
+    form.role_permissions = props.available_permissions.map(permission => permission.name)
 }
 
 function deselectAll(): void {
@@ -104,7 +97,7 @@ function deselectAll(): void {
                         Roles do not inherit permissions assigned to other roles.
                     </p>
                     <p class="mt-3 text-sm font-medium text-foreground" aria-live="polite">
-                        {{ selectedCount }} of {{ permissions.length }} permissions selected
+                        {{ selectedCount }} of {{ available_permissions.length }} permissions selected
                     </p>
                 </Card>
 

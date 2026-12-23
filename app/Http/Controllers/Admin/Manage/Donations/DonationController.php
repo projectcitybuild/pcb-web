@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminDonationData;
+use App\Http\Data\AdminDonationPageData;
 use App\Http\Requests\Admin\Manage\DonationRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Donation;
@@ -86,10 +87,9 @@ class DonationController extends WebController
     {
         $this->requires(WebManagePermission::DONATIONS_EDIT);
 
-        return $this->inertiaRender(
-            'Donations/DonationEdit',
-            ['donation' => AdminDonationData::fromModel($donation, $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL))],
-        );
+        return $this->inertiaRender('Donations/DonationEdit', new AdminDonationPageData(
+            donation: AdminDonationData::fromModel($donation, $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL)),
+        ));
     }
 
     public function update(DonationRequest $request, Donation $donation)

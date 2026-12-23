@@ -14,6 +14,8 @@ use App\Http\Data\AdminAuditArrayEntryData;
 use App\Http\Data\AdminAuditChangeData;
 use App\Http\Data\AdminAuditDetailData;
 use App\Http\Data\AdminAuditListEntryData;
+use App\Http\Data\AdminAuditListPageData;
+use App\Http\Data\AdminAuditPageData;
 use App\Http\Data\AdminAuditTypeData;
 use App\Http\Data\AdminAuditValueData;
 use App\Http\Routes\RoutesWebAdmin;
@@ -75,29 +77,31 @@ class ActivityController extends WebController
             ->distinct()
             ->orderBy('auditable_type')
             ->pluck('auditable_type')
-            ->map(fn (string $type): array => (new AdminAuditTypeData(
+            ->map(fn (string $type): AdminAuditTypeData => new AdminAuditTypeData(
                 value: $type,
                 label: class_basename($type),
-            ))->toArray())
-            ->values();
+            ))
+            ->values()
+            ->all();
 
         $allAuditEvents = Audit::query()
             ->select('event')
             ->distinct()
             ->orderBy('event')
-            ->pluck('event');
+            ->pluck('event')
+            ->all();
 
-        return $this->inertiaRender('Activity/AuditList', [
-            'audits' => $audits,
-            'auditableTypes' => $allAuditableTypes,
-            'auditEvents' => $allAuditEvents,
-            'filters' => [
+        return $this->inertiaRender('Activity/AuditList', new AdminAuditListPageData(
+            ...$sortState,
+            audits: $audits->toArray(),
+            auditableTypes: $allAuditableTypes,
+            auditEvents: $allAuditEvents,
+            filters: [
                 'auditable_type' => $activeAuditFilters['auditable_type'] ?? '',
                 'audit_event' => $activeAuditFilters['audit_event'] ?? '',
             ],
-            'indexUrl' => route(RoutesWebAdmin::AUDITING_INDEX),
-            ...$sortState,
-        ]);
+            indexUrl: route(RoutesWebAdmin::AUDITING_INDEX),
+        ));
     }
 
     public function show(Request $request, Audit $audit): Response
@@ -132,8 +136,8 @@ class ActivityController extends WebController
             })
             ->values();
 
-        return $this->inertiaRender('Activity/AuditShow', [
-            'audit' => new AdminAuditDetailData(
+        return $this->inertiaRender('Activity/AuditShow', new AdminAuditPageData(
+            audit: new AdminAuditDetailData(
                 id: $audit->id,
                 actor: $audit->user?->username ?? 'System',
                 subject: $audit->auditable
@@ -147,8 +151,8 @@ class ActivityController extends WebController
                 createdAt: $audit->created_at->toIso8601String(),
                 changes: $changes->all(),
             ),
-            'indexUrl' => route(RoutesWebAdmin::AUDITING_INDEX),
-        ]);
+            indexUrl: route(RoutesWebAdmin::AUDITING_INDEX),
+        ));
     }
 
     /**

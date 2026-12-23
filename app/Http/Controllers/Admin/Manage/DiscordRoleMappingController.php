@@ -8,6 +8,7 @@ use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminDiscordRoleMappingListPageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\DiscordRoleMapping;
 use App\Models\Role;
@@ -28,10 +29,10 @@ final class DiscordRoleMappingController extends WebController
         $guildId = config('services.discord.guild_id');
         $guildConfigured = is_string($guildId) && DiscordSnowflake::isValid($guildId);
 
-        return $this->inertiaRender('Discord/DiscordRoleMappingList', [
-            'guild_id' => $guildConfigured ? $guildId : null,
-            'guild_configured' => $guildConfigured,
-            'roles' => Role::query()
+        return $this->inertiaRender('Discord/DiscordRoleMappingList', new AdminDiscordRoleMappingListPageData(
+            guild_id: $guildConfigured ? $guildId : null,
+            guild_configured: $guildConfigured,
+            roles: Role::query()
                 ->orderBy('name')
                 ->get(['id', 'name'])
                 ->map(fn (Role $role): array => [
@@ -39,7 +40,7 @@ final class DiscordRoleMappingController extends WebController
                     'name' => $role->name,
                 ])
                 ->all(),
-            'mappings' => DiscordRoleMapping::query()
+            mappings: DiscordRoleMapping::query()
                 ->with('role:id,name')
                 ->when($guildConfigured, fn ($query) => $query->where('guild_id', $guildId), fn ($query) => $query->whereRaw('1 = 0'))
                 ->orderBy('id')
@@ -52,7 +53,7 @@ final class DiscordRoleMappingController extends WebController
                     'enabled' => $mapping->enabled,
                 ])
                 ->all(),
-        ]);
+        ));
     }
 
     public function store(Request $request, DiscordRoleSyncDispatcher $dispatcher): RedirectResponse

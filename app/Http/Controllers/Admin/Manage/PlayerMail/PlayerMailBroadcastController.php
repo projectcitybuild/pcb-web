@@ -10,6 +10,8 @@ use App\Domains\PlayerMail\UseCases\BroadcastPlayerMail;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminPlayerMailListPageData;
+use App\Http\Data\AdminPlayerMailPageData;
 use App\Http\Data\PlayerMailBroadcastPageData;
 use App\Http\Data\PlayerMailBroadcastSummaryData;
 use App\Http\Data\PlayerMailComposePageData;
@@ -75,14 +77,14 @@ class PlayerMailBroadcastController extends WebController
                 created_at: $broadcast->created_at->toISOString(),
             ))->toArray());
 
-        return $this->inertiaRender('PlayerMail/Index', [
-            'broadcasts' => $broadcasts,
-            'filters' => [
+        return $this->inertiaRender('PlayerMail/Index', new AdminPlayerMailListPageData(
+            ...$sortState,
+            broadcasts: $broadcasts->toArray(),
+            filters: [
                 'search' => $filters['search'] ?? '',
                 'status' => $filters['status'] ?? '',
             ],
-            ...$sortState,
-        ]);
+        ));
     }
 
     public function create(Request $request): Response
@@ -92,10 +94,10 @@ class PlayerMailBroadcastController extends WebController
         $account = $request->user();
         abort_unless($account instanceof Account, 401);
 
-        return $this->inertiaRender('PlayerMail/Create', (new PlayerMailComposePageData(
+        return $this->inertiaRender('PlayerMail/Create', new PlayerMailComposePageData(
             recipientCount: MinecraftPlayer::query()->count(),
             sender: $account->username,
-        ))->toArray());
+        ));
     }
 
     public function show(Request $request, PlayerMailBroadcast $broadcast): Response
@@ -109,8 +111,8 @@ class PlayerMailBroadcastController extends WebController
             fn (mixed $value): bool => $value !== null && $value !== '',
         );
 
-        return $this->inertiaRender('PlayerMail/Show', [
-            'broadcast' => (new PlayerMailBroadcastPageData(
+        return $this->inertiaRender('PlayerMail/Show', new AdminPlayerMailPageData(
+            broadcast: new PlayerMailBroadcastPageData(
                 id: $broadcast->id,
                 subject: $broadcast->mail->subject,
                 body: $broadcast->mail->body,
@@ -120,12 +122,12 @@ class PlayerMailBroadcastController extends WebController
                 created_at: $broadcast->created_at->toISOString(),
                 started_at: $broadcast->started_at?->toISOString(),
                 completed_at: $broadcast->completed_at?->toISOString(),
-            ))->toArray(),
-            'audienceEstimate' => MinecraftPlayer::query()
+            ),
+            audienceEstimate: MinecraftPlayer::query()
                 ->where('id', '<=', $broadcast->max_player_id)
                 ->count(),
-            'backUrl' => route(RoutesWebAdmin::MANAGE_PLAYER_MAIL_INDEX, $backFilters),
-        ]);
+            backUrl: route(RoutesWebAdmin::MANAGE_PLAYER_MAIL_INDEX, $backFilters),
+        ));
     }
 
     public function storeFromManage(Request $request, BroadcastPlayerMail $broadcastPlayerMail): RedirectResponse

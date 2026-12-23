@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminPlayerWarningData;
+use App\Http\Data\AdminWarningEditPageData;
 use App\Http\Requests\Admin\Manage\WarningRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftPlayer;
@@ -80,9 +81,9 @@ class PlayerWarningController extends WebController
 
         $warning->load('warnedPlayer', 'warnerPlayer');
 
-        return $this->inertiaRender('Warnings/WarningEdit', [
-            'warning' => AdminPlayerWarningData::fromModel($warning),
-        ]);
+        return $this->inertiaRender('Warnings/WarningEdit', new AdminWarningEditPageData(
+            warning: AdminPlayerWarningData::fromModel($warning),
+        ));
     }
 
     public function update(WarningRequest $request, PlayerWarning $warning)

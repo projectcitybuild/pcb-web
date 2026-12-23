@@ -7,6 +7,7 @@ use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminWorldEditPageData;
 use App\Http\Data\MinecraftWorldData;
 use App\Http\Requests\Admin\Manage\WorldRequest;
 use App\Http\Routes\RoutesWebAdmin;
@@ -71,9 +72,9 @@ class MinecraftWorldController extends WebController
     {
         $this->requires(WebManagePermission::WORLDS_EDIT);
 
-        return $this->inertiaRender('Worlds/WorldEdit', [
-            'world' => MinecraftWorldData::fromModel($world),
-        ]);
+        return $this->inertiaRender('Worlds/WorldEdit', new AdminWorldEditPageData(
+            world: MinecraftWorldData::fromModel($world),
+        ));
     }
 
     public function update(WorldRequest $request, MinecraftWorld $world)

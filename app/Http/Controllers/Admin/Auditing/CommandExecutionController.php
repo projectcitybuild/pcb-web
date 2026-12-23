@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminCommandExecutionData;
+use App\Http\Data\AdminCommandExecutionListPageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\CommandExecution;
 use Illuminate\Http\Request;
@@ -67,15 +68,15 @@ final class CommandExecutionController extends WebController
                 'player' => $execution->player?->alias,
             ]);
 
-        return $this->inertiaRender('CommandExecutions/CommandExecutionList', [
-            'executions' => $executions,
-            'filters' => [
+        return $this->inertiaRender('CommandExecutions/CommandExecutionList', new AdminCommandExecutionListPageData(
+            ...$sortState,
+            executions: $executions->toArray(),
+            filters: [
                 'search' => $filters['search'] ?? '',
                 'actor_type' => $filters['actor_type'] ?? '',
                 'outcome' => $filters['outcome'] ?? '',
             ],
-            'indexUrl' => route(RoutesWebAdmin::AUDITING_COMMAND_EXECUTIONS_INDEX),
-            ...$sortState,
-        ]);
+            indexUrl: route(RoutesWebAdmin::AUDITING_COMMAND_EXECUTIONS_INDEX),
+        ));
     }
 }

@@ -7,7 +7,10 @@ use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminServerTokenCreatePageData;
 use App\Http\Data\AdminServerTokenData;
+use App\Http\Data\AdminServerTokenEditPageData;
+use App\Http\Data\AdminServerTokenListPageData;
 use App\Http\Requests\Admin\Manage\ServerTokenRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Server;
@@ -37,22 +40,23 @@ class ServerTokenController extends WebController
         $query = ServerToken::query()->with('server:id,name');
         $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
         $tokens = $query->get()
-            ->map(fn (ServerToken $serverToken): array => AdminServerTokenData::fromModel($serverToken)->toArray());
+            ->map(fn (ServerToken $serverToken): AdminServerTokenData => AdminServerTokenData::fromModel($serverToken));
 
-        return $this->inertiaRender('ServerTokens/ServerTokensList', [
-            'tokens' => $tokens,
+        return $this->inertiaRender('ServerTokens/ServerTokensList', new AdminServerTokenListPageData(
+            ...$sortState,
+            tokens: $tokens->all(),
             // Only present on the request immediately after creation; see store()
-            'revealed_token' => $request->session()->get(self::REVEALED_TOKEN_SESSION_KEY),
-        ] + $sortState);
+            revealed_token: $request->session()->get(self::REVEALED_TOKEN_SESSION_KEY),
+        ));
     }
 
     public function create(Request $request)
     {
         $this->requires(WebManagePermission::SERVER_TOKENS_EDIT);
 
-        return $this->inertiaRender('ServerTokens/ServerTokenCreate', [
-            'servers' => $this->serverOptions(),
-        ]);
+        return $this->inertiaRender('ServerTokens/ServerTokenCreate', new AdminServerTokenCreatePageData(
+            servers: $this->serverOptions(),
+        ));
     }
 
     public function store(ServerTokenRequest $request)
@@ -75,10 +79,10 @@ class ServerTokenController extends WebController
     {
         $this->requires(WebManagePermission::SERVER_TOKENS_EDIT);
 
-        return $this->inertiaRender('ServerTokens/ServerTokenEdit', [
-            'token' => AdminServerTokenData::fromModel($serverToken),
-            'servers' => $this->serverOptions(),
-        ]);
+        return $this->inertiaRender('ServerTokens/ServerTokenEdit', new AdminServerTokenEditPageData(
+            token: AdminServerTokenData::fromModel($serverToken),
+            servers: $this->serverOptions(),
+        ));
     }
 
     public function update(ServerTokenRequest $request, ServerToken $serverToken)

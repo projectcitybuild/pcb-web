@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminCommandExecutionData;
+use App\Http\Data\AdminOpElevationListPageData;
+use App\Http\Data\AdminOpElevationPageData;
 use App\Http\Data\AdminPlayerOpElevationData;
 use App\Models\CommandExecution;
 use App\Models\PlayerOpElevation;
@@ -39,10 +41,10 @@ class PlayerOpElevationController extends WebController
             ->withQueryString()
             ->through(fn (PlayerOpElevation $elevation): array => AdminPlayerOpElevationData::fromModel($elevation)->toArray());
 
-        return $this->inertiaRender('OpElevations/OpElevationList', [
-            'elevations' => $elevations,
+        return $this->inertiaRender('OpElevations/OpElevationList', new AdminOpElevationListPageData(
             ...$sortState,
-        ]);
+            elevations: $elevations->toArray(),
+        ));
     }
 
     public function show(Request $request, PlayerOpElevation $elevation): Response
@@ -64,9 +66,9 @@ class PlayerOpElevationController extends WebController
             ->withQueryString()
             ->through(fn (CommandExecution $command): array => AdminCommandExecutionData::fromModel($command)->toArray());
 
-        return $this->inertiaRender('OpElevations/OpElevationShow', [
-            'elevation' => AdminPlayerOpElevationData::fromModel($elevation)->toArray(),
-            'commands' => $commands,
-        ]);
+        return $this->inertiaRender('OpElevations/OpElevationShow', new AdminOpElevationPageData(
+            elevation: AdminPlayerOpElevationData::fromModel($elevation),
+            commands: $commands->toArray(),
+        ));
     }
 }

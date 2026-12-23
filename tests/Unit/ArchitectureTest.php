@@ -9,6 +9,7 @@ use App\Domains\Login\UseCases\LoginAccount;
 use App\Domains\MinecraftStats\UseCases\CreatePlayerStatsBatchJob;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\PermissionsServiceProvider;
+use App\Http\Data\AdminSharedPagePropsData;
 use Illuminate\Support\Facades\File;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\Finder\SplFileInfo;
@@ -88,3 +89,23 @@ it('makes guarded writes only in the classes that own them', function (string $p
         ['Domains/Entitlements/UseCases/ChangeAccountRoles.php'],
     ],
 ]);
+
+it('gives no page prop the name of a shared prop, which would replace the shared value', function () {
+    $propertyNames = fn (string $class): array => array_map(
+        fn (ReflectionProperty $property): string => $property->getName(),
+        (new ReflectionClass($class))->getProperties(ReflectionProperty::IS_PUBLIC),
+    );
+    $sharedNames = $propertyNames(AdminSharedPagePropsData::class);
+    $pageClasses = array_map(
+        fn (SplFileInfo $file): string => 'App\\Http\\Data\\'.$file->getBasename('.php'),
+        array_values(array_filter(
+            File::files(app_path('Http/Data')),
+            fn (SplFileInfo $file): bool => str_ends_with($file->getFilename(), 'PageData.php'),
+        )),
+    );
+
+    expect($pageClasses)->not->toBeEmpty();
+    foreach ($pageClasses as $pageClass) {
+        expect(array_intersect($propertyNames($pageClass), $sharedNames))->toBe([], $pageClass);
+    }
+});
