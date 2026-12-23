@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Api\v3\Server;
 
+use App\Domains\MinecraftEventBus\Data\MinecraftConfigApiData;
 use App\Http\Controllers\ApiController;
-use App\Http\Data\MinecraftConfigApiData;
 use App\Models\MinecraftConfig;
 use Illuminate\Http\Request;
 

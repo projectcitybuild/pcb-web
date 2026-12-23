@@ -259,6 +259,18 @@ parameters:
 			path: app/Domains/Instagram/InstagramImageWatermarker.php
 
 		-
+			message: '#^PHPDoc type for property App\\Domains\\MinecraftEventBus\\Data\\MinecraftConfigApiData\:\:\$config with type array\<string, array\<string, array\<int\|string, array\<string, bool\|int\|list\<array\<string, string\|null\>\>\|string\|null\>\|string\>\|float\|int\|string\>\|int\|string\|null\>\|null is not subtype of native type object\|null\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Domains/MinecraftEventBus/Data/MinecraftConfigApiData.php
+
+		-
+			message: '#^Instanceof between string\|null and App\\Domains\\Bans\\Data\\UnbanType will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: app/Domains/MinecraftEventBus/Data/MinecraftPlayerBanData.php
+
+		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: mixed, Closure\(App\\Models\\Server\)\: Illuminate\\Foundation\\Bus\\PendingDispatch given\.$#'
 			identifier: argument.type
 			count: 1
@@ -617,18 +629,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Data/AdminPlayerOpElevationData.php
-
-		-
-			message: '#^PHPDoc type for property App\\Http\\Data\\MinecraftConfigApiData\:\:\$config with type array\<string, array\<string, array\<int\|string, array\<string, bool\|int\|list\<array\<string, string\|null\>\>\|string\|null\>\|string\>\|float\|int\|string\>\|int\|string\|null\>\|null is not subtype of native type object\|null\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Http/Data/MinecraftConfigApiData.php
-
-		-
-			message: '#^Instanceof between string\|null and App\\Domains\\Bans\\Data\\UnbanType will always evaluate to false\.$#'
-			identifier: instanceof.alwaysFalse
-			count: 1
-			path: app/Http/Data/MinecraftPlayerBanData.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>alias" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'

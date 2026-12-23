@@ -2,6 +2,8 @@
 
 namespace App\Http\Data;
 
+use App\Domains\MinecraftEventBus\Data\GameIPBanApiData;
+use App\Domains\MinecraftEventBus\Data\MinecraftPlayerBanData;
 use Dedoc\Scramble\Attributes\SchemaName;
 use Spatie\LaravelData\Data;
 

@@ -3,6 +3,8 @@
 namespace App\Domains\MinecraftEventBus\Jobs;
 
 use App\Core\Data\JobQueue;
+use App\Domains\MinecraftEventBus\Data\GameIPBanApiData;
+use App\Domains\MinecraftEventBus\Data\MinecraftPlayerApiData;
 use App\Domains\MinecraftEventBus\UseCases\PostEventToServer;
 use App\Models\GameIPBan;
 use App\Models\Server;
@@ -28,7 +30,10 @@ class NotifyIpBannedJob implements ShouldQueue
         $postEventToServer->send(
             server: $this->server,
             path: 'events/ban/ip',
-            payload: $this->ban->toArray(),
+            payload: [
+                ...GameIPBanApiData::fromModel($this->ban)->toArray(),
+                'banner_player' => MinecraftPlayerApiData::fromModel($this->ban->bannerPlayer)->toArray(),
+            ],
         );
     }
 }

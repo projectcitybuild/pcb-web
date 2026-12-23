@@ -134,7 +134,7 @@ it('sends an updated config to servers', function () {
     Http::assertSentCount(1);
     Http::assertSent(fn (Request $request): bool => $request->url() === 'http://10.0.0.5:8080/events/config'
         && $request['version'] === 7
-        && $request['config'] === ['warps' => ['items_per_page' => 20]]);
+        && json_decode($request->body(), true)['config'] === ['warps' => ['items_per_page' => 20]]);
 });
 
 /**
@@ -222,3 +222,38 @@ it('tells the server which online players received mail', function () {
             'sender' => 'Notch',
         ]);
 });
+
+it('sends exactly the documented fields, since PCBridge parses events with its API models', function (Closure $dispatchEvent, string $schema, array $players) {
+    createEventBusServers();
+    Http::fake(['http://10.0.0.5:8080/*' => Http::response()]);
+
+    $dispatchEvent();
+
+    $payload = Http::recorded()->sole()[0]->data();
+    $schemas = json_decode(file_get_contents(base_path('docs/openapi/v3.json')), true)['components']['schemas'];
+    $documented = fn (string $name): array => array_keys($schemas[$name]['properties']);
+
+    expect(array_keys($payload))->toEqualCanonicalizing([...$documented($schema), ...$players]);
+    foreach ($players as $player) {
+        expect(array_keys($payload[$player]))->toEqualCanonicalizing($documented('MinecraftPlayer'));
+    }
+})->with([
+    'player banned' => [
+        fn () => MinecraftUuidBanned::dispatch(GamePlayerBan::factory()
+            ->bannedPlayer(MinecraftPlayer::factory())
+            ->bannedBy(MinecraftPlayer::factory())
+            ->create()),
+        'MinecraftPlayerBanData',
+        ['banned_player', 'banner_player'],
+    ],
+    'IP banned' => [
+        fn () => IpAddressBanned::dispatch(GameIPBan::factory()->bannedBy(MinecraftPlayer::factory())->create()),
+        'GameIPBan',
+        ['banner_player'],
+    ],
+    'config updated' => [
+        fn () => MinecraftConfigUpdated::dispatch(MinecraftConfig::factory()->create()),
+        'MinecraftConfigApiData',
+        [],
+    ],
+]);

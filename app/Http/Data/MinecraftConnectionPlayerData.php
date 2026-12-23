@@ -2,6 +2,7 @@
 
 namespace App\Http\Data;
 
+use App\Domains\MinecraftEventBus\Data\MinecraftPlayerApiData;
 use Dedoc\Scramble\Attributes\SchemaName;
 use Spatie\LaravelData\Data;
 

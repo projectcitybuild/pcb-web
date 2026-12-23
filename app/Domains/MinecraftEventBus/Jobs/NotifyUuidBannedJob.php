@@ -3,6 +3,8 @@
 namespace App\Domains\MinecraftEventBus\Jobs;
 
 use App\Core\Data\JobQueue;
+use App\Domains\MinecraftEventBus\Data\MinecraftPlayerApiData;
+use App\Domains\MinecraftEventBus\Data\MinecraftPlayerBanData;
 use App\Domains\MinecraftEventBus\UseCases\PostEventToServer;
 use App\Models\GamePlayerBan;
 use App\Models\Server;
@@ -28,7 +30,13 @@ class NotifyUuidBannedJob implements ShouldQueue
         $postToServer->send(
             server: $this->server,
             path: 'events/ban/uuid',
-            payload: $this->ban->toArray(),
+            payload: [
+                ...MinecraftPlayerBanData::fromModel($this->ban)->toArray(),
+                'banned_player' => MinecraftPlayerApiData::fromModel($this->ban->bannedPlayer)->toArray(),
+                'banner_player' => $this->ban->bannerPlayer === null
+                    ? null
+                    : MinecraftPlayerApiData::fromModel($this->ban->bannerPlayer)->toArray(),
+            ],
         );
     }
 }

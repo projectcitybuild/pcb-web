@@ -3,6 +3,7 @@
 namespace App\Domains\MinecraftEventBus\Jobs;
 
 use App\Core\Data\JobQueue;
+use App\Domains\MinecraftEventBus\Data\MinecraftConfigApiData;
 use App\Domains\MinecraftEventBus\UseCases\PostEventToServer;
 use App\Models\MinecraftConfig;
 use App\Models\Server;
@@ -26,7 +27,7 @@ class NotifyMinecraftConfigUpdatedJob implements ShouldQueue
         $postEventToServer->send(
             server: $this->server,
             path: 'events/config',
-            payload: $this->config->toArray(),
+            payload: MinecraftConfigApiData::fromModel($this->config)->toArray(),
         );
     }
 }

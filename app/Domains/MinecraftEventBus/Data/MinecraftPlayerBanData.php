@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Data;
+namespace App\Domains\MinecraftEventBus\Data;
 
 use App\Domains\Bans\Data\UnbanType;
 use App\Models\GamePlayerBan;

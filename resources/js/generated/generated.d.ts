@@ -84,6 +84,175 @@ declare namespace App {
                     "sign" | "book" | "item_rename" | "mail";
             }
         }
+        export namespace MinecraftEventBus {
+            export namespace Data {
+                export type GameIPBanApiData = {
+                    id: number;
+                    banner_player_id: number;
+                    ip_address: string;
+                    reason: string;
+                    created_at: string | null;
+                    updated_at: string | null;
+                    unbanned_at: string | null;
+                    unbanner_player_id: number | null;
+                    unban_type: string | null;
+                };
+                export type MinecraftConfigApiData = {
+                    id: number | null;
+                    config: {
+                        localization?: {
+                            time_zone?: string;
+                            locale?: string;
+                        };
+                        chat?: {
+                            badge_icon?: string;
+                            staff_channel?: string;
+                        };
+                        warps?: {
+                            items_per_page?: number;
+                        };
+                        integrations?: {
+                            dynmap_warp_icon_name?: string;
+                            dynmap_spawn_icon_name?: string;
+                        };
+                        announcements?: {
+                            interval_in_mins?: number;
+                            messages?: string[];
+                        };
+                        messages?: {
+                            join?: string;
+                            leave?: string;
+                            first_time_join?: string;
+                            welcome?: string;
+                        };
+                        motd?: string;
+                        tab?: {
+                            header?: string[];
+                            footer?: string[];
+                            player?: string;
+                            player_column_length?: number;
+                        };
+                        server_links?: {
+                            website?: string;
+                            custom?: Record<string, string>;
+                        };
+                        hub?: {
+                            world_id: string;
+                            x: number;
+                            y: number;
+                            z: number;
+                            yaw: number;
+                            pitch: number;
+                        } | null;
+                        emojis?: Record<string, string>;
+                        manage_base_url?: string;
+                        stat_collection_interval_seconds?: number;
+                        watchdog?: {
+                            item_integrity?: {
+                                invalid_potion_base_type?: {
+                                    enabled?: boolean;
+                                    severity?: string;
+                                };
+                                invalid_potion_effect?: {
+                                    enabled?: boolean;
+                                    severity?: string;
+                                };
+                                invalid_potion_material?: {
+                                    enabled?: boolean;
+                                    severity?: string;
+                                };
+                                invalid_material?: {
+                                    enabled?: boolean;
+                                    severity?: string;
+                                };
+                                invalid_durability?: {
+                                    enabled?: boolean;
+                                    severity?: string;
+                                };
+                                invalid_attribute_modifier?: {
+                                    enabled?: boolean;
+                                    severity?: string;
+                                };
+                                stack_size_out_of_range?: {
+                                    enabled?: boolean;
+                                    severity?: string;
+                                };
+                                enchantment_level_out_of_range?: {
+                                    enabled?: boolean;
+                                    severity?: string;
+                                };
+                                excessive_potion_effect?: {
+                                    enabled?: boolean;
+                                    severity?: string;
+                                    max_amplifier?: number;
+                                    max_duration_ticks?: number;
+                                    max_custom_effects?: number;
+                                    max_total_effects?: number | null;
+                                };
+                                incompatible_potion_effects?: {
+                                    enabled?: boolean;
+                                    severity?: string;
+                                    forbidden_pairs?: {
+                                        first?: string | null;
+                                        second?: string | null;
+                                    }[];
+                                };
+                            };
+                        };
+                    } | null;
+                    version: number | null;
+                    created_at: string | null;
+                    updated_at: string | null;
+                    deleted_at: string | null;
+                };
+                export type MinecraftPlayerApiData = {
+                    id: number;
+                    uuid: string;
+                    alias: string | null;
+                    nickname: string | null;
+                    muted: number;
+                    walk_speed: number;
+                    fly_speed: number;
+                    blocks_travelled: number;
+                    blocks_destroyed: number;
+                    blocks_placed: number;
+                    play_time: number;
+                    afk_time: number;
+                    sessions: number;
+                    account_id: number | null;
+                    last_seen_at: string | null;
+                    last_connected_at: string | null;
+                    created_at: string | null;
+                    updated_at: string | null;
+                    teleport_mode: App.Domains.Players.Data.TeleportMode;
+                    move_mode: App.Domains.Players.Data.MoveMode;
+                    last_location_world_uuid: string | null;
+                    last_location_x: number | null;
+                    last_location_y: number | null;
+                    last_location_z: number | null;
+                    last_location_pitch: number | null;
+                    last_location_yaw: number | null;
+                    deaths: number;
+                    mob_kills: number;
+                    player_kills: number;
+                    connection_flagged: boolean;
+                };
+                export type MinecraftPlayerBanData = {
+                    id: number;
+                    banned_player_id: number;
+                    banned_alias_at_time: string;
+                    banner_player_id: number | null;
+                    reason: string | null;
+                    additional_info: string | null;
+                    expires_at: string | null;
+                    created_at: string | null;
+                    updated_at: string | null;
+                    unbanned_at: string | null;
+                    unbanner_player_id: number | null;
+                    unban_type: string | null;
+                };
+            }
+        }
         export namespace MinecraftStats {
             export namespace Data {
                 export type LeaderboardPeriod = "all" | "year" | "30d" | "7d";
@@ -734,17 +903,6 @@ declare namespace App {
                 incoming: App.Http.Data.SocialAccountData[];
                 outgoing: App.Http.Data.SocialAccountData[];
             };
-            export type GameIPBanApiData = {
-                id: number;
-                banner_player_id: number;
-                ip_address: string;
-                reason: string;
-                created_at: string | null;
-                updated_at: string | null;
-                unbanned_at: string | null;
-                unbanner_player_id: number | null;
-                unban_type: string | null;
-            };
             export type ItemContentAuditMetadataData = {
                 world_uuid?: string;
                 x?: number;
@@ -782,114 +940,6 @@ declare namespace App {
                 updated_at: string | null;
                 player?: App.Http.Data.MinecraftPlayerData | null;
             };
-            export type MinecraftConfigApiData = {
-                id: number | null;
-                config: {
-                    localization?: {
-                        time_zone?: string;
-                        locale?: string;
-                    };
-                    chat?: {
-                        badge_icon?: string;
-                        staff_channel?: string;
-                    };
-                    warps?: {
-                        items_per_page?: number;
-                    };
-                    integrations?: {
-                        dynmap_warp_icon_name?: string;
-                        dynmap_spawn_icon_name?: string;
-                    };
-                    announcements?: {
-                        interval_in_mins?: number;
-                        messages?: string[];
-                    };
-                    messages?: {
-                        join?: string;
-                        leave?: string;
-                        first_time_join?: string;
-                        welcome?: string;
-                    };
-                    motd?: string;
-                    tab?: {
-                        header?: string[];
-                        footer?: string[];
-                        player?: string;
-                        player_column_length?: number;
-                    };
-                    server_links?: {
-                        website?: string;
-                        custom?: Record<string, string>;
-                    };
-                    hub?: {
-                        world_id: string;
-                        x: number;
-                        y: number;
-                        z: number;
-                        yaw: number;
-                        pitch: number;
-                    } | null;
-                    emojis?: Record<string, string>;
-                    manage_base_url?: string;
-                    stat_collection_interval_seconds?: number;
-                    watchdog?: {
-                        item_integrity?: {
-                            invalid_potion_base_type?: {
-                                enabled?: boolean;
-                                severity?: string;
-                            };
-                            invalid_potion_effect?: {
-                                enabled?: boolean;
-                                severity?: string;
-                            };
-                            invalid_potion_material?: {
-                                enabled?: boolean;
-                                severity?: string;
-                            };
-                            invalid_material?: {
-                                enabled?: boolean;
-                                severity?: string;
-                            };
-                            invalid_durability?: {
-                                enabled?: boolean;
-                                severity?: string;
-                            };
-                            invalid_attribute_modifier?: {
-                                enabled?: boolean;
-                                severity?: string;
-                            };
-                            stack_size_out_of_range?: {
-                                enabled?: boolean;
-                                severity?: string;
-                            };
-                            enchantment_level_out_of_range?: {
-                                enabled?: boolean;
-                                severity?: string;
-                            };
-                            excessive_potion_effect?: {
-                                enabled?: boolean;
-                                severity?: string;
-                                max_amplifier?: number;
-                                max_duration_ticks?: number;
-                                max_custom_effects?: number;
-                                max_total_effects?: number | null;
-                            };
-                            incompatible_potion_effects?: {
-                                enabled?: boolean;
-                                severity?: string;
-                                forbidden_pairs?: {
-                                    first?: string | null;
-                                    second?: string | null;
-                                }[];
-                            };
-                        };
-                    };
-                } | null;
-                version: number | null;
-                created_at: string | null;
-                updated_at: string | null;
-                deleted_at: string | null;
-            };
             export type MinecraftConfigPageData = {
                 version: number;
                 config: JsonValue;
@@ -905,8 +955,8 @@ declare namespace App {
                 unicode_icon: string;
             };
             export type MinecraftConnectionBansData = {
-                uuid: App.Http.Data.MinecraftPlayerBanData | null;
-                ip: App.Http.Data.GameIPBanApiData | null;
+                uuid: App.Domains.MinecraftEventBus.Data.MinecraftPlayerBanData | null;
+                ip: App.Domains.MinecraftEventBus.Data.GameIPBanApiData | null;
             };
             export type MinecraftConnectionPermissionGroupData = {
                 name: string;
@@ -922,7 +972,7 @@ declare namespace App {
                 permission_groups: App.Http.Data.MinecraftConnectionPermissionGroupData[];
                 permission_nodes: App.Http.Data.MinecraftConnectionPermissionNodeData[];
                 account: App.Http.Data.AccountApiData | null;
-                player: App.Http.Data.MinecraftPlayerApiData;
+                player: App.Domains.MinecraftEventBus.Data.MinecraftPlayerApiData;
                 elevation: App.Http.Data.PlayerOpElevationApiData | null;
                 social: App.Http.Data.MinecraftConnectionSocialData;
             };
@@ -952,52 +1002,6 @@ declare namespace App {
                 created_at: string | null;
                 updated_at: string | null;
                 player?: App.Http.Data.MinecraftPlayerData | null;
-            };
-            export type MinecraftPlayerApiData = {
-                id: number;
-                uuid: string;
-                alias: string | null;
-                nickname: string | null;
-                muted: number;
-                walk_speed: number;
-                fly_speed: number;
-                blocks_travelled: number;
-                blocks_destroyed: number;
-                blocks_placed: number;
-                play_time: number;
-                afk_time: number;
-                sessions: number;
-                account_id: number | null;
-                last_seen_at: string | null;
-                last_connected_at: string | null;
-                created_at: string | null;
-                updated_at: string | null;
-                teleport_mode: App.Domains.Players.Data.TeleportMode;
-                move_mode: App.Domains.Players.Data.MoveMode;
-                last_location_world_uuid: string | null;
-                last_location_x: number | null;
-                last_location_y: number | null;
-                last_location_z: number | null;
-                last_location_pitch: number | null;
-                last_location_yaw: number | null;
-                deaths: number;
-                mob_kills: number;
-                player_kills: number;
-                connection_flagged: boolean;
-            };
-            export type MinecraftPlayerBanData = {
-                id: number;
-                banned_player_id: number;
-                banned_alias_at_time: string;
-                banner_player_id: number | null;
-                reason: string | null;
-                additional_info: string | null;
-                expires_at: string | null;
-                created_at: string | null;
-                updated_at: string | null;
-                unbanned_at: string | null;
-                unbanner_player_id: number | null;
-                unban_type: string | null;
             };
             export type MinecraftPlayerData = {
                 id: number;
@@ -1084,7 +1088,7 @@ declare namespace App {
                 status: App.Domains.Bans.Data.PlayerBanEventStatus;
                 state_version: number;
                 is_banned?: boolean;
-                ban?: App.Http.Data.MinecraftPlayerBanData;
+                ban?: App.Domains.MinecraftEventBus.Data.MinecraftPlayerBanData;
             };
             export type PlayerMailApiData = {
                 id: number;
