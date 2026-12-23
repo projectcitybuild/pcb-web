@@ -1,14 +1,13 @@
 @extends('front.layouts.root-layout')
 
-@section('title', 'Vote For Us - Project City Build')
-@section('meta_title', 'Vote For Project City Build')
-@section('meta_description', 'Vote for Project City Build on Minecraft server lists to help us grow.')
+@section('title', 'Vote for Our Minecraft Server')
+@section('meta_description', 'Vote for Project City Build on Minecraft server lists to help more builders find us, and see this month\'s top voters.')
 
 @section('body')
     <div class="relative isolate">
         <header class="relative isolate overflow-hidden border-b border-amber-900/50 bg-transparent">
             <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
-                <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('{{ Vite::asset('resources/images/bg_survival.webp') }}')"></div>
+                <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('{{ Vite::asset('resources/images/bg_vote.webp') }}')"></div>
                 <div class="absolute inset-0 bg-gradient-to-r from-gray-950/90 via-gray-950/75 to-gray-950/50"></div>
                 <div class="absolute inset-0 bg-gradient-to-b from-gray-950/15 via-transparent to-gray-950/80"></div>
             </div>
