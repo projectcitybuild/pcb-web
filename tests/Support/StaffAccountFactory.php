@@ -3,7 +3,6 @@
 namespace Tests\Support;
 
 use App\Models\Account;
-use App\Models\Permission;
 use App\Models\Role;
 
 trait StaffAccountFactory
@@ -16,11 +15,9 @@ trait StaffAccountFactory
         $role = Role::factory()->staff()->create();
         $account->roles()->attach($role->id);
 
-        $permissionIds = collect($permissionNames)
-            ->map(fn (string $name): int => Permission::create(['name' => $name])->id)
-            ->all();
-
-        $role->permissions()->attach($permissionIds);
+        $role->permissions()->createMany(
+            array_map(fn (string $name): array => ['permission' => $name], $permissionNames),
+        );
 
         return $account;
     }

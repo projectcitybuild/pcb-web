@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Core\Domains\Payment\Data\ProductKind;
 use App\Models\StripeProduct;
 use Illuminate\Support\Str;
 
@@ -25,5 +26,16 @@ class StripeProductFactory extends Factory
             'price_id' => Str::random(),
             'product_id' => Str::random(),
         ];
+    }
+
+    public function shop(): static
+    {
+        return $this->state(fn (): array => [
+            'kind' => ProductKind::SHOP,
+            'name' => fake()->unique()->words(3, asText: true),
+            'unit_amount' => 500,
+            'currency' => 'usd',
+            'is_listed' => true,
+        ]);
     }
 }

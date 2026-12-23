@@ -15,10 +15,12 @@ use App\Domains\BuilderRankApplications\BuilderRankApplicationsServiceProvider;
 use App\Domains\Captcha\CaptchaServiceProvider;
 use App\Domains\Docs\DocsServiceProvider;
 use App\Domains\Donations\DonationServiceProvider;
+use App\Domains\Entitlements\EntitlementsServiceProvider;
 use App\Domains\Mfa\MfaServiceProvider;
 use App\Domains\MinecraftEventBus\MinecraftEventBusServiceProvider;
 use App\Domains\Permissions\PermissionsServiceProvider;
 use App\Domains\Players\PlayerServiceProvider;
+use App\Domains\Shop\ShopServiceProvider;
 use App\Domains\StaffApplications\StaffApplicationsServiceProvider;
 use App\Providers\TypeScriptTransformerServiceProvider;
 
@@ -38,10 +40,12 @@ return [
     CaptchaServiceProvider::class,
     DocsServiceProvider::class,
     DonationServiceProvider::class,
+    EntitlementsServiceProvider::class,
     MfaServiceProvider::class,
     MinecraftEventBusServiceProvider::class,
     PermissionsServiceProvider::class,
     PlayerServiceProvider::class,
+    ShopServiceProvider::class,
     StaffApplicationsServiceProvider::class,
     TypeScriptTransformerServiceProvider::class,
 ];

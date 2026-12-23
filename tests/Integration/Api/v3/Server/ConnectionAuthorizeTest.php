@@ -12,6 +12,8 @@ use App\Models\GameIPBan;
 use App\Models\GamePlayerBan;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerIp;
+use App\Models\Perk;
+use App\Models\PerkGrant;
 use App\Models\PlayerOpElevation;
 use App\Models\Role;
 use Illuminate\Testing\Fluent\AssertableJson;
@@ -185,6 +187,52 @@ describe('existing player', function () {
             'ip' => '203.0.113.10',
             'times_connected' => 1,
         ]);
+    });
+
+    it('adds permission groups and nodes without changing the fields that older plugins read', function () {
+        $this->travelTo('2026-05-10 12:00:00');
+        $account = Account::factory()->create();
+        $player = MinecraftPlayer::factory()->create(['account_id' => $account->id]);
+        $builder = Role::factory()->create(['minecraft_name' => 'builder', 'role_type' => 'build', 'display_priority' => 2]);
+        $copper = Role::factory()->create(['minecraft_name' => 'copper_tier', 'role_type' => 'donor', 'display_priority' => 1]);
+        $account->roles()->attach($builder);
+        DonationPerk::factory()
+            ->for($account)
+            ->for(Donation::factory()->for($account))
+            ->for(DonationTier::factory()->for($copper))
+            ->create(['expires_at' => '2026-06-10 12:00:00']);
+        $perk = Perk::factory()->create();
+        $perk->permissions()->create(['node' => 'pcbridge.build.nightvision']);
+        PerkGrant::factory()->for($account)->for($perk)->create();
+
+        $response = $this->withServerToken()
+            ->postJson('http://api.localhost/v3/server/connection/authorize', ['uuid' => $player->uuid])
+            ->assertOk();
+
+        $roleFields = ['id', 'name', 'minecraft_name', 'minecraft_hover_text', 'minecraft_display_name', 'role_type', 'display_priority'];
+        $response
+            ->assertJsonStructure(['bans', 'player' => ['account', 'player', 'roles', 'badges', 'elevation', 'social']])
+            ->assertJsonCount(2, 'player.roles')
+            ->assertJsonPath('player.permission_groups', [
+                ['name' => 'builder', 'expires_at' => null],
+                ['name' => 'copper_tier', 'expires_at' => '2026-06-10T12:00:00+00:00'],
+            ])
+            ->assertJsonPath('player.permission_nodes', [
+                ['node' => 'pcbridge.build.nightvision', 'expires_at' => null],
+            ]);
+        expect($response->json('player.roles.0'))->toMatchArray($builder->refresh()->only($roleFields))
+            ->and($response->json('player.roles.1'))->toMatchArray($copper->refresh()->only($roleFields));
+    });
+
+    it('contains no permission groups or nodes for a player without an account', function () {
+        $player = MinecraftPlayer::factory()->create(['account_id' => null]);
+
+        $this->withServerToken()
+            ->postJson('http://api.localhost/v3/server/connection/authorize', ['uuid' => $player->uuid])
+            ->assertOk()
+            ->assertJsonPath('player.roles', [])
+            ->assertJsonPath('player.permission_groups', [])
+            ->assertJsonPath('player.permission_nodes', []);
     });
 
     it('contains non-member roles', function () {

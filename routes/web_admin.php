@@ -45,6 +45,9 @@ use App\Http\Controllers\Admin\Manage\Roles\RoleController;
 use App\Http\Controllers\Admin\Manage\Roles\RolePermissionController;
 use App\Http\Controllers\Admin\Manage\Servers\ServerController;
 use App\Http\Controllers\Admin\Manage\Servers\ServerTokenController;
+use App\Http\Controllers\Admin\Manage\Shop\PerkController;
+use App\Http\Controllers\Admin\Manage\Shop\ProductController;
+use App\Http\Controllers\Admin\Manage\Shop\PurchaseController;
 use App\Http\Controllers\Admin\Manage\Warnings\PlayerWarningController;
 use App\Http\Controllers\Admin\Review\BanAppeals\BanAppealController;
 use App\Http\Controllers\Admin\Review\BuilderRanks\BuilderRankDiscussionMessagesController;
@@ -189,16 +192,6 @@ Route::prefix('manage')
             ->name(RoutesWebAdmin::MANAGE_DISCORD_ROLE_MAPPINGS_DESTROY);
 
         Route::get('permissions', [PermissionsController::class, 'index'])->name(RoutesWebAdmin::MANAGE_PERMISSIONS_INDEX);
-        Route::get('permissions/create', [PermissionsController::class, 'create'])
-            ->name(RoutesWebAdmin::MANAGE_PERMISSIONS_CREATE);
-        Route::post('permissions', [PermissionsController::class, 'store'])
-            ->name(RoutesWebAdmin::MANAGE_PERMISSIONS_STORE);
-        Route::get('permissions/{permission}/edit', [PermissionsController::class, 'edit'])
-            ->name(RoutesWebAdmin::MANAGE_PERMISSIONS_EDIT);
-        Route::put('permissions/{permission}', [PermissionsController::class, 'update'])
-            ->name(RoutesWebAdmin::MANAGE_PERMISSIONS_UPDATE);
-        Route::delete('permissions/{permission}', [PermissionsController::class, 'destroy'])
-            ->name(RoutesWebAdmin::MANAGE_PERMISSIONS_DESTROY);
 
         Route::get('player-mail', [PlayerMailBroadcastController::class, 'index'])
             ->name(RoutesWebAdmin::MANAGE_PLAYER_MAIL_INDEX);
@@ -236,6 +229,19 @@ Route::prefix('manage')
         Route::resource('donation-perks', DonationPerkController::class)
             ->except(['show'])
             ->names(RoutesWebAdmin::MANAGE_DONATION_PERKS->value);
+
+        Route::resource('perks', PerkController::class)
+            ->except(['show'])
+            ->names(RoutesWebAdmin::MANAGE_PERKS->value);
+
+        Route::resource('products', ProductController::class)
+            ->except(['show', 'destroy'])
+            ->names(RoutesWebAdmin::MANAGE_PRODUCTS->value);
+
+        Route::get('purchases', [PurchaseController::class, 'index'])
+            ->name(RoutesWebAdmin::MANAGE_PURCHASES_INDEX);
+        Route::post('purchases/{payment}/revoke', [PurchaseController::class, 'revoke'])
+            ->name(RoutesWebAdmin::MANAGE_PURCHASES_REVOKE);
 
         Route::resource('servers', ServerController::class)
             ->except(['show'])

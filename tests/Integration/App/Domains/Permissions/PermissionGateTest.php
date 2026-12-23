@@ -5,7 +5,6 @@ use App\Domains\Permissions\PermissionsRepository;
 use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Models\Account;
-use App\Models\Permission;
 use App\Models\Role;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -20,8 +19,8 @@ function permissionGateTestAccount(array $permissionNames, bool $isAdmin = false
     $role = $isAdmin
         ? Role::factory()->administrator()->create()
         : Role::factory()->staff()->create();
-    $role->permissions()->attach(
-        collect($permissionNames)->map(fn (string $name): int => Permission::firstOrCreate(['name' => $name])->id),
+    $role->permissions()->createMany(
+        array_map(fn (string $name): array => ['permission' => $name], $permissionNames),
     );
     $account->roles()->attach($role->id);
 
@@ -75,7 +74,7 @@ describe('permission gate', function () {
     it('combines permissions from every role on the account', function () {
         $account = permissionGateTestAccount([WebManagePermission::ROLES_VIEW->value]);
         $secondRole = Role::factory()->create();
-        $secondRole->permissions()->attach(Permission::create(['name' => WebManagePermission::BADGES_VIEW->value])->id);
+        $secondRole->permissions()->create(['permission' => WebManagePermission::BADGES_VIEW->value]);
         $account->roles()->attach($secondRole->id);
 
         expect(Gate::forUser($account)->allows('permission', WebManagePermission::ROLES_VIEW->value))->toBeTrue();
@@ -87,7 +86,7 @@ describe('permission gate', function () {
     it('lists a permission held through several roles once', function () {
         $account = permissionGateTestAccount([WebManagePermission::ROLES_VIEW->value]);
         $secondRole = Role::factory()->create();
-        $secondRole->permissions()->attach(Permission::where('name', WebManagePermission::ROLES_VIEW->value)->sole()->id);
+        $secondRole->permissions()->create(['permission' => WebManagePermission::ROLES_VIEW->value]);
         $account->roles()->attach($secondRole->id);
 
         expect(app(PermissionsRepository::class)->getPermissionNames($account))

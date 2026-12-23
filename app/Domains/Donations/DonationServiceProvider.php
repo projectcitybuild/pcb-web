@@ -6,6 +6,7 @@ use App\Core\Domains\Payment\Events\PaymentCreated;
 use App\Domains\Donations\Components\DonationBarComponent;
 use App\Domains\Donations\Components\DonationCardComponent;
 use App\Domains\Donations\Listeners\DonationListener;
+use App\Models\DonationPerk;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -24,5 +25,7 @@ final class DonationServiceProvider extends ServiceProvider
             PaymentCreated::class,
             DonationListener::class,
         );
+
+        DonationPerk::observe(DonationPerkObserver::class);
     }
 }

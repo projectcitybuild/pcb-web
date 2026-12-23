@@ -18,6 +18,12 @@ declare namespace App {
                 export type EnvironmentLevel =
                     "production" | "staging" | "testing" | "local";
             }
+            export namespace Payment {
+                export namespace Data {
+                    export type PaymentReversalReason = "refunded" | "disputed";
+                    export type ProductKind = "donation" | "shop";
+                }
+            }
         }
     }
     export namespace Domains {
@@ -77,13 +83,18 @@ declare namespace App {
                     | "blocks_travelled";
             }
         }
+        export namespace Perks {
+            export namespace Data {
+                export type PerkGrantSource = "payment" | "staff";
+                export type PerkStacking = "extend" | "stack";
+            }
+        }
         export namespace Permissions {
             export type WebManagePermission =
                 | "web.manage.roles.view"
                 | "web.manage.roles.edit"
                 | "web.manage.roles.assign"
                 | "web.manage.permissions.view"
-                | "web.manage.permissions.edit"
                 | "web.manage.permissions.assign"
                 | "web.manage.accounts.view"
                 | "web.manage.accounts.edit"
@@ -112,6 +123,8 @@ declare namespace App {
                 | "web.manage.remote_config.edit"
                 | "web.manage.donations.view"
                 | "web.manage.donations.edit"
+                | "web.manage.shop.view"
+                | "web.manage.shop.edit"
                 | "web.manage.player_mail.send";
             export type WebReviewPermission =
                 | "web.review.ban_appeals.view"
@@ -162,6 +175,12 @@ declare namespace App {
                     "low" | "medium" | "high" | "critical";
                 export type SecurityAlertStatus =
                     "open" | "investigating" | "closed";
+            }
+        }
+        export namespace Shop {
+            export namespace Data {
+                export type ProductAvailability =
+                    "available" | "already_owned" | "limit_reached";
             }
         }
         export namespace Social {
@@ -400,8 +419,18 @@ declare namespace App {
                 created_at: string | null;
                 updated_at: string | null;
             };
-            export type AdminPermissionData = {
+            export type AdminPerkData = {
                 id: number;
+                name: string;
+                description: string | null;
+                additional_homes: number;
+                stacking: string;
+                max_quantity: number | null;
+                permission_nodes: string[];
+                has_grants: boolean;
+                is_deletable: boolean;
+            };
+            export type AdminPermissionData = {
                 name: string;
             };
             export type AdminPlayerOpElevationData = {
@@ -455,6 +484,32 @@ declare namespace App {
                 updated_at: string | null;
                 warned_player: App.Http.Data.MinecraftPlayerData;
                 warner_player: App.Http.Data.MinecraftPlayerData;
+            };
+            export type AdminProductData = {
+                id: number;
+                name: string;
+                description: string | null;
+                price_id: string;
+                price: string | null;
+                is_listed: boolean;
+                perks: App.Http.Data.AdminProductPerkData[];
+            };
+            export type AdminProductPerkData = {
+                perk_id: number;
+                name: string;
+                duration_months: number | null;
+                duration_label: string;
+            };
+            export type AdminPurchaseData = {
+                id: number;
+                account_id: number | null;
+                account_username: string | null;
+                product_name: string;
+                amount_paid: string;
+                amount_refunded: string | null;
+                payment_status: string;
+                perk_status: string;
+                created_at: string | null;
             };
             export type AdminReviewDiscussionData = {
                 id: number;
@@ -657,9 +712,19 @@ declare namespace App {
                 uuid: App.Http.Data.MinecraftPlayerBanData | null;
                 ip: Record<string, JsonValue> | null;
             };
+            export type MinecraftConnectionPermissionGroupData = {
+                name: string;
+                expires_at: string | null;
+            };
+            export type MinecraftConnectionPermissionNodeData = {
+                node: string;
+                expires_at: string | null;
+            };
             export type MinecraftConnectionPlayerData = {
                 roles: App.Http.Data.MinecraftConnectionRoleData[];
                 badges: App.Http.Data.MinecraftConnectionBadgeData[];
+                permission_groups: App.Http.Data.MinecraftConnectionPermissionGroupData[];
+                permission_nodes: App.Http.Data.MinecraftConnectionPermissionNodeData[];
                 account: Record<string, JsonValue> | null;
                 player: Record<string, JsonValue>;
                 elevation: Record<string, JsonValue> | null;
@@ -868,6 +933,21 @@ declare namespace App {
                 | "manage.accounts"
                 | "manage.badges.index"
                 | "manage.discord-role-mappings.index"
+                | "manage.perks"
+                | "manage.perks.index"
+                | "manage.perks.create"
+                | "manage.perks.store"
+                | "manage.perks.edit"
+                | "manage.perks.update"
+                | "manage.perks.destroy"
+                | "manage.products"
+                | "manage.products.index"
+                | "manage.products.create"
+                | "manage.products.store"
+                | "manage.products.edit"
+                | "manage.products.update"
+                | "manage.purchases.index"
+                | "manage.purchases.revoke"
                 | "manage.donation-perks.edit"
                 | "manage.donation-perks"
                 | "manage.donation-perks.index"
@@ -981,11 +1061,6 @@ declare namespace App {
                 | "manage.homes.edit"
                 | "manage.homes.store"
                 | "manage.homes.update"
-                | "manage.permissions.create"
-                | "manage.permissions.destroy"
-                | "manage.permissions.edit"
-                | "manage.permissions.store"
-                | "manage.permissions.update"
                 | "manage.players.alias.refresh"
                 | "manage.players.audits.index"
                 | "manage.players.bans.index"
@@ -1032,6 +1107,9 @@ declare namespace App {
                 | "front.contact"
                 | "front.contact.submit"
                 | "front.donate"
+                | "front.shop"
+                | "front.shop.checkout"
+                | "front.shop.success"
                 | "front.donations.checkout"
                 | "front.donate.success"
                 | "front.rank-up"

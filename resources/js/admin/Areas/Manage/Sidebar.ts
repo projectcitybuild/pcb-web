@@ -119,6 +119,29 @@ export const sidebarMenu: SidebarSection[] = [
     ],
   },
   {
+    title: 'Shop',
+    children: [
+        {
+            title: 'Purchases',
+            icon: 'cash',
+            route: Routes.manage.purchases.list,
+            permission: 'web.manage.shop.view',
+        },
+        {
+            title: 'Products',
+            icon: 'cube',
+            route: Routes.manage.products.list,
+            permission: 'web.manage.shop.view',
+        },
+        {
+            title: 'Perks',
+            icon: 'gift',
+            route: Routes.manage.perks.list,
+            permission: 'web.manage.shop.view',
+        },
+    ],
+  },
+  {
     title: 'Payments',
     children: [
         {

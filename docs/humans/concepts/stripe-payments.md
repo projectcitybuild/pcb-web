@@ -1,8 +1,8 @@
 # Stripe Payments
 
-Donations are sold through Stripe. Donors can pay once or subscribe monthly, and each payment extends their donor perks. Stripe Checkout takes the payment, and Laravel Cashier handles the Stripe customer and subscription records. Everything else (recording the payment and granting perks) is our code, driven by Stripe webhooks.
+Donations and shop products are sold through Stripe. Donors can pay once or subscribe monthly, and each payment extends their donor perks. Shop products are one-off purchases that grant perks. Stripe Checkout takes the payment, and Laravel Cashier handles the Stripe customer and subscription records. Everything else (recording the payment and granting perks) is our code, driven by Stripe webhooks.
 
-The webhook flow is covered in detail below.
+The webhook flow is covered in detail below. For what perks and grants are, read [roles, perks and permissions](roles-perks-and-permissions.md).
 
 ## How the pieces fit together
 
@@ -16,9 +16,13 @@ flowchart TD
     Listener --> Outbox[(payment_fulfilment_outbox)]
     Listener -.->|after commit| PaymentCreated[PaymentCreated]
     Scheduler -.->|every minute, retries undelivered rows| PaymentCreated
-    PaymentCreated --> DonationListener[DonationListener]
+    PaymentCreated -->|everything else| DonationListener[DonationListener]
     DonationListener --> ProcessDonation[ProcessDonation]
     DonationListener -->|fulfilled_at| Outbox
+    PaymentCreated -->|shop products| ShopPaymentListener[ShopPaymentListener]
+    ShopPaymentListener --> FulfilPurchase[FulfilPurchase]
+    ShopPaymentListener -->|fulfilled_at| Outbox
+    Listener -->|refund or dispute| RevokePurchase[RevokePurchase]
 ```
 
 Stripe never tells us about a payment through the browser redirect. The success page doesn't grant anything. Only the webhook does, so a donor who closes the tab after paying still gets their perks.
@@ -37,6 +41,9 @@ Stripe never tells us about a payment through the browser redirect. The success 
 | Event deduplication | `app/Core/Domains/Idempotency/EventIdempotency.php` |
 | Donation fulfilment listener | `app/Domains/Donations/Listeners/DonationListener.php` |
 | Donation fulfilment | `app/Domains/Donations/UseCases/ProcessDonation.php` |
+| Shop checkout start | `app/Domains/Shop/UseCases/BeginShopCheckout.php` |
+| Shop fulfilment | `app/Domains/Shop/Listeners/ShopPaymentListener.php` and `app/Domains/Shop/UseCases/FulfilPurchase.php` |
+| Refunds and disputes | `app/Core/Domains/Payment/UseCases/RecordRefund.php` and `app/Domains/Shop/UseCases/RevokePurchase.php` |
 | Customer link to accounts | `app/Models/Account.php` and `app/Core/Support/Cashier/CashierServiceProvider.php` |
 | Price IDs per tier | `config/donations.php` |
 
@@ -50,6 +57,16 @@ Stripe never tells us about a payment through the browser redirect. The success 
 - **One-off** (`one_time` price): `checkout()` with the chosen number of months as the line item quantity. The quantity becomes the number of months granted.
 
 The `stripe_products` rows are what connect a Stripe price to a donation tier. If a price isn't in that table, checkout fails.
+
+### Donations and shop products
+
+`stripe_products.kind` is `donation` or `shop`, and decides which listener fulfils a payment. `DonationListener` and `ShopPaymentListener` each check it in `shouldQueue()`, so only one of them runs and sets `fulfilled_at`. A payment for an unknown product goes to `DonationListener`, which fails and is retried.
+
+Shop products are created in the admin panel from a Stripe price ID. Their `product_perks` rows say which perks are granted and for how long. The price ID can't be changed and products can't be deleted, because a checkout that is still open would then have no matching product. Hide the product instead.
+
+`BeginShopCheckout` refuses a product if the account already has one of its perks permanently, or has reached a stackable perk's `max_quantity`. If two checkouts are open at once and both are paid, both are honoured.
+
+Shop purchases don't create a `Donation`, so they don't count towards the annual goal.
 
 ## Webhooks
 
@@ -73,7 +90,7 @@ For every verified event, Cashier:
 2. Runs its own handler if it has one (for example, `customer.subscription.created` creates or updates the local subscription record).
 3. Returns `200` for event types it doesn't handle.
 
-We listen to `WebhookReceived` in `PaymentServiceProvider` and act on four types:
+We listen to `WebhookReceived` in `PaymentServiceProvider` and act on six types:
 
 | Event | Meaning | What we do |
 | --- | --- | --- |
@@ -81,6 +98,8 @@ We listen to `WebhookReceived` in `PaymentServiceProvider` and act on four types
 | `checkout.session.async_payment_succeeded` | A delayed payment method settled | Records the one-off payment the same way as above, once the session is `paid`. |
 | `checkout.session.async_payment_failed` | A delayed payment method failed to settle | Logs a warning. Nothing is recorded and no perks are granted. |
 | `invoice.paid` | An invoice was paid | Records a payment for each subscription invoice, including the first. |
+| `charge.refunded` | A charge was partly or fully refunded | Updates `payments.refunded_amount`. A full refund also revokes the perks of a shop purchase. After a partial refund, staff decide on the Purchases page. |
+| `charge.dispute.funds_withdrawn` | The bank took the money back for a dispute | Revokes the perks of a shop purchase. |
 
 Subscriptions are handled by `invoice.paid` only. The `checkout.session.completed` event also fires for subscriptions, so the listener returns early for those to avoid counting the payment twice.
 
@@ -111,6 +130,18 @@ A row can be dispatched more than once, for example if the process dies after th
 
 
 ## Pitfalls
+
+#### The webhook endpoint must be subscribed to refunds and disputes.
+
+Stripe only sends the event types selected for the endpoint. Without `charge.refunded` and `charge.dispute.funds_withdrawn`, refunded buyers keep their perks.
+
+#### Refunds don't affect donations.
+
+Refund events are matched by `payments.stripe_payment_intent`, which is only stored for one-off payments. Donor perks are never revoked by a refund.
+
+#### A won dispute doesn't restore perks.
+
+`charge.dispute.funds_reinstated` isn't handled, and a revoked grant can't be undone.
 
 #### Stripe redeliveries are deduplicated, but only through the receipt.
 

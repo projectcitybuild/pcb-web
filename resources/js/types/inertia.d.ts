@@ -376,7 +376,7 @@ declare global {
         }
         'manage/Roles/RolePermissionSelect': {
             permissions: App.Http.Data.AdminPermissionData[]
-            role_permission_ids: number[]
+            role_permissions: string[]
             role_id: number
         }
         'manage/Roles/RoleAccountList': {
@@ -427,14 +427,55 @@ declare global {
             perk: App.Http.Data.AdminDonationPerkData
             tiers: { id: number, name: string }[]
         }
-        'manage/Permissions/PermissionList': {
-            permissions: App.Http.Data.AdminPermissionData[]
+        'manage/Perks/PerkList': {
             sort: string | null
             direction: 'asc' | 'desc' | null
+            perks?: {
+                data: App.Http.Data.AdminPerkData[]
+                current_page: number
+                total: number
+                path: string
+                next_page_url: string | null
+            }
         }
-        'manage/Permissions/PermissionCreate': {}
-        'manage/Permissions/PermissionEdit': {
-            permission: App.Http.Data.AdminPermissionData
+        'manage/Perks/PerkCreate': {
+            allowed_permission_nodes: string[]
+        }
+        'manage/Perks/PerkEdit': {
+            perk: App.Http.Data.AdminPerkData
+            allowed_permission_nodes: string[]
+        }
+        'manage/Products/ProductList': {
+            sort: string | null
+            direction: 'asc' | 'desc' | null
+            products?: {
+                data: App.Http.Data.AdminProductData[]
+                current_page: number
+                total: number
+                path: string
+                next_page_url: string | null
+            }
+        }
+        'manage/Products/ProductCreate': {
+            perks: { id: number, name: string }[]
+        }
+        'manage/Products/ProductEdit': {
+            product: App.Http.Data.AdminProductData
+            perks: { id: number, name: string }[]
+        }
+        'manage/Purchases/PurchaseList': {
+            sort: string | null
+            direction: 'asc' | 'desc' | null
+            purchases?: {
+                data: App.Http.Data.AdminPurchaseData[]
+                current_page: number
+                total: number
+                path: string
+                next_page_url: string | null
+            }
+        }
+        'manage/Permissions/PermissionList': {
+            permissions: App.Http.Data.AdminPermissionData[]
         }
         'manage/Players/PlayerList': {
             sort: string | null

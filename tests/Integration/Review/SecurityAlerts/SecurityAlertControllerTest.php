@@ -7,7 +7,6 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\ItemContentAudit;
 use App\Models\ItemContentVersion;
-use App\Models\Permission;
 use App\Models\Role;
 use App\Models\SecurityAlert;
 use Illuminate\Support\Facades\Notification;
@@ -17,13 +16,10 @@ function createSecurityAlertReviewer(array $permissions): Account
 {
     $account = Account::factory()->hasFinishedTotp()->create();
     $role = Role::factory()->staff()->create();
-    $permissionIds = collect($permissions)
-        ->map(fn (WebReviewPermission $permission): int => Permission::create([
-            'name' => $permission->value,
-        ])->id);
-
     $account->roles()->attach($role->id);
-    $role->permissions()->attach($permissionIds);
+    $role->permissions()->createMany(
+        array_map(fn (WebReviewPermission $permission): array => ['permission' => $permission->value], $permissions),
+    );
 
     return $account;
 }

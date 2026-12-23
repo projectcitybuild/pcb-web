@@ -1013,10 +1013,22 @@ export interface components {
             uuid: components["schemas"]["MinecraftPlayerBanData"] | null;
             ip: components["schemas"]["GameIPBan"] | null;
         };
+        /** MinecraftConnectionPermissionGroupData */
+        MinecraftConnectionPermissionGroupData: {
+            name: string;
+            expires_at: string | null;
+        };
+        /** MinecraftConnectionPermissionNodeData */
+        MinecraftConnectionPermissionNodeData: {
+            node: string;
+            expires_at: string | null;
+        };
         /** MinecraftConnectionPlayerData */
         MinecraftConnectionPlayerData: {
             roles: components["schemas"]["MinecraftConnectionRoleData"][];
             badges: components["schemas"]["MinecraftConnectionBadgeData"][];
+            permission_groups: components["schemas"]["MinecraftConnectionPermissionGroupData"][];
+            permission_nodes: components["schemas"]["MinecraftConnectionPermissionNodeData"][];
             account: components["schemas"]["Account"] | null;
             player: components["schemas"]["MinecraftPlayer"];
             elevation: components["schemas"]["PlayerOpElevation"] | null;
@@ -1202,6 +1214,20 @@ export interface components {
             started_at: string;
             /** Format: date-time */
             ended_at: string;
+        };
+        /** Role */
+        Role: {
+            id: number;
+            name: string;
+            alias: string | null;
+            is_default: boolean;
+            is_admin: boolean;
+            minecraft_name: string | null;
+            minecraft_display_name: string | null;
+            minecraft_hover_text: string | null;
+            display_priority: number | null;
+            role_type: string | null;
+            additional_homes: number | null;
         };
         /**
          * SecurityAlertSeverity

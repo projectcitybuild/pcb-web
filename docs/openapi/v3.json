@@ -5189,6 +5189,44 @@
                 ],
                 "title": "MinecraftConnectionBansData"
             },
+            "MinecraftConnectionPermissionGroupData": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "expires_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "name",
+                    "expires_at"
+                ],
+                "title": "MinecraftConnectionPermissionGroupData"
+            },
+            "MinecraftConnectionPermissionNodeData": {
+                "type": "object",
+                "properties": {
+                    "node": {
+                        "type": "string"
+                    },
+                    "expires_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "node",
+                    "expires_at"
+                ],
+                "title": "MinecraftConnectionPermissionNodeData"
+            },
             "MinecraftConnectionPlayerData": {
                 "type": "object",
                 "properties": {
@@ -5202,6 +5240,18 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/MinecraftConnectionBadgeData"
+                        }
+                    },
+                    "permission_groups": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MinecraftConnectionPermissionGroupData"
+                        }
+                    },
+                    "permission_nodes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MinecraftConnectionPermissionNodeData"
                         }
                     },
                     "account": {
@@ -5234,6 +5284,8 @@
                 "required": [
                     "roles",
                     "badges",
+                    "permission_groups",
+                    "permission_nodes",
                     "account",
                     "player",
                     "elevation",
@@ -6039,6 +6091,79 @@
                     "ended_at"
                 ],
                 "title": "PlayerOpElevation"
+            },
+            "Role": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "alias": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_default": {
+                        "type": "boolean"
+                    },
+                    "is_admin": {
+                        "type": "boolean"
+                    },
+                    "minecraft_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "minecraft_display_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "minecraft_hover_text": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "display_priority": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "role_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "additional_homes": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "alias",
+                    "is_default",
+                    "is_admin",
+                    "minecraft_name",
+                    "minecraft_display_name",
+                    "minecraft_hover_text",
+                    "display_priority",
+                    "role_type",
+                    "additional_homes"
+                ],
+                "title": "Role"
             },
             "SecurityAlertSeverity": {
                 "type": "string",

@@ -18,7 +18,7 @@ import TableRow from '../../../../Components/TableRow.vue'
 interface Props {
     success?: string,
     permissions: App.Http.Data.AdminPermissionData[],
-    role_permission_ids: number[],
+    role_permissions: string[],
     role_id: number,
 }
 
@@ -29,7 +29,7 @@ interface PermissionGroup {
 
 const props = defineProps<Props>()
 const form = useForm({
-    role_permission_ids: props.role_permission_ids,
+    role_permissions: props.role_permissions,
 })
 const search = ref('')
 
@@ -59,7 +59,7 @@ const permissionGroups = computed<PermissionGroup[]>(() => {
         permissions,
     }))
 })
-const selectedCount = computed(() => form.role_permission_ids.length)
+const selectedCount = computed(() => form.role_permissions.length)
 const allSelected = computed(() => props.permissions.length > 0
     && selectedCount.value === props.permissions.length)
 
@@ -72,11 +72,11 @@ function submit(): void {
 }
 
 function selectAll(): void {
-    form.role_permission_ids = props.permissions.map(permission => permission.id)
+    form.role_permissions = props.permissions.map(permission => permission.name)
 }
 
 function deselectAll(): void {
-    form.role_permission_ids = []
+    form.role_permissions = []
 }
 </script>
 
@@ -162,17 +162,17 @@ function deselectAll(): void {
                                         <TableHead>Permission</TableHead>
                                     </TableRow>
                                 </template>
-                                <TableRow v-for="permission in group.permissions" :key="permission.id">
+                                <TableRow v-for="permission in group.permissions" :key="permission.name">
                                     <TableCell align="center">
                                         <input
-                                            v-model="form.role_permission_ids"
-                                            :value="permission.id"
-                                            :id="`permission-${permission.id}`"
+                                            v-model="form.role_permissions"
+                                            :value="permission.name"
+                                            :id="`permission-${permission.name}`"
                                             type="checkbox"
                                         >
                                     </TableCell>
                                     <TableCell>
-                                        <label :for="`permission-${permission.id}`" class="cursor-pointer break-all text-foreground">
+                                        <label :for="`permission-${permission.name}`" class="cursor-pointer break-all text-foreground">
                                             {{ permission.name }}
                                         </label>
                                     </TableCell>

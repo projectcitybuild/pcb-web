@@ -53,8 +53,23 @@ export const Routes = {
         },
         permissions: {
             list: manage('permissions'),
-            create: manage('permissions/create'),
-            edit: (id: RouteParameter) => manage(`permissions/${id}/edit`),
+        },
+        perks: {
+            list: manage('perks'),
+            create: manage('perks/create'),
+            edit: (id: RouteParameter) => manage(`perks/${id}/edit`),
+            update: (id: RouteParameter) => manage(`perks/${id}`),
+            delete: (id: RouteParameter) => manage(`perks/${id}`),
+        },
+        products: {
+            list: manage('products'),
+            create: manage('products/create'),
+            edit: (id: RouteParameter) => manage(`products/${id}/edit`),
+            update: (id: RouteParameter) => manage(`products/${id}`),
+        },
+        purchases: {
+            list: manage('purchases'),
+            revoke: (id: RouteParameter) => manage(`purchases/${id}/revoke`),
         },
         playerBans: {
             list: manage('player-bans'),

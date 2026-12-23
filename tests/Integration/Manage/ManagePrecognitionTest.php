@@ -2,7 +2,6 @@
 
 use App\Domains\Permissions\WebManagePermission;
 use App\Models\MinecraftPlayer;
-use App\Models\Permission;
 use Tests\Support\StaffAccountFactory;
 
 uses(StaffAccountFactory::class);
@@ -19,9 +18,10 @@ function precognitiveForms(): array
         'homes' => ['manage.homes.store', WebManagePermission::HOMES_EDIT, 'name'],
         'ip bans' => ['manage.ip-bans.store', WebManagePermission::IP_BANS_EDIT, 'banner_uuid'],
         'warps' => ['manage.minecraft.warps.store', WebManagePermission::WARPS_EDIT, 'name'],
-        'permissions' => ['manage.permissions.store', WebManagePermission::PERMISSIONS_EDIT, 'name'],
+        'perks' => ['manage.perks.store', WebManagePermission::SHOP_EDIT, 'name'],
         'player bans' => ['manage.player-bans.store', WebManagePermission::UUID_BANS_EDIT, 'banned_uuid'],
         'players' => ['manage.players.store', WebManagePermission::PLAYERS_EDIT, 'uuid'],
+        'products' => ['manage.products.store', WebManagePermission::SHOP_EDIT, 'price_id'],
         'roles' => ['manage.roles.store', WebManagePermission::ROLES_EDIT, 'name'],
         'server tokens' => ['manage.server-tokens.store', WebManagePermission::SERVER_TOKENS_EDIT, 'token'],
         'servers' => ['manage.servers.store', WebManagePermission::SERVERS_EDIT, 'name'],
@@ -60,23 +60,4 @@ it('rejects a duplicate player uuid during precognitive validation', function ()
         ->post(route('manage.players.store'), ['uuid' => $player->uuid, 'alias' => 'Someone'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['uuid']);
-});
-
-it('validates a permission name is unique without creating it', function () {
-    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PERMISSIONS_EDIT->value]);
-
-    $this->actingAs($manager)
-        ->withPrecognition()
-        ->withHeader('Accept', 'application/json')
-        ->post(route('manage.permissions.store'), ['name' => WebManagePermission::PERMISSIONS_EDIT->value])
-        ->assertUnprocessable()
-        ->assertJsonValidationErrors(['name']);
-
-    $this->actingAs($manager)
-        ->withPrecognition()
-        ->withHeader('Accept', 'application/json')
-        ->post(route('manage.permissions.store'), ['name' => 'web.manage.something.new'])
-        ->assertNoContent();
-
-    expect(Permission::where('name', 'web.manage.something.new')->exists())->toBeFalse();
 });

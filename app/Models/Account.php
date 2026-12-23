@@ -66,12 +66,14 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         'trial_ends_at',
         'stripe_id',
         'last_login_ip',
+        'currency_balance',
     ];
     protected $casts = [
         'last_login_at' => 'datetime',
         'is_totp_enabled' => 'boolean',
         'activated' => 'boolean',
         'terms_accepted' => 'boolean',
+        'currency_balance' => 'integer',
     ];
 
     public function getOidcSubject(): string
@@ -256,6 +258,14 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         $this->totp_backup_code = null;
         $this->totp_last_used = null;
         $this->is_totp_enabled = false;
+    }
+
+    /**
+     * Accounts that the default role applies to, which are those without any role besides donor roles.
+     */
+    public function scopeWhereHasDefaultRole(Builder $query): void
+    {
+        $query->whereDoesntHave('roles', fn (Builder $query) => $query->whereNotDonorType());
     }
 
     public function scopeWhereEmail(Builder $query, string $email)

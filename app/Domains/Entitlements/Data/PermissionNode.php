@@ -1,0 +1,16 @@
+<?php
+
+namespace App\Domains\Entitlements\Data;
+
+use Illuminate\Support\Carbon;
+
+/**
+ * A Minecraft permission node to give the player directly.
+ */
+final readonly class PermissionNode
+{
+    public function __construct(
+        public string $node,
+        public ?Carbon $expiresAt,
+    ) {}
+}

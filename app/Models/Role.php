@@ -50,12 +50,12 @@ final class Role extends Model implements AuditableContract, LinkableAuditModel
     ];
     public $timestamps = false;
 
-    public function permissions()
+    /**
+     * Web permissions only. Minecraft permissions come from the LuckPerms group and from perks.
+     */
+    public function permissions(): HasMany
     {
-        return $this->belongsToMany(
-            related: Permission::class,
-            table: 'roles_permissions'
-        );
+        return $this->hasMany(RoleWebPermission::class);
     }
 
     public function accounts()
@@ -88,6 +88,18 @@ final class Role extends Model implements AuditableContract, LinkableAuditModel
         $query->where('role_type', 'trust');
     }
 
+    public function scopeWhereNotDonorType(Builder $query): void
+    {
+        $query->where(fn (Builder $query) => $query
+            ->whereNull('role_type')
+            ->orWhere('role_type', '!=', 'donor'));
+    }
+
+    public function isDonorType(): bool
+    {
+        return $this->role_type === 'donor';
+    }
+
     public function getActivitySubjectLink(): ?string
     {
         return route(RoutesWebAdmin::MANAGE_ROLES_INDEX).'#role-'.$this->id;
@@ -113,24 +125,6 @@ final class Role extends Model implements AuditableContract, LinkableAuditModel
             )
             ->addBoolean('is_default', 'is_admin')
             ->addArray('permission_names');
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
-     */
-    public function transformAudit(array $data): array
-    {
-        foreach (['old_values', 'new_values'] as $side) {
-            if (array_key_exists('permissions', $data[$side] ?? [])) {
-                $data[$side]['permission_names'] = collect($data[$side]['permissions'])
-                    ->pluck('name')
-                    ->all();
-                unset($data[$side]['permissions']);
-            }
-        }
-
-        return $data;
     }
 
     public static function getDonorOrThrow(): Role

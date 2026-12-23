@@ -4,87 +4,25 @@ namespace App\Http\Controllers\Admin\Manage\Permissions;
 
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
+use App\Domains\Permissions\WebPermissions;
 use App\Http\Controllers\Admin\RendersAdminApp;
-use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminPermissionData;
-use App\Http\Requests\Admin\Manage\PermissionRequest;
-use App\Http\Routes\RoutesWebAdmin;
-use App\Models\Permission;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 class PermissionsController extends WebController
 {
     use AuthorizesPermissions;
     use RendersAdminApp;
-    use SortsAdminLists;
 
-    public function index(Request $request)
+    public function index()
     {
         $this->requires(WebManagePermission::PERMISSIONS_VIEW);
 
-        $sortableColumns = [
-            'id' => 'id',
-            'name' => 'name',
-        ];
-        $sortState = $this->adminListSortState($request, $sortableColumns);
-
-        $query = Permission::query();
-        $this->applyAdminListSort($query, $sortableColumns, $sortState, 'name', 'asc');
-        $permissions = $query->get()
-            ->map(fn (Permission $permission): array => AdminPermissionData::fromModel($permission)->toArray());
-
         return $this->inertiaRender('Permissions/PermissionList', [
-            'permissions' => $permissions,
-            ...$sortState,
+            'permissions' => array_map(
+                fn (string $name): AdminPermissionData => new AdminPermissionData($name),
+                WebPermissions::names(),
+            ),
         ]);
-    }
-
-    public function create(Request $request)
-    {
-        $this->requires(WebManagePermission::PERMISSIONS_EDIT);
-
-        return $this->inertiaRender('Permissions/PermissionCreate');
-    }
-
-    public function store(PermissionRequest $request): RedirectResponse
-    {
-        $validated = $request->validated();
-
-        Permission::create($validated);
-
-        return to_route(RoutesWebAdmin::MANAGE_PERMISSIONS_INDEX)
-            ->with(['success' => 'Permission created successfully.']);
-    }
-
-    public function edit(Permission $permission)
-    {
-        $this->requires(WebManagePermission::PERMISSIONS_EDIT);
-
-        return $this->inertiaRender('Permissions/PermissionEdit', [
-            'permission' => AdminPermissionData::fromModel($permission),
-        ]);
-    }
-
-    public function update(PermissionRequest $request, Permission $permission): RedirectResponse
-    {
-        $validated = $request->validated();
-
-        $permission->update($validated);
-
-        return to_route(RoutesWebAdmin::MANAGE_PERMISSIONS_INDEX)
-            ->with(['success' => 'Permission updated successfully.']);
-    }
-
-    public function destroy(Request $request, Permission $permission): RedirectResponse
-    {
-        $this->requires(WebManagePermission::PERMISSIONS_EDIT);
-
-        $permission->roles()->detach();
-        $permission->delete();
-
-        return to_route(RoutesWebAdmin::MANAGE_PERMISSIONS_INDEX)
-            ->with(['success' => 'Permission deleted successfully.']);
     }
 }

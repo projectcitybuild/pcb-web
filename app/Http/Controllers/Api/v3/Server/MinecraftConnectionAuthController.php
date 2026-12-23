@@ -7,10 +7,12 @@ use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
 use App\Domains\Badges\UseCases\GetBadges;
 use App\Domains\Bans\Services\IPBanService;
 use App\Domains\Bans\Services\PlayerBanService;
-use App\Domains\Roles\Services\PlayerRolesAggregator;
+use App\Domains\Entitlements\Services\EntitlementService;
 use App\Domains\Social\Services\SocialRelationships;
 use App\Http\Controllers\ApiController;
 use App\Http\Data\MinecraftConnectionAuthData;
+use App\Http\Data\MinecraftConnectionPermissionGroupData;
+use App\Http\Data\MinecraftConnectionPermissionNodeData;
 use App\Http\Data\MinecraftConnectionSocialData;
 use App\Http\Data\MinecraftPlayerBanData;
 use App\Models\Account;
@@ -26,7 +28,7 @@ use Illuminate\Support\Facades\DB;
 final class MinecraftConnectionAuthController extends ApiController
 {
     public function __construct(
-        private readonly PlayerRolesAggregator $playerRolesAggregator,
+        private readonly EntitlementService $entitlementService,
         private readonly PlayerBanService $playerBanService,
         private readonly IPBanService $ipBanService,
         private readonly GetBadges $getBadges,
@@ -105,6 +107,7 @@ final class MinecraftConnectionAuthController extends ApiController
     private function getPlayerData(MinecraftPlayer $player): array
     {
         $account = $player->account;
+        $entitlements = $account === null ? null : $this->entitlementService->for($account);
 
         $elevation = PlayerOpElevation::where('player_id', $player->id)
             ->whereActive()
@@ -113,7 +116,15 @@ final class MinecraftConnectionAuthController extends ApiController
         return [
             'account' => $account?->withoutRelations(),
             'player' => $player->withoutRelations(),
-            'roles' => optional($account, fn ($it) => $this->playerRolesAggregator->get($it)) ?? collect(),
+            'roles' => $entitlements?->roles ?? [],
+            'permission_groups' => array_map(
+                MinecraftConnectionPermissionGroupData::fromEntitlement(...),
+                $entitlements?->permissionGroups ?? [],
+            ),
+            'permission_nodes' => array_map(
+                MinecraftConnectionPermissionNodeData::fromEntitlement(...),
+                $entitlements?->permissionNodes ?? [],
+            ),
             'badges' => optional($player, fn ($it) => $this->getBadges->execute($it)) ?? collect(),
             'elevation' => $elevation,
             'social' => $this->getSocialData($account)->toArray(),

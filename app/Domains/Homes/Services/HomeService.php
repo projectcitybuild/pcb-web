@@ -3,12 +3,13 @@
 namespace App\Domains\Homes\Services;
 
 use App\Core\Domains\MinecraftCoordinate\MinecraftCoordinate;
+use App\Domains\Entitlements\Data\HomeAllowance;
+use App\Domains\Entitlements\Services\EntitlementService;
 use App\Domains\Homes\Data\HomeCount;
 use App\Domains\Homes\Exceptions\HomeAlreadyExistsException;
 use App\Domains\Homes\Exceptions\HomeLimitReachedException;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
-use App\Domains\Roles\Services\PlayerRolesAggregator;
 use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -18,24 +19,20 @@ class HomeService
     use AuthorizesPermissions;
 
     public function __construct(
-        // TODO: inject with interface to break coupling
-        private readonly PlayerRolesAggregator $playerRolesAggregator,
+        private readonly EntitlementService $entitlementService,
     ) {}
 
     public function count(MinecraftPlayer $player): ?HomeCount
     {
         $account = $player->account;
-        $roles = optional($account, fn ($it) => $this->playerRolesAggregator->get($it))
-            ?? collect();
-
-        $sources = $roles
-            ->filter(fn ($role) => ($role->additional_homes ?? 0) > 0)
-            ->pluck('additional_homes', 'name');
+        $homes = $account === null
+            ? new HomeAllowance(sources: [])
+            : $this->entitlementService->for($account)->homes;
 
         return new HomeCount(
             used: MinecraftHome::where('player_id', $player->id)->count(),
-            allowed: max(1, $sources->sum()), // Always grant at least 1 home
-            sources: $sources->toArray(),
+            allowed: max(1, $homes->total()), // Always grant at least 1 home
+            sources: $homes->sources,
         );
     }
 

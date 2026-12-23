@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Manage\Accounts;
 
-use App\Core\Domains\Discord\DiscordRoleSyncDispatcher;
+use App\Domains\Entitlements\Events\EntitlementsChanged;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminApp;
@@ -37,11 +37,8 @@ class AccountRoleController extends WebController
         ]);
     }
 
-    public function update(
-        Request $request,
-        Account $account,
-        DiscordRoleSyncDispatcher $dispatcher,
-    ): RedirectResponse {
+    public function update(Request $request, Account $account): RedirectResponse
+    {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
         $this->requires(WebManagePermission::ROLES_ASSIGN);
 
@@ -64,7 +61,7 @@ class AccountRoleController extends WebController
             true,
             ['roles.id', 'roles.name'],
         );
-        $dispatcher->dispatchForAccount($account);
+        EntitlementsChanged::dispatch($account->id);
 
         return to_route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account)
             ->with(['success' => 'Roles updated successfully.']);

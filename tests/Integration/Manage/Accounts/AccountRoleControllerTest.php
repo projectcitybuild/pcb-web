@@ -1,12 +1,14 @@
 <?php
 
 use App\Core\Domains\Discord\Jobs\SyncDiscordRoleJob;
+use App\Domains\Entitlements\Events\EntitlementsChanged;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\ExternalAccount;
 use App\Models\Role;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\StaffAccountFactory;
 
@@ -208,5 +210,23 @@ it('queues a Discord role sync for the account after its roles change', function
     Bus::assertDispatched(
         SyncDiscordRoleJob::class,
         fn (SyncDiscordRoleJob $job) => $job->discordUserId === $discordAccount->provider_user_id,
+    );
+});
+
+it('announces changed entitlements after the account roles change', function () {
+    $actor = $this->adminAccount();
+    $account = Account::factory()->create();
+    $role = Role::factory()->create();
+    Event::fake([EntitlementsChanged::class]);
+
+    $this->actingAs($actor)
+        ->put('/manage/accounts/'.$account->id.'/roles', [
+            'account_role_ids' => [$role->id],
+        ])
+        ->assertRedirect(route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account));
+
+    Event::assertDispatched(
+        EntitlementsChanged::class,
+        fn (EntitlementsChanged $event): bool => $event->accountId === $account->id,
     );
 });

@@ -56,7 +56,7 @@ class RoleController extends WebController
             // Default role doesn't have assigned members
             $roles
                 ->where('is_default', true)
-                ->map(fn ($role) => $role->accounts_count = Account::doesntHave('roles')->count());
+                ->map(fn ($role) => $role->accounts_count = Account::whereHasDefaultRole()->count());
 
             return $roles;
         };

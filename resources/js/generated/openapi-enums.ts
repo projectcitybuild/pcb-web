@@ -112,10 +112,25 @@ export const NotificationChannel = {
     "discord": "discord",
 } as const
 
+export const PaymentReversalReason = {
+    "refunded": "refunded",
+    "disputed": "disputed",
+} as const
+
 export const PcbService = {
     "minecraft": "minecraft",
     "website": "website",
     "discord": "discord",
+} as const
+
+export const PerkGrantSource = {
+    "payment": "payment",
+    "staff": "staff",
+} as const
+
+export const PerkStacking = {
+    "extend": "extend",
+    "stack": "stack",
 } as const
 
 export const PlayerBanStoreRequestEvent_type = {
@@ -138,6 +153,17 @@ export const PlayerReportStatus = {
 export const PlayerReportVisibility = {
     "standard": "standard",
     "administrators": "administrators",
+} as const
+
+export const ProductAvailability = {
+    "available": "available",
+    "alreadyOwned": "already_owned",
+    "limitReached": "limit_reached",
+} as const
+
+export const ProductKind = {
+    "donation": "donation",
+    "shop": "shop",
 } as const
 
 export const ReviewDiscussionStatus = {

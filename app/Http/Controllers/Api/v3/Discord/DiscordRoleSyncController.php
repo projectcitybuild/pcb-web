@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\v3\Discord;
 
 use App\Core\Domains\Discord\DiscordSnowflake;
-use App\Domains\Roles\Services\PlayerRolesAggregator;
+use App\Domains\Entitlements\Services\EntitlementService;
 use App\Http\Controllers\ApiController;
 use App\Models\DiscordRoleMapping;
 use App\Models\ExternalAccount;
@@ -20,7 +20,7 @@ final class DiscordRoleSyncController extends ApiController
      *     desired_role_ids: list<string>
      * }
      */
-    public function show(string $discordUserId, PlayerRolesAggregator $playerRolesAggregator): JsonResponse
+    public function show(string $discordUserId, EntitlementService $entitlementService): JsonResponse
     {
         abort_unless(DiscordSnowflake::isValid($discordUserId), 404);
 
@@ -43,7 +43,7 @@ final class DiscordRoleSyncController extends ApiController
             ->first();
         $roleIds = $externalAccount === null
             ? []
-            : $playerRolesAggregator->get($externalAccount->account)->modelKeys();
+            : array_column($entitlementService->for($externalAccount->account)->roles, 'id');
 
         return response()->json([
             'discord_user_id' => $discordUserId,

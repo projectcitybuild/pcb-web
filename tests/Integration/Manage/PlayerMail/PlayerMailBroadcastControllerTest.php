@@ -8,7 +8,6 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;
-use App\Models\Permission;
 use App\Models\PlayerMail;
 use App\Models\PlayerMailBroadcast;
 use App\Models\Role;
@@ -63,7 +62,7 @@ it('forbids staff without the player mail permission from broadcasting', functio
         ->create();
     $role = Role::factory()->staff()->create();
     $account->roles()->attach($role->id);
-    $role->permissions()->attach(Permission::create(['name' => 'web.manage.*'])->id);
+    $role->permissions()->create(['permission' => 'web.manage.*']);
     Queue::fake([DistributePlayerMailJob::class]);
 
     $this->actingAs($account)
@@ -223,7 +222,7 @@ it('forbids staff without the player mail permission from viewing or submitting 
         ->create();
     $role = Role::factory()->staff()->create();
     $account->roles()->attach($role->id);
-    $role->permissions()->attach(Permission::create(['name' => 'web.manage.*'])->id);
+    $role->permissions()->create(['permission' => 'web.manage.*']);
 
     $this->actingAs($account)
         ->get(route(RoutesWebAdmin::MANAGE_PLAYER_MAIL_INDEX))
@@ -247,7 +246,7 @@ it('forbids staff without the player mail permission from viewing broadcast deta
         ->create();
     $role = Role::factory()->staff()->create();
     $account->roles()->attach($role->id);
-    $role->permissions()->attach(Permission::create(['name' => 'web.manage.*'])->id);
+    $role->permissions()->create(['permission' => 'web.manage.*']);
     $broadcast = PlayerMailBroadcast::factory()->create();
 
     $this->actingAs($account)

@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Permission;
+use App\Domains\Permissions\UseCases\UpdateRolePermissions;
 use App\Models\Role;
 
 it('scopes roles to the default role', function () {
@@ -32,28 +32,36 @@ it('throws when the donor role is missing', function () {
     expect(fn () => Role::getDonorOrThrow())->toThrow(RuntimeException::class, 'Could not find donor role');
 });
 
-it('links permissions and roles through the same pivot in both directions', function () {
+it('deletes the permissions of a deleted role', function () {
     $role = Role::factory()->create();
-    $permission = Permission::create(['name' => 'web.manage.roles.view']);
-    Permission::create(['name' => 'web.manage.roles.edit']);
+    $permission = $role->permissions()->create(['permission' => 'web.manage.roles.view']);
 
-    $role->permissions()->attach($permission->id);
+    $role->delete();
 
-    expect($permission->roles()->pluck('roles.id')->all())->toBe([$role->id]);
-    expect($role->permissions()->pluck('permissions.id')->all())->toBe([$permission->id]);
+    $this->assertModelMissing($permission);
 });
 
-it('audits permission syncs as the names of removed and added permissions', function () {
+it('audits permission changes as the names of removed and added permissions', function () {
     config(['audit.console' => true]);
     $role = Role::factory()->create();
-    $kept = Permission::create(['name' => 'web.manage.roles.view']);
-    $removed = Permission::create(['name' => 'web.manage.roles.edit']);
-    $added = Permission::create(['name' => 'web.manage.badges.view']);
-    $role->permissions()->attach([$kept->id, $removed->id]);
+    $role->permissions()->createMany([
+        ['permission' => 'web.manage.roles.view'],
+        ['permission' => 'web.manage.roles.edit'],
+    ]);
 
-    $role->auditSync('permissions', [$kept->id, $added->id], true, ['permissions.id', 'permissions.name']);
+    app(UpdateRolePermissions::class)->execute($role, ['web.manage.roles.view', 'web.manage.badges.view']);
 
     $audit = $role->audits()->where('event', 'sync')->sole();
     expect($audit->old_values)->toBe(['permission_names' => ['web.manage.roles.edit']]);
     expect($audit->new_values)->toBe(['permission_names' => ['web.manage.badges.view']]);
+});
+
+it('does not audit saving the permissions a role already has', function () {
+    config(['audit.console' => true]);
+    $role = Role::factory()->create();
+    $role->permissions()->create(['permission' => 'web.manage.roles.view']);
+
+    app(UpdateRolePermissions::class)->execute($role, ['web.manage.roles.view']);
+
+    expect($role->audits()->where('event', 'sync')->exists())->toBeFalse();
 });

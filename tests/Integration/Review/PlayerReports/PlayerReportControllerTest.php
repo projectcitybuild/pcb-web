@@ -8,7 +8,6 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;
-use App\Models\Permission;
 use App\Models\PlayerReport;
 use App\Models\Role;
 use App\Notifications\PlayerReportCompletedNotification;
@@ -21,13 +20,10 @@ function createPlayerReportReviewer(array $permissions): Account
     $account = Account::factory()->hasFinishedTotp()->create();
     $role = Role::factory()->staff()->create();
 
-    $permissionIds = collect($permissions)
-        ->map(fn (WebReviewPermission $permission): int => Permission::create([
-            'name' => $permission->value,
-        ])->id);
-
     $account->roles()->attach($role->id);
-    $role->permissions()->attach($permissionIds);
+    $role->permissions()->createMany(
+        array_map(fn (WebReviewPermission $permission): array => ['permission' => $permission->value], $permissions),
+    );
 
     return $account;
 }
@@ -670,9 +666,9 @@ it('forbids completing a report without the update permission', function () {
 it('forbids self-assignment by a reviewer who is not on the staff team', function () {
     $architect = Account::factory()->hasFinishedTotp()->create();
     $buildRole = Role::factory()->architect()->create();
-    $buildRole->permissions()->attach([
-        Permission::create(['name' => WebReviewPermission::PLAYER_REPORTS_VIEW->value])->id,
-        Permission::create(['name' => WebReviewPermission::PLAYER_REPORTS_UPDATE->value])->id,
+    $buildRole->permissions()->createMany([
+        ['permission' => WebReviewPermission::PLAYER_REPORTS_VIEW->value],
+        ['permission' => WebReviewPermission::PLAYER_REPORTS_UPDATE->value],
     ]);
     $architect->roles()->attach($buildRole->id);
     $report = PlayerReport::factory()->create();

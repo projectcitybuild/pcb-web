@@ -8,6 +8,9 @@ use App\Core\Domains\Idempotency\EventIdempotency;
 use App\Core\Domains\Payment\Data\PaymentType;
 use App\Core\Domains\Payment\Services\PaymentFulfilmentOutbox;
 use App\Core\Domains\Payment\UseCases\RecordPayment;
+use App\Core\Domains\Payment\UseCases\RecordRefund;
+use App\Models\Payment;
+use Closure;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -37,6 +40,7 @@ class StripeEventListener implements ShouldQueue
     public function __construct(
         private readonly StripeClient $stripeClient,
         private readonly RecordPayment $recordPayment,
+        private readonly RecordRefund $recordRefund,
         private readonly EventIdempotency $eventIdempotency,
         private readonly PaymentFulfilmentOutbox $paymentFulfilmentOutbox,
     ) {}
@@ -53,6 +57,12 @@ class StripeEventListener implements ShouldQueue
         }
         if ($type === 'invoice.paid') {
             $this->invoicePaid($event->payload);
+        }
+        if ($type === 'charge.refunded') {
+            $this->chargeRefunded($event->payload);
+        }
+        if ($type === 'charge.dispute.funds_withdrawn') {
+            $this->disputeFundsWithdrawn($event->payload);
         }
     }
 
@@ -106,6 +116,7 @@ class StripeEventListener implements ShouldQueue
             lineItem: $lineItem,
             originalPrice: $originalPrice,
             metadata: isset($session->metadata) ? $session->metadata->toArray() : [],
+            paymentIntentId: $session->payment_intent ?? null,
         );
     }
 
@@ -139,6 +150,71 @@ class StripeEventListener implements ShouldQueue
             lineItem: $lineItem,
             originalPrice: $originalPrice,
             metadata: $this->subscriptionMetadata($invoice, $lineItem),
+        );
+    }
+
+    /**
+     * Sent for every refund of a charge, with the total refunded so far. `refunded` is true once nothing is left.
+     */
+    private function chargeRefunded(array $payload): void
+    {
+        Log::info('[webhook] charge.refunded', compact('payload'));
+
+        $charge = $payload['data']['object'];
+
+        $this->updatePaymentOnce($payload, fn (Payment $payment) => $this->recordRefund->refunded(
+            payment: $payment,
+            refundedAmount: $charge['amount_refunded'],
+            isFullRefund: $charge['refunded'],
+        ));
+    }
+
+    /**
+     * Sent once the bank takes the money back. An inquiry that has not become a dispute never gets this far.
+     */
+    private function disputeFundsWithdrawn(array $payload): void
+    {
+        Log::warning('[webhook] charge.dispute.funds_withdrawn', compact('payload'));
+
+        $this->updatePaymentOnce($payload, fn (Payment $payment) => $this->recordRefund->disputed($payment));
+    }
+
+    /**
+     * Updates the payment that a charge or dispute belongs to, once per Stripe event.
+     *
+     * Subscriptions and payments from before payment intents were stored have no match, so they are only logged.
+     * No receipt is kept for those, so the event can be sent again from Stripe.
+     *
+     * @param  array<string, mixed>  $payload
+     * @param  Closure(Payment): void  $update
+     */
+    private function updatePaymentOnce(array $payload, Closure $update): void
+    {
+        $paymentIntentId = $payload['data']['object']['payment_intent'] ?? null;
+        $payment = $paymentIntentId === null
+            ? null
+            : Payment::where('stripe_payment_intent', $paymentIntentId)->first();
+
+        if ($payment === null) {
+            Log::warning('No payment found for Stripe event', [
+                'event_id' => $payload['id'],
+                'payment_intent' => $paymentIntentId,
+            ]);
+
+            return;
+        }
+
+        $this->eventIdempotency->execute(
+            provider: 'stripe',
+            scope: $payload['account'] ?? 'platform',
+            eventType: $payload['type'],
+            eventId: $payload['id'],
+            payload: $payload,
+            operation: function () use ($payment, $update): EventOutcome {
+                $update($payment);
+
+                return new EventOutcome(body: ['payment_id' => $payment->id], status: 200);
+            },
         );
     }
 
@@ -177,6 +253,7 @@ class StripeEventListener implements ShouldQueue
         object $lineItem,
         object $originalPrice,
         array $metadata,
+        ?string $paymentIntentId = null,
     ): void {
         $this->eventIdempotency->execute(
             provider: 'stripe',
@@ -184,7 +261,7 @@ class StripeEventListener implements ShouldQueue
             eventType: $payload['type'],
             eventId: $payload['id'],
             payload: $payload,
-            operation: function () use ($stripeReference, $customerId, $lineItem, $originalPrice, $metadata): EventOutcome {
+            operation: function () use ($stripeReference, $customerId, $lineItem, $originalPrice, $metadata, $paymentIntentId): EventOutcome {
                 $payment = $this->recordPayment->save(
                     stripeReference: $stripeReference,
                     customerId: $customerId,
@@ -194,6 +271,7 @@ class StripeEventListener implements ShouldQueue
                     originalUnitAmount: new Money($originalPrice->unit_amount, new Currency($originalPrice->currency)),
                     unitQuantity: $lineItem->quantity,
                     metadata: $metadata,
+                    paymentIntentId: $paymentIntentId,
                 );
 
                 $this->paymentFulfilmentOutbox->enqueue($payment);

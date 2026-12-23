@@ -2,8 +2,8 @@
 
 namespace App\Domains\Donations\UseCases;
 
-use App\Core\Domains\Discord\DiscordRoleSyncDispatcher;
 use App\Domains\Donations\Notifications\DonationPerkStartedNotification;
+use App\Domains\Entitlements\Events\EntitlementsChanged;
 use App\Models\Account;
 use App\Models\Donation;
 use App\Models\DonationPerk;
@@ -17,10 +17,6 @@ use Illuminate\Support\Facades\Log;
 
 class ProcessDonation
 {
-    public function __construct(
-        private readonly DiscordRoleSyncDispatcher $discordRoleSyncDispatcher,
-    ) {}
-
     public function execute(
         ?Account $account,
         string $productId,
@@ -74,7 +70,7 @@ class ProcessDonation
         });
 
         if ($account !== null) {
-            $this->discordRoleSyncDispatcher->dispatchForAccount($account);
+            EntitlementsChanged::dispatch($account->id);
         }
 
         Cache::forget(GetAnnualDonationStats::CACHE_KEY);

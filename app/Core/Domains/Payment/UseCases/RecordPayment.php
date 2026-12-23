@@ -14,6 +14,7 @@ final class RecordPayment
      * concurrent event wins the race to insert it.
      *
      * @param  array<string, string>  $metadata  Metadata set on the Stripe checkout session or subscription
+     * @param  string|null  $paymentIntentId  Identifies the payment in later refund and dispute events
      */
     public function save(
         string $stripeReference,
@@ -24,6 +25,7 @@ final class RecordPayment
         Money $originalUnitAmount,
         int $unitQuantity,
         array $metadata = [],
+        ?string $paymentIntentId = null,
     ): Payment {
         abort_if(
             $paidUnitAmount->isZero() || $paidUnitAmount->isNegative(),
@@ -60,6 +62,7 @@ final class RecordPayment
                 'original_unit_amount' => $originalUnitAmount->getAmount(),
                 'unit_quantity' => $unitQuantity,
                 'metadata' => $metadata === [] ? null : $metadata,
+                'stripe_payment_intent' => $paymentIntentId,
             ]);
         } catch (UniqueConstraintViolationException $exception) {
             if (! str_contains($exception->getMessage(), 'payments_stripe_reference_unique')) {

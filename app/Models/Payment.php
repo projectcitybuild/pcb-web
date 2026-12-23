@@ -2,10 +2,16 @@
 
 namespace App\Models;
 
+use App\Core\Domains\Payment\Data\PaymentReversalReason;
+use App\Core\Domains\Payment\Data\ProductKind;
+use App\Core\Utilities\MoneyFormatter;
 use App\Core\Utilities\Traits\HasStaticTable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 final class Payment extends Model
 {
@@ -24,11 +30,18 @@ final class Payment extends Model
         'original_unit_amount',
         'unit_quantity',
         'metadata',
+        'stripe_payment_intent',
+        'refunded_amount',
+        'reversed_at',
+        'reversal_reason',
         'created_at',
         'updated_at',
     ];
     protected $casts = [
         'metadata' => 'array',
+        'refunded_amount' => 'integer',
+        'reversed_at' => 'datetime',
+        'reversal_reason' => PaymentReversalReason::class,
     ];
 
     public function account(): BelongsTo
@@ -37,5 +50,49 @@ final class Payment extends Model
             related: Account::class,
             foreignKey: 'account_id',
         );
+    }
+
+    public function perkGrants(): HasMany
+    {
+        return $this->hasMany(PerkGrant::class);
+    }
+
+    public function scopeWhereForShop(Builder $query): void
+    {
+        $query->whereExists(fn (QueryBuilder $query) => $query
+            ->from('stripe_products')
+            ->whereColumn('stripe_products.product_id', 'payments.stripe_product')
+            ->whereColumn('stripe_products.price_id', 'payments.stripe_price')
+            ->where('stripe_products.kind', ProductKind::SHOP->value));
+    }
+
+    /**
+     * The product that was paid for, which is null if it is not one we know.
+     */
+    public function stripeProduct(): ?StripeProduct
+    {
+        return StripeProduct::where('product_id', $this->stripe_product)
+            ->where('price_id', $this->stripe_price)
+            ->first();
+    }
+
+    public function isForShop(): bool
+    {
+        return $this->stripeProduct()?->kind === ProductKind::SHOP;
+    }
+
+    public function formattedTotalPaidAmount(): string
+    {
+        return $this->formatAmount($this->paid_unit_amount * $this->unit_quantity);
+    }
+
+    public function formattedRefundedAmount(): string
+    {
+        return $this->formatAmount($this->refunded_amount);
+    }
+
+    private function formatAmount(int $amount): string
+    {
+        return MoneyFormatter::format($amount, $this->paid_currency);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Domains\Permissions;
 
 use App\Models\Account;
+use App\Models\RoleWebPermission;
 use Illuminate\Support\Str;
 
 class PermissionsRepository
@@ -12,13 +13,11 @@ class PermissionsRepository
 
     public function getPermissionNames(Account $account): array
     {
-        return $this->permissionNamesByAccountId[$account->id] ??= $account->roles()
-            ->with('permissions')
-            ->get()
-            ->pluck('permissions.*.name')
-            ->flatten()
-            ->unique()
-            ->toArray();
+        return $this->permissionNamesByAccountId[$account->id] ??= RoleWebPermission::query()
+            ->whereIn('role_id', $account->roles()->select('roles.id'))
+            ->distinct()
+            ->pluck('permission')
+            ->all();
     }
 
     public function hasPermission(string $permissionName, Account $account): bool

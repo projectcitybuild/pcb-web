@@ -45,7 +45,7 @@ class AdminRoleData extends Data
             accounts_count: isset($role->accounts_count) ? (int) $role->accounts_count : Optional::create(),
             permissions_count: isset($role->permissions_count) ? (int) $role->permissions_count : Optional::create(),
             permission_names: $role->relationLoaded('permissions')
-                ? $role->permissions->pluck('name')->all()
+                ? $role->permissions->pluck('permission')->all()
                 : Optional::create(),
         );
     }

@@ -23,6 +23,14 @@ class DonationListener implements ShouldQueue
         private readonly PaymentFulfilmentOutbox $paymentFulfilmentOutbox,
     ) {}
 
+    /**
+     * Payments for shop products are handled by the shop.
+     */
+    public function shouldQueue(PaymentCreated $event): bool
+    {
+        return ! $event->payment->isForShop();
+    }
+
     public function handle(PaymentCreated $event): void
     {
         $payment = $event->payment;

@@ -1,9 +1,9 @@
 <?php
 
 use App\Domains\Permissions\WebManagePermission;
+use App\Domains\Permissions\WebPermissions;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
-use App\Models\Permission;
 use App\Models\Role;
 use Illuminate\Testing\Fluent\AssertableJson as Assert;
 use Tests\Support\StaffAccountFactory;
@@ -23,8 +23,7 @@ it('serializes role and assigned permission pages through their DTOs', function 
         'role_type' => 'build',
         'display_priority' => 3,
     ]);
-    $permission = Permission::create(['name' => 'web.manage.contract.view']);
-    $role->permissions()->attach($permission->id);
+    $role->permissions()->create(['permission' => WebManagePermission::BADGES_VIEW->value]);
 
     $this->actingAs($manager)
         ->get('/manage/roles/'.$role->id.'/edit')
@@ -39,9 +38,8 @@ it('serializes role and assigned permission pages through their DTOs', function 
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Roles/RolePermissionSelect')
-            ->where('permissions.0.id', $permission->id)
-            ->where('permissions.0.name', 'web.manage.contract.view')
-            ->where('role_permission_ids.0', $permission->id)
+            ->where('permissions', array_map(fn (string $name): array => ['name' => $name], WebPermissions::names()))
+            ->where('role_permissions', [WebManagePermission::BADGES_VIEW->value])
         );
 
     $version = $this->actingAs($manager)
@@ -61,7 +59,7 @@ it('serializes role and assigned permission pages through their DTOs', function 
             'id' => $role->id,
             'name' => 'contract-role',
             'permissions_count' => 1,
-            'permission_names' => ['web.manage.contract.view'],
+            'permission_names' => [WebManagePermission::BADGES_VIEW->value],
         ]);
 });
 

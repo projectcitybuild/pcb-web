@@ -18,6 +18,12 @@ class MinecraftConnectionPlayerData extends Data
     /** @var list<MinecraftConnectionBadgeData> */
     public array $badges;
 
+    /** @var list<MinecraftConnectionPermissionGroupData> */
+    public array $permission_groups;
+
+    /** @var list<MinecraftConnectionPermissionNodeData> */
+    public array $permission_nodes;
+
     public function __construct(
         #[LiteralTypeScriptType('Record<string, JsonValue> | null')]
         public ?Account $account,
@@ -25,11 +31,15 @@ class MinecraftConnectionPlayerData extends Data
         public MinecraftPlayer $player,
         array $roles,
         array $badges,
+        array $permission_groups,
+        array $permission_nodes,
         #[LiteralTypeScriptType('Record<string, JsonValue> | null')]
         public ?PlayerOpElevation $elevation,
         public MinecraftConnectionSocialData $social,
     ) {
         $this->roles = $roles;
         $this->badges = $badges;
+        $this->permission_groups = $permission_groups;
+        $this->permission_nodes = $permission_nodes;
     }
 }

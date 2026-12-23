@@ -38,6 +38,7 @@ use App\Http\Controllers\Front\InstagramImageController;
 use App\Http\Controllers\Front\LeaderboardController;
 use App\Http\Controllers\Front\PlayerReportController;
 use App\Http\Controllers\Front\PublicProfileController;
+use App\Http\Controllers\Front\ShopController;
 use App\Http\Controllers\Front\StaffApplicationController;
 use App\Http\Controllers\Front\VoteController;
 use App\Http\Routes\RoutesWebFront;
@@ -92,6 +93,18 @@ Route::prefix('donate')->group(function () {
 
     Route::get('success', [DonationController::class, 'success'])
         ->name(RoutesWebFront::FRONT_DONATE_SUCCESS);
+});
+
+Route::prefix('shop')->group(function () {
+    Route::get('/', [ShopController::class, 'index'])
+        ->name(RoutesWebFront::FRONT_SHOP);
+
+    Route::post('checkout', [ShopController::class, 'checkout'])
+        ->name(RoutesWebFront::FRONT_SHOP_CHECKOUT)
+        ->middleware('throttle:10,1');
+
+    Route::get('success', [ShopController::class, 'success'])
+        ->name(RoutesWebFront::FRONT_SHOP_SUCCESS);
 });
 
 Route::group([

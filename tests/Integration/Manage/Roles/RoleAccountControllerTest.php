@@ -36,6 +36,21 @@ it('lists accounts without any role as members of the default role', function ()
         ->assertJsonPath('data.0.id', $roleless->id);
 });
 
+it('lists accounts with only donor roles as members of the default role', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ROLES_VIEW->value]);
+    $defaultRole = Role::factory()->member()->create();
+    $donor = Account::factory()->create();
+    $donor->roles()->attach(Role::factory()->donor()->create());
+    $untypedRoleHolder = Account::factory()->create();
+    $untypedRoleHolder->roles()->attach(Role::factory()->create(['role_type' => null]));
+
+    $this->actingAs($manager)
+        ->getJson(route(RoutesWebAdmin::MANAGE_ROLES_ACCOUNTS_INDEX, $defaultRole))
+        ->assertOk()
+        ->assertJsonPath('total', 1)
+        ->assertJsonPath('data.0.id', $donor->id);
+});
+
 it('forbids listing role members without the role view permission', function () {
     $staff = $this->createStaffAccountWithPermissions([WebManagePermission::BADGES_VIEW->value]);
     $role = Role::factory()->create();

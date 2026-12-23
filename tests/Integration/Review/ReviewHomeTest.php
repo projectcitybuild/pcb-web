@@ -6,7 +6,6 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 use App\Models\BanAppeal;
-use App\Models\Permission;
 use App\Models\PlayerReport;
 use App\Models\Role;
 use App\Models\SecurityAlert;
@@ -19,7 +18,7 @@ function reviewerWithPermissions(WebReviewPermission ...$permissions): Account
     $role = Role::factory()->staff()->create();
 
     foreach ($permissions as $permission) {
-        $role->permissions()->attach(Permission::create(['name' => $permission->value])->id);
+        $role->permissions()->create(['permission' => $permission->value]);
     }
     $reviewer->roles()->attach($role->id);
 

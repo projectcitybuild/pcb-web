@@ -34,6 +34,7 @@ class AccountFactory extends Factory
             'last_login_ip' => $this->faker->ipv4,
             'last_login_at' => $this->faker->dateTimeBetween('-180days', '-1hours'),
             'terms_accepted' => true,
+            'currency_balance' => 0,
         ];
     }
 

@@ -8,7 +8,6 @@ enum WebManagePermission: string
     case ROLES_EDIT = 'web.manage.roles.edit';
     case ROLES_ASSIGN = 'web.manage.roles.assign';
     case PERMISSIONS_VIEW = 'web.manage.permissions.view';
-    case PERMISSIONS_EDIT = 'web.manage.permissions.edit';
     case PERMISSIONS_ASSIGN = 'web.manage.permissions.assign';
     case ACCOUNTS_VIEW = 'web.manage.accounts.view';
     case ACCOUNTS_EDIT = 'web.manage.accounts.edit';
@@ -37,5 +36,7 @@ enum WebManagePermission: string
     case REMOTE_CONFIG_EDIT = 'web.manage.remote_config.edit';
     case DONATIONS_VIEW = 'web.manage.donations.view';
     case DONATIONS_EDIT = 'web.manage.donations.edit';
+    case SHOP_VIEW = 'web.manage.shop.view';
+    case SHOP_EDIT = 'web.manage.shop.edit';
     case PLAYER_MAIL_SEND = 'web.manage.player_mail.send';
 }

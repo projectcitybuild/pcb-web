@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Domains\Permissions\WebManagePermission;
+use App\Domains\Permissions\WebPermissions;
 use App\Domains\Permissions\WebReviewPermission;
-use App\Models\Permission;
 use App\Models\Role;
 use Illuminate\Database\Seeder;
 
@@ -131,19 +131,11 @@ class RoleSeeder extends Seeder
             'display_priority' => 2,
         ]);
 
-        $permissions = [];
-        foreach (WebManagePermission::cases() as $node) {
-            $permissions[$node->value] = Permission::create(['name' => $node]);
-        }
-        foreach (WebReviewPermission::cases() as $node) {
-            $permissions[$node->value] = Permission::create(['name' => $node]);
-        }
-
-        $dev->permissions()->attach(
-            array_values($permissions),
+        $dev->permissions()->createMany(
+            array_map(fn (string $name): array => ['permission' => $name], WebPermissions::names()),
         );
 
-        $mod->permissions()->attach(
+        $mod->permissions()->createMany(
             collect([
                 WebManagePermission::ROLES_VIEW,
                 WebManagePermission::ACCOUNTS_VIEW,
@@ -174,15 +166,15 @@ class RoleSeeder extends Seeder
                 WebReviewPermission::STAFF_APPS_VIEW,
                 WebReviewPermission::STAFF_APPS_DECIDE,
             ])
-                ->map(fn ($it) => $permissions[$it->value]),
+                ->map(fn ($it) => ['permission' => $it->value]),
         );
 
-        $architect->permissions()->attach(
+        $architect->permissions()->createMany(
             collect([
                 WebReviewPermission::BUILD_RANK_APPS_VIEW,
                 WebReviewPermission::BUILD_RANK_APPS_DECIDE,
             ])
-                ->map(fn ($it) => $permissions[$it->value]),
+                ->map(fn ($it) => ['permission' => $it->value]),
         );
     }
 }

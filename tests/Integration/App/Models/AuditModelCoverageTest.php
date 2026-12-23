@@ -3,6 +3,7 @@
 use App\Domains\BanAppeals\Data\BanAppealStatus;
 use App\Domains\BanAppeals\UseCases\CreateBanAppeal;
 use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
+use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\BuilderRankApplication;
@@ -10,7 +11,6 @@ use App\Models\MinecraftBuild;
 use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftWarp;
-use App\Models\Permission;
 use App\Models\PlayerOpElevation;
 use App\Models\Role;
 use Illuminate\Support\Facades\Notification;
@@ -35,19 +35,18 @@ it('audits role attribute changes', function () {
 it('audits role permission changes through the manage endpoint', function () {
     $actor = $this->adminAccount();
     $role = Role::factory()->create(['name' => 'audited-role']);
-    $permission = Permission::create(['name' => 'manage.audit.test']);
 
     $this->actingAs($actor)
         ->put('/manage/roles/'.$role->id.'/permissions', [
-            'role_permission_ids' => [$permission->id],
+            'role_permissions' => [WebManagePermission::BADGES_VIEW->value],
         ])
         ->assertRedirect(route(RoutesWebAdmin::MANAGE_ROLES_INDEX));
 
     $audit = $role->audits()->where('event', 'sync')->firstOrFail();
 
-    expect($role->permissions()->whereKey($permission->id)->exists())->toBeTrue();
+    expect($role->permissions()->pluck('permission')->all())->toBe([WebManagePermission::BADGES_VIEW->value]);
     expect($audit->user_id)->toBe($actor->getAuthIdentifier());
-    expect($audit->new_values)->toBe(['permission_names' => ['manage.audit.test']]);
+    expect($audit->new_values)->toBe(['permission_names' => [WebManagePermission::BADGES_VIEW->value]]);
 });
 
 it('audits warp changes', function () {

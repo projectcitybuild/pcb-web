@@ -3,9 +3,9 @@
 namespace App\Domains\BuilderRankApplications\UseCases;
 
 use App\Core\Domains\Auditing\AuditEventRecorder;
-use App\Core\Domains\Discord\DiscordRoleSyncDispatcher;
 use App\Domains\BuilderRankApplications\Data\ApplicationStatus;
 use App\Domains\BuilderRankApplications\Notifications\BuilderRankAppApprovedNotification;
+use App\Domains\Entitlements\Events\EntitlementsChanged;
 use App\Models\BuilderRankApplication;
 use App\Models\Role;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +14,6 @@ class ApproveBuildRankApplication
 {
     public function __construct(
         private AuditEventRecorder $auditEventRecorder,
-        private DiscordRoleSyncDispatcher $discordRoleSyncDispatcher,
     ) {}
 
     public function execute(
@@ -42,7 +41,7 @@ class ApproveBuildRankApplication
                 ->push($promoteRole);
 
             $application->account->auditSync('roles', $updatedRoleIds, true, ['roles.id', 'roles.name']);
-            $this->discordRoleSyncDispatcher->dispatchForAccount($application->account);
+            EntitlementsChanged::dispatch($application->account->id);
 
             return [$application, $oldStatus];
         });

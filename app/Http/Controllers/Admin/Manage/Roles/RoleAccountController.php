@@ -31,7 +31,7 @@ class RoleAccountController extends WebController
 
         // Default role doesn't have assigned members
         if ($role->is_default) {
-            $accounts = Account::doesntHave('roles');
+            $accounts = Account::whereHasDefaultRole();
         } else {
             $accounts = $role->accounts();
         }
