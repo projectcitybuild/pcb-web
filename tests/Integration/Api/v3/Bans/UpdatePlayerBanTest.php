@@ -119,7 +119,6 @@ it('updates every field of a ban and returns it', function () {
         'reason' => 'Updated reason',
         'unban_type' => UnbanType::MANUAL->value,
     ]);
-    Event::assertDispatched(MinecraftUuidBanned::class, fn (MinecraftUuidBanned $event) => $event->ban->is($ban));
 });
 
 it('records an unban in the ban state of every server', function () {

@@ -28,7 +28,7 @@ The code that creates the ban knows nothing about servers or HTTP. It only dispa
 | Laravel event | Sent when | Path | What PCBridge does |
 |---|---|---|---|
 | `MinecraftPlayerUpdated` | A player's account link, roles, perks, badges or social relationships change | `events/player/sync` | Fetches the player's data again from our API, if they're online |
-| `MinecraftUuidBanned` | A player ban is created or edited | `events/ban/uuid` | Kicks the player, if they're online |
+| `MinecraftUuidBanned` | A player ban is created or edited, and is still active | `events/ban/uuid` | Kicks the player, if they're online |
 | `IpAddressBanned` | An IP address is banned | `events/ban/ip` | Kicks everyone online from that address |
 | `MinecraftConfigUpdated` | An admin saves the Minecraft config | `events/config` | Replaces its config with the one in the event |
 | `PlayerMailReceived` | A player receives in-game mail | `events/mail/received` | Shows the player a chat message, if they're online |
@@ -71,7 +71,7 @@ Release the PCBridge side first. Otherwise the server responds with a 404 and th
 
 - **Dispatch after the database commit.** The job runs in another process, and may start before your transaction has finished. Have the Laravel event implement `ShouldDispatchAfterCommit`, as `MinecraftUuidBanned` does.
 - **A missing token doesn't fail the job.** The event is skipped with a log warning, and the job counts as successful. If a server receives nothing but no jobs have failed, check its token first.
-- **Editing a ban sends the ban event again.** Neither side checks whether the ban is still active, so editing an old ban can kick a player who is online.
+- **Only send active bans.** PCBridge kicks the player without checking whether the ban has ended. `PlayerBanService` checks this before it sends the event.
 - **`events/warps/sync` is never sent.** PCBridge accepts it, but nothing in the web app sends it.
 
 To find failed events, look for the `Notify...` jobs on the [background jobs page](queues-and-scheduled-tasks.md#the-background-jobs-page).

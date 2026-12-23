@@ -73,7 +73,7 @@ class PlayerBanService
 
             Log::info('Created UUID ban', ['ban' => $ban]);
 
-            MinecraftUuidBanned::dispatch($ban);
+            $this->notifyServers($ban);
 
             return $ban;
         });
@@ -128,7 +128,7 @@ class PlayerBanService
 
                 Log::info('Updated UUID ban', ['current_ban' => $prevBan, 'updated_ban' => $ban]);
 
-                MinecraftUuidBanned::dispatch($ban);
+                $this->notifyServers($ban);
 
                 return $ban;
             });
@@ -275,5 +275,15 @@ class PlayerBanService
         $uuid = $uuid instanceof MinecraftUUID ? $uuid : new MinecraftUUID($uuid);
 
         return strtolower($uuid->full());
+    }
+
+    /**
+     * Servers kick the player when they receive a ban, so a ban that has ended must not be sent.
+     */
+    private function notifyServers(GamePlayerBan $ban): void
+    {
+        if ($ban->isActive()) {
+            MinecraftUuidBanned::dispatch($ban);
+        }
     }
 }

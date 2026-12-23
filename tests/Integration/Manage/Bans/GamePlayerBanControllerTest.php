@@ -312,8 +312,32 @@ describe('edit and update', function () {
             ->and($ban->unbanner_player_id)->toBe($unbanner->id)
             ->and($ban->unban_type)->toBe(UnbanType::MANUAL);
         expect((bool) DB::table('minecraft_server_ban_states')->where('server_id', $serverToken->server_id)->value('is_banned'))->toBeFalse();
-        Event::assertDispatched(MinecraftUuidBanned::class, fn (MinecraftUuidBanned $event) => $event->ban->is($ban));
+        Event::assertNotDispatched(MinecraftUuidBanned::class);
     });
+
+    it('notifies servers of an edited ban only while it is active', function (array $banState, int $expectedNotifications) {
+        $manager = $this->createStaffAccountWithPermissions([WebManagePermission::UUID_BANS_EDIT->value]);
+        $player = MinecraftPlayer::factory()->create();
+        $ban = GamePlayerBan::factory()->bannedPlayer($player)->create($banState);
+        Event::fake([MinecraftUuidBanned::class]);
+
+        $this->actingAs($manager)
+            ->put(route(RoutesWebAdmin::MANAGE_PLAYER_BANS->value.'.update', $ban), [
+                'banned_uuid' => $player->uuid,
+                'banned_alias' => $player->alias,
+                'reason' => 'Fixed a typo',
+                'created_at' => '2026-03-01 12:00:00',
+                'expires_at' => $ban->expires_at?->toDateTimeString(),
+            ])
+            ->assertSessionHasNoErrors();
+
+        expect($ban->refresh()->reason)->toBe('Fixed a typo');
+        Event::assertDispatchedTimes(MinecraftUuidBanned::class, $expectedNotifications);
+    })->with([
+        'permanent' => [['expires_at' => null], 1],
+        'temporary' => [fn () => ['expires_at' => now()->addDay()], 1],
+        'expired' => [fn () => ['expires_at' => now()->subDay()], 0],
+    ]);
 });
 
 describe('destroy', function () {
