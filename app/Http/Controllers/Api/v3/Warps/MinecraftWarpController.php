@@ -64,6 +64,7 @@ final class MinecraftWarpController extends ApiController
     #[OpenApiResponse(status: 201, type: MinecraftWarpData::class)]
     public function store(Request $request): JsonResponse
     {
+        /** @schemaName MinecraftWarpStoreRequest */
         $validated = $request->validate([
             'name' => ['required', 'string', 'alpha_dash', Rule::unique(MinecraftWarp::tableName())],
             ...$this->coordinateRules,
@@ -77,6 +78,7 @@ final class MinecraftWarpController extends ApiController
 
     public function update(Request $request, MinecraftWarp $warp)
     {
+        /** @schemaName MinecraftWarpUpdateRequest */
         $validated = $request->validate([
             'name' => ['required', 'string', 'alpha_dash', Rule::unique(MinecraftWarp::tableName())->ignore($warp)],
             ...$this->coordinateRules,

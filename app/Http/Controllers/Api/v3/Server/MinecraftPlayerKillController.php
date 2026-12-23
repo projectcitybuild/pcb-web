@@ -9,12 +9,17 @@ use App\Http\Middleware\RequireServerToken;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerKill;
 use Carbon\Carbon;
+use Dedoc\Scramble\Attributes\BodyParameter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class MinecraftPlayerKillController
 {
+    #[BodyParameter('payload.attacker_uuid', required: true, type: 'string', format: 'uuid')]
+    #[BodyParameter('payload.victim_uuid', required: true, type: 'string', format: 'uuid')]
+    #[BodyParameter('payload.weapon', type: 'string|null')]
+    #[BodyParameter('payload.killed_at', required: true, type: 'string', format: 'date-time')]
     public function store(Request $request, ServerEventIdempotency $idempotency)
     {
         $envelope = $request->validate([

@@ -26,7 +26,7 @@ final class StoreMinecraftPlayerWorldTimesRequest extends FormRequest
             'increments.*.player_uuid' => ['required', new MinecraftUUIDRule],
             'increments.*.world_uuid' => ['required', 'uuid'],
             'increments.*.game_mode' => ['required', 'in:survival,creative,adventure,spectator'],
-            /** @var positive-int
+            /** @var int<1, 2592000>
              * @format int64
              */
             'increments.*.duration_seconds' => ['required', 'integer', 'min:1', 'max:2592000'],

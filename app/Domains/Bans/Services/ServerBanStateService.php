@@ -3,6 +3,7 @@
 namespace App\Domains\Bans\Services;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
+use App\Domains\Bans\Data\PlayerBanEventStatus;
 use App\Models\GamePlayerBan;
 use App\Models\MinecraftPlayer;
 use Closure;
@@ -141,7 +142,7 @@ class ServerBanStateService
 
             if ($stateVersion < $state->state_version) {
                 return [
-                    'status' => 'stale',
+                    'status' => PlayerBanEventStatus::STALE->value,
                     'state_version' => (int) $state->state_version,
                     'is_banned' => (bool) $state->is_banned,
                 ];
@@ -162,7 +163,7 @@ class ServerBanStateService
             $result = $operation();
             $response = $versioned
                 ? [
-                    'status' => 'applied',
+                    'status' => PlayerBanEventStatus::APPLIED->value,
                     'state_version' => $stateVersion,
                     ...($isBanned ? ['ban' => $result] : []),
                 ]

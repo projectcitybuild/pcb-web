@@ -133,6 +133,11 @@ export const PerkStacking = {
     "stack": "stack",
 } as const
 
+export const PlayerBanEventStatus = {
+    "applied": "applied",
+    "stale": "stale",
+} as const
+
 export const PlayerBanStoreRequestEvent_type = {
     "banCreate": "ban.create",
     "banUnban": "ban.unban",
@@ -234,7 +239,7 @@ export const StoreMinecraftPlayerWorldTimesRequestEvent_type = {
     "minecraftPlayerWorldTime": "minecraft.player_world_time",
 } as const
 
-export const StoreMinecraftPlayerWorldTimesRequestIncrementsItemGame_mode = {
+export const StoreMinecraftPlayerWorldTimesRequestPayloadIncrementsItemGame_mode = {
     "survival": "survival",
     "creative": "creative",
     "adventure": "adventure",

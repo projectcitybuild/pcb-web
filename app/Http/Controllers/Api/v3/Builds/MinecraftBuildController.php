@@ -11,6 +11,7 @@ use App\Http\Data\MinecraftBuildData;
 use App\Models\MinecraftBuild;
 use App\Models\MinecraftBuildVote;
 use App\Models\MinecraftPlayer;
+use Dedoc\Scramble\Attributes\BodyParameter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -92,6 +93,8 @@ final class MinecraftBuildController extends ApiController
         return MinecraftBuildData::fromModel($build);
     }
 
+    #[BodyParameter('description', type: 'string|null')]
+    #[BodyParameter('lore', type: 'string|null')]
     public function patch(Request $request, MinecraftBuild $build)
     {
         $validated = $request->validate([

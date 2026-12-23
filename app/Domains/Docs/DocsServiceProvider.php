@@ -16,6 +16,7 @@ final class DocsServiceProvider extends ServiceProvider
 
         Scramble::configure()->withOperationTransformers([
             OpenApiErrorResponseExtension::class,
+            EventPayloadRequestExtension::class,
         ]);
 
         Scramble::registerApi('v2', ['info' => ['version' => '2.0']])
@@ -32,6 +33,7 @@ final class DocsServiceProvider extends ServiceProvider
             });
         Scramble::configure('v3')->withOperationTransformers([
             OpenApiErrorResponseExtension::class,
+            EventPayloadRequestExtension::class,
         ]);
     }
 }

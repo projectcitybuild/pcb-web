@@ -9,12 +9,19 @@ use App\Http\Controllers\ApiController;
 use App\Http\Middleware\RequireServerToken;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftVote;
+use Dedoc\Scramble\Attributes\BodyParameter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 final class MinecraftVoteController extends ApiController
 {
+    #[BodyParameter('payload.player_uuid', required: true, type: 'string', format: 'uuid')]
+    #[BodyParameter('payload.username', type: 'string|null')]
+    #[BodyParameter('payload.service_name', required: true, type: 'string')]
+    #[BodyParameter('payload.address', required: true, type: 'string')]
+    #[BodyParameter('payload.timestamp', required: true, type: 'int<0, 253402300799999>', format: 'int64')]
+    #[BodyParameter('payload.additional_data', type: 'string|null')]
     public function store(Request $request, ServerEventIdempotency $idempotency): JsonResponse
     {
         $envelope = $request->validate([

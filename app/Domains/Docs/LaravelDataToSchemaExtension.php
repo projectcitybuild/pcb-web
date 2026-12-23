@@ -6,6 +6,7 @@ use Dedoc\Scramble\Extensions\TypeToSchemaExtension;
 use Dedoc\Scramble\Infer\Definition\PropertyVisibility;
 use Dedoc\Scramble\Infer\Scope\GlobalScope;
 use Dedoc\Scramble\Infer\Services\ReferenceTypeResolver;
+use Dedoc\Scramble\PhpDoc\PhpDocTypeHelper;
 use Dedoc\Scramble\Support\Generator\ClassBasedReference;
 use Dedoc\Scramble\Support\Generator\Reference;
 use Dedoc\Scramble\Support\Generator\Types\ObjectType as OpenApiObjectType;
@@ -103,10 +104,17 @@ class LaravelDataToSchemaExtension extends TypeToSchemaExtension
         $property = new ReflectionProperty($className, $propertyName);
         $reflectionType = $property->getType();
         $docComment = $property->getDocComment();
-        $formatTags = $docComment ? PhpDoc::parse($docComment)->getTagsByName('@format') : [];
+        $phpDoc = $docComment ? PhpDoc::parse($docComment) : null;
+        $formatTags = $phpDoc?->getTagsByName('@format') ?? [];
         $format = $formatTags ? array_values($formatTags)[0]->value->value : null;
 
         if ($reflectionType instanceof ReflectionNamedType) {
+            // An array shape does not satisfy a native object type, so Scramble leaves it out of the inferred type.
+            $varTag = array_values($phpDoc?->getVarTagValues() ?? [])[0] ?? null;
+            if ($reflectionType->getName() === 'object' && $varTag !== null) {
+                return PhpDocTypeHelper::toType($varTag->type);
+            }
+
             $nativeType = $this->mapNativeType($reflectionType->getName());
 
             if ($nativeType === null) {

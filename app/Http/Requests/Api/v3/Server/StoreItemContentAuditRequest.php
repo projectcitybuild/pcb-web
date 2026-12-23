@@ -4,6 +4,7 @@ namespace App\Http\Requests\Api\v3\Server;
 
 use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
 use App\Domains\ItemContentModeration\Data\ItemContentType;
+use App\Http\Data\ItemContentAuditMetadataData;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -33,7 +34,9 @@ final class StoreItemContentAuditRequest extends FormRequest
             // Mail is scanned when it is sent, so servers cannot report it.
             'content_type' => ['required', Rule::enum(ItemContentType::class)->except(ItemContentType::MAIL)],
             'content' => ['present'],
+            /** @var array<string, string> */
             'text_fields' => ['sometimes', 'array'],
+            /** @var ItemContentAuditMetadataData */
             'metadata' => ['required', 'array'],
         ];
     }

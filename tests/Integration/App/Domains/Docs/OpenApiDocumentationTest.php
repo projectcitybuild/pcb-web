@@ -8,14 +8,14 @@ use Dedoc\Scramble\Support\RouteProviders\FilterableRouteProvider;
 use Illuminate\Routing\Route;
 
 /**
- * Generates the v3 OpenAPI document for the given route URIs only.
+ * Generates the OpenAPI document of an API for the given route URIs only.
  *
  * @param  list<string>  $uris
  * @return array<string, mixed>
  */
-function generateV3OpenApiDocument(array $uris): array
+function generateV3OpenApiDocument(array $uris, string $api = 'v3'): array
 {
-    $config = Scramble::getGeneratorConfig('v3');
+    $config = Scramble::getGeneratorConfig($api);
     $routes = new FilterableRouteProvider(
         app(RouteProvider::class),
         fn (Route $route): bool => in_array($route->uri(), $uris, true),
@@ -94,4 +94,56 @@ it('documents v3 not-found, gone and validation errors with JSON error bodies', 
             ],
             'required' => ['message', 'errors'],
         ]);
+});
+
+it('documents the fields of an event form request inside its payload only', function (string $uri, string $schemaName, string $field, string $api) {
+    $document = generateV3OpenApiDocument([$uri], $api);
+
+    $schema = $document['components']['schemas'][$schemaName];
+
+    expect(array_keys($schema['properties']))->toBe(['event_id', 'event_type', 'payload'])
+        ->and($schema['required'])->toBe(['event_id', 'event_type', 'payload'])
+        ->and(array_keys($schema['properties']['payload']['properties']))->toBe([$field])
+        ->and($schema['properties']['payload']['required'])->toBe([$field]);
+})->with([
+    'player stats' => ['v3/server/stats', 'StoreMinecraftStatsRequest', 'players'],
+    'player world times' => ['v3/server/stats/world-times', 'StoreMinecraftPlayerWorldTimesRequest', 'increments'],
+])->with([
+    'v3 document' => 'v3',
+    'default document, which PCBridge downloads' => 'default',
+]);
+
+it('documents event payloads that a controller validates separately as objects', function (string $uri, array $required) {
+    $document = generateV3OpenApiDocument([$uri]);
+
+    $payload = $document['paths']["/{$uri}"]['post']['requestBody']['content']['application/json']['schema']['properties']['payload'];
+
+    expect($payload['type'])->toBe('object')
+        ->and($payload['required'])->toBe($required);
+})->with([
+    'vote' => ['v3/server/votes', ['player_uuid', 'service_name', 'address', 'timestamp']],
+    'player kill' => ['v3/server/stats/kills', ['attacker_uuid', 'victim_uuid', 'killed_at']],
+    'ban' => ['v3/bans/uuid', ['banned_uuid', 'banned_alias']],
+]);
+
+it('documents a Laravel Data object property with its PHPDoc array shape', function () {
+    $document = generateV3OpenApiDocument(['v3/server/config']);
+
+    $config = $document['components']['schemas']['MinecraftConfigApiData']['properties']['config'];
+
+    expect($config['type'])->toBe(['object', 'null'])
+        ->and($config)->not->toHaveKey('required')
+        ->and($config['properties']['warps']['properties']['items_per_page'])->toBe(['type' => 'integer'])
+        ->and($config['properties'])->toHaveKey('watchdog');
+});
+
+it('documents the result of a versioned ban event with its possible statuses', function () {
+    $document = generateV3OpenApiDocument(['v3/bans/uuid']);
+
+    $result = $document['components']['schemas']['PlayerBanEventResultData'];
+
+    expect($result['required'])->toBe(['status', 'state_version'])
+        ->and($result['properties']['status'])->toBe(['$ref' => '#/components/schemas/PlayerBanEventStatus'])
+        ->and($document['components']['schemas']['PlayerBanEventStatus']['enum'])->toBe(['applied', 'stale'])
+        ->and($result['properties']['state_version'])->toBe(['type' => 'integer', 'format' => 'int64', 'minimum' => 0]);
 });

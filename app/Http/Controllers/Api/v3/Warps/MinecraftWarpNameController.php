@@ -3,16 +3,17 @@
 namespace App\Http\Controllers\Api\v3\Warps;
 
 use App\Http\Controllers\ApiController;
+use App\Http\Data\MinecraftWarpNameData;
 use App\Models\MinecraftWarp;
 use Illuminate\Http\Request;
 
 final class MinecraftWarpNameController extends ApiController
 {
     /**
-     * @response list<array{id: int, name: string}>
+     * @response list<MinecraftWarpNameData>
      */
     public function index(Request $request)
     {
-        return MinecraftWarp::get(['id', 'name']);
+        return MinecraftWarpNameData::collect(MinecraftWarp::get(['id', 'name']))->toArray();
     }
 }

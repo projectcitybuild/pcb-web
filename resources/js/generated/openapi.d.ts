@@ -975,6 +975,19 @@ export interface components {
             unbanner_player_id: number | null;
             unban_type: string | null;
         };
+        /** ItemContentAuditMetadata */
+        ItemContentAuditMetadata: {
+            /** Format: uuid */
+            world_uuid?: string;
+            x?: number;
+            y?: number;
+            z?: number;
+            page_count?: number;
+            title?: string;
+            author?: string;
+            item_type?: string;
+            quantity?: number;
+        };
         /**
          * MailCategory
          * @enum {string}
@@ -997,6 +1010,119 @@ export interface components {
             created_at: string | null;
             updated_at: string | null;
             player?: components["schemas"]["MinecraftPlayerData"] | null;
+        };
+        /** MinecraftConfigApiData */
+        MinecraftConfigApiData: {
+            id: number | null;
+            config: {
+                localization?: {
+                    time_zone?: string;
+                    locale?: string;
+                };
+                chat?: {
+                    badge_icon?: string;
+                    staff_channel?: string;
+                };
+                warps?: {
+                    items_per_page?: number;
+                };
+                integrations?: {
+                    dynmap_warp_icon_name?: string;
+                    dynmap_spawn_icon_name?: string;
+                };
+                announcements?: {
+                    interval_in_mins?: number;
+                    messages?: string[];
+                };
+                messages?: {
+                    join?: string;
+                    leave?: string;
+                    first_time_join?: string;
+                    welcome?: string;
+                };
+                motd?: string;
+                tab?: {
+                    header?: string[];
+                    footer?: string[];
+                    player?: string;
+                    player_column_length?: number;
+                };
+                server_links?: {
+                    website?: string;
+                    custom?: {
+                        [key: string]: string;
+                    };
+                };
+                hub?: {
+                    world_id: string;
+                    x: number;
+                    y: number;
+                    z: number;
+                    yaw: number;
+                    pitch: number;
+                } | null;
+                emojis?: {
+                    [key: string]: string;
+                };
+                manage_base_url?: string;
+                stat_collection_interval_seconds?: number;
+                watchdog?: {
+                    item_integrity?: {
+                        invalid_potion_base_type?: {
+                            enabled?: boolean;
+                            severity?: string;
+                        };
+                        invalid_potion_effect?: {
+                            enabled?: boolean;
+                            severity?: string;
+                        };
+                        invalid_potion_material?: {
+                            enabled?: boolean;
+                            severity?: string;
+                        };
+                        invalid_material?: {
+                            enabled?: boolean;
+                            severity?: string;
+                        };
+                        invalid_durability?: {
+                            enabled?: boolean;
+                            severity?: string;
+                        };
+                        invalid_attribute_modifier?: {
+                            enabled?: boolean;
+                            severity?: string;
+                        };
+                        stack_size_out_of_range?: {
+                            enabled?: boolean;
+                            severity?: string;
+                        };
+                        enchantment_level_out_of_range?: {
+                            enabled?: boolean;
+                            severity?: string;
+                        };
+                        excessive_potion_effect?: {
+                            enabled?: boolean;
+                            severity?: string;
+                            max_amplifier?: number;
+                            max_duration_ticks?: number;
+                            max_custom_effects?: number;
+                            max_total_effects?: number | null;
+                        };
+                        incompatible_potion_effects?: {
+                            enabled?: boolean;
+                            severity?: string;
+                            forbidden_pairs?: {
+                                first?: string | null;
+                                second?: string | null;
+                            }[];
+                        };
+                    };
+                };
+            } | null;
+            version: number | null;
+            created_at: string | null;
+            updated_at: string | null;
+            deleted_at: string | null;
         };
         /** MinecraftConnectionAuthData */
         MinecraftConnectionAuthData: {
@@ -1181,11 +1307,49 @@ export interface components {
             created_at: string | null;
             updated_at: string | null;
         };
+        /** MinecraftWarpNameData */
+        MinecraftWarpNameData: {
+            id: number;
+            name: string;
+        };
+        /** MinecraftWarpStoreRequest */
+        MinecraftWarpStoreRequest: {
+            name: string;
+            world: string;
+            x: number;
+            y: number;
+            z: number;
+            pitch: number;
+            yaw: number;
+        };
+        /** MinecraftWarpUpdateRequest */
+        MinecraftWarpUpdateRequest: {
+            name: string;
+            world: string;
+            x: number;
+            y: number;
+            z: number;
+            pitch: number;
+            yaw: number;
+        };
         /**
          * MoveMode
          * @enum {string}
          */
         MoveMode: "walk" | "fly";
+        /** PlayerBanEventResultData */
+        PlayerBanEventResultData: {
+            status: components["schemas"]["PlayerBanEventStatus"];
+            /** Format: int64 */
+            state_version: number;
+            is_banned?: boolean;
+            ban?: components["schemas"]["MinecraftPlayerBanData"];
+        };
+        /**
+         * PlayerBanEventStatus
+         * @enum {string}
+         */
+        PlayerBanEventStatus: "applied" | "stale";
         /** PlayerMailApiData */
         PlayerMailApiData: {
             id: number;
@@ -1229,6 +1393,27 @@ export interface components {
             role_type: string | null;
             additional_homes: number | null;
         };
+        /** SecurityAlertEvidence */
+        SecurityAlertEvidence: {
+            findings: components["schemas"]["SecurityAlertFinding"][];
+            truncated?: boolean;
+            included_findings?: number;
+            total_findings?: number;
+            omitted_findings?: number;
+            connection_flagged?: boolean;
+        };
+        /** SecurityAlertFinding */
+        SecurityAlertFinding: {
+            rule_identifier: string;
+            severity?: components["schemas"]["SecurityAlertSeverity"];
+            explanation: string;
+            location: string;
+            item_fingerprint: string;
+            item_metadata: {
+                [key: string]: string;
+            };
+            evidence: string;
+        };
         /**
          * SecurityAlertSeverity
          * @enum {string}
@@ -1256,8 +1441,10 @@ export interface components {
              */
             content_type: "sign" | "book" | "item_rename";
             content: string;
-            text_fields?: string[];
-            metadata: string[];
+            text_fields?: {
+                [key: string]: string;
+            };
+            metadata: components["schemas"]["ItemContentAuditMetadata"];
         };
         /** StoreMinecraftPlayerWorldTimesRequest */
         StoreMinecraftPlayerWorldTimesRequest: {
@@ -1266,18 +1453,17 @@ export interface components {
             /** @enum {string} */
             event_type: "minecraft.player_world_time";
             payload: {
-                increments?: string;
+                increments: {
+                    /** Format: uuid */
+                    player_uuid: string;
+                    /** Format: uuid */
+                    world_uuid: string;
+                    /** @enum {string} */
+                    game_mode: "survival" | "creative" | "adventure" | "spectator";
+                    /** Format: int64 */
+                    duration_seconds: number;
+                }[];
             };
-            increments: {
-                /** Format: uuid */
-                player_uuid: string;
-                /** Format: uuid */
-                world_uuid: string;
-                /** @enum {string} */
-                game_mode: "survival" | "creative" | "adventure" | "spectator";
-                /** Format: int64 */
-                duration_seconds: number;
-            }[];
         };
         /** StoreMinecraftStatsRequest */
         StoreMinecraftStatsRequest: {
@@ -1286,10 +1472,9 @@ export interface components {
             /** @enum {string} */
             event_type: "minecraft.player_stats";
             payload: {
-                players?: string;
-            };
-            players: {
-                [key: string]: components["schemas"]["MinecraftPlayerStatsData"];
+                players: {
+                    [key: string]: components["schemas"]["MinecraftPlayerStatsData"];
+                };
             };
         };
         /** StoreReviewDiscussionAssociationRequest */
@@ -1316,9 +1501,7 @@ export interface components {
             title: string;
             description: string;
             deduplication_key: string;
-            evidence: {
-                findings: string[];
-            };
+            evidence: components["schemas"]["SecurityAlertEvidence"];
             player?: {
                 uuid?: string;
                 name?: string | null;
@@ -1329,6 +1512,11 @@ export interface components {
          * @enum {string}
          */
         TeleportMode: "off" | "request" | "auto";
+        /**
+         * UnbanType
+         * @enum {string}
+         */
+        UnbanType: "expired" | "manual" | "appealed";
         /** UpdateReviewDiscussionThreadRequest */
         UpdateReviewDiscussionThreadRequest: {
             guild_id: string;
@@ -1619,6 +1807,8 @@ export interface operations {
                 "application/json": {
                     player_uuid: string;
                     name?: string;
+                    description?: string | null;
+                    lore?: string | null;
                 };
             };
         };
@@ -1797,66 +1987,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        id: number | null;
-                        config: {
-                            localization?: {
-                                time_zone?: string;
-                                locale?: string;
-                            };
-                            chat?: {
-                                badge_icon?: string;
-                                staff_channel?: string;
-                            };
-                            warps?: {
-                                items_per_page?: number;
-                            };
-                            integrations?: {
-                                dynmap_warp_icon_name?: string;
-                                dynmap_spawn_icon_name?: string;
-                            };
-                            announcements?: {
-                                interval_in_mins?: number;
-                                messages?: string[];
-                            };
-                            messages?: {
-                                join?: string;
-                                leave?: string;
-                                first_time_join?: string;
-                                welcome?: string;
-                            };
-                            motd?: string;
-                            tab?: {
-                                header?: string[];
-                                footer?: string[];
-                                player?: string;
-                                player_column_length?: number;
-                            };
-                            server_links?: {
-                                website?: string;
-                                custom?: {
-                                    [key: string]: string;
-                                };
-                            };
-                            hub?: {
-                                world_id: string;
-                                x: number;
-                                y: number;
-                                z: number;
-                                yaw: number;
-                                pitch: number;
-                            } | null;
-                            emojis?: {
-                                [key: string]: string;
-                            };
-                            manage_base_url?: string;
-                            stat_collection_interval_seconds?: number;
-                        } | null;
-                        version: number | null;
-                        created_at: string | null;
-                        updated_at: string | null;
-                        deleted_at: string | null;
-                    };
+                    "application/json": components["schemas"]["MinecraftConfigApiData"];
                 };
             };
         };
@@ -2660,7 +2791,15 @@ export interface operations {
                     event_id: string;
                     /** @enum {string} */
                     event_type: "minecraft.player_kill";
-                    payload: string[];
+                    payload: {
+                        /** Format: uuid */
+                        attacker_uuid: string;
+                        /** Format: uuid */
+                        victim_uuid: string;
+                        weapon?: string | null;
+                        /** Format: date-time */
+                        killed_at: string;
+                    };
                 };
             };
         };
@@ -3100,7 +3239,16 @@ export interface operations {
                     event_id: string;
                     /** @enum {string} */
                     event_type: "minecraft.vote";
-                    payload: string[];
+                    payload: {
+                        /** Format: uuid */
+                        player_uuid: string;
+                        username?: string | null;
+                        service_name: string;
+                        address: string;
+                        /** Format: int64 */
+                        timestamp: number;
+                        additional_data?: string | null;
+                    };
                 };
             };
         };
@@ -3176,15 +3324,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
-                    name: string;
-                    world: string;
-                    x: number;
-                    y: number;
-                    z: number;
-                    pitch: number;
-                    yaw: number;
-                };
+                "application/json": components["schemas"]["MinecraftWarpStoreRequest"];
             };
         };
         responses: {
@@ -3255,15 +3395,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
-                    name: string;
-                    world: string;
-                    x: number;
-                    y: number;
-                    z: number;
-                    pitch: number;
-                    yaw: number;
-                };
+                "application/json": components["schemas"]["MinecraftWarpUpdateRequest"];
             };
         };
         responses: {
@@ -3317,10 +3449,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        id: number;
-                        name: string;
-                    }[];
+                    "application/json": components["schemas"]["MinecraftWarpNameData"][];
                 };
             };
         };
@@ -3339,17 +3468,46 @@ export interface operations {
                     event_id: string;
                     /** @enum {string} */
                     event_type: "ban.create" | "ban.unban";
-                    payload: string[];
+                    payload: {
+                        /** Format: uuid */
+                        banned_uuid: string;
+                        banned_alias: string;
+                        /** Format: uuid */
+                        banner_uuid?: string | null;
+                        banner_alias?: string | null;
+                        /** @description Required for ban.create events. */
+                        reason?: string;
+                        additional_info?: string | null;
+                        /** Format: date-time */
+                        expires_at?: string | null;
+                        /** Format: date-time */
+                        created_at?: string | null;
+                        /**
+                         * Format: date-time
+                         * @description Required for ban.unban events.
+                         */
+                        unbanned_at?: string | null;
+                        /** Format: uuid */
+                        unbanner_uuid?: string | null;
+                        unbanner_alias?: string | null;
+                        unban_type?: components["schemas"]["UnbanType"] | null;
+                        /**
+                         * Format: int64
+                         * @description Required for ban.unban events.
+                         */
+                        state_version?: number;
+                    };
                 };
             };
         };
         responses: {
+            /** @description The result of a versioned event. A ban.create event without a state_version returns the ban itself. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": string;
+                    "application/json": components["schemas"]["PlayerBanEventResultData"];
                 };
             };
             202: {

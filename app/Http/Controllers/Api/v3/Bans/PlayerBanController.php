@@ -12,7 +12,9 @@ use App\Domains\Bans\Services\ServerBanStateService;
 use App\Domains\ServerEvents\Services\ServerEventIdempotency;
 use App\Http\Controllers\ApiController;
 use App\Http\Data\MinecraftPlayerBanData;
+use App\Http\Data\PlayerBanEventResultData;
 use App\Http\Middleware\RequireServerToken;
+use Dedoc\Scramble\Attributes\BodyParameter;
 use Dedoc\Scramble\Attributes\Response as OpenApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -27,6 +29,20 @@ final class PlayerBanController extends ApiController
         private readonly ServerBanStateService $serverBanStateService,
     ) {}
 
+    #[BodyParameter('payload.banned_uuid', required: true, type: 'string', format: 'uuid')]
+    #[BodyParameter('payload.banned_alias', required: true, type: 'string')]
+    #[BodyParameter('payload.banner_uuid', type: 'string|null', format: 'uuid')]
+    #[BodyParameter('payload.banner_alias', type: 'string|null')]
+    #[BodyParameter('payload.reason', description: 'Required for ban.create events.', type: 'string')]
+    #[BodyParameter('payload.additional_info', type: 'string|null')]
+    #[BodyParameter('payload.expires_at', type: 'string|null', format: 'date-time')]
+    #[BodyParameter('payload.created_at', type: 'string|null', format: 'date-time')]
+    #[BodyParameter('payload.unbanned_at', description: 'Required for ban.unban events.', type: 'string|null', format: 'date-time')]
+    #[BodyParameter('payload.unbanner_uuid', type: 'string|null', format: 'uuid')]
+    #[BodyParameter('payload.unbanner_alias', type: 'string|null')]
+    #[BodyParameter('payload.unban_type', description: 'Only used by ban.create events.', type: UnbanType::class.'|null')]
+    #[BodyParameter('payload.state_version', description: 'Required for ban.unban events.', type: 'non-negative-int', format: 'int64')]
+    #[OpenApiResponse(status: 200, description: 'The result of a versioned event. A ban.create event without a state_version returns the ban itself.', type: PlayerBanEventResultData::class)]
     public function store(Request $request)
     {
         $event = $request->validate([

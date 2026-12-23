@@ -4,6 +4,7 @@ namespace App\Http\Requests\Api\v3\Server;
 
 use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
 use App\Domains\SecurityAlerts\Data\SecurityAlertSeverity;
+use App\Http\Data\SecurityAlertEvidenceData;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -35,7 +36,9 @@ final class StoreSecurityAlertRequest extends FormRequest
             'title' => ['required', 'string', 'max:160'],
             'description' => ['required', 'string', 'max:4000'],
             'deduplication_key' => ['required', 'string', 'max:191'],
+            /** @var SecurityAlertEvidenceData */
             'evidence' => ['required', 'array'],
+            /** @ignoreParam */
             'evidence.findings' => ['present', 'array'],
             'player' => ['sometimes', 'array:uuid,name'],
             'player.uuid' => ['required_with:player', new MinecraftUUIDRule],
