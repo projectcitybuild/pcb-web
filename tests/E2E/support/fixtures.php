@@ -7,7 +7,10 @@
  * and never refreshes it. Each command prints JSON for the Playwright tests to read.
  *
  *   php tests/E2E/support/fixtures.php prepare-donation-catalogue
- *   php tests/E2E/support/fixtures.php create-account
+ *   php tests/E2E/support/fixtures.php create-account [unactivated|mfa]
+ *   php tests/E2E/support/fixtures.php account-state {email}
+ *   php tests/E2E/support/fixtures.php totp-code {accountId}
+ *   php tests/E2E/support/fixtures.php clear-login-throttle
  *   php tests/E2E/support/fixtures.php grant-active-perk {accountId} {tierName} {monthsLeft}
  *   php tests/E2E/support/fixtures.php donation-state {accountId}
  *   php tests/E2E/support/fixtures.php active-stripe-subscriptions {accountId}
@@ -22,7 +25,10 @@ use App\Models\Role;
 use App\Models\StripeProduct;
 use Database\Factories\AccountFactory;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use PragmaRX\Google2FA\Google2FA;
 use Stripe\StripeClient;
 
 require __DIR__.'/../../../vendor/autoload.php';
@@ -71,14 +77,23 @@ function prepareDonationCatalogue(): array
 }
 
 /**
- * Creates an activated account without MFA, with an address that marks it as end-to-end test data.
+ * Creates an account with an address that marks it as end-to-end test data. It is activated and without MFA
+ * unless a variant says otherwise.
  *
- * @return array{id: int, email: string, username: string, password: string}
+ * @param  ?string  $variant  "unactivated", or "mfa" for one with two-factor authentication turned on
+ * @return array{id: int, email: string, username: string, password: string, backup_code: ?string}
  */
-function createAccount(): array
+function createAccount(?string $variant = null): array
 {
     $uniqueSuffix = Str::lower(Str::random(10));
-    $account = Account::factory()->passwordHashed()->create([
+    $factory = Account::factory()->passwordHashed();
+    $factory = match ($variant) {
+        null => $factory,
+        'unactivated' => $factory->unactivated(),
+        'mfa' => $factory->hasFinishedTotp(),
+        default => throw new InvalidArgumentException('Unknown account variant ['.$variant.']'),
+    };
+    $account = $factory->create([
         'email' => 'e2e-'.$uniqueSuffix.'@example.com',
         'username' => 'e2e_'.$uniqueSuffix,
     ]);
@@ -88,7 +103,53 @@ function createAccount(): array
         'email' => $account->email,
         'username' => $account->username,
         'password' => AccountFactory::UNHASHED_PASSWORD,
+        'backup_code' => $account->totp_backup_code === null ? null : Crypt::decryptString($account->totp_backup_code),
     ];
+}
+
+/**
+ * What the app has recorded for the account with the email address.
+ *
+ * @return array{exists: bool, activated: bool, mfa_enabled: bool}
+ */
+function accountState(string $email): array
+{
+    $account = Account::whereEmail($email)->first();
+
+    return [
+        'exists' => $account !== null,
+        'activated' => (bool) $account?->activated,
+        'mfa_enabled' => (bool) $account?->is_totp_enabled,
+    ];
+}
+
+/**
+ * The code the account's authenticator app would show now, or the code the app accepts when TOTP_BYPASS is on.
+ *
+ * @return array{code: string}
+ */
+function totpCode(int $accountId): array
+{
+    if (config('auth.totp.bypass')) {
+        return ['code' => '0000'];
+    }
+
+    $secret = Crypt::decryptString(Account::findOrFail($accountId)->totp_secret);
+
+    return ['code' => app(Google2FA::class)->getCurrentOtp($secret)];
+}
+
+/**
+ * Resets the login rate limit of the browser that runs the tests. Every test logs in from that one address.
+ *
+ * @return array{cleared: bool}
+ */
+function clearLoginThrottle(): array
+{
+    // The key ThrottleRequests makes for the "login" limiter, which limits by IP address
+    RateLimiter::clear(md5('login'.gethostbyname('playwright')));
+
+    return ['cleared' => true];
 }
 
 /**
@@ -198,7 +259,10 @@ $accountId = isset($argv[2]) ? (int) $argv[2] : null;
 
 $result = match ($command) {
     'prepare-donation-catalogue' => prepareDonationCatalogue(),
-    'create-account' => createAccount(),
+    'create-account' => createAccount($argv[2] ?? null),
+    'account-state' => accountState($argv[2]),
+    'totp-code' => totpCode($accountId),
+    'clear-login-throttle' => clearLoginThrottle(),
     'grant-active-perk' => grantActivePerk($accountId, $argv[3], (int) $argv[4]),
     'donation-state' => donationState($accountId),
     'active-stripe-subscriptions' => activeStripeSubscriptions($accountId),

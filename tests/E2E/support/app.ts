@@ -21,6 +21,14 @@ export interface TestAccount {
     email: string,
     username: string,
     password: string,
+    /** Removes MFA from the account; null unless it has MFA */
+    backup_code: string | null,
+}
+
+export interface AccountState {
+    exists: boolean,
+    activated: boolean,
+    mfa_enabled: boolean,
 }
 
 export interface DonationState {
@@ -34,9 +42,24 @@ export function prepareDonationCatalogue(): void {
     runFixture('prepare-donation-catalogue')
 }
 
-/** Creates a fresh, activated account to donate with. */
-export function createAccount(): TestAccount {
-    return runFixture<TestAccount>('create-account')
+/** Creates a fresh account, which is activated and without MFA unless a variant says otherwise. */
+export function createAccount(variant?: 'unactivated' | 'mfa'): TestAccount {
+    return runFixture<TestAccount>('create-account', ...(variant ? [variant] : []))
+}
+
+/** What the app has recorded for the account with the email address. */
+export function accountState(email: string): AccountState {
+    return runFixture<AccountState>('account-state', email)
+}
+
+/** The code to enter at the account's two-factor prompt. */
+export function totpCode(account: TestAccount): string {
+    return runFixture<{ code: string }>('totp-code', account.id).code
+}
+
+/** Lets the tests' browser log in again after using up its attempts for the minute. */
+export function clearLoginThrottle(): void {
+    runFixture('clear-login-throttle')
 }
 
 /**
