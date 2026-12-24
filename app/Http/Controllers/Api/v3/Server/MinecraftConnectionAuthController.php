@@ -6,11 +6,11 @@ use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
 use App\Domains\Badges\UseCases\GetBadges;
 use App\Domains\Entitlements\Services\EntitlementService;
-use App\Domains\MinecraftBans\Services\IPBanService;
-use App\Domains\MinecraftBans\Services\PlayerBanService;
 use App\Domains\MinecraftEventBus\Data\GameIPBanApiData;
 use App\Domains\MinecraftEventBus\Data\MinecraftPlayerApiData;
 use App\Domains\MinecraftEventBus\Data\MinecraftPlayerBanData;
+use App\Domains\MinecraftPlayers\Data\PlayerConnection;
+use App\Domains\MinecraftPlayers\UseCases\ConnectPlayer;
 use App\Domains\Social\Services\SocialRelationships;
 use App\Http\Controllers\ApiController;
 use App\Http\Data\AccountApiData;
@@ -26,19 +26,16 @@ use App\Http\Data\PlayerOpElevationApiData;
 use App\Models\Account;
 use App\Models\AccountFriendRequest;
 use App\Models\MinecraftPlayer;
-use App\Models\MinecraftPlayerIp;
 use App\Models\PlayerOpElevation;
 use Dedoc\Scramble\Attributes\Response as OpenApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 final class MinecraftConnectionAuthController extends ApiController
 {
     public function __construct(
         private readonly EntitlementService $entitlementService,
-        private readonly PlayerBanService $playerBanService,
-        private readonly IPBanService $ipBanService,
+        private readonly ConnectPlayer $connectPlayer,
         private readonly GetBadges $getBadges,
         private readonly SocialRelationships $socialRelationships,
     ) {}
@@ -52,61 +49,32 @@ final class MinecraftConnectionAuthController extends ApiController
             'ip' => 'ip',
         ]));
 
-        $now = now();
-        $uuid = MinecraftUUID::tryParse($validated->get('uuid'));
-        $player = MinecraftPlayer::firstOrCreate($uuid, alias: $validated->get('alias'));
-        if ($player->wasRecentlyCreated) {
-            $player->refresh(); // Loads the database defaults
-        }
-        $player->load(['account.roles', 'account.donationPerks.donationTier.role']);
-        $player->last_connected_at = $now;
+        $connection = $this->connectPlayer->prepare(
+            uuid: MinecraftUUID::tryParse($validated->get('uuid')),
+            alias: $validated->get('alias'),
+            ip: $validated->get('ip'),
+        );
 
-        $playerData = null;
-        $bans = $this->getBans(player: $player, ip: $validated->get('ip'));
-        if ($bans === null) {
-            // Only update `last_seen_at` if the user has joined the server at least once.
-            // This keeps the field `null` so that clients can determine whether this is a
-            // first-time joiner. All users have their `last_seen_at` updated on disconnect.
-            if ($player->last_seen_at !== null) {
-                $player->last_seen_at = $now;
-            }
-            $playerData = $this->getPlayerData($player);
-        }
-        $player->save();
+        // Built before the connection is saved, so `updated_at` is the value from before this join
+        $response = new MinecraftConnectionAuthData(
+            bans: $this->getBans($connection),
+            player: $connection->isBanned() ? null : $this->getPlayerData($connection->player),
+        );
 
-        $ip = $validated['ip'] ?? '';
-        if (! empty($ip)) {
-            // Insert or update (and increment times_connected)
-            MinecraftPlayerIp::upsert(
-                values: [
-                    [
-                        'player_id' => $player->id,
-                        'ip' => $ip,
-                        'times_connected' => 1,
-                    ],
-                ],
-                uniqueBy: ['player_id', 'ip'],
-                update: [
-                    'times_connected' => DB::raw('times_connected + 1'),
-                    'updated_at',
-                ],
-            );
-        }
+        $this->connectPlayer->record($connection);
 
-        return response()->json(new MinecraftConnectionAuthData(bans: $bans, player: $playerData));
+        return response()->json($response);
     }
 
-    private function getBans(MinecraftPlayer $player, ?string $ip): ?MinecraftConnectionBansData
+    private function getBans(PlayerConnection $connection): ?MinecraftConnectionBansData
     {
-        $ipBan = optional($ip, fn ($ip) => $this->ipBanService->find(ip: $ip));
-        $uuidBan = $this->playerBanService->firstActive($player);
-
-        if ($ipBan === null && $uuidBan === null) {
+        if (! $connection->isBanned()) {
             return null;
         }
+
         return new MinecraftConnectionBansData(
-            uuid: $uuidBan === null ? null : MinecraftPlayerBanData::fromModel($uuidBan),
-            ip: $ipBan === null ? null : GameIPBanApiData::fromModel($ipBan),
+            uuid: $connection->playerBan === null ? null : MinecraftPlayerBanData::fromModel($connection->playerBan),
+            ip: $connection->ipBan === null ? null : GameIPBanApiData::fromModel($connection->ipBan),
         );
     }
 

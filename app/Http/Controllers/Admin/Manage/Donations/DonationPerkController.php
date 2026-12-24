@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Manage\Donations;
 
-use App\Core\Utilities\LikePattern;
+use App\Domains\Donations\Queries\DonationPerkListQuery;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminLists;
@@ -15,7 +15,6 @@ use App\Http\Requests\Admin\Manage\DonationPerkRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\DonationPerk;
 use App\Models\DonationTier;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 class DonationPerkController extends WebController
@@ -24,7 +23,7 @@ class DonationPerkController extends WebController
     use RendersAdminLists;
     use SortsAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request, DonationPerkListQuery $perkListQuery)
     {
         $this->requires(WebManagePermission::DONATIONS_VIEW);
 
@@ -42,35 +41,8 @@ class DonationPerkController extends WebController
         ];
         $sortState = $this->adminListSortState($request, $sortableColumns);
 
-        $perks = function () use ($filters, $sortableColumns, $sortState) {
-            $query = DonationPerk::with([
-                'account:id,username',
-                'donationTier:id,name',
-            ]);
-
-            if ($filters['search'] ?? null) {
-                $search = $filters['search'];
-
-                $query->where(function (Builder $query) use ($search): void {
-                    $query->where('id', $search)
-                        ->orWhere('donation_id', $search)
-                        ->orWhereHas('account', fn (Builder $accountQuery) => $accountQuery
-                            ->where('username', 'like', LikePattern::contains($search)))
-                        ->orWhereHas('donationTier', fn (Builder $tierQuery) => $tierQuery
-                            ->where('name', 'like', LikePattern::contains($search)));
-                });
-            }
-
-            if (($filters['status'] ?? null) === 'active') {
-                $query->where('is_active', true)
-                    ->where(fn (Builder $query) => $query
-                        ->whereNull('expires_at')
-                        ->orWhere('expires_at', '>', now()));
-            } elseif (($filters['status'] ?? null) === 'inactive') {
-                $query->where(fn (Builder $query) => $query
-                    ->where('is_active', false)
-                    ->orWhere('expires_at', '<=', now()));
-            }
+        $perks = function () use ($filters, $sortableColumns, $sortState, $perkListQuery) {
+            $query = $perkListQuery->filtered($filters);
 
             $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
 

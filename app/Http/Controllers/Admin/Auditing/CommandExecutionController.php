@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Admin\Auditing;
 
-use App\Core\Utilities\LikePattern;
 use App\Domains\MinecraftCommands\Data\CommandActorType;
 use App\Domains\MinecraftCommands\Data\CommandExecutionOutcome;
+use App\Domains\MinecraftCommands\Queries\CommandExecutionListQuery;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
@@ -21,7 +21,7 @@ final class CommandExecutionController extends WebController
     use RendersAdminApp;
     use SortsAdminLists;
 
-    public function index(Request $request): Response
+    public function index(Request $request, CommandExecutionListQuery $executionListQuery): Response
     {
         if (! $request->user()->isAdmin()) {
             abort(403);
@@ -48,16 +48,7 @@ final class CommandExecutionController extends WebController
         ];
         $sortState = $this->adminListSortState($request, $sortableColumns);
 
-        $query = CommandExecution::query()
-            ->with('player:id,uuid,alias')
-            ->when($filters['search'] ?? null, fn ($query, string $search) => $query->where(
-                fn ($query) => $query
-                    ->where('command_root', 'like', LikePattern::contains($search))
-                    ->orWhere('command_input', 'like', LikePattern::contains($search))
-                    ->orWhereHas('player', fn ($query) => $query->where('alias', 'like', LikePattern::contains($search)))
-            ))
-            ->when($filters['actor_type'] ?? null, fn ($query, string $actorType) => $query->where('actor_type', $actorType))
-            ->when($filters['outcome'] ?? null, fn ($query, string $outcome) => $query->where('outcome', $outcome));
+        $query = $executionListQuery->filtered($filters);
 
         $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
 
