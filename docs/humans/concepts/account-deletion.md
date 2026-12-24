@@ -6,7 +6,9 @@ __Deletion is not instant.__ By default there's a 14 day grace period in which s
 
 ## Why it works this way
 
-Two needs pull against each other. People have a right to have their data removed, but someone who broke the rules shouldn't be able to erase the evidence by deleting their account. So we keep a restricted copy for a limited time, and keep it longer for accounts with something on record.
+People have a right to have their data removed, but someone who broke the rules shouldn't be able to erase the evidence by deleting their account. Therefore we keep an access-restricted, encrypted copy for a limited time (or longer for risky accounts) for an archival period.
+
+Once the archival period has passed, the remaining data is hashed and removed. This allows us to check that a problematic player hasn't re-registered an account later, and without retaining their personally identifiable information.
 
 ## The stages
 
@@ -119,9 +121,9 @@ Changing the hash key stops old hashes from matching. The archive is encrypted w
 Be accurate about this if someone asks what we still hold:
 
 - Bans and warnings stay on the Minecraft players, and so does the player's own game data.
-- The audit history still shows which players were linked to the account ID.
-- Free text written by people, such as appeal explanations and report details, may mention names.
-- Payment records stay, and Stripe keeps its own records.
+- The audit history still shows which players were linked to the account ID
+- Free text written by people, such as appeal explanations and report details, may mention names and other PII. We cannot reliably scrub this.
+- Payment records stay, and Stripe keeps its own records. This data is already minimal, so this is not considered PII.
 - Server logs and backups expire on their own schedules.
 
 ## When you add new data
