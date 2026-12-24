@@ -1,7 +1,6 @@
 <?php
 
 use App\AppServiceProvider;
-use App\Core\Domains\Auditing\AuditingServiceProvider;
 use App\Core\Domains\Discord\DiscordServiceProvider;
 use App\Core\Domains\MinecraftUUID\MinecraftUUIDServiceProvider;
 use App\Core\Domains\Payment\PaymentServiceProvider;
@@ -38,7 +37,6 @@ use App\Providers\TypeScriptTransformerServiceProvider;
 
 return [
     AppServiceProvider::class,
-    AuditingServiceProvider::class,
     DiscordServiceProvider::class,
     MinecraftUUIDServiceProvider::class,
     PaymentServiceProvider::class,
