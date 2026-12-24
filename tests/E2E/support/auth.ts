@@ -1,5 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test'
-import { clearLoginThrottle } from './app'
+import { clearThrottles, type TestAccount } from './app'
 
 /** Where the Vite dev server says it is, in public/hot. The browser's container can't reach it there. */
 const VITE_DEV_SERVER = 'http://localhost:5173'
@@ -22,9 +22,12 @@ const SOLVED_CAPTCHA_SCRIPT = `
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', solve) : solve()
 `
 
-export const test = base.extend<{ localApp: void }>({
-    localApp: [async ({ page, baseURL }, use) => {
-        clearLoginThrottle()
+export const test = base.extend<{ allowedHosts: string[], localApp: void }>({
+    /** Hosts besides the local app that a test means to visit. */
+    allowedHosts: [[], { option: true }],
+
+    localApp: [async ({ page, baseURL, allowedHosts }, use) => {
+        clearThrottles()
 
         // With `npm run dev` running, pages load their scripts from the dev server. This process runs beside it,
         // so it fetches them for the browser. Built assets come from the app itself and aren't affected.
@@ -51,7 +54,7 @@ export const test = base.extend<{ localApp: void }>({
         let strayUrl: string | null = null
         page.on('framenavigated', frame => {
             const url = new URL(frame.url())
-            if (frame === page.mainFrame() && url.protocol.startsWith('http') && url.host !== new URL(baseURL!).host) {
+            if (frame === page.mainFrame() && url.protocol.startsWith('http') && ![new URL(baseURL!).host, ...allowedHosts].includes(url.host)) {
                 strayUrl = frame.url()
                 void page.close()
             }
@@ -72,6 +75,13 @@ export async function submitLogin(page: Page, email: string, password: string): 
     await page.getByLabel('Email').fill(email)
     await page.getByLabel('Password').fill(password)
     await page.getByRole('button', { name: 'Sign In' }).click()
+}
+
+/** Logs in through the login page. */
+export async function logIn(page: Page, account: TestAccount): Promise<void> {
+    await page.goto('/auth/login')
+    await submitLogin(page, account.email, account.password)
+    await expect(page).toHaveURL(url => url.pathname !== '/auth/login')
 }
 
 /** The account pages are headed by the logged-in username. */

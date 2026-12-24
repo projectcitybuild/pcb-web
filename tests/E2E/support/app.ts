@@ -57,9 +57,55 @@ export function totpCode(account: TestAccount): string {
     return runFixture<{ code: string }>('totp-code', account.id).code
 }
 
-/** Lets the tests' browser log in again after using up its attempts for the minute. */
-export function clearLoginThrottle(): void {
-    runFixture('clear-login-throttle')
+/** Resets the rate limits that all the tests share. */
+export function clearThrottles(): void {
+    runFixture('clear-throttles')
+}
+
+/**
+ * The code an authenticator app holding the secret would show.
+ *
+ * @param stepsAhead 1 for the code after the current one, when the current one has been used
+ */
+export function totpCodeForSecret(secret: string, stepsAhead = 0): string {
+    return runFixture<{ code: string }>('totp-code-for-secret', secret, stepsAhead).code
+}
+
+export interface ServerToken {
+    id: number,
+    token: string,
+}
+
+export function createServerToken(): ServerToken {
+    return runFixture<ServerToken>('create-server-token')
+}
+
+export function deleteServerToken(serverToken: ServerToken): void {
+    runFixture('delete-server-token', serverToken.id)
+}
+
+export interface OAuthClient {
+    id: string,
+    secret: string,
+}
+
+/** Registers an app to sign in to. A trusted one isn't asked for the member's approval. */
+export function createOAuthClient(redirectUri: string, { trusted = false } = {}): OAuthClient {
+    return runFixture<OAuthClient>('create-oauth-client', redirectUri, trusted ? 'trusted' : 'untrusted')
+}
+
+export function deleteOAuthClient(client: OAuthClient): void {
+    runFixture('delete-oauth-client', client.id)
+}
+
+/** Starts a monthly subscription to the tier in Stripe test mode. */
+export function subscribe(account: TestAccount, tierName: string): void {
+    runFixture('subscribe', account.id, tierName)
+}
+
+/** The account's subscriptions, asked of Stripe rather than the app. */
+export function stripeSubscriptions(account: TestAccount): { status: string, is_ending: boolean }[] {
+    return runFixture<{ subscriptions: { status: string, is_ending: boolean }[] }>('subscriptions', account.id).subscriptions
 }
 
 /**

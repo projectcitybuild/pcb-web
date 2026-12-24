@@ -1,13 +1,8 @@
 import { expect, type Page } from '@playwright/test'
 import { accountState, createAccount, totpCode, type TestAccount } from './support/app'
-import { expectAccountPage, expectPath, submitLogin, test } from './support/auth'
+import { expectAccountPage, expectPath, logIn, submitLogin, test } from './support/auth'
 
 /** Logs in and out through the forms, including the two-factor step. */
-
-async function logIn(page: Page, account: TestAccount): Promise<void> {
-    await page.goto('/auth/login')
-    await submitLogin(page, account.email, account.password)
-}
 
 async function enterTotpCode(page: Page, code: string): Promise<void> {
     await page.getByLabel('Digit 1 of 6').click()
