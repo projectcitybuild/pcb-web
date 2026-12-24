@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerTeleport;
+use App\Models\MinecraftWorld;
 use App\Models\Server;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -34,7 +35,7 @@ class MinecraftPlayerTeleportFactory extends Factory
     private function location(string $end): array
     {
         return [
-            "{$end}_world_uuid" => fake()->uuid(),
+            "{$end}_world_id" => MinecraftWorld::factory(),
             "{$end}_world_name" => fake()->word(),
             "{$end}_x" => fake()->randomFloat(2, -5000, 5000),
             "{$end}_y" => fake()->randomFloat(2, -64, 320),

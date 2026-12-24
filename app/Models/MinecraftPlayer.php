@@ -33,6 +33,15 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
     use Notifiable;
 
     protected $table = 'minecraft_players';
+
+    /** Every representation of a player includes the UUID of the world they were last in. */
+    protected $with = [
+        'lastLocationWorld',
+    ];
+
+    protected $hidden = [
+        'lastLocationWorld',
+    ];
     protected $auditInclude = [
         'account_id',
         'connection_flagged',
@@ -46,7 +55,7 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
         'fly_speed',
         'teleport_mode',
         'move_mode',
-        'last_location_world_uuid',
+        'last_location_world_id',
         'last_location_x',
         'last_location_y',
         'last_location_z',
@@ -93,6 +102,15 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
         return $this->belongsTo(
             related: Account::class,
             foreignKey: 'account_id',
+        );
+    }
+
+    /** @return BelongsTo<MinecraftWorld, $this> */
+    public function lastLocationWorld(): BelongsTo
+    {
+        return $this->belongsTo(
+            related: MinecraftWorld::class,
+            foreignKey: 'last_location_world_id',
         );
     }
 

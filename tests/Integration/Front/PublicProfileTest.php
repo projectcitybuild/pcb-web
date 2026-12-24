@@ -247,15 +247,16 @@ test('public player profile shows time by named world with unnamed worlds combin
     ];
     $unnamedWorldTimes = MinecraftPlayerWorldTime::factory()
         ->for($player, 'player')
+        ->state(['world_id' => MinecraftWorld::factory()->unnamed()])
         ->count(2)
         ->create([...$noTime, 'survival_time' => 6 * 3600]);
     MinecraftPlayerWorldTime::factory()->for($player, 'player')->create([
         ...$noTime,
-        'world_uuid' => $creative->uuid,
+        'world_id' => $creative->id,
         'creative_time' => 2 * 3600,
     ]);
     MinecraftPlayerWorldTime::factory()->for($player, 'player')->create([
-        'world_uuid' => $survival->uuid,
+        'world_id' => $survival->id,
         'survival_time' => 3 * 3600,
         'creative_time' => 3600,
         'adventure_time' => 3600,
@@ -263,9 +264,9 @@ test('public player profile shows time by named world with unnamed worlds combin
     ]);
     MinecraftPlayerWorldTime::factory()->for($player, 'player')->create([
         ...$noTime,
-        'world_uuid' => $unvisited->uuid,
+        'world_id' => $unvisited->id,
     ]);
-    MinecraftPlayerWorldTime::factory()->create(['world_uuid' => $creative->uuid]);
+    MinecraftPlayerWorldTime::factory()->create(['world_id' => $creative->id]);
 
     $this->get(route(RoutesWebFront::FRONT_PROFILE_SHOW, $player->uuid))
         ->assertOk()
@@ -276,7 +277,7 @@ test('public player profile shows time by named world with unnamed worlds combin
             'Other worlds', '12 hrs', '60%',
         ])
         ->assertDontSee('Unvisited World')
-        ->assertDontSee($unnamedWorldTimes->first()->world_uuid);
+        ->assertDontSee($unnamedWorldTimes->first()->world->uuid);
 });
 
 test('public player profile shows an empty world state without recorded world time', function () {

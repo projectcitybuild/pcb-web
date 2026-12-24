@@ -5,6 +5,7 @@ namespace App\Domains\MinecraftStats\Queries;
 use App\Core\Data\DayRange;
 use App\Models\MinecraftPlayerSession;
 use App\Models\MinecraftPlayerWorldTime;
+use App\Models\MinecraftWorld;
 use Illuminate\Database\Eloquent\Builder;
 
 final class ServerAnalyticsQuery
@@ -59,20 +60,20 @@ final class ServerAnalyticsQuery
     public function worldPlayTime(): array
     {
         $worlds = MinecraftPlayerWorldTime::query()
-            ->leftJoin('minecraft_worlds', 'minecraft_worlds.uuid', '=', 'minecraft_player_world_times.world_uuid')
+            ->join('minecraft_worlds', 'minecraft_worlds.id', '=', 'minecraft_player_world_times.world_id')
             ->selectRaw(
-                'world_uuid, MAX(minecraft_worlds.name) AS name, '
+                'minecraft_worlds.uuid, minecraft_worlds.name, '
                     .'SUM(survival_time + creative_time + adventure_time + spectator_time) AS seconds',
             )
-            ->groupBy('world_uuid')
+            ->groupBy('minecraft_worlds.id', 'minecraft_worlds.uuid', 'minecraft_worlds.name')
             ->having('seconds', '>', 0)
             ->orderByDesc('seconds')
-            ->orderBy('world_uuid')
+            ->orderBy('minecraft_worlds.uuid')
             ->toBase()
             ->get()
             ->map(fn (object $row): array => [
-                'uuid' => $row->world_uuid,
-                'name' => $row->name,
+                'uuid' => $row->uuid,
+                'name' => $row->name === MinecraftWorld::placeholderName($row->uuid) ? null : $row->name,
                 'seconds' => (int) $row->seconds,
             ]);
 

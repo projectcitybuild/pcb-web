@@ -20,7 +20,7 @@ final class CommandExecution extends Model
         'id',
         'player_id',
         'elevation_id',
-        'world_uuid',
+        'world_id',
         'actor_type',
         'command_root',
         'command_input',
@@ -58,6 +58,15 @@ final class CommandExecution extends Model
         return $this->belongsTo(
             related: MinecraftPlayer::class,
             foreignKey: 'player_id',
+        );
+    }
+
+    /** @return BelongsTo<MinecraftWorld, $this> */
+    public function world(): BelongsTo
+    {
+        return $this->belongsTo(
+            related: MinecraftWorld::class,
+            foreignKey: 'world_id',
         );
     }
 

@@ -29,7 +29,7 @@ class AdminCommandExecutionData extends Data
             id: $execution->id,
             commandRoot: $execution->command_root,
             commandInput: $execution->command_input,
-            worldUuid: $execution->world_uuid,
+            worldUuid: $execution->world?->uuid,
             x: $execution->x,
             y: $execution->y,
             z: $execution->z,

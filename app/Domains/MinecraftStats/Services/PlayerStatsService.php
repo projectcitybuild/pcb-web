@@ -4,6 +4,7 @@ namespace App\Domains\MinecraftStats\Services;
 
 use App\Core\Data\Exceptions\InvalidInputException;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
+use App\Domains\MinecraftWorlds\Services\MinecraftWorldResolver;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerWorldTime;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -12,6 +13,10 @@ use RuntimeException;
 
 class PlayerStatsService
 {
+    public function __construct(
+        private readonly MinecraftWorldResolver $worlds,
+    ) {}
+
     /**
      * @param  list<array{
      *     player_uuid: string,
@@ -69,7 +74,7 @@ class PlayerStatsService
      * @param  EloquentCollection<string, MinecraftPlayer>  $players
      * @return array<string, array{
      *     player_id: int,
-     *     world_uuid: string,
+     *     world_id: int,
      *     creative_time: int,
      *     survival_time: int,
      *     adventure_time: int,
@@ -79,15 +84,16 @@ class PlayerStatsService
     private function aggregateIncrements(array $increments, EloquentCollection $players): array
     {
         $worldTimeIncrements = [];
+        $worldIds = $this->worlds->idsFor(array_column($increments, 'world_uuid'));
 
         foreach ($increments as $increment) {
             $playerUuid = (new MinecraftUUID($increment['player_uuid']))->trimmed();
             $player = $players->get($playerUuid);
-            $worldUuid = strtolower($increment['world_uuid']);
-            $pairKey = $player->id.':'.$worldUuid;
+            $worldId = $worldIds[strtolower($increment['world_uuid'])];
+            $pairKey = $player->id.':'.$worldId;
             $worldTimeIncrements[$pairKey] ??= [
                 'player_id' => $player->id,
-                'world_uuid' => $worldUuid,
+                'world_id' => $worldId,
                 'creative_time' => 0,
                 'survival_time' => 0,
                 'adventure_time' => 0,
@@ -103,7 +109,7 @@ class PlayerStatsService
     /**
      * @param  array<string, array{
      *     player_id: int,
-     *     world_uuid: string,
+     *     world_id: int,
      *     creative_time: int,
      *     survival_time: int,
      *     adventure_time: int,
@@ -118,7 +124,7 @@ class PlayerStatsService
         DB::table($worldTimeTable)->insertOrIgnore(array_map(
             fn (array $increment): array => [
                 'player_id' => $increment['player_id'],
-                'world_uuid' => $increment['world_uuid'],
+                'world_id' => $increment['world_id'],
             ],
             array_values($increments),
         ));
@@ -128,11 +134,11 @@ class PlayerStatsService
                 foreach ($increments as $increment) {
                     $query->orWhere(fn ($query) => $query
                         ->where('player_id', $increment['player_id'])
-                        ->where('world_uuid', $increment['world_uuid']));
+                        ->where('world_id', $increment['world_id']));
                 }
             })
-            ->get(['id', 'player_id', 'world_uuid'])
-            ->keyBy(fn (MinecraftPlayerWorldTime $worldTime): string => $worldTime->player_id.':'.$worldTime->world_uuid);
+            ->get(['id', 'player_id', 'world_id'])
+            ->keyBy(fn (MinecraftPlayerWorldTime $worldTime): string => $worldTime->player_id.':'.$worldTime->world_id);
 
         if ($worldTimesByPair->count() !== count($increments)) {
             throw new RuntimeException('Unable to load player world-time records after inserting them.');
@@ -144,7 +150,7 @@ class PlayerStatsService
     /**
      * @param  array<string, array{
      *     player_id: int,
-     *     world_uuid: string,
+     *     world_id: int,
      *     creative_time: int,
      *     survival_time: int,
      *     adventure_time: int,

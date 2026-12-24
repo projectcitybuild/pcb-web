@@ -5,6 +5,7 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\CommandExecution;
 use App\Models\MinecraftPlayer;
+use App\Models\MinecraftWorld;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -24,7 +25,7 @@ it('filters and sorts command usage for administrators', function () {
             'actor_type' => 'player',
             'command_root' => 'zebra',
             'command_input' => 'warp home',
-            'world_uuid' => null,
+            'world_id' => null,
             'x' => null,
             'y' => null,
             'z' => null,
@@ -40,7 +41,7 @@ it('filters and sorts command usage for administrators', function () {
             'actor_type' => 'player',
             'command_root' => 'alpha',
             'command_input' => 'world spawn',
-            'world_uuid' => '123e4567-e89b-12d3-a456-426614174000',
+            'world_id' => MinecraftWorld::factory()->create(['uuid' => '123e4567-e89b-12d3-a456-426614174000'])->id,
             'x' => 12.5,
             'y' => 64,
             'z' => -8.25,
@@ -56,7 +57,7 @@ it('filters and sorts command usage for administrators', function () {
             'actor_type' => 'player',
             'command_root' => 'beta',
             'command_input' => 'warp secret',
-            'world_uuid' => null,
+            'world_id' => null,
             'x' => null,
             'y' => null,
             'z' => null,
@@ -72,7 +73,7 @@ it('filters and sorts command usage for administrators', function () {
             'actor_type' => 'console',
             'command_root' => 'gamma',
             'command_input' => 'say hello',
-            'world_uuid' => null,
+            'world_id' => null,
             'x' => null,
             'y' => null,
             'z' => null,

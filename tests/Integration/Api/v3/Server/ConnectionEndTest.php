@@ -3,6 +3,7 @@
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerSession;
+use App\Models\MinecraftWorld;
 use App\Models\ServerToken;
 
 it('rejects requests without a server token', function () {
@@ -108,7 +109,7 @@ it('updates the last location from logout coordinates', function () {
 
     $player->refresh();
     expect([
-        $player->last_location_world_uuid,
+        $player->lastLocationWorld?->uuid,
         $player->last_location_x,
         $player->last_location_y,
         $player->last_location_z,
@@ -126,7 +127,7 @@ it('updates the last location from logout coordinates', function () {
 
 it('keeps the previous location when logout coordinates are omitted', function () {
     $player = MinecraftPlayer::factory()->create([
-        'last_location_world_uuid' => '123e4567-e89b-12d3-a456-426614174000',
+        'last_location_world_id' => MinecraftWorld::factory()->create(['uuid' => '123e4567-e89b-12d3-a456-426614174000']),
         'last_location_x' => 1.5,
         'last_location_y' => 70,
         'last_location_z' => 3.25,
@@ -143,7 +144,7 @@ it('keeps the previous location when logout coordinates are omitted', function (
 
     $player->refresh();
     expect([
-        $player->last_location_world_uuid,
+        $player->lastLocationWorld?->uuid,
         $player->last_location_x,
         $player->last_location_y,
         $player->last_location_z,
@@ -172,7 +173,7 @@ it('requires all logout coordinate values when any are provided', function () {
 
     $player->refresh();
     expect([
-        $player->last_location_world_uuid,
+        $player->lastLocationWorld?->uuid,
         $player->last_location_x,
         $player->last_location_y,
         $player->last_location_z,

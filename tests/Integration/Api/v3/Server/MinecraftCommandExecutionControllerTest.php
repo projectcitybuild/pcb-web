@@ -4,6 +4,7 @@ use App\Domains\MinecraftPlayers\Jobs\FetchPlayerAliasJob;
 use App\Models\CommandAudit;
 use App\Models\CommandExecution;
 use App\Models\MinecraftPlayer;
+use App\Models\MinecraftWorld;
 use App\Models\PlayerOpElevation;
 use App\Models\ServerToken;
 use Illuminate\Support\Facades\DB;
@@ -123,7 +124,7 @@ describe('recording', function () {
             'id' => '0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d',
             'player_id' => $player->id,
             'elevation_id' => $elevation->id,
-            'world_uuid' => '123e4567-e89b-12d3-a456-426614174000',
+            'world_id' => MinecraftWorld::query()->where('uuid', '123e4567-e89b-12d3-a456-426614174000')->sole()->id,
             'actor_type' => 'player',
             'command_root' => 'say',
             'command_input' => 'say hello',

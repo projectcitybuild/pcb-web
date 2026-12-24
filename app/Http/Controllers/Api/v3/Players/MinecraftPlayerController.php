@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\v3\Players;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\MinecraftPlayers\Data\MoveMode;
 use App\Domains\MinecraftPlayers\Data\TeleportMode;
+use App\Domains\MinecraftWorlds\Services\MinecraftWorldResolver;
 use App\Http\Data\MinecraftPlayerData;
 use App\Models\MinecraftPlayer;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ class MinecraftPlayerController
         return MinecraftPlayerData::fromModel(MinecraftPlayer::whereUuid($uuid)->firstOrFail());
     }
 
-    public function update(Request $request, MinecraftUUID $uuid)
+    public function update(Request $request, MinecraftUUID $uuid, MinecraftWorldResolver $worlds)
     {
         $validated = collect($request->validate([
             'alias' => ['nullable'],
@@ -46,7 +47,6 @@ class MinecraftPlayerController
             'fly_speed',
             'teleport_mode',
             'move_mode',
-            'last_location_world_uuid',
             'last_location_x',
             'last_location_y',
             'last_location_z',
@@ -56,6 +56,10 @@ class MinecraftPlayerController
             if ($validated->has($field)) {
                 $updated[$field] = $validated->get($field);
             }
+        }
+
+        if ($validated->has('last_location_world_uuid')) {
+            $updated['last_location_world_id'] = $worlds->idFor($validated->get('last_location_world_uuid'));
         }
 
         if (! empty($updated)) {

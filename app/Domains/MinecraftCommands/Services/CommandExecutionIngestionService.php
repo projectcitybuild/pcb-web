@@ -6,15 +6,18 @@ use App\Core\Data\Exceptions\InvalidInputException;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\MinecraftCommands\Data\CommandExecutionEventData;
 use App\Domains\MinecraftServerEvents\Services\ServerEventIdempotency;
+use App\Domains\MinecraftWorlds\Services\MinecraftWorldResolver;
 use App\Models\CommandExecution;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerOpElevation;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 class CommandExecutionIngestionService
 {
     public function __construct(
         private readonly ServerEventIdempotency $idempotency,
+        private readonly MinecraftWorldResolver $worlds,
     ) {}
 
     /**
@@ -46,6 +49,8 @@ class CommandExecutionIngestionService
             $playerIdsByUuid = MinecraftPlayer::query()
                 ->whereIn('uuid', $playerUuids)
                 ->pluck('id', 'uuid');
+
+            $worldIds = $this->worlds->idsFor(array_column($events, 'worldUuid'));
 
             $rows = array_map(function (CommandExecutionEventData $event) use ($playerIdsByUuid): array {
                 $playerUuid = $event->playerUuid !== null
@@ -90,7 +95,7 @@ class CommandExecutionIngestionService
                         eventType: 'minecraft.command_execution',
                         eventId: $eventId,
                         payload: $payload,
-                        operation: function () use ($event, $elevations, $index, $row): array {
+                        operation: function () use ($event, $elevations, $index, $row, $worldIds): array {
                             if ($event->elevationId !== null) {
                                 $elevation = $elevations->get($event->elevationId);
                                 $eventPlayerUuid = $event->playerUuid !== null
@@ -113,8 +118,15 @@ class CommandExecutionIngestionService
                                 }
                             }
 
+                            // The row keeps the world UUID until here, so that the payload hash still matches
+                            // events that were received before worlds were referred to by id.
+                            $columns = Arr::except($row, 'world_uuid');
+                            $columns['world_id'] = $event->worldUuid === null
+                                ? null
+                                : $worldIds[strtolower($event->worldUuid)];
+
                             return [
-                                'inserted' => CommandExecution::query()->insertOrIgnore([$row]),
+                                'inserted' => CommandExecution::query()->insertOrIgnore([$columns]),
                             ];
                         },
                     );
