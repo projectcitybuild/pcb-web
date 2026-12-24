@@ -157,8 +157,8 @@ jobs:
         if: always()
         run: docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml down --volumes
 
-  # Donates through the running app and Stripe's hosted Checkout in test mode, then waits for the
-  # webhook (forwarded by stripe-cli) to record the donation. See tests/E2E.
+  # Registers, logs in and donates through the running app. Donations go through Stripe's hosted Checkout
+  # in test mode, then wait for the webhook (forwarded by stripe-cli) to be recorded. See tests/E2E.
   e2e-test:
     name: End-to-end tests
     # Fork and Dependabot pull requests don't get the Stripe secret.
@@ -246,9 +246,10 @@ jobs:
           cache-from: type=gha,scope=development-nginx
           cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=development-nginx' || '' }}
 
+      # Registration emails the activation link from the interactive queue, to Mailpit.
       - name: Start app and Stripe webhook forwarding
         id: start-app
-        run: $COMPOSE up --detach --no-build --wait --wait-timeout 300 nginx fpm queue-critical stripe-cli
+        run: $COMPOSE up --detach --no-build --wait --wait-timeout 300 nginx fpm queue-critical queue-interactive mailpit stripe-cli
 
       - name: Run end-to-end tests
         id: e2e-tests
@@ -260,7 +261,7 @@ jobs:
         if: ${{ failure() && (steps.start-app.outcome == 'failure' || steps.e2e-tests.outcome == 'failure') }}
         run: |
           tail -n 200 storage/logs/laravel.log || true
-          $COMPOSE logs --tail 200 nginx fpm queue-critical stripe-cli
+          $COMPOSE logs --tail 200 nginx fpm queue-critical queue-interactive mailpit stripe-cli
 
       - name: Upload end-to-end report
         if: ${{ failure() && steps.e2e-tests.outcome == 'failure' }}
