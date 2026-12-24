@@ -93,7 +93,7 @@ class BanAppeal extends Model implements AuditableContract, LinkableAuditModel
 
     public function routeNotificationForMail($notification)
     {
-        return $this->email;
+        return $this->email === Account::DELETED_NAME ? null : $this->email;
     }
 
     public function routeNotificationForDiscord(): string

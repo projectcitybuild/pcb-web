@@ -9,8 +9,10 @@ it('ends the session and redirects to login', function () {
     $account = Account::factory()->create();
 
     $this->actingAs($account)
+        ->withSession(['left_over' => 'value'])
         ->get(route(RoutesWebFront::FRONT_LOGOUT))
-        ->assertRedirectToRoute(RoutesWebFront::FRONT_LOGIN);
+        ->assertRedirectToRoute(RoutesWebFront::FRONT_LOGIN)
+        ->assertSessionMissing('left_over');
 
     $this->assertGuest();
 });

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Domains\AccountDeletion\Rules\NotAwaitingDeletion;
 use App\Models\Account;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -11,7 +12,7 @@ final class AccountChangeEmailRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => 'required|email',
+            'email' => ['required', 'email', new NotAwaitingDeletion],
         ];
     }
 

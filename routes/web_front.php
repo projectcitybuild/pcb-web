@@ -6,6 +6,7 @@ use App\Http\Controllers\Front\Account\AccountGameAccountController;
 use App\Http\Controllers\Front\Account\AccountMailController;
 use App\Http\Controllers\Front\Account\AccountProfileController;
 use App\Http\Controllers\Front\Account\AccountRecordsController;
+use App\Http\Controllers\Front\Account\Settings\DeleteAccountController;
 use App\Http\Controllers\Front\Account\Settings\DiscordAccountController;
 use App\Http\Controllers\Front\Account\Settings\MfaDisableController;
 use App\Http\Controllers\Front\Account\Settings\MfaFinishController;
@@ -435,6 +436,16 @@ Route::group([
             Route::post('backup', [MfaResetBackupController::class, 'update'])
                 ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_RESET_BACKUP_CONFIRM)
                 ->middleware('password.confirm');
+        });
+
+        Route::prefix('delete')->group(function () {
+            Route::get('/', [DeleteAccountController::class, 'show'])
+                ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_DELETE);
+
+            Route::delete('/', [DeleteAccountController::class, 'destroy'])
+                ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_DELETE_CONFIRM)
+                ->middleware('throttle:6,1')
+                ->block();
         });
 
         Route::get('billing', [AccountBillingController::class, 'index'])

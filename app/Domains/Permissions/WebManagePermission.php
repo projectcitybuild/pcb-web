@@ -11,7 +11,9 @@ enum WebManagePermission: string
     case PERMISSIONS_ASSIGN = 'web.manage.permissions.assign';
     case ACCOUNTS_VIEW = 'web.manage.accounts.view';
     case ACCOUNTS_EDIT = 'web.manage.accounts.edit';
+    case ACCOUNTS_DELETE = 'web.manage.accounts.delete';
     case ACCOUNTS_VIEW_EMAIL = 'web.manage.accounts.view_email';
+    case ACCOUNTS_VIEW_ARCHIVE = 'web.manage.accounts.view_deletion_archive';
     case UUID_BANS_VIEW = 'web.manage.uuid_bans.view';
     case UUID_BANS_EDIT = 'web.manage.uuid_bans.edit';
     case IP_BANS_VIEW = 'web.manage.ip_bans.view';

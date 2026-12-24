@@ -34,8 +34,6 @@ class MfaRecoveryController extends WebController
         $request->user()->save();
         $request->user()->notify(new MfaBackupCodeUsedNotification);
         $logoutService->execute();
-        $request->session()->flush();
-        $request->session()->regenerateToken();
 
         return redirect()
             ->route(RoutesWebFront::FRONT_LOGIN)

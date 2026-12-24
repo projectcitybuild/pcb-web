@@ -28,8 +28,10 @@ class TrophyAccountSearchController extends WebController
         ]);
         $pattern = LikePattern::contains($validated['search']);
 
-        $accounts = Account::where('username', 'like', $pattern)
-            ->orWhereHas('minecraftAccount', fn (Builder $query) => $query->where('alias', 'like', $pattern))
+        $accounts = Account::whereNull('deleted_at')
+            ->where(fn (Builder $query) => $query
+                ->where('username', 'like', $pattern)
+                ->orWhereHas('minecraftAccount', fn (Builder $query) => $query->where('alias', 'like', $pattern)))
             ->orderBy('username')
             ->limit(10)
             ->get();

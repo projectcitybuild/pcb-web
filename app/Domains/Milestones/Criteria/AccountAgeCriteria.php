@@ -14,6 +14,7 @@ final class AccountAgeCriteria implements MilestoneCriteria
     {
         return Account::query()
             ->select('accounts.id')
+            ->whereNull('accounts.deleted_at')
             ->selectRaw('DATE_ADD(accounts.created_at, INTERVAL ? YEAR) AS milestone_reached_at', [$threshold])
             ->whereRaw('DATE_ADD(accounts.created_at, INTERVAL ? YEAR) <= ?', [$threshold, now()]);
     }

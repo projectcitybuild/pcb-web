@@ -9,6 +9,7 @@ use App\Core\Support\Cashier\CashierServiceProvider;
 use App\Core\Support\Laravel\LaravelServiceProvider;
 use App\Core\Support\Passport\PassportServiceProvider;
 use App\Core\Support\Telescope\TelescopeServiceProvider;
+use App\Domains\AccountDeletion\AccountDeletionServiceProvider;
 use App\Domains\Activation\ActivationServiceProvider;
 use App\Domains\BackgroundJobs\BackgroundJobsServiceProvider;
 use App\Domains\Backup\BackupServiceProvider;
@@ -45,6 +46,7 @@ return [
     LaravelServiceProvider::class,
     PassportServiceProvider::class,
     TelescopeServiceProvider::class,
+    AccountDeletionServiceProvider::class,
     ActivationServiceProvider::class,
     BackgroundJobsServiceProvider::class,
     BackupServiceProvider::class,

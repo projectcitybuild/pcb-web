@@ -21,7 +21,7 @@ class TrophyRequest extends ManageFormRequest
     public function rules(): array
     {
         return [
-            'account_id' => ['required', 'integer', Rule::exists(Account::tableName(), 'id')],
+            'account_id' => ['required', 'integer', Rule::exists(Account::tableName(), 'id')->whereNull('deleted_at')],
             'event_id' => ['nullable', 'integer', Rule::exists(Event::tableName(), 'id')],
             'event_name' => ['nullable', 'string', 'max:191', 'required_without:event_id', 'prohibits:event_id'],
             'placement' => ['nullable', 'integer', 'between:1,1000'],

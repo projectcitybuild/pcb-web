@@ -40,6 +40,9 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
     use HasStaticTable;
     use Notifiable;
 
+    /** Replaces the username and email address of a deleted account */
+    public const string DELETED_NAME = 'Deleted account';
+
     protected $table = 'accounts';
     protected $auditInclude = [
         'email',
@@ -74,7 +77,30 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
         'activated' => 'boolean',
         'terms_accepted' => 'boolean',
         'currency_balance' => 'integer',
+        'deleted_at' => 'datetime',
     ];
+
+    /**
+     * A deleted account is kept for the records that point to it. It is not a soft delete, so those records still load it.
+     */
+    /** @return HasOne<AccountDeletion, $this> */
+    public function deletion(): HasOne
+    {
+        return $this->hasOne(AccountDeletion::class, 'account_id');
+    }
+
+    /**
+     * True from the moment deletion is requested, before the details are scrubbed.
+     */
+    public function isDeleted(): bool
+    {
+        return $this->deleted_at !== null;
+    }
+
+    public function routeNotificationForMail(): ?string
+    {
+        return $this->isDeleted() ? null : $this->email;
+    }
 
     public function getOidcSubject(): string
     {
@@ -299,7 +325,8 @@ final class Account extends Authenticatable implements AuditableContract, Linkab
      */
     public function scopeWhereHasDefaultRole(Builder $query): void
     {
-        $query->whereDoesntHave('roles', fn (Builder $query) => $query->whereNotDonorType());
+        $query->whereNull('deleted_at')
+            ->whereDoesntHave('roles', fn (Builder $query) => $query->whereNotDonorType());
     }
 
     public function scopeWhereEmail(Builder $query, string $email)

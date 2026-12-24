@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Front\Account\Settings;
 
+use App\Domains\AccountDeletion\Services\EmailHasher;
 use App\Domains\EmailChange\UseCases\SendEmailChangeEmail;
 use App\Domains\EmailChange\UseCases\UpdateAccountEmail;
 use App\Http\Controllers\WebController;
@@ -57,7 +58,9 @@ final class UpdateEmailController extends WebController
             abort(403);
         }
         // Another account may have taken the address since the change was requested.
-        if (Account::where('email', $changeRequest->email)->whereKeyNot($account->id)->exists()) {
+        if (Account::where('email', $changeRequest->email)->whereKeyNot($account->id)->exists()
+            || app(EmailHasher::class)->isAwaitingDeletion($changeRequest->email)
+        ) {
             $changeRequest->delete();
 
             return redirect()

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Auth;
 class LogoutAccount
 {
     /**
-     * Invalidates a PCB session
+     * Logs the account out and discards its session data and CSRF token
      *
      * @return bool Whether logout was successful
      */
@@ -23,6 +23,11 @@ class LogoutAccount
         session()->forget(FreshnessSession::KEY);
 
         Auth::logout();
+
+        // Prevent session fixation
+        // https://laravel.com/docs/authentication#logging-out
+        session()->invalidate();
+        session()->regenerateToken();
 
         return true;
     }

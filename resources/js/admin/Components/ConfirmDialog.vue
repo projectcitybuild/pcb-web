@@ -58,6 +58,8 @@ defineExpose({ open, close })
                 <p :id="`${id}-description`" class="mt-2 break-words text-sm leading-6 text-muted">
                     {{ message }}
                 </p>
+
+                <slot />
             </div>
         </div>
 

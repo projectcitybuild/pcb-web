@@ -24,6 +24,10 @@ class LoginAccount
         }
 
         $account = Account::whereEmail($credentials->email)->first();
+        // Deleted accounts share a placeholder email address, which must not work as a login.
+        if ($account->isDeleted()) {
+            throw new InvalidLoginCredentialsException;
+        }
         $account->updateLastLogin($ip);
 
         Auth::loginUsingId(

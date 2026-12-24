@@ -49,6 +49,7 @@ declare global {
         }
         'analyze/Server/ServerDashboard': App.Http.Data.AdminServerAnalyticsPageData
         'manage/Accounts/AccountShow': App.Http.Data.AdminAccountPageData
+        'manage/Accounts/AccountDeletionArchive': App.Http.Data.AdminAccountDeletionArchivePageData
         'manage/Accounts/AccountList': AdminListSort & {
             accounts?: AdminPaginator<App.Http.Data.AdminAccountData>
         }

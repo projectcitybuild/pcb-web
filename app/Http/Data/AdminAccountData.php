@@ -31,6 +31,7 @@ class AdminAccountData extends Data
         public string $username,
         public string $email,
         public bool $activated,
+        public bool $is_deleted,
         public bool|int|null $terms_accepted,
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: 'Y-m-d\\TH:i:s.u\\Z', setTimeZone: 'UTC')]
         public ?CarbonInterface $last_login_at,
@@ -57,6 +58,7 @@ class AdminAccountData extends Data
             username: $account->username,
             email: $canViewEmail ? $account->email : Redact::email($account->email),
             activated: $account->activated,
+            is_deleted: $account->isDeleted(),
             terms_accepted: $account->terms_accepted,
             last_login_at: $account->last_login_at,
             is_totp_enabled: $account->is_totp_enabled,

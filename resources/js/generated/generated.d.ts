@@ -32,6 +32,11 @@ declare namespace App {
         }
     }
     export namespace Domains {
+        export namespace AccountDeletion {
+            export namespace Data {
+                export type DeletionRiskLevel = "low" | "high";
+            }
+        }
         export namespace BackgroundJobs {
             export namespace Data {
                 export type BackgroundJobRange = "1h" | "24h" | "7d" | "30d";
@@ -305,7 +310,9 @@ declare namespace App {
                 | "web.manage.permissions.assign"
                 | "web.manage.accounts.view"
                 | "web.manage.accounts.edit"
+                | "web.manage.accounts.delete"
                 | "web.manage.accounts.view_email"
+                | "web.manage.accounts.view_deletion_archive"
                 | "web.manage.uuid_bans.view"
                 | "web.manage.uuid_bans.edit"
                 | "web.manage.ip_bans.view"
@@ -433,6 +440,7 @@ declare namespace App {
                 username: string;
                 email: string;
                 activated: boolean;
+                is_deleted: boolean;
                 terms_accepted: number | boolean | null;
                 last_login_at: string | null;
                 is_totp_enabled: boolean;
@@ -449,6 +457,23 @@ declare namespace App {
                     App.Http.Data.AdminEmailChangeData[] | null;
                 activations: App.Http.Data.AdminAccountActivationData[] | null;
             };
+            export type AdminAccountDeletionArchivePageData = {
+                account_id: number;
+                archive: Record<string, any>;
+            };
+            export type AdminAccountDeletionData = {
+                status: string;
+                risk_level: string | null;
+                risk_score: number | null;
+                reasons: string[];
+                outcomes: string[];
+                scrub_due_at: string | null;
+                archive_expires_at: string | null;
+                can_cancel: boolean;
+                has_archive: boolean;
+                email_match: string | null;
+                subscription_warning: string | null;
+            };
             export type AdminAccountMilestoneData = {
                 id: number;
                 type_label: string;
@@ -463,6 +488,7 @@ declare namespace App {
             };
             export type AdminAccountPageData = {
                 account: App.Http.Data.AdminAccountData;
+                deletion: App.Http.Data.AdminAccountDeletionData | null;
             };
             export type AdminAccountPlayerSelectPageData = {
                 account_id: number;
@@ -1852,6 +1878,9 @@ declare namespace App {
                 | "manage.accounts.discord.destroy"
                 | "manage.accounts.discord.sync"
                 | "manage.accounts.edit"
+                | "manage.accounts.destroy"
+                | "manage.accounts.deletion.destroy"
+                | "manage.accounts.deletion-archive.show"
                 | "manage.accounts.index"
                 | "manage.players"
                 | "manage.accounts.store"
@@ -2044,6 +2073,8 @@ declare namespace App {
                 | "front.account.settings.mfa.disable.confirm"
                 | "front.account.settings.mfa.reset-backup"
                 | "front.account.settings.mfa.reset-backup.confirm"
+                | "front.account.settings.delete"
+                | "front.account.settings.delete.confirm"
                 | "front.account.settings.billing"
                 | "front.account.settings.social"
                 | "front.account.settings.social.friend.remove"

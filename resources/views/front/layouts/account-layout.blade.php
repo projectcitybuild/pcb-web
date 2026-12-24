@@ -16,12 +16,17 @@
             ['route' => RoutesWebFront::FRONT_ACCOUNT_SETTINGS_PASSWORD, 'icon' => 'lock', 'label' => 'Password'],
             ['route' => RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA, 'icon' => 'shield', 'label' => 'Two-factor auth', 'badge' => true],
         ],
-        'Connections' => [
-            ['route' => RoutesWebFront::FRONT_ACCOUNT_SETTINGS_DISCORD, 'icon' => 'discord', 'label' => 'Discord'],
+        'Community' => [
             ['route' => RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL, 'icon' => 'users', 'label' => 'Friends & blocks'],
+        ],
+        'External' => [
+            ['route' => RoutesWebFront::FRONT_ACCOUNT_SETTINGS_DISCORD, 'icon' => 'discord', 'label' => 'Discord'],
         ],
         'Billing' => [
             ['route' => RoutesWebFront::FRONT_ACCOUNT_SETTINGS_BILLING, 'icon' => 'credit-card', 'label' => 'Payment methods', 'external' => true],
+        ],
+        'Danger zone' => [
+            ['route' => RoutesWebFront::FRONT_ACCOUNT_SETTINGS_DELETE, 'icon' => 'alert-triangle', 'label' => 'Delete account'],
         ],
     ];
 @endphp

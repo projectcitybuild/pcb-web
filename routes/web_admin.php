@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\Manage\Accounts\AccountBadgeController;
 use App\Http\Controllers\Admin\Manage\Accounts\AccountBanAppealController;
 use App\Http\Controllers\Admin\Manage\Accounts\AccountBuilderRankApplicationsController;
 use App\Http\Controllers\Admin\Manage\Accounts\AccountController;
+use App\Http\Controllers\Admin\Manage\Accounts\AccountDeletionController;
 use App\Http\Controllers\Admin\Manage\Accounts\AccountDiscordController;
 use App\Http\Controllers\Admin\Manage\Accounts\AccountGameAccountController as ManageAccountGameAccountController;
 use App\Http\Controllers\Admin\Manage\Accounts\AccountMfaController;
@@ -83,10 +84,15 @@ Route::prefix('manage')
             ->name(RoutesWebAdmin::MANAGE_INDEX);
 
         Route::resource('accounts', AccountController::class)
-            ->except(['destroy'])
-            ->names(RoutesWebAdmin::MANAGE_ACCOUNTS->value);
+            ->names(RoutesWebAdmin::MANAGE_ACCOUNTS->value)
+            ->middleware('deleted-account.read-only');
 
-        Route::prefix('accounts/{account}')->group(function () {
+        Route::delete('accounts/{account}/deletion', [AccountDeletionController::class, 'destroy'])
+            ->name(RoutesWebAdmin::MANAGE_ACCOUNTS_DELETION_CANCEL);
+        Route::get('accounts/{account}/deletion-archive', [AccountDeletionController::class, 'show'])
+            ->name(RoutesWebAdmin::MANAGE_ACCOUNTS_DELETION_ARCHIVE);
+
+        Route::prefix('accounts/{account}')->middleware('deleted-account.read-only')->group(function () {
             Route::post('discord/sync', [AccountDiscordController::class, 'sync'])
                 ->name(RoutesWebAdmin::MANAGE_ACCOUNTS_DISCORD_SYNC);
             Route::delete('discord', [AccountDiscordController::class, 'destroy'])

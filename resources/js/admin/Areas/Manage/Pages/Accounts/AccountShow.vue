@@ -12,18 +12,21 @@ import AccountSecurityTab from './Partials/AccountSecurityTab.vue'
 import AccountLinkedDataTab from './Partials/AccountLinkedDataTab.vue'
 import AccountApplicationsTab from './Partials/AccountApplicationsTab.vue'
 import AccountContributionsTab from './Partials/AccountContributionsTab.vue'
+import AccountDeletionTab from './Partials/AccountDeletionTab.vue'
 import PageHeader from '../../../../Components/PageHeader.vue'
 import LinkButton from '../../../../Components/LinkButton.vue'
 import DateTime from '../../../../Components/DateTime.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Accounts/AccountShow']>()
 
+// The deletion details are only sent to staff who are allowed to delete accounts
 const tabs = [
     { id: 'linked', label: 'Linked Data' },
     { id: 'security', label: 'Access and Security' },
     { id: 'applications', label: 'Applications' },
     { id: 'contributions', label: 'Contributions' },
-] as const
+    ...(props.deletion ? [{ id: 'deletion', label: 'Deletion' }] : []),
+]
 const page = usePage()
 const tabFromUrl = new URLSearchParams(page.url.split('?')[1] ?? '').get('tab')
 const activeTab = ref(tabs.find((tab) => tab.id === tabFromUrl)?.id ?? tabs[0].id)
@@ -59,14 +62,13 @@ const initials = computed(() => props.account.username
         <Head :title="'Viewing Account: ' + account.username" />
 
         <PageHeader title="Account Details">
-            <template #actions v-if="can('web.manage.accounts.edit')">
-                <LinkButton :href="Routes.manage.accounts.edit(account.id)" variant="outline">
+            <template #actions v-if="!account.is_deleted">
+                <LinkButton v-if="can('web.manage.accounts.edit')" :href="Routes.manage.accounts.edit(account.id)" variant="outline">
                     <SvgIcon :svg="Icons.pencil" class="size-4" aria-hidden="true" />
                     Edit Account
                 </LinkButton>
             </template>
         </PageHeader>
-
 
         <Card padding="none">
             <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -88,6 +90,9 @@ const initials = computed(() => props.account.username
                     </div>
                 </div>
                 <div class="flex flex-wrap gap-2 sm:justify-end">
+                    <Pill v-if="account.is_deleted" variant="danger" class="font-semibold">
+                        {{ deletion?.status === 'pending' ? 'Pending deletion' : 'Deleted' }}
+                    </Pill>
                     <Pill :variant="account.activated ? 'success' : 'danger'" class="flex items-center gap-1 font-semibold">
                         <SvgIcon :svg="account.activated ? Icons.check : Icons.close" class="size-4" />
                         {{ account.activated ? 'Email verified' : 'Not verified' }}
@@ -124,6 +129,6 @@ const initials = computed(() => props.account.username
         <AccountSecurityTab :account="account" :active-tab="activeTab" />
         <AccountApplicationsTab :account="account" :active-tab="activeTab" />
         <AccountContributionsTab :account="account" :active-tab="activeTab" />
-
+        <AccountDeletionTab v-if="deletion" :account="account" :deletion="deletion" :active-tab="activeTab" />
     </div>
 </template>

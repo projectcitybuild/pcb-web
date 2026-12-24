@@ -2,6 +2,8 @@
 
 namespace App\Core\Utilities;
 
+use App\Models\Account;
+
 class Redact
 {
     private const REDACTED_CHAR = '*';
@@ -13,8 +15,9 @@ class Redact
      */
     public static function email(string $email): string
     {
-        if ($email === '') {
-            return '';
+        // A deleted account has this in place of an address, and there is nothing left to hide.
+        if ($email === '' || $email === Account::DELETED_NAME) {
+            return $email;
         }
 
         $atPosition = strrpos($email, '@');

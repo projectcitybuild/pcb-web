@@ -6,7 +6,6 @@ use App\Domains\Login\UseCases\LogoutAccount;
 use App\Http\Controllers\WebController;
 use App\Http\Routes\RoutesWebFront;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 final class LogoutController extends WebController
 {
@@ -14,13 +13,9 @@ final class LogoutController extends WebController
         private readonly LogoutAccount $logoutUseCase,
     ) {}
 
-    public function __invoke(Request $request): RedirectResponse
+    public function __invoke(): RedirectResponse
     {
         $this->logoutUseCase->execute();
-
-        // Prevent session fixation
-        // https://laravel.com/docs/9.x/authentication#logging-out
-        $request->session()->regenerateToken();
 
         return redirect()->route(RoutesWebFront::FRONT_LOGIN);
     }

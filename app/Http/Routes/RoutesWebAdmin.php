@@ -88,6 +88,9 @@ enum RoutesWebAdmin: string
     case MANAGE_ACCOUNTS_DISCORD_DESTROY = 'manage.accounts.discord.destroy';
     case MANAGE_ACCOUNTS_DISCORD_SYNC = 'manage.accounts.discord.sync';
     case MANAGE_ACCOUNTS_EDIT = 'manage.accounts.edit';
+    case MANAGE_ACCOUNTS_DESTROY = 'manage.accounts.destroy';
+    case MANAGE_ACCOUNTS_DELETION_CANCEL = 'manage.accounts.deletion.destroy';
+    case MANAGE_ACCOUNTS_DELETION_ARCHIVE = 'manage.accounts.deletion-archive.show';
     case MANAGE_ACCOUNTS_INDEX = 'manage.accounts.index';
     case MANAGE_PLAYERS = 'manage.players';
     case MANAGE_ACCOUNTS_STORE = 'manage.accounts.store';

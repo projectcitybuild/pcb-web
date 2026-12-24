@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\v3\Server;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
+use App\Domains\AccountDeletion\Rules\NotAwaitingDeletion;
 use App\Domains\MinecraftRegistration\Data\MinecraftRegistrationExpiredException;
 use App\Domains\MinecraftRegistration\UseCases\SendMinecraftRegisterCodeEmail;
 use App\Domains\MinecraftRegistration\UseCases\VerifyMinecraftRegistration;
@@ -18,7 +19,7 @@ final class MinecraftRegisterController extends ApiController
         SendMinecraftRegisterCodeEmail $createMinecraftRegistration,
     ) {
         $validated = collect($request->validate([
-            'email' => ['required', 'email'],
+            'email' => ['required', 'email', new NotAwaitingDeletion],
             'alias' => ['required', 'string'],
             'uuid' => ['required', new MinecraftUUIDRule],
         ]));

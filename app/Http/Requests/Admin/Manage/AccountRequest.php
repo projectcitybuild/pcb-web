@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\Manage;
 
 use App\Core\Rules\DiscourseUsernameRule;
+use App\Domains\AccountDeletion\Rules\NotAwaitingDeletion;
 use App\Domains\Permissions\WebManagePermission;
 use App\Models\Account;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -28,6 +29,7 @@ class AccountRequest extends ManageFormRequest
                 $this->canKeepHiddenEmail() ? 'nullable' : 'required',
                 'email',
                 Rule::unique(Account::tableName(), 'email')->ignore($account),
+                new NotAwaitingDeletion,
             ],
             'username' => [
                 'required',

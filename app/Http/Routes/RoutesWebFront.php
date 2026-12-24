@@ -93,6 +93,8 @@ enum RoutesWebFront: string
     case FRONT_ACCOUNT_SETTINGS_MFA_DISABLE_CONFIRM = 'front.account.settings.mfa.disable.confirm';
     case FRONT_ACCOUNT_SETTINGS_MFA_RESET_BACKUP = 'front.account.settings.mfa.reset-backup';
     case FRONT_ACCOUNT_SETTINGS_MFA_RESET_BACKUP_CONFIRM = 'front.account.settings.mfa.reset-backup.confirm';
+    case FRONT_ACCOUNT_SETTINGS_DELETE = 'front.account.settings.delete';
+    case FRONT_ACCOUNT_SETTINGS_DELETE_CONFIRM = 'front.account.settings.delete.confirm';
     case FRONT_ACCOUNT_SETTINGS_BILLING = 'front.account.settings.billing';
     case FRONT_ACCOUNT_SETTINGS_SOCIAL = 'front.account.settings.social';
     case FRONT_ACCOUNT_SETTINGS_SOCIAL_FRIEND_REMOVE = 'front.account.settings.social.friend.remove';

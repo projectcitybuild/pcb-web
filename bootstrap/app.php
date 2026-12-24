@@ -10,12 +10,14 @@ use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\MfaAuthenticated;
 use App\Http\Middleware\NotActivated;
+use App\Http\Middleware\PreventChangesToDeletedAccount;
 use App\Http\Middleware\PreventRequestForgery;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\RequireActivation;
 use App\Http\Middleware\RequireMfaEnabled;
 use App\Http\Middleware\RequirePassword;
 use App\Http\Middleware\RequireServerToken;
+use App\Http\Middleware\SignOutDeletedAccount;
 use App\Http\Routes\RoutesWebFront;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -59,6 +61,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
         $middleware->web(append: [
             PreventRequestForgery::class,
+            SignOutDeletedAccount::class,
             HandleInertiaRequests::class,
         ]);
         $middleware->redirectGuestsTo(
@@ -74,6 +77,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'password.confirm' => RequirePassword::class,
             'require-mfa' => RequireMfaEnabled::class,
             'require-server-token' => RequireServerToken::class,
+            'deleted-account.read-only' => PreventChangesToDeletedAccount::class,
         ]);
         // Stripe webhooks need to bypass Laravel's CSRF protection
         // https://laravel.com/docs/12.x/billing#handling-stripe-webhooks

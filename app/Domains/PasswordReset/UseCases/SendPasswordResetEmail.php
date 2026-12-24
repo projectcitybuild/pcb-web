@@ -27,7 +27,7 @@ final class SendPasswordResetEmail
     {
         $account = Account::whereEmail($email)->first();
 
-        if ($account === null || $this->isWithinResendCooldown($account)) {
+        if ($account === null || $account->isDeleted() || $this->isWithinResendCooldown($account)) {
             return;
         }
 

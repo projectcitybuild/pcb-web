@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Manage\Accounts;
 
+use App\Domains\AccountDeletion\UseCases\RequestAccountDeletion;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Registration\UseCases\CreateUnactivatedAccount;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminAccountData;
+use App\Http\Data\AdminAccountDeletionData;
 use App\Http\Data\AdminAccountPageData;
 use App\Http\Filters\EqualFilter;
 use App\Http\Filters\LikeFilter;
@@ -19,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Pipeline;
+use Stripe\Exception\ApiErrorException;
 
 class AccountController extends WebController
 {
@@ -110,6 +113,7 @@ class AccountController extends WebController
                 $account,
                 $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL),
             ),
+            deletion: $this->can(WebManagePermission::ACCOUNTS_DELETE) ? AdminAccountDeletionData::forAccount($account) : null,
         ));
     }
 
@@ -144,6 +148,33 @@ class AccountController extends WebController
         return $this->inertiaRender('Accounts/AccountEdit', new AdminAccountPageData(
             account: AdminAccountData::fromModel($account, $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL)),
         ));
+    }
+
+    public function destroy(Request $request, Account $account, RequestAccountDeletion $requestAccountDeletion)
+    {
+        $this->requires(WebManagePermission::ACCOUNTS_DELETE);
+
+        // Only administrators may delete an administrator.
+        abort_if($account->isAdmin() && ! $request->user()->isAdmin(), 403);
+        // Deleting yourself goes through your account settings, which confirms your password.
+        abort_if($account->is($request->user()), 403);
+
+        $scrubImmediately = $request->validate(['scrub_immediately' => ['sometimes', 'boolean']])['scrub_immediately'] ?? false;
+
+        try {
+            $requestAccountDeletion->execute($account, staff: $request->user(), scrubImmediately: (bool) $scrubImmediately);
+        } catch (ApiErrorException $exception) {
+            report($exception);
+
+            return back()->withErrors([
+                'error' => 'Billing could not be cancelled, so the account was not deleted. Please try again later.',
+            ]);
+        }
+
+        return to_route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account)
+            ->with(['success' => $account->refresh()->deletion?->scrubbed_at !== null
+                ? 'Account deleted and scrubbed'
+                : 'Account locked. It will be scrubbed after the grace period.']);
     }
 
     public function update(AccountRequest $request, Account $account)
