@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\v3\Server;
 
 use App\Domains\MinecraftItemContentModeration\Data\ItemContentType;
+use App\Domains\MinecraftItemContentModeration\LegacyItemContentFields;
 use App\Domains\MinecraftItemContentModeration\Services\ItemContentAuditRecorder;
 use App\Domains\MinecraftServerEvents\Services\ServerEventIdempotency;
 use App\Http\Middleware\RequireServerToken;
@@ -24,7 +25,7 @@ final class MinecraftItemContentAuditController
         $validated['content'] = $request->rawContent();
         $validated['metadata'] = $request->rawMetadata();
         $explicitTextFields = $request->rawTextFields();
-        $textFields = $explicitTextFields ?? $this->legacyTextFields(
+        $textFields = $explicitTextFields ?? LegacyItemContentFields::from(
             $validated['content_type'],
             $validated['content'],
             $validated['metadata'],
@@ -57,29 +58,6 @@ final class MinecraftItemContentAuditController
                 return response()->json(['status' => 'accepted'], JsonResponse::HTTP_ACCEPTED);
             },
         );
-    }
-
-    /**
-     * @param  array<string, mixed>  $metadata
-     * @return array<string, string>
-     */
-    private function legacyTextFields(string $contentType, string $content, array $metadata): array
-    {
-        return match ($contentType) {
-            'sign' => collect(explode("\n", $content))
-                ->mapWithKeys(fn (string $line, int $index): array => ["sign.lines[{$index}]" => $line])
-                ->all(),
-            'book' => [
-                ...collect(explode("\n", $content))
-                    ->mapWithKeys(fn (string $page, int $index): array => ["book.pages[{$index}]" => $page])
-                    ->all(),
-                ...array_filter([
-                    'book.title' => $metadata['title'] ?? null,
-                    'book.author' => $metadata['author'] ?? null,
-                ], fn (mixed $value): bool => is_string($value)),
-            ],
-            default => ['item.custom_name' => $content],
-        };
     }
 
     private function parseOccurredAt(string $timestamp): CarbonImmutable

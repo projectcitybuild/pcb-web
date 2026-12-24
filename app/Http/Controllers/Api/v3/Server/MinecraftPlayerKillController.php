@@ -5,10 +5,8 @@ namespace App\Http\Controllers\Api\v3\Server;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
 use App\Domains\MinecraftServerEvents\Services\ServerEventIdempotency;
+use App\Domains\MinecraftServerEvents\UseCases\RecordPlayerKill;
 use App\Http\Middleware\RequireServerToken;
-use App\Models\MinecraftPlayer;
-use App\Models\MinecraftPlayerKill;
-use Carbon\Carbon;
 use Dedoc\Scramble\Attributes\BodyParameter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +18,7 @@ class MinecraftPlayerKillController
     #[BodyParameter('payload.victim_uuid', required: true, type: 'string', format: 'uuid')]
     #[BodyParameter('payload.weapon', type: 'string|null')]
     #[BodyParameter('payload.killed_at', required: true, type: 'string', format: 'date-time')]
-    public function store(Request $request, ServerEventIdempotency $idempotency)
+    public function store(Request $request, ServerEventIdempotency $idempotency, RecordPlayerKill $recordPlayerKill)
     {
         $envelope = $request->validate([
             'event_id' => ['required', 'uuid'],
@@ -52,7 +50,7 @@ class MinecraftPlayerKillController
 
         $serverId = (int) $request->attributes->get(RequireServerToken::SERVER_ID_ATTRIBUTE);
         $replayed = false;
-        DB::transaction(function () use ($validated, $idempotency, $serverId, &$replayed) {
+        DB::transaction(function () use ($validated, $idempotency, $recordPlayerKill, $serverId, &$replayed) {
             foreach ($validated['kills'] as $kill) {
                 $attackerUuid = (new MinecraftUUID($kill['attacker_uuid']))->trimmed();
                 $victimUuid = (new MinecraftUUID($kill['victim_uuid']))->trimmed();
@@ -64,33 +62,20 @@ class MinecraftPlayerKillController
                     eventType: 'minecraft.player_kill',
                     eventId: $kill['event_id'],
                     payload: $payload,
-                    operation: function () use ($kill, $attackerUuid, $victimUuid): array {
-                        $players = MinecraftPlayer::query()
-                            ->whereIn('uuid', [$attackerUuid, $victimUuid])
-                            ->get()
-                            ->keyBy('uuid');
+                    operation: function () use ($recordPlayerKill, $kill, $attackerUuid, $victimUuid): array {
+                        $record = $recordPlayerKill->execute(
+                            eventId: $kill['event_id'],
+                            attackerUuid: $attackerUuid,
+                            victimUuid: $victimUuid,
+                            weapon: $kill['weapon'] ?? null,
+                            killedAt: $kill['killed_at'],
+                        );
 
-                        if (! $players->has($attackerUuid) || ! $players->has($victimUuid)) {
+                        if ($record === null) {
                             throw ValidationException::withMessages([
                                 'kills' => ['One or more player UUIDs do not exist.'],
                             ]);
                         }
-
-                        $existing = MinecraftPlayerKill::query()
-                            ->where('event_id', $kill['event_id'])
-                            ->first();
-
-                        if ($existing !== null) {
-                            return ['id' => $existing->id];
-                        }
-
-                        $record = MinecraftPlayerKill::query()->create([
-                            'event_id' => $kill['event_id'],
-                            'player_id' => $players->get($attackerUuid)->id,
-                            'victim_player_id' => $players->get($victimUuid)->id,
-                            'weapon' => $kill['weapon'] ?? null,
-                            'killed_at' => Carbon::parse($kill['killed_at'])->utc(),
-                        ]);
 
                         return ['id' => $record->id];
                     },

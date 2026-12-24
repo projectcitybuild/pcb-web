@@ -5,6 +5,7 @@ namespace App\Domains\MinecraftItemContentModeration\Jobs;
 use App\Core\Data\JobQueue;
 use App\Domains\MinecraftItemContentModeration\Data\ItemContentScanStatus;
 use App\Domains\MinecraftItemContentModeration\Data\ItemContentType;
+use App\Domains\MinecraftItemContentModeration\LegacyItemContentFields;
 use App\Domains\MinecraftItemContentModeration\Services\ItemContentModerationOutboxDispatcher;
 use App\Domains\MinecraftItemContentModeration\Services\ItemContentModerationService;
 use App\Domains\SecurityAlerts\Data\SecurityAlertData;
@@ -82,7 +83,7 @@ final class ScanItemContentAuditJob implements ShouldQueue
                 if ($version->content === null) {
                     throw new \LogicException('Pending item content is missing its original body.');
                 }
-                $textFields = $version->content_fields ?? $this->legacyTextFields(
+                $textFields = $version->content_fields ?? LegacyItemContentFields::from(
                     $version->content_type->value,
                     $version->content,
                     $audit->metadata,
@@ -268,28 +269,5 @@ final class ScanItemContentAuditJob implements ShouldQueue
             ->whereNotNull('active_deduplication_key')
             ->orderBy('created_at')
             ->value('active_deduplication_key');
-    }
-
-    /**
-     * @param  array<string, mixed>  $metadata
-     * @return array<string, string>
-     */
-    private function legacyTextFields(string $contentType, string $content, array $metadata): array
-    {
-        return match ($contentType) {
-            'sign' => collect(explode("\n", $content))
-                ->mapWithKeys(fn (string $line, int $index): array => ["sign.lines[{$index}]" => $line])
-                ->all(),
-            'book' => [
-                ...collect(explode("\n", $content))
-                    ->mapWithKeys(fn (string $page, int $index): array => ["book.pages[{$index}]" => $page])
-                    ->all(),
-                ...array_filter([
-                    'book.title' => $metadata['title'] ?? null,
-                    'book.author' => $metadata['author'] ?? null,
-                ], fn (mixed $value): bool => is_string($value)),
-            ],
-            default => ['item.custom_name' => $content],
-        };
     }
 }

@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers\Admin\Auditing;
 
-use App\Core\Data\JobQueue;
 use App\Core\Domains\Scheduling\Jobs\RunScheduledTask;
-use App\Core\Utilities\LikePattern;
 use App\Domains\BackgroundJobs\BackgroundJobDashboard;
 use App\Domains\BackgroundJobs\BackgroundJobStatistics;
 use App\Domains\BackgroundJobs\Data\BackgroundJobRange;
 use App\Domains\BackgroundJobs\Data\BackgroundJobRunStatus;
+use App\Domains\BackgroundJobs\Queries\BackgroundJobRunListQuery;
 use App\Domains\BackgroundJobs\ScheduledTaskHistory;
 use App\Domains\BackgroundJobs\ScheduledTaskRegistry;
+use App\Domains\BackgroundJobs\UseCases\RetryBackgroundJobRuns;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
@@ -27,9 +27,6 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Models\BackgroundJobRun;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Response;
@@ -39,12 +36,6 @@ final class BackgroundJobController extends WebController
     use RendersAdminApp;
     use SortsAdminLists;
 
-    /**
-     * Run list status filters beyond the stored lifecycle statuses.
-     */
-    private const STATUS_FILTER_STUCK = 'stuck';
-
-    private const STATUS_FILTER_RETRYABLE = 'retryable';
     private const MAX_BULK_RETRY = 100;
     private const RECENT_RUNS_OF_JOB_LIMIT = 10;
 
@@ -118,7 +109,7 @@ final class BackgroundJobController extends WebController
         return back()->with('success', 'Scheduled task queued: '.$taskName);
     }
 
-    public function runs(Request $request): Response
+    public function runs(Request $request, BackgroundJobRunListQuery $runListQuery): Response
     {
         if (! $request->user()->isAdmin()) {
             abort(403);
@@ -131,8 +122,8 @@ final class BackgroundJobController extends WebController
                     fn (BackgroundJobRunStatus $status): string => $status->value,
                     BackgroundJobRunStatus::cases(),
                 ),
-                self::STATUS_FILTER_STUCK,
-                self::STATUS_FILTER_RETRYABLE,
+                BackgroundJobRunListQuery::STATUS_FILTER_STUCK,
+                BackgroundJobRunListQuery::STATUS_FILTER_RETRYABLE,
             ])],
             'queue' => ['nullable', 'string', 'max:255'],
             'job' => ['nullable', 'string', 'max:255'],
@@ -148,31 +139,7 @@ final class BackgroundJobController extends WebController
             'queued_at' => 'queued_at',
         ];
         $sortState = $this->adminListSortState($request, $sortableColumns);
-        $timezone = (string) config('app.timezone');
-        $query = BackgroundJobRun::query()
-            ->when($filters['search'] ?? null, fn ($query, string $search) => $query->where(
-                fn ($query) => $query
-                    ->where('job_name', 'like', LikePattern::contains($search))
-                    ->orWhere('queue', 'like', LikePattern::contains($search))
-                    ->orWhere('exception_class', 'like', LikePattern::contains($search))
-            ))
-            ->when($filters['status'] ?? null, fn ($query, string $status) => match ($status) {
-                self::STATUS_FILTER_STUCK => $query->stuck(),
-                self::STATUS_FILTER_RETRYABLE => $query->retryable(),
-                default => $query->active(BackgroundJobRunStatus::from($status)),
-            })
-            ->when($filters['queue'] ?? null, fn ($query, string $queue) => $query->where('queue', $queue))
-            ->when($filters['job'] ?? null, fn ($query, string $job) => $query->where('job_name', $job))
-            ->when($filters['from'] ?? null, fn ($query, string $from) => $query->where(
-                'created_at',
-                '>=',
-                Carbon::createFromFormat('Y-m-d', $from, $timezone)->startOfDay()->utc(),
-            ))
-            ->when($filters['to'] ?? null, fn ($query, string $to) => $query->where(
-                'created_at',
-                '<',
-                Carbon::createFromFormat('Y-m-d', $to, $timezone)->addDay()->startOfDay()->utc(),
-            ));
+        $query = $runListQuery->filtered($filters);
 
         $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
 
@@ -189,7 +156,7 @@ final class BackgroundJobController extends WebController
                 $run,
                 canRetry: $retryableRunIds->has($run->getKey()),
             )->toArray())->toArray(),
-            queueOptions: $this->queueOptions(),
+            queueOptions: $runListQuery->queueOptions(),
             filters: [
                 'search' => $filters['search'] ?? '',
                 'status' => $filters['status'] ?? '',
@@ -205,7 +172,7 @@ final class BackgroundJobController extends WebController
     /**
      * Requeue every selected run that can still be retried, skipping the rest.
      */
-    public function retryMany(Request $request): RedirectResponse
+    public function retryMany(Request $request, RetryBackgroundJobRuns $retryRuns): RedirectResponse
     {
         if (! $request->user()->isAdmin()) {
             abort(403);
@@ -216,21 +183,14 @@ final class BackgroundJobController extends WebController
             'ids.*' => ['required', 'uuid'],
         ]);
         $requestedIds = array_values(array_unique($validated['ids']));
-        $failedJobUuids = BackgroundJobRun::query()
-            ->retryable()
-            ->whereKey($requestedIds)
-            ->pluck('failed_job_uuid')
-            ->all();
+        $retriedCount = $retryRuns->retryMany($requestedIds);
 
-        if ($failedJobUuids === []) {
+        if ($retriedCount === 0) {
             return back()->withErrors([
                 'ids' => 'None of the selected runs can be retried any more.',
             ]);
         }
 
-        Artisan::call('queue:retry', ['id' => $failedJobUuids]);
-
-        $retriedCount = count($failedJobUuids);
         $skippedCount = count($requestedIds) - $retriedCount;
         $message = $retriedCount.' failed '.Str::plural('run', $retriedCount).' queued for retry';
 
@@ -241,45 +201,14 @@ final class BackgroundJobController extends WebController
         return back()->with('success', $message.'.');
     }
 
-    /**
-     * Every known queue, plus any other queue a run has used. Cached briefly, since the list
-     * only grows when a new queue name appears.
-     *
-     * @return list<array{value: string, label: string}>
-     */
-    private function queueOptions(): array
-    {
-        return Cache::remember('background-jobs:queue-options', now()->addMinutes(5), fn (): array => collect(JobQueue::cases())
-            ->map(fn (JobQueue $queue): array => [
-                'value' => $queue->value,
-                'label' => $queue->label(),
-            ])
-            ->concat(BackgroundJobRun::query()
-                ->whereNotNull('queue')
-                ->distinct()
-                ->orderBy('queue')
-                ->pluck('queue')
-                ->map(fn (string $queue): array => [
-                    'value' => $queue,
-                    'label' => JobQueue::labelFor($queue),
-                ]))
-            ->unique('value')
-            ->values()
-            ->all());
-    }
-
-    public function show(Request $request, BackgroundJobRun $run): Response
+    public function show(Request $request, BackgroundJobRun $run, RetryBackgroundJobRuns $retryRuns): Response
     {
         if (! $request->user()->isAdmin()) {
             abort(403);
         }
 
-        $canRetry = $run->status === BackgroundJobRunStatus::FAILED
-            && $run->failed_job_uuid !== null
-            && app('queue.failer')->find($run->failed_job_uuid) !== null;
-
         return $this->inertiaRender('BackgroundJobs/Show', new AdminBackgroundJobRunPageData(
-            can_retry: $canRetry,
+            can_retry: $retryRuns->canRetry($run),
             back_link: $this->runBackLink($request),
             recent_runs: BackgroundJobRun::query()
                 ->where('job_name', $run->job_name)
@@ -293,7 +222,7 @@ final class BackgroundJobController extends WebController
         ));
     }
 
-    public function retry(Request $request, BackgroundJobRun $run): RedirectResponse
+    public function retry(Request $request, BackgroundJobRun $run, RetryBackgroundJobRuns $retryRuns): RedirectResponse
     {
         if (! $request->user()->isAdmin()) {
             abort(403);
@@ -301,10 +230,9 @@ final class BackgroundJobController extends WebController
 
         abort_unless($run->status === BackgroundJobRunStatus::FAILED, 409);
 
-        $failedJobUuid = $run->failed_job_uuid;
-        abort_if($failedJobUuid === null || app('queue.failer')->find($failedJobUuid) === null, 404);
+        abort_unless($retryRuns->canRetry($run), 404);
 
-        Artisan::call('queue:retry', ['id' => $failedJobUuid]);
+        $retryRuns->retry($run);
 
         return back()->with('success', 'Failed job queued for retry: '.$run->job_name);
     }
