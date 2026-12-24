@@ -157,8 +157,8 @@ jobs:
         if: always()
         run: docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml down --volumes
 
-  # Registers, logs in and donates through the running app. Donations go through Stripe's hosted Checkout
-  # in test mode, then wait for the webhook (forwarded by stripe-cli) to be recorded. See tests/E2E.
+  # Drives the account, sign-in and payment flows through the running app. Payments use Stripe's test mode,
+  # and wait for the webhook (forwarded by stripe-cli) to be recorded. See tests/E2E.
   e2e-test:
     name: End-to-end tests
     # Fork and Dependabot pull requests don't get the Stripe secret.
@@ -191,11 +191,14 @@ jobs:
         with:
           command: npm run build
 
-      # The app containers run as 1000:1000 and must write logs and compiled views.
+      # The app containers run as 1000:1000 and must write logs and compiled views. They also sign
+      # OIDC tokens with the Passport keys, which must be readable by their owner only.
       - name: Prepare Laravel
         uses: $/.github/actions/run-in-devcontainer
         with:
-          command: php artisan key:generate && php artisan migrate --force && chmod -R a+rwX storage bootstrap/cache
+          command: >-
+            php artisan key:generate && php artisan migrate --force && chmod -R a+rwX storage bootstrap/cache
+            && php artisan passport:keys && chown 1000:1000 storage/oauth-*.key && chmod 600 storage/oauth-*.key
 
       # The app containers read .env when they start, so the Stripe settings go in first. The webhook
       # signing secret is the one stripe-cli signs forwarded events with.
