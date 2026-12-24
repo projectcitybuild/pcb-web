@@ -86,7 +86,7 @@ function destroy(): void {
         <DangerZone
             v-if="isEdit"
             title="Delete world"
-            description="Remove this world's name. Recorded play time is kept, but profiles will show it under 'Other worlds'."
+            description="Remove this world's name. Profiles will show its play time under 'Other worlds'. A world with no recorded activity is removed completely."
             confirm-message="This cannot be undone. Are you sure you want to delete this world?"
             confirm-title="Yes, delete world"
             :disabled="form.processing"

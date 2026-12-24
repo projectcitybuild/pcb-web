@@ -2,6 +2,7 @@
 
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerWorldTime;
+use App\Models\MinecraftWorld;
 use App\Models\ServerToken;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
@@ -34,11 +35,16 @@ function minecraftWorldTimeIncrement(MinecraftPlayer $player, string $gameMode =
     ];
 }
 
+function worldTimeWorld(): MinecraftWorld
+{
+    return MinecraftWorld::factory()->create(['uuid' => WORLD_TIME_WORLD_UUID]);
+}
+
 function survivalTimeFor(MinecraftPlayer $player): ?int
 {
     return MinecraftPlayerWorldTime::query()
         ->where('player_id', $player->id)
-        ->where('world_uuid', WORLD_TIME_WORLD_UUID)
+        ->whereRelation('world', 'uuid', WORLD_TIME_WORLD_UUID)
         ->value('survival_time');
 }
 
@@ -140,7 +146,7 @@ describe('recording', function () {
         $player = MinecraftPlayer::factory()->create();
         $worldTime = MinecraftPlayerWorldTime::factory()->create([
             'player_id' => $player->id,
-            'world_uuid' => WORLD_TIME_WORLD_UUID,
+            'world_id' => worldTimeWorld()->id,
             'survival_time' => 80,
             'creative_time' => 30,
             'adventure_time' => 40,
@@ -169,16 +175,18 @@ describe('recording', function () {
             ]))
             ->assertNoContent();
 
-        expect(MinecraftPlayerWorldTime::query()->sole()->only([
-            'player_id', 'world_uuid', 'survival_time', 'creative_time', 'adventure_time', 'spectator_time',
-        ]))->toBe([
-            'player_id' => $player->id,
-            'world_uuid' => WORLD_TIME_WORLD_UUID,
-            'survival_time' => 0,
-            'creative_time' => 9,
-            'adventure_time' => 0,
-            'spectator_time' => 0,
-        ]);
+        $world = MinecraftWorld::query()->sole();
+        expect($world->only(['uuid', 'name']))->toBe(['uuid' => WORLD_TIME_WORLD_UUID, 'name' => 'Unnamed world '.WORLD_TIME_WORLD_UUID])
+            ->and(MinecraftPlayerWorldTime::query()->sole()->only([
+                'player_id', 'world_id', 'survival_time', 'creative_time', 'adventure_time', 'spectator_time',
+            ]))->toBe([
+                'player_id' => $player->id,
+                'world_id' => $world->id,
+                'survival_time' => 0,
+                'creative_time' => 9,
+                'adventure_time' => 0,
+                'spectator_time' => 0,
+            ]);
     });
 
     it('treats dashed player UUIDs and upper-case world UUIDs as the same aggregate', function () {
@@ -204,7 +212,7 @@ describe('recording', function () {
         $player = MinecraftPlayer::factory()->create();
         $worldTime = MinecraftPlayerWorldTime::factory()->create([
             'player_id' => $player->id,
-            'world_uuid' => WORLD_TIME_WORLD_UUID,
+            'world_id' => worldTimeWorld()->id,
             'survival_time' => 0,
             'creative_time' => 0,
         ]);

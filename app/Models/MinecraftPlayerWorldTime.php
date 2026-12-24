@@ -17,7 +17,7 @@ final class MinecraftPlayerWorldTime extends Model
     protected $table = 'minecraft_player_world_times';
     protected $fillable = [
         'player_id',
-        'world_uuid',
+        'world_id',
         'creative_time',
         'survival_time',
         'adventure_time',
@@ -41,7 +41,7 @@ final class MinecraftPlayerWorldTime extends Model
     }
 
     /**
-     * The staff-managed name for this world, if one has been mapped to its UUID.
+     * The staff-managed record of this world, which has a name once staff give it one.
      *
      * @return BelongsTo<MinecraftWorld, $this>
      */
@@ -49,8 +49,7 @@ final class MinecraftPlayerWorldTime extends Model
     {
         return $this->belongsTo(
             related: MinecraftWorld::class,
-            foreignKey: 'world_uuid',
-            ownerKey: 'uuid',
+            foreignKey: 'world_id',
         );
     }
 }

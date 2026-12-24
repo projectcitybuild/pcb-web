@@ -3,6 +3,7 @@
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerTeleport;
+use App\Models\MinecraftWorld;
 use App\Models\Server;
 use App\Models\ServerToken;
 
@@ -71,14 +72,14 @@ describe('show', function () {
     it('returns both locations of the teleport', function () {
         $token = ServerToken::factory()->create();
         $teleport = MinecraftPlayerTeleport::factory()->for($token->server, 'server')->create([
-            'from_world_uuid' => '123e4567-e89b-12d3-a456-426614174000',
+            'from_world_id' => MinecraftWorld::factory()->create(['uuid' => '123e4567-e89b-12d3-a456-426614174000']),
             'from_world_name' => 'survival',
             'from_x' => 10.5,
             'from_y' => 64.5,
             'from_z' => -20.25,
             'from_pitch' => 30.5,
             'from_yaw' => -90.5,
-            'to_world_uuid' => '7b1f3c9e-2a4d-4e8f-9c0b-1d2e3f4a5b6c',
+            'to_world_id' => MinecraftWorld::factory()->create(['uuid' => '7b1f3c9e-2a4d-4e8f-9c0b-1d2e3f4a5b6c']),
             'to_world_name' => 'creative',
             'to_x' => 300.5,
             'to_y' => 70.5,

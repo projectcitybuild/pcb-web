@@ -2,6 +2,7 @@
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Models\MinecraftPlayer;
+use App\Models\MinecraftWorld;
 use Illuminate\Testing\Fluent\AssertableJson;
 
 it('rejects updates without a server token', function () {
@@ -78,7 +79,7 @@ it('updates present fields', function () {
             'fly_speed' => 11.5,
             'teleport_mode' => 'auto',
             'move_mode' => 'fly',
-            'last_location_world_uuid' => '123e4567-e89b-12d3-a456-426614174000',
+            'last_location_world_id' => MinecraftWorld::query()->where('uuid', '123e4567-e89b-12d3-a456-426614174000')->sole()->id,
             'last_location_x' => 12.5,
             'last_location_z' => -8.25,
         ]);
@@ -87,7 +88,7 @@ it('updates present fields', function () {
 
 it('clears nullable location fields when sent as null', function () {
     $player = MinecraftPlayer::factory()->create([
-        'last_location_world_uuid' => '123e4567-e89b-12d3-a456-426614174000',
+        'last_location_world_id' => MinecraftWorld::factory()->create(['uuid' => '123e4567-e89b-12d3-a456-426614174000']),
         'last_location_x' => 1.5,
     ]);
 
@@ -102,7 +103,7 @@ it('clears nullable location fields when sent as null', function () {
 
     $this->assertDatabaseHas(MinecraftPlayer::class, [
         'id' => $player->id,
-        'last_location_world_uuid' => null,
+        'last_location_world_id' => null,
         'last_location_x' => null,
     ]);
 });

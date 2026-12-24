@@ -12,7 +12,7 @@ use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
 /**
- * Gives a display name to a world that is otherwise only known by its UUID on the Minecraft server.
+ * A world on the Minecraft server, which knows it by its UUID. It has a placeholder name until staff name it.
  */
 class MinecraftWorld extends Model implements AuditableContract, LinkableAuditModel
 {
@@ -31,6 +31,39 @@ class MinecraftWorld extends Model implements AuditableContract, LinkableAuditMo
         'name',
         'uuid',
     ];
+
+    public static function placeholderName(string $uuid): string
+    {
+        return 'Unnamed world '.strtolower($uuid);
+    }
+
+    public function hasPlaceholderName(): bool
+    {
+        return $this->name === self::placeholderName($this->uuid);
+    }
+
+    /**
+     * A placeholder name follows a corrected UUID, so that the old UUID's placeholder stays free.
+     */
+    protected static function booted(): void
+    {
+        self::updating(function (self $world): void {
+            if ($world->isDirty('uuid') && $world->name === self::placeholderName($world->getOriginal('uuid'))) {
+                $world->name = self::placeholderName($world->uuid);
+            }
+        });
+    }
+
+    public function isReferenced(): bool
+    {
+        return MinecraftPlayerWorldTime::query()->where('world_id', $this->id)->exists()
+            || CommandExecution::query()->where('world_id', $this->id)->exists()
+            || MinecraftPlayer::query()->where('last_location_world_id', $this->id)->exists()
+            || MinecraftPlayerTeleport::query()
+                ->where('from_world_id', $this->id)
+                ->orWhere('to_world_id', $this->id)
+                ->exists();
+    }
 
     public function getActivitySubjectLink(): ?string
     {

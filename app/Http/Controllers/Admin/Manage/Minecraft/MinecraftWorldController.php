@@ -91,9 +91,19 @@ class MinecraftWorldController extends WebController
     {
         $this->requires(WebManagePermission::WORLDS_EDIT);
 
+        $name = $world->name;
+
+        // Recorded activity refers to the world, so only its name can be removed.
+        if ($world->isReferenced()) {
+            $world->update(['name' => MinecraftWorld::placeholderName($world->uuid)]);
+
+            return to_route(RoutesWebAdmin::MANAGE_MINECRAFT_WORLDS_INDEX)
+                ->with(['success' => 'World '.$name.' has recorded activity, so only its name was removed.']);
+        }
+
         $world->delete();
 
         return to_route(RoutesWebAdmin::MANAGE_MINECRAFT_WORLDS_INDEX)
-            ->with(['success' => 'World '.$world->name.' deleted successfully.']);
+            ->with(['success' => 'World '.$name.' deleted successfully.']);
     }
 }

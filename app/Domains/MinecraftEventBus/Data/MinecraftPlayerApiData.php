@@ -78,7 +78,7 @@ class MinecraftPlayerApiData extends Data
             updated_at: $player->updated_at,
             teleport_mode: $player->teleport_mode,
             move_mode: $player->move_mode,
-            last_location_world_uuid: $player->last_location_world_uuid,
+            last_location_world_uuid: $player->lastLocationWorld?->uuid,
             last_location_x: $player->last_location_x,
             last_location_y: $player->last_location_y,
             last_location_z: $player->last_location_z,

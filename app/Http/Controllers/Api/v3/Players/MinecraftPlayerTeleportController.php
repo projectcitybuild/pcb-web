@@ -70,6 +70,7 @@ final class MinecraftPlayerTeleportController extends ApiController
         $player = MinecraftPlayer::whereUuid($minecraftUUID)->firstOrFail();
 
         return MinecraftPlayerTeleport::query()
+            ->with(['fromWorld:id,uuid', 'toWorld:id,uuid'])
             ->where('player_id', $player->id)
             ->where('server_id', $request->attributes->get(RequireServerToken::SERVER_ID_ATTRIBUTE));
     }

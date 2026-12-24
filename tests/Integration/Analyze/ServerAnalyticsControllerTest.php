@@ -109,16 +109,17 @@ it('uses longer intervals for longer ranges', function (array $query, string $in
 ]);
 
 it('totals the playtime of all players per world, longest first', function () {
-    MinecraftWorld::factory()->create(['name' => 'Creative', 'uuid' => '11111111-1111-4111-8111-111111111111']);
+    $creative = MinecraftWorld::factory()->create(['name' => 'Creative', 'uuid' => '11111111-1111-4111-8111-111111111111']);
+    $unnamed = MinecraftWorld::factory()->unnamed()->create(['uuid' => '22222222-2222-4222-8222-222222222222']);
     MinecraftPlayerWorldTime::factory()->count(2)->create([
-        'world_uuid' => '11111111-1111-4111-8111-111111111111',
+        'world_id' => $creative->id,
         'survival_time' => 10,
         'creative_time' => 100,
         'adventure_time' => 1,
         'spectator_time' => 2,
     ]);
     MinecraftPlayerWorldTime::factory()->create([
-        'world_uuid' => '22222222-2222-4222-8222-222222222222',
+        'world_id' => $unnamed->id,
         'survival_time' => 300,
         'creative_time' => 0,
         'adventure_time' => 0,

@@ -32,7 +32,7 @@ class MinecraftPlayerFactory extends Factory
             'fly_speed' => 1.0,
             'teleport_mode' => TeleportMode::REQUEST->value,
             'move_mode' => MoveMode::WALK->value,
-            'last_location_world_uuid' => null,
+            'last_location_world_id' => null,
             'last_location_x' => null,
             'last_location_y' => null,
             'last_location_z' => null,

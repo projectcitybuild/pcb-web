@@ -100,7 +100,7 @@ final class PlayerProfileStatsQuery
     }
 
     /**
-     * Total time spent in each named world, longest first. Worlds that staff haven't named are combined
+     * Total time spent in each named world, longest first. Worlds that still have a placeholder name are combined
      * into a final "Other worlds" entry.
      *
      * @return list<array{label: string, isOther: bool, seconds: int, percent: float, percentOfMax: float}>
@@ -111,7 +111,9 @@ final class PlayerProfileStatsQuery
             ->with('world')
             ->where('player_id', $player->id)
             ->get()
-            ->groupBy(fn (MinecraftPlayerWorldTime $worldTime): string => $worldTime->world->name ?? '')
+            ->groupBy(fn (MinecraftPlayerWorldTime $worldTime): string => $worldTime->world->hasPlaceholderName()
+                ? ''
+                : $worldTime->world->name)
             ->map(fn (Collection $worldTimes, string $name): array => [
                 'label' => $name === '' ? 'Other worlds' : $name,
                 'isOther' => $name === '',

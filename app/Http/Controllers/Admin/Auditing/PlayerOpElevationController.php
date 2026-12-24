@@ -59,6 +59,7 @@ class PlayerOpElevationController extends WebController
         ]);
 
         $commands = CommandExecution::query()
+            ->with('world:id,uuid')
             ->where('elevation_id', $elevation->id)
             ->orderByDesc('created_at')
             ->orderByDesc('id')

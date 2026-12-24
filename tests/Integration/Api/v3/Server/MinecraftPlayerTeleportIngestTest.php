@@ -2,6 +2,7 @@
 
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerTeleport;
+use App\Models\MinecraftWorld;
 use App\Models\ServerToken;
 
 /**
@@ -47,23 +48,27 @@ it('returns 401 without a server token', function () {
 it('records both locations and the UTC time against the server of the token', function () {
     $player = MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5']);
     $token = ServerToken::factory()->create();
+    $from = MinecraftWorld::factory()->create(['uuid' => '123e4567-e89b-12d3-a456-426614174000']);
 
     $this->withServerToken($token)
         ->postJson('http://api.localhost/v3/server/teleports', ['teleports' => [teleportEvent()]])
         ->assertNoContent();
 
+    $to = MinecraftWorld::query()->where('uuid', '7b1f3c9e-2a4d-4e8f-9c0b-1d2e3f4a5b6c')->sole();
+    expect($to->name)->toBe('Unnamed world 7b1f3c9e-2a4d-4e8f-9c0b-1d2e3f4a5b6c');
+    $this->assertDatabaseCount(MinecraftWorld::class, 2);
     $this->assertDatabaseHas(MinecraftPlayerTeleport::class, [
         'id' => '0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d',
         'player_id' => $player->id,
         'server_id' => $token->server_id,
-        'from_world_uuid' => '123e4567-e89b-12d3-a456-426614174000',
+        'from_world_id' => $from->id,
         'from_world_name' => 'survival',
         'from_x' => 10.5,
         'from_y' => 64,
         'from_z' => -20.25,
         'from_pitch' => 30,
         'from_yaw' => -90,
-        'to_world_uuid' => '7b1f3c9e-2a4d-4e8f-9c0b-1d2e3f4a5b6c',
+        'to_world_id' => $to->id,
         'to_world_name' => 'creative',
         'to_x' => 300,
         'to_y' => 70.5,

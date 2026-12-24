@@ -17,7 +17,7 @@ final class CommandExecutionListQuery
     public function filtered(array $filters): Builder
     {
         return CommandExecution::query()
-            ->with('player:id,uuid,alias')
+            ->with(['player:id,uuid,alias', 'world:id,uuid'])
             ->when($filters['search'] ?? null, fn ($query, string $search) => $query->where(
                 fn ($query) => $query
                     ->where('command_root', 'like', LikePattern::contains($search))

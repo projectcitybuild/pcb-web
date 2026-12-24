@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\v3\Server;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
 use App\Domains\MinecraftPlayers\Services\MinecraftPlayerPresence;
+use App\Domains\MinecraftWorlds\Services\MinecraftWorldResolver;
 use App\Http\Controllers\ApiController;
 use App\Http\Middleware\RequireServerToken;
 use App\Models\MinecraftPlayer;
@@ -12,7 +13,7 @@ use Illuminate\Http\Request;
 
 final class MinecraftConnectionEndController extends ApiController
 {
-    public function __invoke(Request $request, MinecraftPlayerPresence $presence)
+    public function __invoke(Request $request, MinecraftPlayerPresence $presence, MinecraftWorldResolver $worlds)
     {
         $validated = collect($request->validate([
             'uuid' => ['required', new MinecraftUUIDRule],
@@ -33,7 +34,7 @@ final class MinecraftConnectionEndController extends ApiController
         $player->play_time += $sessionTime;
 
         if ($validated->has('world_uuid')) {
-            $player->last_location_world_uuid = $validated->get('world_uuid');
+            $player->last_location_world_id = $worlds->idFor($validated->get('world_uuid'));
             $player->last_location_x = $validated->get('x');
             $player->last_location_y = $validated->get('y');
             $player->last_location_z = $validated->get('z');

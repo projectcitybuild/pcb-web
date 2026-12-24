@@ -11,6 +11,17 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class MinecraftWorldFactory extends Factory
 {
     /**
+     * A world that staff haven't named yet.
+     */
+    public function unnamed(): static
+    {
+        // A closure per attribute runs after every state, so an overridden UUID is used.
+        return $this->state([
+            'name' => fn (array $attributes): string => MinecraftWorld::placeholderName($attributes['uuid']),
+        ]);
+    }
+
+    /**
      * Define the model's default state.
      *
      * @return array<string, mixed>
@@ -18,7 +29,7 @@ class MinecraftWorldFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => ucfirst(fake()->unique()->word()),
+            'name' => ucfirst(fake()->unique()->words(3, true)),
             'uuid' => fake()->unique()->uuid(),
         ];
     }

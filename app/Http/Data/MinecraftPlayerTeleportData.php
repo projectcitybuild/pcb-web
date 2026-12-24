@@ -23,7 +23,7 @@ class MinecraftPlayerTeleportData extends Data
         return new self(
             id: $teleport->id,
             from: new MinecraftTeleportLocationData(
-                world_uuid: $teleport->from_world_uuid,
+                world_uuid: $teleport->fromWorld->uuid,
                 world_name: $teleport->from_world_name,
                 x: $teleport->from_x,
                 y: $teleport->from_y,
@@ -32,7 +32,7 @@ class MinecraftPlayerTeleportData extends Data
                 yaw: $teleport->from_yaw,
             ),
             to: new MinecraftTeleportLocationData(
-                world_uuid: $teleport->to_world_uuid,
+                world_uuid: $teleport->toWorld->uuid,
                 world_name: $teleport->to_world_name,
                 x: $teleport->to_x,
                 y: $teleport->to_y,

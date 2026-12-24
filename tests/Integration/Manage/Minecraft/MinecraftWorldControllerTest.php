@@ -2,6 +2,9 @@
 
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
+use App\Models\MinecraftPlayer;
+use App\Models\MinecraftPlayerTeleport;
+use App\Models\MinecraftPlayerWorldTime;
 use App\Models\MinecraftWorld;
 use Tests\Support\StaffAccountFactory;
 
@@ -171,6 +174,19 @@ describe('update', function () {
     });
 });
 
+describe('placeholder name', function () {
+    it('follows a corrected UUID', function () {
+        $editor = $this->createStaffAccountWithPermissions([WebManagePermission::WORLDS_EDIT->value]);
+        $world = MinecraftWorld::factory()->unnamed()->create();
+
+        $this->actingAs($editor)
+            ->put(route('manage.minecraft.worlds.update', $world), ['name' => $world->name, 'uuid' => ADMIN_WORLD_UUID])
+            ->assertSessionHasNoErrors();
+
+        expect($world->refresh()->name)->toBe('Unnamed world '.ADMIN_WORLD_UUID);
+    });
+});
+
 describe('destroy', function () {
     it('deletes a world', function () {
         $editor = $this->createStaffAccountWithPermissions([WebManagePermission::WORLDS_EDIT->value]);
@@ -183,6 +199,24 @@ describe('destroy', function () {
 
         $this->assertModelMissing($world);
     });
+
+    it('only removes the name of a world with recorded activity', function (Closure $record) {
+        $editor = $this->createStaffAccountWithPermissions([WebManagePermission::WORLDS_EDIT->value]);
+        $world = MinecraftWorld::factory()->create(['name' => 'Old World']);
+        $record($world);
+
+        $this->actingAs($editor)
+            ->delete(route('manage.minecraft.worlds.destroy', $world))
+            ->assertRedirectToRoute(RoutesWebAdmin::MANAGE_MINECRAFT_WORLDS_INDEX->value)
+            ->assertSessionHas('success', 'World Old World has recorded activity, so only its name was removed.');
+
+        expect($world->refresh()->name)->toBe('Unnamed world '.$world->uuid);
+    })->with([
+        'play time' => [fn (MinecraftWorld $world) => MinecraftPlayerWorldTime::factory()->for($world, 'world')->create()],
+        'a last location' => [fn (MinecraftWorld $world) => MinecraftPlayer::factory()->create(['last_location_world_id' => $world->id])],
+        'a teleport origin' => [fn (MinecraftWorld $world) => MinecraftPlayerTeleport::factory()->for($world, 'fromWorld')->create()],
+        'a teleport destination' => [fn (MinecraftWorld $world) => MinecraftPlayerTeleport::factory()->for($world, 'toWorld')->create()],
+    ]);
 
     it('forbids staff without the worlds edit permission', function () {
         $viewer = $this->createStaffAccountWithPermissions([WebManagePermission::WORLDS_VIEW->value]);

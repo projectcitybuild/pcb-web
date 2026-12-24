@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerWorldTime;
+use App\Models\MinecraftWorld;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -20,7 +21,7 @@ class MinecraftPlayerWorldTimeFactory extends Factory
     {
         return [
             'player_id' => MinecraftPlayer::factory(),
-            'world_uuid' => fake()->uuid(),
+            'world_id' => MinecraftWorld::factory(),
             'creative_time' => fake()->numberBetween(0, 100000),
             'survival_time' => fake()->numberBetween(0, 100000),
             'adventure_time' => fake()->numberBetween(0, 100000),

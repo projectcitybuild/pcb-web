@@ -30,14 +30,14 @@ final class MinecraftPlayerTeleport extends Model
         'id',
         'player_id',
         'server_id',
-        'from_world_uuid',
+        'from_world_id',
         'from_world_name',
         'from_x',
         'from_y',
         'from_z',
         'from_pitch',
         'from_yaw',
-        'to_world_uuid',
+        'to_world_id',
         'to_world_name',
         'to_x',
         'to_y',
@@ -88,6 +88,24 @@ final class MinecraftPlayerTeleport extends Model
         return $this->belongsTo(
             related: MinecraftPlayer::class,
             foreignKey: 'player_id',
+        );
+    }
+
+    /** @return BelongsTo<MinecraftWorld, $this> */
+    public function fromWorld(): BelongsTo
+    {
+        return $this->belongsTo(
+            related: MinecraftWorld::class,
+            foreignKey: 'from_world_id',
+        );
+    }
+
+    /** @return BelongsTo<MinecraftWorld, $this> */
+    public function toWorld(): BelongsTo
+    {
+        return $this->belongsTo(
+            related: MinecraftWorld::class,
+            foreignKey: 'to_world_id',
         );
     }
 
