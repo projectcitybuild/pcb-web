@@ -16,7 +16,6 @@ use Dedoc\Scramble\Support\Type\BooleanType;
 use Dedoc\Scramble\Support\Type\FloatType;
 use Dedoc\Scramble\Support\Type\IntegerRangeType;
 use Dedoc\Scramble\Support\Type\IntegerType;
-use Dedoc\Scramble\Support\Type\MixedType;
 use Dedoc\Scramble\Support\Type\NullType;
 use Dedoc\Scramble\Support\Type\ObjectType;
 use Dedoc\Scramble\Support\Type\Reference\PropertyFetchReferenceType;
@@ -215,7 +214,7 @@ class LaravelDataToSchemaExtension extends TypeToSchemaExtension
             'float' => new FloatType,
             'int' => new IntegerType,
             'null' => new NullType,
-            'object' => new MixedType,
+            'object' => new ObjectType(\stdClass::class),
             'string' => new StringType,
             default => is_a($nativeType, \DateTimeInterface::class, true)
                 ? $this->applyFormat(new StringType, 'date-time')

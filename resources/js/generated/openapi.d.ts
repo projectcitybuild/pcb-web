@@ -1372,7 +1372,7 @@ export interface components {
             id: string;
             name: string;
             schema_version: number;
-            settings: unknown;
+            settings: Record<string, never>;
         };
         /** MinecraftCosmeticsData */
         MinecraftCosmeticsData: {
