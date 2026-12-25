@@ -3,6 +3,9 @@
 /* Also generate utilities used by the visual test stories. */
 @source "..";
 
+/* admin.css covers this folder too, but in some builds of the test bundle its classes were missing. */
+@source "../../../resources/js/admin/Areas";
+
 /*
  * Frames each mounted component so screenshots include shadows and focus rings that render
  * outside the component's own box.
