@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4197c952d076117db1556367c28c711c",
+    "content-hash": "84df14c8f4a8528cf79e2291652a32c8",
     "packages": [
         {
             "name": "admin9/laravel-oidc-server",
-            "version": "v2.0.1",
+            "version": "v2.0.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/admin9-labs/laravel-oidc-server.git",
-                "reference": "af54b6e6bf202bfa2cb0b11d0d77138e559d0c13"
+                "reference": "a28c4670a96d597218c4a8e91c3d4ff9165d3626"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/admin9-labs/laravel-oidc-server/zipball/af54b6e6bf202bfa2cb0b11d0d77138e559d0c13",
-                "reference": "af54b6e6bf202bfa2cb0b11d0d77138e559d0c13",
+                "url": "https://api.github.com/repos/admin9-labs/laravel-oidc-server/zipball/a28c4670a96d597218c4a8e91c3d4ff9165d3626",
+                "reference": "a28c4670a96d597218c4a8e91c3d4ff9165d3626",
                 "shasum": ""
             },
             "require": {
@@ -55,7 +55,7 @@
                     "homepage": "https://github.com/admin9-labs"
                 }
             ],
-            "description": "OpenID Connect Server for Laravel Passport — adds OIDC Discovery, JWKS, UserInfo, Token Introspection, Token Revocation, and RP-Initiated Logout.",
+            "description": "OpenID Connect server for Laravel 11–13 and Laravel Passport 12/13 on PHP 8.2–8.5. Includes discovery, JWKS, UserInfo, token introspection and revocation, and RP-initiated logout.",
             "homepage": "https://github.com/admin9-labs/laravel-oidc-server",
             "keywords": [
                 "laravel",
@@ -68,7 +68,8 @@
                 "issues": "https://github.com/admin9-labs/laravel-oidc-server/issues",
                 "source": "https://github.com/admin9-labs/laravel-oidc-server"
             },
-            "time": "2026-11-26T13:09:10+00:00"
+            "time": "2026-12-15T14:15:49+00:00",
+            "published-time": "2026-12-15T14:21:04+00:00"
         },
         {
             "name": "altek/eventually",
@@ -14454,5 +14455,5 @@
         "ext-json": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
