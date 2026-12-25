@@ -32,7 +32,9 @@
                         <p class="mt-2 text-gray-300">
                             Your appeal has been considered, and your ban has been reduced to a temporary ban.
                         </p>
-                        <p class="mt-2 font-semibold text-emerald-200">You will be unbanned on {{ $banAppeal->gamePlayerBan->expires_at }}</p>
+                        @isset ($banAppeal->gamePlayerBan)
+                            <p class="mt-2 font-semibold text-emerald-200">You will be unbanned on {{ $banAppeal->gamePlayerBan->expires_at }}</p>
+                        @endisset
                     </x-front::form-panel>
                     @break
                 @case(BanAppealStatus::DENIED)

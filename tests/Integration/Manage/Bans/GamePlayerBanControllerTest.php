@@ -7,6 +7,7 @@ use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
+use App\Models\BanAppeal;
 use App\Models\GamePlayerBan;
 use App\Models\MinecraftPlayer;
 use App\Models\ServerToken;
@@ -364,5 +365,22 @@ describe('destroy', function () {
 
         $this->assertModelMissing($ban);
         expect((bool) DB::table('minecraft_server_ban_states')->where('server_id', $serverToken->server_id)->sole()->is_banned)->toBeFalse();
+    });
+
+    it('keeps the appeals of a deleted ban', function () {
+        $manager = $this->createStaffAccountWithPermissions([WebManagePermission::UUID_BANS_EDIT->value]);
+        $ban = GamePlayerBan::factory()->bannedPlayer(MinecraftPlayer::factory())->create();
+        $otherBan = GamePlayerBan::factory()->bannedPlayer(MinecraftPlayer::factory())->create();
+        $appeal = BanAppeal::factory()->create(['game_ban_id' => $ban->id]);
+        $otherAppeal = BanAppeal::factory()->create(['game_ban_id' => $otherBan->id]);
+
+        $this->actingAs($manager)
+            ->delete(route(RoutesWebAdmin::MANAGE_PLAYER_BANS->value.'.destroy', $ban))
+            ->assertRedirect(route(RoutesWebAdmin::MANAGE_PLAYER_BANS_INDEX))
+            ->assertSessionHas('success', 'Ban deleted successfully.');
+
+        $this->assertModelMissing($ban);
+        expect($appeal->refresh()->game_ban_id)->toBeNull()
+            ->and($otherAppeal->refresh()->game_ban_id)->toBe($otherBan->id);
     });
 });

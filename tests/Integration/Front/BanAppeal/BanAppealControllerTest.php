@@ -91,6 +91,7 @@ it('shows the staff decision once the appeal is decided', function (string $stat
         ->assertDontSeeText('In review');
 })->with([
     'unbanned' => ['unbanned', 'Unbanned'],
+    'reduced, with the ban since deleted' => ['tempBanned', 'Ban reduced'],
     'denied' => ['denied', 'Appeal denied'],
 ]);
 

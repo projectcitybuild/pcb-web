@@ -227,6 +227,9 @@ class PlayerBanService
         );
     }
 
+    /**
+     * Deletes a ban. Its appeals are kept, as if they had been made without choosing a ban.
+     */
     public function delete(int $id): void
     {
         $existingBan = GamePlayerBan::with('bannedPlayer')->findOrFail($id);
@@ -244,6 +247,7 @@ class PlayerBanService
                     throw new ConflictException('The ban changed while it was being deleted. Please retry.');
                 }
 
+                $ban->banAppeals()->update(['game_ban_id' => null]);
                 $ban->delete();
                 Log::info('Deleted UUID ban', ['ban' => $ban]);
             });
