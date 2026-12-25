@@ -24,6 +24,9 @@ use Illuminate\Support\Str;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
+/**
+ * @property ?int $last_location_world_id
+ */
 #[ObservedBy(AccountAvatarUuidObserver::class)]
 final class MinecraftPlayer extends Model implements AuditableContract, LinkableAuditModel
 {

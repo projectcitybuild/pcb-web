@@ -65,7 +65,7 @@ final class MinecraftWorldResolver
     }
 
     /**
-     * @param  Collection<int, string>  $uuids
+     * @param  Collection<int, covariant string>  $uuids
      * @return Collection<string, int>
      */
     private function existingIds(Collection $uuids, bool $lock = false): Collection
