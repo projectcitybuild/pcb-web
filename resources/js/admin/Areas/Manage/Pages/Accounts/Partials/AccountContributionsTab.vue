@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Routes } from '@/admin/Navigation/Routes'
-import Card from '@/admin/Components/Card.vue'
+import Card from '@/admin/Components/Ui/Card.vue'
 import usePermissions from '@/admin/Composables/usePermissions'
 import AccountDonationsTable from './AccountDonationsTable.vue'
-import TabPanel from '@/admin/Components/TabPanel.vue'
-import LinkButton from '@/admin/Components/LinkButton.vue'
+import TabPanel from '@/admin/Components/Ui/TabPanel.vue'
+import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
 
 interface Props {
     account: App.Http.Data.AdminAccountData,

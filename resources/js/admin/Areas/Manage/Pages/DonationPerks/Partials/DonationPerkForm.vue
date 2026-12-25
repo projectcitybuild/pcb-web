@@ -2,14 +2,14 @@
 import { Routes } from '@/admin/Navigation/Routes'
 import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
-import DateTimePicker from '@/admin/Components/DateTimePicker.vue'
+import DateTimePicker from '@/admin/Components/Forms/DateTimePicker.vue'
 import DangerZone from '@/admin/Components/Forms/DangerZone.vue'
 import FormActions from '@/admin/Components/Forms/FormActions.vue'
 import FormErrorSummary from '@/admin/Components/Forms/FormErrorSummary.vue'
 import FormField from '@/admin/Components/Forms/FormField.vue'
 import FormSection from '@/admin/Components/Forms/FormSection.vue'
-import Select from '@/admin/Components/Select.vue'
-import Input from '@/admin/Components/Input.vue'
+import Select from '@/admin/Components/Ui/Select.vue'
+import Input from '@/admin/Components/Ui/Input.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
 
 interface Props {

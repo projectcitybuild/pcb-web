@@ -9,8 +9,8 @@ import FormSection from '@/admin/Components/Forms/FormSection.vue'
 import DangerZone from '@/admin/Components/Forms/DangerZone.vue'
 import MiniMessageInput from '@/admin/Components/Forms/MiniMessageInput.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
-import Input from '@/admin/Components/Input.vue'
-import Select from '@/admin/Components/Select.vue'
+import Input from '@/admin/Components/Ui/Input.vue'
+import Select from '@/admin/Components/Ui/Select.vue'
 
 interface Props {
     role?: App.Http.Data.AdminRoleData,

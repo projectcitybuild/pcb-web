@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import Badge from './Badge.vue'
-import Card from './Card.vue'
+import Badge from '../Ui/Badge.vue'
+import Card from '../Ui/Card.vue'
 import { DiscordMarkdown } from './DiscordMarkdown'
-import OutlinedButton from './OutlinedButton.vue'
-import RelativeTime from './RelativeTime.vue'
+import OutlinedButton from '../Ui/OutlinedButton.vue'
+import RelativeTime from '../Ui/RelativeTime.vue'
 
 type Discussion = App.Http.Data.AdminReviewDiscussionData
 type Message = App.Http.Data.AdminReviewDiscussionMessageData

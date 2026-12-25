@@ -7,7 +7,7 @@ import FormActions from '@/admin/Components/Forms/FormActions.vue'
 import FormErrorSummary from '@/admin/Components/Forms/FormErrorSummary.vue'
 import FormField from '@/admin/Components/Forms/FormField.vue'
 import FormSection from '@/admin/Components/Forms/FormSection.vue'
-import Input from '@/admin/Components/Input.vue'
+import Input from '@/admin/Components/Ui/Input.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
 
 interface Props {

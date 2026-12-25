@@ -1,4 +1,4 @@
-import Button from '../../../resources/js/admin/Components/Button.vue'
+import Button from '../../../resources/js/admin/Components/Ui/Button.vue'
 import { expect, forEachTheme, test } from '../support/test'
 import { componentHooks, frame } from '../support/visual'
 import ButtonGallery from './stories/ButtonGallery.vue'

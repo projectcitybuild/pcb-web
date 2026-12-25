@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Routes } from '@/admin/Navigation/Routes'
 import { Link } from '@inertiajs/vue3'
-import DataTable from '@/admin/Components/DataTable.vue'
-import { Icons } from '@/admin/Components/SvgIcon.vue'
+import DataTable from '@/admin/Components/Table/DataTable.vue'
+import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {

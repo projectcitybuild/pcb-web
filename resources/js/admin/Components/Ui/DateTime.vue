@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { formatDateTime, formatDate, formatRelative } from '../Utilities/DateFormatter'
+import { formatDateTime, formatDate, formatRelative } from '@/admin/Utilities/DateFormatter'
 
 /**
  * A timestamp on a detail page: "19 Dec 2026, 10:34 PM", with the relative time on hover.

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import Card from '@/admin/Components/Card.vue'
-import TabPanel from '@/admin/Components/TabPanel.vue'
+import Card from '@/admin/Components/Ui/Card.vue'
+import TabPanel from '@/admin/Components/Ui/TabPanel.vue'
 import PlayerIPListTable from './PlayerIPListTable.vue'
-import InfinitePagination from '@/admin/Components/InfinitePagination.vue'
+import InfinitePagination from '@/admin/Components/Table/InfinitePagination.vue'
 import usePermissions from '@/admin/Composables/usePermissions'
 
 interface Props {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Button from '../Button.vue'
+import Button from '../Ui/Button.vue'
 import { Link } from '@inertiajs/vue3'
 
 interface Props {

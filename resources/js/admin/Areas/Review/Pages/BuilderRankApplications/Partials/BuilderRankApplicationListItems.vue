@@ -2,10 +2,10 @@
 import { Routes } from '@/admin/Navigation/Routes'
 import { Link } from '@inertiajs/vue3'
 import { ApplicationStatus } from '@/generated/openapi-enums'
-import MinecraftAvatar from '@/admin/Components/MinecraftAvatar.vue'
-import Badge from '@/admin/Components/Badge.vue'
+import MinecraftAvatar from '@/admin/Components/Minecraft/MinecraftAvatar.vue'
+import Badge from '@/admin/Components/Ui/Badge.vue'
 import { distance } from '@/admin/Utilities/DateFormatter'
-import RelativeTime from '@/admin/Components/RelativeTime.vue'
+import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 
 const statusLabels: Record<App.Domains.MinecraftBuilderRankApplications.Data.ApplicationStatus, string> = {
     [ApplicationStatus.pending]: 'Awaiting review',

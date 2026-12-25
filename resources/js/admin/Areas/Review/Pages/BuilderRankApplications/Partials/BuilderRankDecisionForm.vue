@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import Card from '@/admin/Components/Card.vue'
+import Card from '@/admin/Components/Ui/Card.vue'
 import { useForm } from '@inertiajs/vue3'
-import ErrorAlert from '@/admin/Components/ErrorAlert.vue'
-import ConfirmDialog from '@/admin/Components/ConfirmDialog.vue'
+import ErrorAlert from '@/admin/Components/Ui/ErrorAlert.vue'
+import ConfirmDialog from '@/admin/Components/Ui/ConfirmDialog.vue'
 import { computed, ref } from 'vue'
-import Button from '@/admin/Components/Button.vue'
-import Select from '@/admin/Components/Select.vue'
-import Textarea from '@/admin/Components/Textarea.vue'
+import Button from '@/admin/Components/Ui/Button.vue'
+import Select from '@/admin/Components/Ui/Select.vue'
+import Textarea from '@/admin/Components/Ui/Textarea.vue'
 
 interface Props {
     application: App.Http.Data.AdminBuilderRankApplicationData,

@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3'
 import { ref } from 'vue'
-import Card from '@/admin/Components/Card.vue'
-import FilledButton from '@/admin/Components/FilledButton.vue'
-import OutlinedButton from '@/admin/Components/OutlinedButton.vue'
-import ConfirmDialog from '@/admin/Components/ConfirmDialog.vue'
-import SvgIcon from '@/admin/Components/SvgIcon.vue'
-import { Icons } from '@/admin/Components/SvgIcon.vue'
+import Card from '@/admin/Components/Ui/Card.vue'
+import FilledButton from '@/admin/Components/Ui/FilledButton.vue'
+import OutlinedButton from '@/admin/Components/Ui/OutlinedButton.vue'
+import ConfirmDialog from '@/admin/Components/Ui/ConfirmDialog.vue'
+import SvgIcon from '@/admin/Components/Ui/SvgIcon.vue'
+import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import usePermissions from '@/admin/Composables/usePermissions'
 import AccountActivationsTable from './AccountActivationsTable.vue'
 import AccountEmailChangeRequestsTable from './AccountEmailChangeRequestsTable.vue'
-import TabPanel from '@/admin/Components/TabPanel.vue'
+import TabPanel from '@/admin/Components/Ui/TabPanel.vue'
 
 interface Props {
     account: App.Http.Data.AdminAccountData,

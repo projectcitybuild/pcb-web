@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { Routes } from '@/admin/Navigation/Routes'
 import usePermissions from '@/admin/Composables/usePermissions'
-import SvgIcon from '@/admin/Components/SvgIcon.vue'
-import { Icons } from '@/admin/Components/SvgIcon.vue'
-import LinkButton from '@/admin/Components/LinkButton.vue'
-import DataTable from '@/admin/Components/DataTable.vue'
-import CopyIconButton from '@/admin/Components/CopyIconButton.vue'
+import SvgIcon from '@/admin/Components/Ui/SvgIcon.vue'
+import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
+import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
+import DataTable from '@/admin/Components/Table/DataTable.vue'
+import CopyIconButton from '@/admin/Components/Ui/CopyIconButton.vue'
 import { formatLocationCoordinates } from '@/admin/Utilities/LocationCoordinates'
-import RelativeTime from '@/admin/Components/RelativeTime.vue'
+import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 
 interface Props {
     homes: App.Http.Data.MinecraftHomeData[],

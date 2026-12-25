@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Badge from '../../../../resources/js/admin/Components/Badge.vue'
+import Badge from '../../../../resources/js/admin/Components/Ui/Badge.vue'
 
 const variants = ['default', 'primary', 'success', 'warning', 'danger', 'info'] as const
 const tones = ['subtle', 'solid'] as const

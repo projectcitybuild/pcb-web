@@ -2,12 +2,12 @@
 import { Routes } from '@/admin/Navigation/Routes'
 import { Head } from '@inertiajs/vue3'
 import ServerListTable from './Partials/ServerListTable.vue'
-import SvgIcon from '@/admin/Components/SvgIcon.vue'
-import { Icons } from '@/admin/Components/SvgIcon.vue'
+import SvgIcon from '@/admin/Components/Ui/SvgIcon.vue'
+import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import usePermissions from '@/admin/Composables/usePermissions'
-import PageHeader from '@/admin/Components/PageHeader.vue'
-import ListPage from '@/admin/Components/ListPage.vue'
-import LinkButton from '@/admin/Components/LinkButton.vue'
+import PageHeader from '@/admin/Components/Page/PageHeader.vue'
+import ListPage from '@/admin/Components/Page/ListPage.vue'
+import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
 import { useServerListSorting } from '@/admin/Composables/useTableSorting'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Servers/ServerList']>()

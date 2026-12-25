@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
+import ManageFormPage from '@/admin/Components/Page/ManageFormPage.vue'
 import { Routes } from '@/admin/Navigation/Routes'
 import ProductForm from './Partials/ProductForm.vue'
 

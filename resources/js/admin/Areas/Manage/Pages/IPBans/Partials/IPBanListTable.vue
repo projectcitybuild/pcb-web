@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { Routes } from '@/admin/Navigation/Routes'
 import { Link } from '@inertiajs/vue3'
-import Pill from '@/admin/Components/Pill.vue'
-import DataTable from '@/admin/Components/DataTable.vue'
-import OutlinedButton from '@/admin/Components/OutlinedButton.vue'
-import SvgIcon from '@/admin/Components/SvgIcon.vue'
-import { Icons } from '@/admin/Components/SvgIcon.vue'
+import Pill from '@/admin/Components/Ui/Pill.vue'
+import DataTable from '@/admin/Components/Table/DataTable.vue'
+import OutlinedButton from '@/admin/Components/Ui/OutlinedButton.vue'
+import SvgIcon from '@/admin/Components/Ui/SvgIcon.vue'
+import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import usePermissions from '@/admin/Composables/usePermissions'
-import LinkButton from '@/admin/Components/LinkButton.vue'
+import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
 import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {

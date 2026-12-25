@@ -1,4 +1,4 @@
-import type { Icons } from '../Components/SvgIcon.vue'
+import type { Icons } from '../Components/Ui/SvgIcon.vue'
 
 export interface SidebarChild {
     title: string

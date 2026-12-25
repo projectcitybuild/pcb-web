@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import Input from '../Input.vue'
+import Input from '../Ui/Input.vue'
 import FormPreview from './FormPreview.vue'
-import MiniMessageRenderer from '../MiniMessageRenderer.vue'
+import MiniMessageRenderer from '../Minecraft/MiniMessageRenderer.vue'
 
 interface Props {
     modelValue?: string,

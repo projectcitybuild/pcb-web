@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import ToastItem from './ToastItem.vue'
-import useToast from '../Composables/useToast'
+import useToast from '@/admin/Composables/useToast'
 
 const page = usePage()
 const { toasts, success, dismiss } = useToast()

@@ -2,10 +2,10 @@
 import { Deferred, Head } from '@inertiajs/vue3'
 import { ref } from 'vue'
 import PurchaseListTable from './Partials/PurchaseListTable.vue'
-import InfinitePagination from '@/admin/Components/InfinitePagination.vue'
-import ListPage from '@/admin/Components/ListPage.vue'
-import PageHeader from '@/admin/Components/PageHeader.vue'
-import TableSkeleton from '@/admin/Components/TableSkeleton.vue'
+import InfinitePagination from '@/admin/Components/Table/InfinitePagination.vue'
+import ListPage from '@/admin/Components/Page/ListPage.vue'
+import PageHeader from '@/admin/Components/Page/PageHeader.vue'
+import TableSkeleton from '@/admin/Components/Table/TableSkeleton.vue'
 
 defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Purchases/PurchaseList']>()
 

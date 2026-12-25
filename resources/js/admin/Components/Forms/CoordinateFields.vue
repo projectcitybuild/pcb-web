@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import FormField from './FormField.vue'
-import Input from '../Input.vue'
+import Input from '../Ui/Input.vue'
 
 type Axis = 'x' | 'y' | 'z' | 'pitch' | 'yaw'
 type Values = Partial<Record<Axis, number | string>>

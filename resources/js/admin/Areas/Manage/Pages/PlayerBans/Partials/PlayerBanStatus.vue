@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Pill from '@/admin/Components/Pill.vue'
+import Pill from '@/admin/Components/Ui/Pill.vue'
 import { compareAsc } from 'date-fns'
 import { computed } from 'vue'
 

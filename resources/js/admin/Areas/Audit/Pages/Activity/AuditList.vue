@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3'
 import { computed, reactive, watch } from 'vue'
-import PageHeader from '@/admin/Components/PageHeader.vue'
-import ListPage from '@/admin/Components/ListPage.vue'
-import OutlinedButton from '@/admin/Components/OutlinedButton.vue'
+import PageHeader from '@/admin/Components/Page/PageHeader.vue'
+import ListPage from '@/admin/Components/Page/ListPage.vue'
+import OutlinedButton from '@/admin/Components/Ui/OutlinedButton.vue'
 import AuditListTable from './Partials/AuditListTable.vue'
 import { useServerListSorting } from '@/admin/Composables/useTableSorting'
 

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Deferred, Head } from '@inertiajs/vue3'
 import { computed } from 'vue'
-import InfinitePagination from '@/admin/Components/InfinitePagination.vue'
+import InfinitePagination from '@/admin/Components/Table/InfinitePagination.vue'
 import StaffApplicationListItems from './Partials/StaffApplicationListItems.vue'
-import CardListSkeleton from '@/admin/Components/CardListSkeleton.vue'
-import PageHeader from '@/admin/Components/PageHeader.vue'
-import StatusFilterLinks from '@/admin/Components/StatusFilterLinks.vue'
+import CardListSkeleton from '@/admin/Components/Ui/CardListSkeleton.vue'
+import PageHeader from '@/admin/Components/Page/PageHeader.vue'
+import StatusFilterLinks from '@/admin/Components/Ui/StatusFilterLinks.vue'
 import { Routes } from '@/admin/Navigation/Routes'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['review/StaffApplications/StaffApplicationList']>()

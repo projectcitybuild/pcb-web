@@ -7,9 +7,9 @@ import FormErrorSummary from '@/admin/Components/Forms/FormErrorSummary.vue'
 import FormField from '@/admin/Components/Forms/FormField.vue'
 import FormSection from '@/admin/Components/Forms/FormSection.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
-import Input from '@/admin/Components/Input.vue'
-import Select from '@/admin/Components/Select.vue'
-import Textarea from '@/admin/Components/Textarea.vue'
+import Input from '@/admin/Components/Ui/Input.vue'
+import Select from '@/admin/Components/Ui/Select.vue'
+import Textarea from '@/admin/Components/Ui/Textarea.vue'
 import { Routes } from '@/admin/Navigation/Routes'
 
 interface Props {

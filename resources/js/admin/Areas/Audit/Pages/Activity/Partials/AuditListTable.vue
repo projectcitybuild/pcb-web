@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import Badge from '@/admin/Components/Badge.vue'
-import DataTable from '@/admin/Components/DataTable.vue'
-import { Icons } from '@/admin/Components/SvgIcon.vue'
-import LinkButton from '@/admin/Components/LinkButton.vue'
+import Badge from '@/admin/Components/Ui/Badge.vue'
+import DataTable from '@/admin/Components/Table/DataTable.vue'
+import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
+import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
 import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
-import RelativeTime from '@/admin/Components/RelativeTime.vue'
+import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 
 interface Props extends SortableTableProps {
     audits: App.Http.Data.AdminAuditListEntryData[],

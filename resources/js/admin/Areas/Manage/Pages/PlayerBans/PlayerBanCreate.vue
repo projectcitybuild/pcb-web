@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { InertiaForm } from '@inertiajs/vue3'
-import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
+import ManageFormPage from '@/admin/Components/Page/ManageFormPage.vue'
 import BanForm from './Partials/PlayerBanForm.vue'
 </script>
 

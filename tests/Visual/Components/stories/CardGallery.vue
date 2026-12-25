@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Card from '../../../../resources/js/admin/Components/Card.vue'
+import Card from '../../../../resources/js/admin/Components/Ui/Card.vue'
 
 const variants = ['default', 'outlined', 'elevated', 'muted', 'success', 'danger', 'warning'] as const
 </script>

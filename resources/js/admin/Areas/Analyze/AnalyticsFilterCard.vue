@@ -1,9 +1,9 @@
 <script setup lang="ts" generic="Key extends string">
 import { computed, ref, useId, useSlots, watch } from 'vue'
-import Button from '@/admin/Components/Button.vue'
-import Card from '@/admin/Components/Card.vue'
-import OutlinedButton from '@/admin/Components/OutlinedButton.vue'
-import SvgIcon, { Icons } from '@/admin/Components/SvgIcon.vue'
+import Button from '@/admin/Components/Ui/Button.vue'
+import Card from '@/admin/Components/Ui/Card.vue'
+import OutlinedButton from '@/admin/Components/Ui/OutlinedButton.vue'
+import SvgIcon, { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import { formatDate } from '@/admin/Utilities/DateFormatter'
 import { dayCount, utcDay } from './days'
 import { filterFieldClasses, filterLabelClasses } from './filterStyles'

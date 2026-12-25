@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3'
 import { computed, ref } from 'vue'
-import Card from '@/admin/Components/Card.vue'
-import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
+import Card from '@/admin/Components/Ui/Card.vue'
+import ManageFormPage from '@/admin/Components/Page/ManageFormPage.vue'
 import FormErrorSummary from '@/admin/Components/Forms/FormErrorSummary.vue'
 import FormField from '@/admin/Components/Forms/FormField.vue'
 import FormNotice from '@/admin/Components/Forms/FormNotice.vue'
 import FormSection from '@/admin/Components/Forms/FormSection.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
-import FilledButton from '@/admin/Components/FilledButton.vue'
-import Input from '@/admin/Components/Input.vue'
-import Table from '@/admin/Components/Table.vue'
-import TableCell from '@/admin/Components/TableCell.vue'
-import TableHead from '@/admin/Components/TableHead.vue'
-import TableRow from '@/admin/Components/TableRow.vue'
+import FilledButton from '@/admin/Components/Ui/FilledButton.vue'
+import Input from '@/admin/Components/Ui/Input.vue'
+import Table from '@/admin/Components/Table/Table.vue'
+import TableCell from '@/admin/Components/Table/TableCell.vue'
+import TableHead from '@/admin/Components/Table/TableHead.vue'
+import TableRow from '@/admin/Components/Table/TableRow.vue'
 
 interface PermissionGroup {
     name: string,

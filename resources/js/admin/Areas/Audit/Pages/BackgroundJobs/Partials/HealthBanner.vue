@@ -2,7 +2,7 @@
 import { Link } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import { Routes } from '@/admin/Navigation/Routes'
-import SvgIcon, { Icons } from '@/admin/Components/SvgIcon.vue'
+import SvgIcon, { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 
 type Health = AdminInertiaPageProps['audit/BackgroundJobs/Overview']['dashboard']['health']
 

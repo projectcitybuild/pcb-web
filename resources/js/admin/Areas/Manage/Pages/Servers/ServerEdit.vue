@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
+import ManageFormPage from '@/admin/Components/Page/ManageFormPage.vue'
 import ServerForm from './Partials/ServerForm.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Servers/ServerEdit']>()

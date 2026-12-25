@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
+import ManageFormPage from '@/admin/Components/Page/ManageFormPage.vue'
 import PassportClientForm from './Partials/PassportClientForm.vue'
 import type { PassportClientFormData } from './Partials/PassportClientForm.vue'
 import { Routes } from '@/admin/Navigation/Routes'

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import Card from './Card.vue'
+import Card from '../Ui/Card.vue'
 
 /**
  * One headline figure for the selected range, compared with the period before it.

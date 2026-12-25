@@ -2,14 +2,14 @@
 import { Routes } from '@/admin/Navigation/Routes'
 import { useForm, usePage } from '@inertiajs/vue3'
 import { computed, ref } from 'vue'
-import PlayerPicker from '@/admin/Components/PlayerPicker.vue'
+import PlayerPicker from '@/admin/Components/Minecraft/PlayerPicker.vue'
 import ChoiceCard from '@/admin/Components/Forms/ChoiceCard.vue'
 import FormActions from '@/admin/Components/Forms/FormActions.vue'
 import FormErrorSummary from '@/admin/Components/Forms/FormErrorSummary.vue'
 import FormField from '@/admin/Components/Forms/FormField.vue'
 import FormSection from '@/admin/Components/Forms/FormSection.vue'
 import DateTimeInput from '@/admin/Components/Forms/DateTimeInput.vue'
-import Input from '@/admin/Components/Input.vue'
+import Input from '@/admin/Components/Ui/Input.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
 
 interface Props {

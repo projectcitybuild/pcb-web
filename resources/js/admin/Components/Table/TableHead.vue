@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { inject, ref } from 'vue'
 import { IconChevronDown, IconChevronUp, IconSelector } from '@tabler/icons-vue'
-import type { TableSortDirection } from '../Composables/useTableSorting'
+import type { TableSortDirection } from '@/admin/Composables/useTableSorting'
 import { tableDensityKey, type TableDensity } from './tableDensity'
 
 type Align = 'start' | 'center' | 'end'

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import Card from '@/admin/Components/Card.vue'
-import TabPanel from '@/admin/Components/TabPanel.vue'
+import Card from '@/admin/Components/Ui/Card.vue'
+import TabPanel from '@/admin/Components/Ui/TabPanel.vue'
 import PlayerBanListTable from './PlayerBanListTable.vue'
 import PlayerWarningListTable from './PlayerWarningListTable.vue'
-import InfinitePagination from '@/admin/Components/InfinitePagination.vue'
-import LinkButton from '@/admin/Components/LinkButton.vue'
-import SvgIcon from '@/admin/Components/SvgIcon.vue'
-import { Icons } from '@/admin/Components/SvgIcon.vue'
+import InfinitePagination from '@/admin/Components/Table/InfinitePagination.vue'
+import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
+import SvgIcon from '@/admin/Components/Ui/SvgIcon.vue'
+import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import { Routes } from '@/admin/Navigation/Routes'
 import usePermissions from '@/admin/Composables/usePermissions'
 

@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import SvgIcon from './SvgIcon.vue'
 import { Icons } from './SvgIcon.vue'
-import type { Toast } from '../Composables/useToast'
+import type { Toast } from '@/admin/Composables/useToast'
 
 const props = defineProps<{
     toast: Toast,

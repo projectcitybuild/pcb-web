@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
+import ManageFormPage from '@/admin/Components/Page/ManageFormPage.vue'
 import ServerTokenForm from './Partials/ServerTokenForm.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/ServerTokens/ServerTokenCreate']>()

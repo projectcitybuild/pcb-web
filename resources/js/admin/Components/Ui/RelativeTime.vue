@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { differenceInCalendarDays } from 'date-fns'
-import { formatDateTime, formatDate, formatRelative } from '../Utilities/DateFormatter'
+import { formatDateTime, formatDate, formatRelative } from '@/admin/Utilities/DateFormatter'
 
 /**
  * A timestamp in a table, list or feed: "3 days ago" within a month, "19 Dec 2026" after that.

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Routes } from '@/admin/Navigation/Routes'
-import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
+import ManageFormPage from '@/admin/Components/Page/ManageFormPage.vue'
 import TrophyForm from './Partials/TrophyForm.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Trophies/TrophyEdit']>()

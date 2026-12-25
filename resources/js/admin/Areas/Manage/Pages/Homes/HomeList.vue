@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { Routes } from '@/admin/Navigation/Routes'
 import { Deferred, Head } from '@inertiajs/vue3'
-import InfinitePagination from '@/admin/Components/InfinitePagination.vue'
-import SvgIcon from '@/admin/Components/SvgIcon.vue'
-import TableSkeleton from '@/admin/Components/TableSkeleton.vue'
+import InfinitePagination from '@/admin/Components/Table/InfinitePagination.vue'
+import SvgIcon from '@/admin/Components/Ui/SvgIcon.vue'
+import TableSkeleton from '@/admin/Components/Table/TableSkeleton.vue'
 import { ref } from 'vue'
-import { Icons } from '@/admin/Components/SvgIcon.vue'
+import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import usePermissions from '@/admin/Composables/usePermissions'
 import HomeListTable from './Partials/HomeListTable.vue'
-import PageHeader from '@/admin/Components/PageHeader.vue'
-import ListPage from '@/admin/Components/ListPage.vue'
-import LinkButton from '@/admin/Components/LinkButton.vue'
+import PageHeader from '@/admin/Components/Page/PageHeader.vue'
+import ListPage from '@/admin/Components/Page/ListPage.vue'
+import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
 
 defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Homes/HomeList']>()
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 import axios from 'axios'
-import OutlinedButton from './OutlinedButton.vue'
+import OutlinedButton from '../Ui/OutlinedButton.vue'
 
 type AccountOption = App.Http.Data.AdminAccountOptionData
 

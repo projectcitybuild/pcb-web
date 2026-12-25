@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import { Routes } from '@/admin/Navigation/Routes'
-import Badge from '@/admin/Components/Badge.vue'
-import PageHeader from '@/admin/Components/PageHeader.vue'
-import RelativeTime from '@/admin/Components/RelativeTime.vue'
+import Badge from '@/admin/Components/Ui/Badge.vue'
+import PageHeader from '@/admin/Components/Page/PageHeader.vue'
+import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 
 const props = defineProps<AdminPageProps<'review/SecurityAlerts/SecurityAlertList'>>()
 

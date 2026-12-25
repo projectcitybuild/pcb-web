@@ -2,14 +2,14 @@
 import { Routes } from '@/admin/Navigation/Routes'
 import { Head } from '@inertiajs/vue3'
 import ServerTokenListTable from './Partials/ServerTokenListTable.vue'
-import SvgIcon from '@/admin/Components/SvgIcon.vue'
-import { Icons } from '@/admin/Components/SvgIcon.vue'
+import SvgIcon from '@/admin/Components/Ui/SvgIcon.vue'
+import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import usePermissions from '@/admin/Composables/usePermissions'
-import PageHeader from '@/admin/Components/PageHeader.vue'
-import LinkButton from '@/admin/Components/LinkButton.vue'
+import PageHeader from '@/admin/Components/Page/PageHeader.vue'
+import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
 import { useServerListSorting } from '@/admin/Composables/useTableSorting'
-import ListPage from '@/admin/Components/ListPage.vue'
-import CopyIconButton from '@/admin/Components/CopyIconButton.vue'
+import ListPage from '@/admin/Components/Page/ListPage.vue'
+import CopyIconButton from '@/admin/Components/Ui/CopyIconButton.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/ServerTokens/ServerTokensList']>()
 const onSort = useServerListSorting(() => ({ sort: props.sort, direction: props.direction }))

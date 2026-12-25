@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Button from '../../../../resources/js/admin/Components/Button.vue'
-import type { ButtonVariant } from '../../../../resources/js/admin/Components/buttonStyles'
+import Button from '../../../../resources/js/admin/Components/Ui/Button.vue'
+import type { ButtonVariant } from '../../../../resources/js/admin/Components/Ui/buttonStyles'
 
 const variants: ButtonVariant[] = ['primary', 'secondary', 'outline', 'ghost', 'danger', 'link']
 const sizes = ['sm', 'md', 'lg'] as const

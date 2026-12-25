@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Routes } from '@/admin/Navigation/Routes'
-import SvgIcon, { Icons } from '@/admin/Components/SvgIcon.vue'
-import DataTable from '@/admin/Components/DataTable.vue'
+import SvgIcon, { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
+import DataTable from '@/admin/Components/Table/DataTable.vue'
 import usePermissions from '@/admin/Composables/usePermissions'
-import LinkButton from '@/admin/Components/LinkButton.vue'
+import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
 import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {

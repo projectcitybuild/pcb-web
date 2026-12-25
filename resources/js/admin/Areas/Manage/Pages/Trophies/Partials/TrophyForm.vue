@@ -2,14 +2,14 @@
 import { Routes } from '@/admin/Navigation/Routes'
 import { useForm } from '@inertiajs/vue3'
 import { computed, ref, watch } from 'vue'
-import AccountPicker from '@/admin/Components/AccountPicker.vue'
-import Select from '@/admin/Components/Select.vue'
+import AccountPicker from '@/admin/Components/Forms/AccountPicker.vue'
+import Select from '@/admin/Components/Ui/Select.vue'
 import DangerZone from '@/admin/Components/Forms/DangerZone.vue'
 import FormActions from '@/admin/Components/Forms/FormActions.vue'
 import FormErrorSummary from '@/admin/Components/Forms/FormErrorSummary.vue'
 import FormField from '@/admin/Components/Forms/FormField.vue'
 import FormSection from '@/admin/Components/Forms/FormSection.vue'
-import Input from '@/admin/Components/Input.vue'
+import Input from '@/admin/Components/Ui/Input.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
 
 interface Props {

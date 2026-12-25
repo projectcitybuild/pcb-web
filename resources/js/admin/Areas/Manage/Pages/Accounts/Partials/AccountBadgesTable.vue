@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import BooleanCheck from '@/admin/Components/BooleanCheck.vue'
-import DataTable from '@/admin/Components/DataTable.vue'
-import { Icons } from '@/admin/Components/SvgIcon.vue'
+import BooleanCheck from '@/admin/Components/Ui/BooleanCheck.vue'
+import DataTable from '@/admin/Components/Table/DataTable.vue'
+import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 
 interface Props {
     badges: App.Http.Data.AdminAccountBadgeData[],

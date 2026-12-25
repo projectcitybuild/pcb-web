@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ApplicationStatus } from '@/generated/openapi-enums'
-import Card from '@/admin/Components/Card.vue'
-import DateTime from '@/admin/Components/DateTime.vue'
+import Card from '@/admin/Components/Ui/Card.vue'
+import DateTime from '@/admin/Components/Ui/DateTime.vue'
 
 interface Props {
     application: App.Http.Data.AdminBuilderRankApplicationData,

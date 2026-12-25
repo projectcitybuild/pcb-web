@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, provide, ref, useId } from 'vue'
-import Card from './Card.vue'
-import Button from './Button.vue'
-import SvgIcon from './SvgIcon.vue'
-import { Icons } from './SvgIcon.vue'
-import { listTotalKey } from './listTotal'
+import Card from '../Ui/Card.vue'
+import Button from '../Ui/Button.vue'
+import SvgIcon from '../Ui/SvgIcon.vue'
+import { Icons } from '../Ui/SvgIcon.vue'
+import { listTotalKey } from '../Table/listTotal'
 
 interface Props {
     count?: number | null,

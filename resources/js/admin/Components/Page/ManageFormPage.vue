@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3'
-import Card from './Card.vue'
+import Card from '../Ui/Card.vue'
 import PageHeader from './PageHeader.vue'
 
 interface Props {

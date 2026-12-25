@@ -1,14 +1,14 @@
 <script setup lang="ts" generic="T">
-import { Paginated } from '../Data/Paginated'
+import { Paginated } from '@/admin/Data/Paginated'
 import { inject, onBeforeMount, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import axios from 'axios'
 import { useIntersectionObserver, watchDebounced } from '@vueuse/core'
-import Button from './Button.vue'
-import Spinner from './Spinner.vue'
+import Button from '../Ui/Button.vue'
+import Spinner from '../Ui/Spinner.vue'
 import TableSkeleton from './TableSkeleton.vue'
-import CardListSkeleton from './CardListSkeleton.vue'
+import CardListSkeleton from '../Ui/CardListSkeleton.vue'
 import { listTotalKey } from './listTotal'
-import { nextTableSort, type TableSortDirection } from '../Composables/useTableSorting'
+import { nextTableSort, type TableSortDirection } from '@/admin/Composables/useTableSorting'
 
 type QueryValue = string | number | boolean | null | undefined
 

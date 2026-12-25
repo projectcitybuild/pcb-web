@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import Button from '../Button.vue'
-import ConfirmDialog from '../ConfirmDialog.vue'
+import Button from '../Ui/Button.vue'
+import ConfirmDialog from '../Ui/ConfirmDialog.vue'
 
 interface Props {
     title?: string,

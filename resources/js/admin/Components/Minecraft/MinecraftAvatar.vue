@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Result } from 'typescript-result'
-import Spinner from './Spinner.vue'
-import SvgIcon from './SvgIcon.vue'
-import { Icons } from './SvgIcon.vue'
+import Spinner from '../Ui/Spinner.vue'
+import SvgIcon from '../Ui/SvgIcon.vue'
+import { Icons } from '../Ui/SvgIcon.vue'
 
 interface Props {
     // Usernames are accepted as well, but are apparently more

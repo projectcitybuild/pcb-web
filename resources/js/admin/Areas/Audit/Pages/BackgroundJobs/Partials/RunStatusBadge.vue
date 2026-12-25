@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import Badge from '@/admin/Components/Badge.vue'
+import Badge from '@/admin/Components/Ui/Badge.vue'
 
 const props = withDefaults(defineProps<{
     status: App.Domains.BackgroundJobs.Data.BackgroundJobRunStatus,

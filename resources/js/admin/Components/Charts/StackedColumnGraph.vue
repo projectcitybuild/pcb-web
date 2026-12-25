@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { formatDate, formatDateTime } from '../Utilities/DateFormatter'
+import { formatDate, formatDateTime } from '@/admin/Utilities/DateFormatter'
 
 /**
  * Columns over time, each split into stacked series from the baseline up (first series at the bottom).

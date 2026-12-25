@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
 import { Routes } from '@/admin/Navigation/Routes'
-import Badge from '@/admin/Components/Badge.vue'
-import Card from '@/admin/Components/Card.vue'
-import ListPage from '@/admin/Components/ListPage.vue'
-import LinkButton from '@/admin/Components/LinkButton.vue'
-import PageHeader from '@/admin/Components/PageHeader.vue'
-import Timeline from '@/admin/Components/Timeline.vue'
-import TimelineItem from '@/admin/Components/TimelineItem.vue'
-import DateTime from '@/admin/Components/DateTime.vue'
+import Badge from '@/admin/Components/Ui/Badge.vue'
+import Card from '@/admin/Components/Ui/Card.vue'
+import ListPage from '@/admin/Components/Page/ListPage.vue'
+import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
+import PageHeader from '@/admin/Components/Page/PageHeader.vue'
+import Timeline from '@/admin/Components/Ui/Timeline.vue'
+import TimelineItem from '@/admin/Components/Ui/TimelineItem.vue'
+import DateTime from '@/admin/Components/Ui/DateTime.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['audit/OpElevations/OpElevationShow']>()
 

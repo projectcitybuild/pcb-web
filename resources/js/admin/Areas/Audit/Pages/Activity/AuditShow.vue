@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
-import Badge from '@/admin/Components/Badge.vue'
-import Card from '@/admin/Components/Card.vue'
-import PageHeader from '@/admin/Components/PageHeader.vue'
-import LinkButton from '@/admin/Components/LinkButton.vue'
+import Badge from '@/admin/Components/Ui/Badge.vue'
+import Card from '@/admin/Components/Ui/Card.vue'
+import PageHeader from '@/admin/Components/Page/PageHeader.vue'
+import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
 import AuditChange from './Partials/AuditChange.vue'
-import DateTime from '@/admin/Components/DateTime.vue'
+import DateTime from '@/admin/Components/Ui/DateTime.vue'
 
 defineProps<AdminSharedPageProps & AdminInertiaPageProps['audit/Activity/AuditShow']>()
 </script>

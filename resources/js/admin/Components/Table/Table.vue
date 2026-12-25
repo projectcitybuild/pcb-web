@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { provide, toRef, useAttrs, type Component } from 'vue'
-import EmptyState from './EmptyState.vue'
+import EmptyState from '../Ui/EmptyState.vue'
 import { tableDensityKey, type TableDensity } from './tableDensity'
 
 interface Props {

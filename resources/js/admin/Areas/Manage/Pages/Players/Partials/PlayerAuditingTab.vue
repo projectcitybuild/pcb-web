@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import Card from '@/admin/Components/Card.vue'
-import TabPanel from '@/admin/Components/TabPanel.vue'
+import Card from '@/admin/Components/Ui/Card.vue'
+import TabPanel from '@/admin/Components/Ui/TabPanel.vue'
 import PlayerAuditListTable from './PlayerAuditListTable.vue'
-import InfinitePagination from '@/admin/Components/InfinitePagination.vue'
-import ErrorAlert from '@/admin/Components/ErrorAlert.vue'
+import InfinitePagination from '@/admin/Components/Table/InfinitePagination.vue'
+import ErrorAlert from '@/admin/Components/Ui/ErrorAlert.vue'
 
 interface Props {
     player: App.Http.Data.MinecraftPlayerData

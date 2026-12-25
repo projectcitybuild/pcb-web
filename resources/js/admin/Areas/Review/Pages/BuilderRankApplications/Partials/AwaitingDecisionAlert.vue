@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import Card from '@/admin/Components/Card.vue'
-import SvgIcon from '@/admin/Components/SvgIcon.vue'
-import { Icons } from '@/admin/Components/SvgIcon.vue'
+import Card from '@/admin/Components/Ui/Card.vue'
+import SvgIcon from '@/admin/Components/Ui/SvgIcon.vue'
+import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 </script>
 
 <template>

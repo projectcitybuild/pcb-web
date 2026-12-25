@@ -1,5 +1,5 @@
 import { h, type FunctionalComponent, type VNode } from 'vue'
-import { parseDiscordMarkdown, type DiscordMarkdownNode } from '../Utilities/DiscordMarkdownParser'
+import { parseDiscordMarkdown, type DiscordMarkdownNode } from '@/admin/Utilities/DiscordMarkdownParser'
 
 function renderNode(node: DiscordMarkdownNode): VNode | string {
     if (node.type === 'text') {

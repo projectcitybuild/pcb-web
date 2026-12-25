@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Deferred, Head } from '@inertiajs/vue3'
-import ListPage from '@/admin/Components/ListPage.vue'
-import TableSkeleton from '@/admin/Components/TableSkeleton.vue'
+import ListPage from '@/admin/Components/Page/ListPage.vue'
+import TableSkeleton from '@/admin/Components/Table/TableSkeleton.vue'
 import { ref } from 'vue'
-import InfinitePagination from '@/admin/Components/InfinitePagination.vue'
+import InfinitePagination from '@/admin/Components/Table/InfinitePagination.vue'
 import RoleMemberListTable from './Partials/RoleMemberListTable.vue'
-import PageHeader from '@/admin/Components/PageHeader.vue'
+import PageHeader from '@/admin/Components/Page/PageHeader.vue'
 
 defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Roles/RoleAccountList']>()
 

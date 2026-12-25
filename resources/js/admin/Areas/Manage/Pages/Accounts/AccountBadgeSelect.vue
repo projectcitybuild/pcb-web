@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3'
-import Card from '@/admin/Components/Card.vue'
-import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
-import ErrorAlert from '@/admin/Components/ErrorAlert.vue'
-import BooleanCheck from '@/admin/Components/BooleanCheck.vue'
-import FilledButton from '@/admin/Components/FilledButton.vue'
-import DataTable from '@/admin/Components/DataTable.vue'
-import { Icons } from '@/admin/Components/SvgIcon.vue'
+import Card from '@/admin/Components/Ui/Card.vue'
+import ManageFormPage from '@/admin/Components/Page/ManageFormPage.vue'
+import ErrorAlert from '@/admin/Components/Ui/ErrorAlert.vue'
+import BooleanCheck from '@/admin/Components/Ui/BooleanCheck.vue'
+import FilledButton from '@/admin/Components/Ui/FilledButton.vue'
+import DataTable from '@/admin/Components/Table/DataTable.vue'
+import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Accounts/AccountBadgeSelect']>()
 

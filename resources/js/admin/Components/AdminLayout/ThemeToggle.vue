@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import useTheme from '@/admin/Composables/useTheme'
-import SvgIcon from '../SvgIcon.vue'
-import { Icons } from '../SvgIcon.vue'
+import SvgIcon from '../Ui/SvgIcon.vue'
+import { Icons } from '../Ui/SvgIcon.vue'
 
 const { preference, cycleTheme } = useTheme()
 

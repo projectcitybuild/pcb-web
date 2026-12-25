@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Routes } from '@/admin/Navigation/Routes'
-import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
+import ManageFormPage from '@/admin/Components/Page/ManageFormPage.vue'
 import MilestoneForm from './Partials/MilestoneForm.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Milestones/MilestoneEdit']>()

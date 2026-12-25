@@ -2,8 +2,8 @@
 import { Routes } from '@/admin/Navigation/Routes'
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { usePage } from '@inertiajs/vue3'
-import SvgIcon from '../SvgIcon.vue'
-import { Icons } from '../SvgIcon.vue'
+import SvgIcon from '../Ui/SvgIcon.vue'
+import { Icons } from '../Ui/SvgIcon.vue'
 
 const props = withDefaults(defineProps<{
     collapsed?: boolean

@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3'
 import { computed, ref } from 'vue'
-import PageHeader from '@/admin/Components/PageHeader.vue'
-import LinkButton from '@/admin/Components/LinkButton.vue'
-import ListPage from '@/admin/Components/ListPage.vue'
-import SvgIcon from '@/admin/Components/SvgIcon.vue'
-import Select from '@/admin/Components/Select.vue'
-import OutlinedButton from '@/admin/Components/OutlinedButton.vue'
-import { Icons } from '@/admin/Components/SvgIcon.vue'
+import PageHeader from '@/admin/Components/Page/PageHeader.vue'
+import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
+import ListPage from '@/admin/Components/Page/ListPage.vue'
+import SvgIcon from '@/admin/Components/Ui/SvgIcon.vue'
+import Select from '@/admin/Components/Ui/Select.vue'
+import OutlinedButton from '@/admin/Components/Ui/OutlinedButton.vue'
+import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import { Routes } from '@/admin/Navigation/Routes'
 import usePermissions from '@/admin/Composables/usePermissions'
-import CopyIconButton from '@/admin/Components/CopyIconButton.vue'
-import Pill from '@/admin/Components/Pill.vue'
+import CopyIconButton from '@/admin/Components/Ui/CopyIconButton.vue'
+import Pill from '@/admin/Components/Ui/Pill.vue'
 
 const props = defineProps<AdminPageProps<'manage/PassportClients/PassportClientList'>>()
 const { can } = usePermissions()

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import DateTimePicker from '../DateTimePicker.vue'
+import DateTimePicker from './DateTimePicker.vue'
 import FormField from './FormField.vue'
 
 interface Props {

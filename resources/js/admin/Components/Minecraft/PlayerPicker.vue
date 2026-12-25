@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useId } from 'vue'
-import Spinner from './Spinner.vue'
+import Spinner from '../Ui/Spinner.vue'
 import MinecraftAvatar from './MinecraftAvatar.vue'
-import { lookupPlayer } from '../Services/PlayerLookupService'
-import FilledButton from './FilledButton.vue'
-import OutlinedButton from './OutlinedButton.vue'
+import { lookupPlayer } from '@/admin/Services/PlayerLookupService'
+import FilledButton from '../Ui/FilledButton.vue'
+import OutlinedButton from '../Ui/OutlinedButton.vue'
 
 interface Props {
     initialSearch?: string,

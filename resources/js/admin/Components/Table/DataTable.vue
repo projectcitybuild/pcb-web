@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="T">
 import { useSlots, type Component } from 'vue'
-import type { TableSortDirection } from '../Composables/useTableSorting'
-import RelativeTime from './RelativeTime.vue'
+import type { TableSortDirection } from '@/admin/Composables/useTableSorting'
+import RelativeTime from '../Ui/RelativeTime.vue'
 import Table from './Table.vue'
 import TableCell from './TableCell.vue'
 import TableHead from './TableHead.vue'

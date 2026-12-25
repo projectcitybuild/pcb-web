@@ -9,7 +9,7 @@ import FormField from '@/admin/Components/Forms/FormField.vue'
 import FormNotice from '@/admin/Components/Forms/FormNotice.vue'
 import FormSection from '@/admin/Components/Forms/FormSection.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
-import Input from '@/admin/Components/Input.vue'
+import Input from '@/admin/Components/Ui/Input.vue'
 import usePermissions from '@/admin/Composables/usePermissions'
 
 interface Props {

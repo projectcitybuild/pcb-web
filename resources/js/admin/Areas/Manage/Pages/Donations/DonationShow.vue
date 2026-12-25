@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Routes } from '@/admin/Navigation/Routes'
 import { Head } from '@inertiajs/vue3'
-import Card from '@/admin/Components/Card.vue'
-import SvgIcon from '@/admin/Components/SvgIcon.vue'
-import { Icons } from '@/admin/Components/SvgIcon.vue'
-import PageHeader from '@/admin/Components/PageHeader.vue'
-import LinkButton from '@/admin/Components/LinkButton.vue'
-import DateTime from '@/admin/Components/DateTime.vue'
+import Card from '@/admin/Components/Ui/Card.vue'
+import SvgIcon from '@/admin/Components/Ui/SvgIcon.vue'
+import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
+import PageHeader from '@/admin/Components/Page/PageHeader.vue'
+import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
+import DateTime from '@/admin/Components/Ui/DateTime.vue'
 
 defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Donations/DonationShow']>()
 </script>

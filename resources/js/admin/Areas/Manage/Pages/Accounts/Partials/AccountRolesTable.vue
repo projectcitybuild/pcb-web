@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import DataTable from '@/admin/Components/DataTable.vue'
-import { Icons } from '@/admin/Components/SvgIcon.vue'
+import DataTable from '@/admin/Components/Table/DataTable.vue'
+import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 
 interface Props {
     roles: App.Http.Data.AdminAccountRoleData[],

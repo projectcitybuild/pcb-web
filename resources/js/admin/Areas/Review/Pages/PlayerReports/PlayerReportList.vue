@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
 import { Routes } from '@/admin/Navigation/Routes'
-import Badge from '@/admin/Components/Badge.vue'
-import MinecraftAvatar from '@/admin/Components/MinecraftAvatar.vue'
-import PageHeader from '@/admin/Components/PageHeader.vue'
-import StatusFilterLinks from '@/admin/Components/StatusFilterLinks.vue'
-import RelativeTime from '@/admin/Components/RelativeTime.vue'
+import Badge from '@/admin/Components/Ui/Badge.vue'
+import MinecraftAvatar from '@/admin/Components/Minecraft/MinecraftAvatar.vue'
+import PageHeader from '@/admin/Components/Page/PageHeader.vue'
+import StatusFilterLinks from '@/admin/Components/Ui/StatusFilterLinks.vue'
+import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 
 defineProps<AdminPageProps<'review/PlayerReports/PlayerReportList'>>()
 
