@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Card from '@/admin/Components/ManageCard.vue'
+import Card from '@/admin/Components/Card.vue'
 import TabPanel from '@/admin/Components/TabPanel.vue'
 import PlayerBanListTable from './PlayerBanListTable.vue'
 import PlayerWarningListTable from './PlayerWarningListTable.vue'

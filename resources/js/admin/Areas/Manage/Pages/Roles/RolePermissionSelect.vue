@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3'
 import { computed, ref } from 'vue'
-import Card from '@/admin/Components/ManageCard.vue'
+import Card from '@/admin/Components/Card.vue'
 import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
 import FormErrorSummary from '@/admin/Components/Forms/FormErrorSummary.vue'
 import FormField from '@/admin/Components/Forms/FormField.vue'

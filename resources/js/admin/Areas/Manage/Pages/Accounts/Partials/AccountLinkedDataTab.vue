@@ -2,7 +2,7 @@
 import { Routes } from '@/admin/Navigation/Routes'
 import { router } from '@inertiajs/vue3'
 import { ref } from 'vue'
-import Card from '@/admin/Components/ManageCard.vue'
+import Card from '@/admin/Components/Card.vue'
 import ConfirmDialog from '@/admin/Components/ConfirmDialog.vue'
 import SvgIcon from '@/admin/Components/SvgIcon.vue'
 import usePermissions from '@/admin/Composables/usePermissions'

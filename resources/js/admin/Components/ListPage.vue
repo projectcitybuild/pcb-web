@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, provide, ref, useId } from 'vue'
-import Card from './ManageCard.vue'
+import Card from './Card.vue'
 import Button from './Button.vue'
 import SvgIcon from './SvgIcon.vue'
 import { Icons } from './SvgIcon.vue'

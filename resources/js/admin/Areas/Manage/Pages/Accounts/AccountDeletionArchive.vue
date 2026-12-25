@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3'
-import Card from '@/admin/Components/ManageCard.vue'
+import Card from '@/admin/Components/Card.vue'
 import PageHeader from '@/admin/Components/PageHeader.vue'
 import LinkButton from '@/admin/Components/LinkButton.vue'
 

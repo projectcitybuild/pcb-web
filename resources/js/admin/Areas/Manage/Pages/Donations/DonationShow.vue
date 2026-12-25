@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Routes } from '@/admin/Navigation/Routes'
 import { Head } from '@inertiajs/vue3'
-import Card from '@/admin/Components/ManageCard.vue'
+import Card from '@/admin/Components/Card.vue'
 import SvgIcon from '@/admin/Components/SvgIcon.vue'
 import { Icons } from '@/admin/Components/SvgIcon.vue'
 import PageHeader from '@/admin/Components/PageHeader.vue'

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Routes } from '@/admin/Navigation/Routes'
 import { Head, router, usePage } from '@inertiajs/vue3'
-import Card from '@/admin/Components/ManageCard.vue'
+import Card from '@/admin/Components/Card.vue'
 import Pill from '@/admin/Components/Pill.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import SvgIcon from '@/admin/Components/SvgIcon.vue'

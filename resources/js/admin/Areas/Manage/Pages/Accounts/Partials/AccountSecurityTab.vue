@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3'
 import { ref } from 'vue'
-import Card from '@/admin/Components/ManageCard.vue'
+import Card from '@/admin/Components/Card.vue'
 import FilledButton from '@/admin/Components/FilledButton.vue'
 import OutlinedButton from '@/admin/Components/OutlinedButton.vue'
 import ConfirmDialog from '@/admin/Components/ConfirmDialog.vue'

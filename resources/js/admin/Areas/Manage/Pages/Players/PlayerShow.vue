@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Routes } from '@/admin/Navigation/Routes'
 import { Head, Link, router } from '@inertiajs/vue3'
-import Card from '@/admin/Components/ManageCard.vue'
+import Card from '@/admin/Components/Card.vue'
 import MinecraftAvatar from '@/admin/Components/MinecraftAvatar.vue'
 import { formatDuration } from '@/admin/Utilities/DateFormatter'
 import { computed, ref } from 'vue'

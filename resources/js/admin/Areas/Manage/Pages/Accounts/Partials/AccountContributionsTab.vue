@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Routes } from '@/admin/Navigation/Routes'
-import Card from '@/admin/Components/ManageCard.vue'
+import Card from '@/admin/Components/Card.vue'
 import usePermissions from '@/admin/Composables/usePermissions'
 import AccountDonationsTable from './AccountDonationsTable.vue'
 import TabPanel from '@/admin/Components/TabPanel.vue'

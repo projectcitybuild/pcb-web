@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3'
-import Card from '@/admin/Components/ManageCard.vue'
+import Card from '@/admin/Components/Card.vue'
 import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
 import ErrorAlert from '@/admin/Components/ErrorAlert.vue'
 import BooleanCheck from '@/admin/Components/BooleanCheck.vue'

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3'
 import { ref } from 'vue'
-import Card from '@/admin/Components/ManageCard.vue'
+import Card from '@/admin/Components/Card.vue'
 import Pill from '@/admin/Components/Pill.vue'
 import DateTime from '@/admin/Components/DateTime.vue'
 import LinkButton from '@/admin/Components/LinkButton.vue'

@@ -2,7 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3'
 import { Routes } from '@/admin/Navigation/Routes'
 import Badge from '@/admin/Components/Badge.vue'
-import Card from '@/admin/Components/ManageCard.vue'
+import Card from '@/admin/Components/Card.vue'
 import ListPage from '@/admin/Components/ListPage.vue'
 import LinkButton from '@/admin/Components/LinkButton.vue'
 import PageHeader from '@/admin/Components/PageHeader.vue'
