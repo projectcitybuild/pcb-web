@@ -14,6 +14,9 @@ export const test = base.extend<{ deterministicPage: void }>({
             url => !['localhost', '127.0.0.1'].includes(url.hostname),
             route => route.abort('blockedbyclient'),
         )
+        // The admin layout prefetches its links. There is no Laravel server to answer, so leave them waiting:
+        // Inertia covers the page with an error dialog when it gets the component server's response instead.
+        await page.route(/^http:\/\/[^/]+\/(manage|review|audit|analyze)(\/|\?|$)/, () => {})
 
         await use()
     }, { auto: true }],
