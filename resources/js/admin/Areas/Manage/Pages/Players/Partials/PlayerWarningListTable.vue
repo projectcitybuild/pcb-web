@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { Routes } from '../../../../../Navigation/Routes'
-import LinkButton from '../../../../../Components/LinkButton.vue'
+import { Routes } from '@/admin/Navigation/Routes'
+import LinkButton from '@/admin/Components/LinkButton.vue'
 import { Link } from '@inertiajs/vue3'
-import OutlinedButton from '../../../../../Components/OutlinedButton.vue'
-import SvgIcon from '../../../../../Components/SvgIcon.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import DataTable from '../../../../../Components/DataTable.vue'
-import RelativeTime from '../../../../../Components/RelativeTime.vue'
+import OutlinedButton from '@/admin/Components/OutlinedButton.vue'
+import SvgIcon from '@/admin/Components/SvgIcon.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import DataTable from '@/admin/Components/DataTable.vue'
+import RelativeTime from '@/admin/Components/RelativeTime.vue'
 
 interface Props {
     warnings: App.Http.Data.AdminPlayerWarningData[],

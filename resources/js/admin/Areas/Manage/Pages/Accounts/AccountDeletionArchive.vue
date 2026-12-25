@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3'
-import Card from '../../../../Components/ManageCard.vue'
-import PageHeader from '../../../../Components/PageHeader.vue'
-import LinkButton from '../../../../Components/LinkButton.vue'
+import Card from '@/admin/Components/ManageCard.vue'
+import PageHeader from '@/admin/Components/PageHeader.vue'
+import LinkButton from '@/admin/Components/LinkButton.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Accounts/AccountDeletionArchive']>()
 

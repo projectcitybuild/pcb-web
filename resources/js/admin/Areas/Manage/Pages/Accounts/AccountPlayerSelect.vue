@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3'
-import ManageFormPage from '../../../../Components/ManageFormPage.vue'
-import ErrorAlert from '../../../../Components/ErrorAlert.vue'
-import FilledButton from '../../../../Components/FilledButton.vue'
-import Spinner from '../../../../Components/Spinner.vue'
-import PlayerPicker from '../../../../Components/PlayerPicker.vue'
+import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
+import ErrorAlert from '@/admin/Components/ErrorAlert.vue'
+import FilledButton from '@/admin/Components/FilledButton.vue'
+import Spinner from '@/admin/Components/Spinner.vue'
+import PlayerPicker from '@/admin/Components/PlayerPicker.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Accounts/AccountPlayerSelect']>()
 

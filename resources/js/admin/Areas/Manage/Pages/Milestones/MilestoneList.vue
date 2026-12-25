@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { Routes } from '../../../../Navigation/Routes'
+import { Routes } from '@/admin/Navigation/Routes'
 import { Deferred, Head } from '@inertiajs/vue3'
 import MilestoneListTable from './Partials/MilestoneListTable.vue'
-import InfinitePagination from '../../../../Components/InfinitePagination.vue'
-import SvgIcon, { Icons } from '../../../../Components/SvgIcon.vue'
-import TableSkeleton from '../../../../Components/TableSkeleton.vue'
+import InfinitePagination from '@/admin/Components/InfinitePagination.vue'
+import SvgIcon, { Icons } from '@/admin/Components/SvgIcon.vue'
+import TableSkeleton from '@/admin/Components/TableSkeleton.vue'
 import { ref } from 'vue'
-import usePermissions from '../../../../Composables/usePermissions'
-import PageHeader from '../../../../Components/PageHeader.vue'
-import ListPage from '../../../../Components/ListPage.vue'
-import LinkButton from '../../../../Components/LinkButton.vue'
+import usePermissions from '@/admin/Composables/usePermissions'
+import PageHeader from '@/admin/Components/PageHeader.vue'
+import ListPage from '@/admin/Components/ListPage.vue'
+import LinkButton from '@/admin/Components/LinkButton.vue'
 
 defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Milestones/MilestoneList']>()
 

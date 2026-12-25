@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ManageFormPage from '../../../../Components/ManageFormPage.vue'
+import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
 import PlayerForm from './Partials/PlayerForm.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Players/PlayerEdit']>()

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
-import { Routes } from '../../../../Navigation/Routes'
-import Badge from '../../../../Components/Badge.vue'
-import PageHeader from '../../../../Components/PageHeader.vue'
-import RelativeTime from '../../../../Components/RelativeTime.vue'
+import { Routes } from '@/admin/Navigation/Routes'
+import Badge from '@/admin/Components/Badge.vue'
+import PageHeader from '@/admin/Components/PageHeader.vue'
+import RelativeTime from '@/admin/Components/RelativeTime.vue'
 
 const props = defineProps<AdminPageProps<'audit/ItemContentAudits/ItemContentAuditList'>>()
 const filterForm = useForm({ ...props.filters })

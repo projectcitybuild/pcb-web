@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Deferred, Head } from '@inertiajs/vue3'
-import { Routes } from '../../../../Navigation/Routes'
-import InfinitePagination from '../../../../Components/InfinitePagination.vue'
-import PageHeader from '../../../../Components/PageHeader.vue'
-import ListPage from '../../../../Components/ListPage.vue'
-import TableSkeleton from '../../../../Components/TableSkeleton.vue'
+import { Routes } from '@/admin/Navigation/Routes'
+import InfinitePagination from '@/admin/Components/InfinitePagination.vue'
+import PageHeader from '@/admin/Components/PageHeader.vue'
+import ListPage from '@/admin/Components/ListPage.vue'
+import TableSkeleton from '@/admin/Components/TableSkeleton.vue'
 import { ref } from 'vue'
-import LinkButton from '../../../../Components/LinkButton.vue'
+import LinkButton from '@/admin/Components/LinkButton.vue'
 import RoleMemberListTable from '../Roles/Partials/RoleMemberListTable.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Badges/BadgeAccountList']>()

@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { Routes } from '../../../../../Navigation/Routes'
-import LinkButton from '../../../../../Components/LinkButton.vue'
+import { Routes } from '@/admin/Navigation/Routes'
+import LinkButton from '@/admin/Components/LinkButton.vue'
 import { Link } from '@inertiajs/vue3'
-import OutlinedButton from '../../../../../Components/OutlinedButton.vue'
-import SvgIcon from '../../../../../Components/SvgIcon.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import DataTable from '../../../../../Components/DataTable.vue'
-import usePermissions from '../../../../../Composables/usePermissions'
-import type { SortableTableProps } from '../../../../../Composables/useTableSorting'
+import OutlinedButton from '@/admin/Components/OutlinedButton.vue'
+import SvgIcon from '@/admin/Components/SvgIcon.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import DataTable from '@/admin/Components/DataTable.vue'
+import usePermissions from '@/admin/Composables/usePermissions'
+import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {
     tokens: App.Http.Data.AdminServerTokenData[],

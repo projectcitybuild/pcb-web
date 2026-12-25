@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
-import FormActions from '../../../../../Components/Forms/FormActions.vue'
-import FormErrorSummary from '../../../../../Components/Forms/FormErrorSummary.vue'
-import FormField from '../../../../../Components/Forms/FormField.vue'
-import FormSection from '../../../../../Components/Forms/FormSection.vue'
-import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUnsavedChangesWarning'
-import Input from '../../../../../Components/Input.vue'
-import OutlinedButton from '../../../../../Components/OutlinedButton.vue'
-import Select from '../../../../../Components/Select.vue'
-import Textarea from '../../../../../Components/Textarea.vue'
-import { Routes } from '../../../../../Navigation/Routes'
+import FormActions from '@/admin/Components/Forms/FormActions.vue'
+import FormErrorSummary from '@/admin/Components/Forms/FormErrorSummary.vue'
+import FormField from '@/admin/Components/Forms/FormField.vue'
+import FormSection from '@/admin/Components/Forms/FormSection.vue'
+import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
+import Input from '@/admin/Components/Input.vue'
+import OutlinedButton from '@/admin/Components/OutlinedButton.vue'
+import Select from '@/admin/Components/Select.vue'
+import Textarea from '@/admin/Components/Textarea.vue'
+import { Routes } from '@/admin/Navigation/Routes'
 
 interface Props {
     product?: App.Http.Data.AdminProductData,

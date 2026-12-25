@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import SvgIcon from './SvgIcon.vue'
-import { Icons } from '../Components/SvgIcon.vue'
+import { Icons } from './SvgIcon.vue'
 
 interface Props {
     errors: object,

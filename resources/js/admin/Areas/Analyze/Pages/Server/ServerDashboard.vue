@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import { computed, reactive, ref, watch } from 'vue'
-import { Routes } from '../../../../Navigation/Routes'
-import BarList from '../../../../Components/BarList.vue'
-import Card from '../../../../Components/Card.vue'
-import ErrorAlert from '../../../../Components/ErrorAlert.vue'
-import PageHeader from '../../../../Components/PageHeader.vue'
-import ProportionBar from '../../../../Components/ProportionBar.vue'
-import StackedColumnGraph from '../../../../Components/StackedColumnGraph.vue'
-import usePermissions from '../../../../Composables/usePermissions'
-import { formatPlayTime } from '../../../../Utilities/DateFormatter'
-import AnalyticsFilterCard from '../../AnalyticsFilterCard.vue'
+import { Routes } from '@/admin/Navigation/Routes'
+import BarList from '@/admin/Components/BarList.vue'
+import Card from '@/admin/Components/Card.vue'
+import ErrorAlert from '@/admin/Components/ErrorAlert.vue'
+import PageHeader from '@/admin/Components/PageHeader.vue'
+import ProportionBar from '@/admin/Components/ProportionBar.vue'
+import StackedColumnGraph from '@/admin/Components/StackedColumnGraph.vue'
+import usePermissions from '@/admin/Composables/usePermissions'
+import { formatPlayTime } from '@/admin/Utilities/DateFormatter'
+import AnalyticsFilterCard from '@/admin/Areas/Analyze/AnalyticsFilterCard.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['analyze/Server/ServerDashboard']>()
 

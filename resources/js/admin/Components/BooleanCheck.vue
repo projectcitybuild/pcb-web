@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Icons } from '../Components/SvgIcon.vue';
+import { Icons } from './SvgIcon.vue';
 import SvgIcon from './SvgIcon.vue'
 
 defineProps({

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3'
 import PermissionListTable from './Partials/PermissionListTable.vue'
-import PageHeader from '../../../../Components/PageHeader.vue'
-import ListPage from '../../../../Components/ListPage.vue'
+import PageHeader from '@/admin/Components/PageHeader.vue'
+import ListPage from '@/admin/Components/ListPage.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Permissions/PermissionList']>()
 </script>

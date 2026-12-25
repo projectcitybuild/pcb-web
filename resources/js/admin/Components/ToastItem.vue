@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import SvgIcon from './SvgIcon.vue'
-import { Icons } from '../Components/SvgIcon.vue'
+import { Icons } from './SvgIcon.vue'
 import type { Toast } from '../Composables/useToast'
 
 const props = defineProps<{

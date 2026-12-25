@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import DataTable from '../../../../../Components/DataTable.vue'
-import LinkButton from '../../../../../Components/LinkButton.vue'
-import SvgIcon from '../../../../../Components/SvgIcon.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import usePermissions from '../../../../../Composables/usePermissions'
-import type { SortableTableProps } from '../../../../../Composables/useTableSorting'
-import { Routes } from '../../../../../Navigation/Routes'
+import DataTable from '@/admin/Components/DataTable.vue'
+import LinkButton from '@/admin/Components/LinkButton.vue'
+import SvgIcon from '@/admin/Components/SvgIcon.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import usePermissions from '@/admin/Composables/usePermissions'
+import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
+import { Routes } from '@/admin/Navigation/Routes'
 
 interface Props extends SortableTableProps {
     perks: App.Http.Data.AdminPerkData[],

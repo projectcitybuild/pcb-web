@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { Routes } from '../../../../../Navigation/Routes'
+import { Routes } from '@/admin/Navigation/Routes'
 import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
-import DateTimePicker from '../../../../../Components/DateTimePicker.vue'
-import DangerZone from '../../../../../Components/Forms/DangerZone.vue'
-import FormActions from '../../../../../Components/Forms/FormActions.vue'
-import FormErrorSummary from '../../../../../Components/Forms/FormErrorSummary.vue'
-import FormField from '../../../../../Components/Forms/FormField.vue'
-import FormSection from '../../../../../Components/Forms/FormSection.vue'
-import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUnsavedChangesWarning'
-import Input from '../../../../../Components/Input.vue'
+import DateTimePicker from '@/admin/Components/DateTimePicker.vue'
+import DangerZone from '@/admin/Components/Forms/DangerZone.vue'
+import FormActions from '@/admin/Components/Forms/FormActions.vue'
+import FormErrorSummary from '@/admin/Components/Forms/FormErrorSummary.vue'
+import FormField from '@/admin/Components/Forms/FormField.vue'
+import FormSection from '@/admin/Components/Forms/FormSection.vue'
+import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
+import Input from '@/admin/Components/Input.vue'
 
 interface Props {
     donation?: App.Http.Data.AdminDonationData,

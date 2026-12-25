@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import DataTable from '../../../../../Components/DataTable.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import { formatDuration } from '../../../../../Utilities/DateFormatter'
-import RelativeTime from '../../../../../Components/RelativeTime.vue'
+import DataTable from '@/admin/Components/DataTable.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import { formatDuration } from '@/admin/Utilities/DateFormatter'
+import RelativeTime from '@/admin/Components/RelativeTime.vue'
 
 interface Props {
     sessions: App.Http.Data.MinecraftPlayerSessionData[]

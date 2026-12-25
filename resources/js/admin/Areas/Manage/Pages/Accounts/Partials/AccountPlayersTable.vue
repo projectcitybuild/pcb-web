@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { Routes } from '../../../../../Navigation/Routes'
+import { Routes } from '@/admin/Navigation/Routes'
 import { Link } from '@inertiajs/vue3'
-import MinecraftAvatar from '../../../../../Components/MinecraftAvatar.vue'
-import FilledButton from '../../../../../Components/FilledButton.vue'
-import DataTable from '../../../../../Components/DataTable.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
+import MinecraftAvatar from '@/admin/Components/MinecraftAvatar.vue'
+import FilledButton from '@/admin/Components/FilledButton.vue'
+import DataTable from '@/admin/Components/DataTable.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
 
 interface Props {
     players: App.Http.Data.MinecraftPlayerData[],

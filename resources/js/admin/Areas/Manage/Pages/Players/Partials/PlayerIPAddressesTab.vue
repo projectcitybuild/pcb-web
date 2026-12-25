@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import Card from '../../../../../Components/ManageCard.vue'
-import TabPanel from '../../../../../Components/TabPanel.vue'
+import Card from '@/admin/Components/ManageCard.vue'
+import TabPanel from '@/admin/Components/TabPanel.vue'
 import PlayerIPListTable from './PlayerIPListTable.vue'
-import InfinitePagination from '../../../../../Components/InfinitePagination.vue'
-import usePermissions from '../../../../../Composables/usePermissions'
+import InfinitePagination from '@/admin/Components/InfinitePagination.vue'
+import usePermissions from '@/admin/Composables/usePermissions'
 
 interface Props {
     player: App.Http.Data.MinecraftPlayerData

@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { Routes } from '../../../../Navigation/Routes'
+import { Routes } from '@/admin/Navigation/Routes'
 import { Deferred, Head } from '@inertiajs/vue3'
 import WorldListTable from './Partials/WorldListTable.vue'
-import InfinitePagination from '../../../../Components/InfinitePagination.vue'
-import SvgIcon from '../../../../Components/SvgIcon.vue'
-import TableSkeleton from '../../../../Components/TableSkeleton.vue'
+import InfinitePagination from '@/admin/Components/InfinitePagination.vue'
+import SvgIcon from '@/admin/Components/SvgIcon.vue'
+import TableSkeleton from '@/admin/Components/TableSkeleton.vue'
 import { ref } from 'vue'
-import { Icons } from '../../../../Components/SvgIcon.vue'
-import usePermissions from '../../../../Composables/usePermissions'
-import PageHeader from '../../../../Components/PageHeader.vue'
-import LinkButton from '../../../../Components/LinkButton.vue'
-import ListPage from '../../../../Components/ListPage.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import usePermissions from '@/admin/Composables/usePermissions'
+import PageHeader from '@/admin/Components/PageHeader.vue'
+import LinkButton from '@/admin/Components/LinkButton.vue'
+import ListPage from '@/admin/Components/ListPage.vue'
 
 defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Worlds/WorldList']>()
 

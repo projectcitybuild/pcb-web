@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3'
 import { computed, ref } from 'vue'
-import ConfirmDialog from '../../../../../Components/ConfirmDialog.vue'
-import DataTable from '../../../../../Components/DataTable.vue'
-import OutlinedButton from '../../../../../Components/OutlinedButton.vue'
-import Pill from '../../../../../Components/Pill.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import usePermissions from '../../../../../Composables/usePermissions'
-import type { SortableTableProps } from '../../../../../Composables/useTableSorting'
-import { Routes } from '../../../../../Navigation/Routes'
+import ConfirmDialog from '@/admin/Components/ConfirmDialog.vue'
+import DataTable from '@/admin/Components/DataTable.vue'
+import OutlinedButton from '@/admin/Components/OutlinedButton.vue'
+import Pill from '@/admin/Components/Pill.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import usePermissions from '@/admin/Composables/usePermissions'
+import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
+import { Routes } from '@/admin/Navigation/Routes'
 
 type Purchase = App.Http.Data.AdminPurchaseData
 type PillVariant = 'default' | 'danger' | 'success' | 'warning'

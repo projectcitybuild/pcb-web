@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Routes } from '../../../../../Navigation/Routes'
+import { Routes } from '@/admin/Navigation/Routes'
 import { Link } from '@inertiajs/vue3'
-import BooleanCheck from '../../../../../Components/BooleanCheck.vue'
-import DataTable from '../../../../../Components/DataTable.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import type { SortableTableProps } from '../../../../../Composables/useTableSorting'
-import usePermissions from '../../../../../Composables/usePermissions'
+import BooleanCheck from '@/admin/Components/BooleanCheck.vue'
+import DataTable from '@/admin/Components/DataTable.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
+import usePermissions from '@/admin/Composables/usePermissions'
 
 interface Props extends SortableTableProps {
     accounts: App.Http.Data.AdminAccountData[],

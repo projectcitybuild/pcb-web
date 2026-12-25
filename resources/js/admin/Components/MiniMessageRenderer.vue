@@ -2,7 +2,7 @@
 import type { MiniMessage as MiniMessageApi } from 'minimessage-js'
 import miniMessageModuleUrl from 'minimessage-js/dist/minimessage.esm.js?url'
 import { onMounted, ref, watch } from 'vue'
-import { loadMailMiniMessage } from '../../lib/mail-minimessage'
+import { loadMailMiniMessage } from '@/lib/mail-minimessage'
 
 interface Props {
     text: string,

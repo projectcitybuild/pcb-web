@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { formatDateTime } from '../../../../../Utilities/DateFormatter'
+import { formatDateTime } from '@/admin/Utilities/DateFormatter'
 
 type Run = AdminInertiaPageProps['audit/BackgroundJobs/ScheduledTasks']['scheduledTasks'][number]['recentRuns'][number]
 

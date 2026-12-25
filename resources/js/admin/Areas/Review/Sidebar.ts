@@ -1,5 +1,5 @@
-import { Routes } from '../../Navigation/Routes'
-import type { SidebarSection } from '../../Navigation/Sidebar'
+import { Routes } from '@/admin/Navigation/Routes'
+import type { SidebarSection } from '@/admin/Navigation/Sidebar'
 
 export const sidebarMenu: SidebarSection[] = [
     {

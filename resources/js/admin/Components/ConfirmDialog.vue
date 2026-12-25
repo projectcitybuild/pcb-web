@@ -2,7 +2,7 @@
 import { ref, useId } from 'vue'
 import Dialog from './Dialog.vue'
 import SvgIcon from './SvgIcon.vue'
-import { Icons } from '../Components/SvgIcon.vue'
+import { Icons } from './SvgIcon.vue'
 import FilledButton from './FilledButton.vue'
 import OutlinedButton from './OutlinedButton.vue'
 

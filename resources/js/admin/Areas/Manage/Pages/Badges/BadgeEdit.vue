@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ManageFormPage from '../../../../Components/ManageFormPage.vue'
+import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
 import BadgeForm from './Partials/BadgeForm.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Badges/BadgeEdit']>()

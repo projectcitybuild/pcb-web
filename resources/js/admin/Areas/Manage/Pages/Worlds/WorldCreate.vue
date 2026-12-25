@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ManageFormPage from '../../../../Components/ManageFormPage.vue'
+import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
 import WorldForm from './Partials/WorldForm.vue'
 </script>
 

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Routes } from '../../../../../Navigation/Routes'
+import { Routes } from '@/admin/Navigation/Routes'
 import { Link } from '@inertiajs/vue3'
-import { ApplicationStatus } from '../../../../../../generated/openapi-enums'
-import MinecraftAvatar from '../../../../../Components/MinecraftAvatar.vue'
-import Badge from '../../../../../Components/Badge.vue'
-import { distance } from '../../../../../Utilities/DateFormatter'
-import RelativeTime from '../../../../../Components/RelativeTime.vue'
+import { ApplicationStatus } from '@/generated/openapi-enums'
+import MinecraftAvatar from '@/admin/Components/MinecraftAvatar.vue'
+import Badge from '@/admin/Components/Badge.vue'
+import { distance } from '@/admin/Utilities/DateFormatter'
+import RelativeTime from '@/admin/Components/RelativeTime.vue'
 
 const statusLabels: Record<App.Domains.MinecraftBuilderRankApplications.Data.ApplicationStatus, string> = {
     [ApplicationStatus.pending]: 'Awaiting review',

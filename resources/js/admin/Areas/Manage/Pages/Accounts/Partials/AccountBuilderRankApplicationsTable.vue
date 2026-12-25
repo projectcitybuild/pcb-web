@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { Routes } from '../../../../../Navigation/Routes'
-import InfinitePagination from '../../../../../Components/InfinitePagination.vue'
-import OutlinedButton from '../../../../../Components/OutlinedButton.vue'
-import { ApplicationStatus } from '../../../../../../generated/openapi-enums'
-import Pill from '../../../../../Components/Pill.vue'
-import DataTable from '../../../../../Components/DataTable.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import RelativeTime from '../../../../../Components/RelativeTime.vue'
+import { Routes } from '@/admin/Navigation/Routes'
+import InfinitePagination from '@/admin/Components/InfinitePagination.vue'
+import OutlinedButton from '@/admin/Components/OutlinedButton.vue'
+import { ApplicationStatus } from '@/generated/openapi-enums'
+import Pill from '@/admin/Components/Pill.vue'
+import DataTable from '@/admin/Components/DataTable.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import RelativeTime from '@/admin/Components/RelativeTime.vue'
 
 interface Props {
     account_id: number,

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
-import { Routes } from '../../../../Navigation/Routes'
-import Badge from '../../../../Components/Badge.vue'
-import PageHeader from '../../../../Components/PageHeader.vue'
-import Timeline from '../../../../Components/Timeline.vue'
-import TimelineItem from '../../../../Components/TimelineItem.vue'
-import { formatDateTime } from '../../../../Utilities/DateFormatter'
-import DateTime from '../../../../Components/DateTime.vue'
-import RelativeTime from '../../../../Components/RelativeTime.vue'
+import { Routes } from '@/admin/Navigation/Routes'
+import Badge from '@/admin/Components/Badge.vue'
+import PageHeader from '@/admin/Components/PageHeader.vue'
+import Timeline from '@/admin/Components/Timeline.vue'
+import TimelineItem from '@/admin/Components/TimelineItem.vue'
+import { formatDateTime } from '@/admin/Utilities/DateFormatter'
+import DateTime from '@/admin/Components/DateTime.vue'
+import RelativeTime from '@/admin/Components/RelativeTime.vue'
 
 const props = defineProps<AdminPageProps<'review/SecurityAlerts/SecurityAlertShow'>>()
 

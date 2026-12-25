@@ -3,7 +3,7 @@ import { computed, provide, ref, useId } from 'vue'
 import Card from './ManageCard.vue'
 import Button from './Button.vue'
 import SvgIcon from './SvgIcon.vue'
-import { Icons } from '../Components/SvgIcon.vue'
+import { Icons } from './SvgIcon.vue'
 import { listTotalKey } from './listTotal'
 
 interface Props {

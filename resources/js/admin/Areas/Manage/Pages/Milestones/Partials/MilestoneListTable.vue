@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { Routes } from '../../../../../Navigation/Routes'
-import SvgIcon, { Icons } from '../../../../../Components/SvgIcon.vue'
-import DataTable from '../../../../../Components/DataTable.vue'
-import usePermissions from '../../../../../Composables/usePermissions'
-import LinkButton from '../../../../../Components/LinkButton.vue'
-import type { SortableTableProps } from '../../../../../Composables/useTableSorting'
+import { Routes } from '@/admin/Navigation/Routes'
+import SvgIcon, { Icons } from '@/admin/Components/SvgIcon.vue'
+import DataTable from '@/admin/Components/DataTable.vue'
+import usePermissions from '@/admin/Composables/usePermissions'
+import LinkButton from '@/admin/Components/LinkButton.vue'
+import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {
     milestones: App.Http.Data.AdminMilestoneData[],

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import Card from '../../../../../Components/ManageCard.vue'
+import Card from '@/admin/Components/ManageCard.vue'
 import AccountBanAppealsTable from './AccountBanAppealsTable.vue'
 import AccountBuilderRankApplicationsTable from './AccountBuilderRankApplicationsTable.vue'
-import TabPanel from '../../../../../Components/TabPanel.vue'
+import TabPanel from '@/admin/Components/TabPanel.vue'
 
 interface Props {
     account: App.Http.Data.AdminAccountData,

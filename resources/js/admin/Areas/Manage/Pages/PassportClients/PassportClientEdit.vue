@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import ManageFormPage from '../../../../Components/ManageFormPage.vue'
+import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
 import PassportClientForm from './Partials/PassportClientForm.vue'
 import type { PassportClientFormData } from './Partials/PassportClientForm.vue'
-import { Routes } from '../../../../Navigation/Routes'
+import { Routes } from '@/admin/Navigation/Routes'
 import type { InertiaForm } from '@inertiajs/vue3'
-import CopyIconButton from '../../../../Components/CopyIconButton.vue'
+import CopyIconButton from '@/admin/Components/CopyIconButton.vue'
 
 const props = defineProps<AdminPageProps<'manage/PassportClients/PassportClientEdit'>>()
 

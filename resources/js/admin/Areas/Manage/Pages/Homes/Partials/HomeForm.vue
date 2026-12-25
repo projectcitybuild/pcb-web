@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { Routes } from '../../../../../Navigation/Routes'
+import { Routes } from '@/admin/Navigation/Routes'
 import { useForm } from '@inertiajs/vue3'
 import { computed } from 'vue'
-import PlayerPicker from '../../../../../Components/PlayerPicker.vue'
-import CoordinateFields from '../../../../../Components/Forms/CoordinateFields.vue'
-import DangerZone from '../../../../../Components/Forms/DangerZone.vue'
-import FormActions from '../../../../../Components/Forms/FormActions.vue'
-import FormErrorSummary from '../../../../../Components/Forms/FormErrorSummary.vue'
-import FormField from '../../../../../Components/Forms/FormField.vue'
-import FormSection from '../../../../../Components/Forms/FormSection.vue'
-import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUnsavedChangesWarning'
-import Input from '../../../../../Components/Input.vue'
-import Select from '../../../../../Components/Select.vue'
+import PlayerPicker from '@/admin/Components/PlayerPicker.vue'
+import CoordinateFields from '@/admin/Components/Forms/CoordinateFields.vue'
+import DangerZone from '@/admin/Components/Forms/DangerZone.vue'
+import FormActions from '@/admin/Components/Forms/FormActions.vue'
+import FormErrorSummary from '@/admin/Components/Forms/FormErrorSummary.vue'
+import FormField from '@/admin/Components/Forms/FormField.vue'
+import FormSection from '@/admin/Components/Forms/FormSection.vue'
+import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
+import Input from '@/admin/Components/Input.vue'
+import Select from '@/admin/Components/Select.vue'
 
 interface Props {
     home?: App.Http.Data.MinecraftHomeData,

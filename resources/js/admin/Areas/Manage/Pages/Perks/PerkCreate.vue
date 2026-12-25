@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import ManageFormPage from '../../../../Components/ManageFormPage.vue'
-import { Routes } from '../../../../Navigation/Routes'
+import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
+import { Routes } from '@/admin/Navigation/Routes'
 import PerkForm from './Partials/PerkForm.vue'
 
 defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Perks/PerkCreate']>()

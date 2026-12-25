@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Routes } from '../../../../../Navigation/Routes'
-import DataTable from '../../../../../Components/DataTable.vue'
-import LinkButton from '../../../../../Components/LinkButton.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import usePermissions from '../../../../../Composables/usePermissions'
+import { Routes } from '@/admin/Navigation/Routes'
+import DataTable from '@/admin/Components/DataTable.vue'
+import LinkButton from '@/admin/Components/LinkButton.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import usePermissions from '@/admin/Composables/usePermissions'
 
 interface Props {
     trophies: App.Http.Data.AdminTrophyData[],

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Routes } from '../../../../Navigation/Routes'
+import { Routes } from '@/admin/Navigation/Routes'
 import { useForm } from '@inertiajs/vue3'
 import { ref } from 'vue'
-import ManageFormPage from '../../../../Components/ManageFormPage.vue'
-import Button from '../../../../Components/Button.vue'
-import LinkButton from '../../../../Components/LinkButton.vue'
-import MailPreview from '../../../../Components/PlayerMail/MailPreview.vue'
+import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
+import Button from '@/admin/Components/Button.vue'
+import LinkButton from '@/admin/Components/LinkButton.vue'
+import MailPreview from '@/admin/Components/PlayerMail/MailPreview.vue'
 
 defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/PlayerMail/Create']>()
 

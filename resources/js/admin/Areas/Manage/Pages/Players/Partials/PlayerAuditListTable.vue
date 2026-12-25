@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import DataTable from '../../../../../Components/DataTable.vue'
-import LinkButton from '../../../../../Components/LinkButton.vue'
-import SvgIcon from '../../../../../Components/SvgIcon.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import RelativeTime from '../../../../../Components/RelativeTime.vue'
+import DataTable from '@/admin/Components/DataTable.vue'
+import LinkButton from '@/admin/Components/LinkButton.vue'
+import SvgIcon from '@/admin/Components/SvgIcon.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import RelativeTime from '@/admin/Components/RelativeTime.vue'
 
 interface Props {
     audits: App.Http.Data.AdminAuditListEntryData[]

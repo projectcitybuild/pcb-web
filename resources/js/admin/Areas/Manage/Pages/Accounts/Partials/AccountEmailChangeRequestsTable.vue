@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import OutlinedButton from '../../../../../Components/OutlinedButton.vue'
+import OutlinedButton from '@/admin/Components/OutlinedButton.vue'
 import { ref } from 'vue'
-import ConfirmDialog from '../../../../../Components/ConfirmDialog.vue'
+import ConfirmDialog from '@/admin/Components/ConfirmDialog.vue'
 import { router } from '@inertiajs/vue3'
-import DataTable from '../../../../../Components/DataTable.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import RelativeTime from '../../../../../Components/RelativeTime.vue'
+import DataTable from '@/admin/Components/DataTable.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import RelativeTime from '@/admin/Components/RelativeTime.vue'
 
 interface Props {
     requests: App.Http.Data.AdminEmailChangeData[],

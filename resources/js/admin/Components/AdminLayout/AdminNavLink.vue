@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
 import Badge from '../Badge.vue'
-import { isAdminPathActive } from '../../Navigation/useAdminNavigation'
+import { isAdminPathActive } from '@/admin/Navigation/useAdminNavigation'
 
 const props = defineProps<{
     href: string

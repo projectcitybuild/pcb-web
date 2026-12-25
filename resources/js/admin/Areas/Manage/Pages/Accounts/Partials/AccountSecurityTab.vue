@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3'
 import { ref } from 'vue'
-import Card from '../../../../../Components/ManageCard.vue'
-import FilledButton from '../../../../../Components/FilledButton.vue'
-import OutlinedButton from '../../../../../Components/OutlinedButton.vue'
-import ConfirmDialog from '../../../../../Components/ConfirmDialog.vue'
-import SvgIcon from '../../../../../Components/SvgIcon.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import usePermissions from '../../../../../Composables/usePermissions'
+import Card from '@/admin/Components/ManageCard.vue'
+import FilledButton from '@/admin/Components/FilledButton.vue'
+import OutlinedButton from '@/admin/Components/OutlinedButton.vue'
+import ConfirmDialog from '@/admin/Components/ConfirmDialog.vue'
+import SvgIcon from '@/admin/Components/SvgIcon.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import usePermissions from '@/admin/Composables/usePermissions'
 import AccountActivationsTable from './AccountActivationsTable.vue'
 import AccountEmailChangeRequestsTable from './AccountEmailChangeRequestsTable.vue'
-import TabPanel from '../../../../../Components/TabPanel.vue'
+import TabPanel from '@/admin/Components/TabPanel.vue'
 
 interface Props {
     account: App.Http.Data.AdminAccountData,

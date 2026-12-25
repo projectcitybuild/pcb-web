@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import SvgIcon from '../SvgIcon.vue'
-import { Icons, type IconComponent } from '../../Components/SvgIcon.vue'
+import { Icons, type IconComponent } from '../SvgIcon.vue'
 import { Link } from '@inertiajs/vue3'
-import { Routes } from '../../Navigation/Routes'
-import { preloadAreaPages, type AreaId } from '../../Navigation/areaPages'
+import { Routes } from '@/admin/Navigation/Routes'
+import { preloadAreaPages, type AreaId } from '@/admin/Navigation/areaPages'
 import AdminAccountMenu from './AdminAccountMenu.vue'
-import useAdminNavigation, { adminAreas } from '../../Navigation/useAdminNavigation'
+import useAdminNavigation, { adminAreas } from '@/admin/Navigation/useAdminNavigation'
 
 const props = defineProps<{
     areaBadges: Record<string, number | string>

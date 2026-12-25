@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { Routes } from '../../../../../Navigation/Routes'
-import LinkButton from '../../../../../Components/LinkButton.vue'
-import SvgIcon from '../../../../../Components/SvgIcon.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
+import { Routes } from '@/admin/Navigation/Routes'
+import LinkButton from '@/admin/Components/LinkButton.vue'
+import SvgIcon from '@/admin/Components/SvgIcon.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
 import { computed } from 'vue'
-import DataTable from '../../../../../Components/DataTable.vue'
-import type { SortableTableProps } from '../../../../../Composables/useTableSorting'
-import usePermissions from '../../../../../Composables/usePermissions'
-import Pill from '../../../../../Components/Pill.vue'
+import DataTable from '@/admin/Components/DataTable.vue'
+import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
+import usePermissions from '@/admin/Composables/usePermissions'
+import Pill from '@/admin/Components/Pill.vue'
 
 interface Props extends SortableTableProps {
     perks: App.Http.Data.AdminDonationPerkData[],

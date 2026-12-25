@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { Routes } from '../../../../../Navigation/Routes'
+import { Routes } from '@/admin/Navigation/Routes'
 import { Link } from '@inertiajs/vue3'
-import MinecraftAvatar from '../../../../../Components/MinecraftAvatar.vue'
-import SvgIcon from '../../../../../Components/SvgIcon.vue'
-import DataTable from '../../../../../Components/DataTable.vue'
-import usePermissions from '../../../../../Composables/usePermissions'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import LinkButton from '../../../../../Components/LinkButton.vue'
-import CopyIconButton from '../../../../../Components/CopyIconButton.vue'
-import { formatLocationCoordinates } from '../../../../../Utilities/LocationCoordinates'
-import type { SortableTableProps } from '../../../../../Composables/useTableSorting'
+import MinecraftAvatar from '@/admin/Components/MinecraftAvatar.vue'
+import SvgIcon from '@/admin/Components/SvgIcon.vue'
+import DataTable from '@/admin/Components/DataTable.vue'
+import usePermissions from '@/admin/Composables/usePermissions'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import LinkButton from '@/admin/Components/LinkButton.vue'
+import CopyIconButton from '@/admin/Components/CopyIconButton.vue'
+import { formatLocationCoordinates } from '@/admin/Utilities/LocationCoordinates'
+import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {
     homes: App.Http.Data.MinecraftHomeData[],

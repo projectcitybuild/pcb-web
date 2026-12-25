@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AdminLayout from './AdminLayout.vue'
-import useAdminNavigation, { type AdminNavigationEntry } from '../../Navigation/useAdminNavigation'
-import { sidebarMenu as manageNavigation } from '../../Areas/Manage/Sidebar.js'
-import { sidebarMenu as reviewNavigation } from '../../Areas/Review/Sidebar.js'
-import { sidebarMenu as auditingNavigation } from '../../Areas/Audit/Sidebar.js'
-import { sidebarMenu as analyzeNavigation } from '../../Areas/Analyze/Sidebar'
+import useAdminNavigation, { type AdminNavigationEntry } from '@/admin/Navigation/useAdminNavigation'
+import { sidebarMenu as manageNavigation } from '@/admin/Areas/Manage/Sidebar'
+import { sidebarMenu as reviewNavigation } from '@/admin/Areas/Review/Sidebar'
+import { sidebarMenu as auditingNavigation } from '@/admin/Areas/Audit/Sidebar'
+import { sidebarMenu as analyzeNavigation } from '@/admin/Areas/Analyze/Sidebar'
 import { usePage } from '@inertiajs/vue3'
 
 const page = usePage()

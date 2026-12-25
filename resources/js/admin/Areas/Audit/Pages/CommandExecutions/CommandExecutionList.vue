@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3'
 import { computed, reactive, watch } from 'vue'
-import Badge from '../../../../Components/Badge.vue'
-import DataTable from '../../../../Components/DataTable.vue'
-import { Icons } from '../../../../Components/SvgIcon.vue'
-import ListPage from '../../../../Components/ListPage.vue'
-import OutlinedButton from '../../../../Components/OutlinedButton.vue'
-import PageHeader from '../../../../Components/PageHeader.vue'
-import { useServerListSorting } from '../../../../Composables/useTableSorting'
-import RelativeTime from '../../../../Components/RelativeTime.vue'
+import Badge from '@/admin/Components/Badge.vue'
+import DataTable from '@/admin/Components/DataTable.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import ListPage from '@/admin/Components/ListPage.vue'
+import OutlinedButton from '@/admin/Components/OutlinedButton.vue'
+import PageHeader from '@/admin/Components/PageHeader.vue'
+import { useServerListSorting } from '@/admin/Composables/useTableSorting'
+import RelativeTime from '@/admin/Components/RelativeTime.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['audit/CommandExecutions/CommandExecutionList']>()
 const filters = reactive({ ...props.filters })

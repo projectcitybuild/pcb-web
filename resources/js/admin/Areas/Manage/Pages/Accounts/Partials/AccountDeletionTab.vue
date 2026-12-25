@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3'
 import { ref } from 'vue'
-import Card from '../../../../../Components/ManageCard.vue'
-import Pill from '../../../../../Components/Pill.vue'
-import DateTime from '../../../../../Components/DateTime.vue'
-import LinkButton from '../../../../../Components/LinkButton.vue'
-import OutlinedButton from '../../../../../Components/OutlinedButton.vue'
-import ConfirmDialog from '../../../../../Components/ConfirmDialog.vue'
-import TabPanel from '../../../../../Components/TabPanel.vue'
-import usePermissions from '../../../../../Composables/usePermissions'
-import useToast from '../../../../../Composables/useToast'
+import Card from '@/admin/Components/ManageCard.vue'
+import Pill from '@/admin/Components/Pill.vue'
+import DateTime from '@/admin/Components/DateTime.vue'
+import LinkButton from '@/admin/Components/LinkButton.vue'
+import OutlinedButton from '@/admin/Components/OutlinedButton.vue'
+import ConfirmDialog from '@/admin/Components/ConfirmDialog.vue'
+import TabPanel from '@/admin/Components/TabPanel.vue'
+import usePermissions from '@/admin/Composables/usePermissions'
+import useToast from '@/admin/Composables/useToast'
 
 interface Props {
     account: App.Http.Data.AdminAccountData,

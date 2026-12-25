@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { Routes } from '../../../../Navigation/Routes'
+import { Routes } from '@/admin/Navigation/Routes'
 import { Head } from '@inertiajs/vue3'
 import ServerListTable from './Partials/ServerListTable.vue'
-import SvgIcon from '../../../../Components/SvgIcon.vue'
-import { Icons } from '../../../../Components/SvgIcon.vue'
-import usePermissions from '../../../../Composables/usePermissions'
-import PageHeader from '../../../../Components/PageHeader.vue'
-import ListPage from '../../../../Components/ListPage.vue'
-import LinkButton from '../../../../Components/LinkButton.vue'
-import { useServerListSorting } from '../../../../Composables/useTableSorting'
+import SvgIcon from '@/admin/Components/SvgIcon.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import usePermissions from '@/admin/Composables/usePermissions'
+import PageHeader from '@/admin/Components/PageHeader.vue'
+import ListPage from '@/admin/Components/ListPage.vue'
+import LinkButton from '@/admin/Components/LinkButton.vue'
+import { useServerListSorting } from '@/admin/Composables/useTableSorting'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Servers/ServerList']>()
 const onSort = useServerListSorting(() => ({ sort: props.sort, direction: props.direction }))

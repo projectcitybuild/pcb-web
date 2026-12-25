@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Routes } from '../../Navigation/Routes'
+import { Routes } from '@/admin/Navigation/Routes'
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import SvgIcon from '../SvgIcon.vue'
-import { Icons } from '../../Components/SvgIcon.vue'
+import { Icons } from '../SvgIcon.vue'
 
 const props = withDefaults(defineProps<{
     collapsed?: boolean

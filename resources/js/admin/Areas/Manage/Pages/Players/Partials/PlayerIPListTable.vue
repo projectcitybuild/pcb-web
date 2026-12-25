@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import DataTable from '../../../../../Components/DataTable.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import RelativeTime from '../../../../../Components/RelativeTime.vue'
+import DataTable from '@/admin/Components/DataTable.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import RelativeTime from '@/admin/Components/RelativeTime.vue'
 
 interface Props {
     ips: App.Http.Data.MinecraftPlayerIpData[],

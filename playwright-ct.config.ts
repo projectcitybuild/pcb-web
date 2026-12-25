@@ -44,6 +44,9 @@ export default defineConfig({
         ctCacheDir: './storage/playwright/ct-cache',
         ctPort: 3100,
         ctViteConfig: {
+            resolve: {
+                alias: { '@': path.resolve(__dirname, 'resources/js') },
+            },
             plugins: [
                 tailwindcss(),
                 vue({ script: { globalTypeFiles } }),

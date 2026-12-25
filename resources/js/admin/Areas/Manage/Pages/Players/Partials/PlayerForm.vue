@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { Routes } from '../../../../../Navigation/Routes'
+import { Routes } from '@/admin/Navigation/Routes'
 import { useForm, usePage } from '@inertiajs/vue3'
 import { computed, ref } from 'vue'
-import PlayerPicker from '../../../../../Components/PlayerPicker.vue'
-import ChoiceCard from '../../../../../Components/Forms/ChoiceCard.vue'
-import FormActions from '../../../../../Components/Forms/FormActions.vue'
-import FormErrorSummary from '../../../../../Components/Forms/FormErrorSummary.vue'
-import FormField from '../../../../../Components/Forms/FormField.vue'
-import FormSection from '../../../../../Components/Forms/FormSection.vue'
-import DateTimeInput from '../../../../../Components/Forms/DateTimeInput.vue'
-import Input from '../../../../../Components/Input.vue'
-import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUnsavedChangesWarning'
+import PlayerPicker from '@/admin/Components/PlayerPicker.vue'
+import ChoiceCard from '@/admin/Components/Forms/ChoiceCard.vue'
+import FormActions from '@/admin/Components/Forms/FormActions.vue'
+import FormErrorSummary from '@/admin/Components/Forms/FormErrorSummary.vue'
+import FormField from '@/admin/Components/Forms/FormField.vue'
+import FormSection from '@/admin/Components/Forms/FormSection.vue'
+import DateTimeInput from '@/admin/Components/Forms/DateTimeInput.vue'
+import Input from '@/admin/Components/Input.vue'
+import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
 
 interface Props {
     player?: App.Http.Data.MinecraftPlayerData,

@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { Routes } from '../../Navigation/Routes'
+import { Routes } from '@/admin/Navigation/Routes'
 import { computed, inject, ref } from 'vue'
 import type { Ref } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
 import logo from '../../../../images/logo-alt.png'
 import SvgIcon from '../SvgIcon.vue'
-import { Icons } from '../../Components/SvgIcon.vue'
+import { Icons } from '../SvgIcon.vue'
 import ThemeToggle from './ThemeToggle.vue'
-import useAdminNavigation, { adminAreas, buildAdminBreadcrumbs } from '../../Navigation/useAdminNavigation'
-import type { AdminNavigationEntry } from '../../Navigation/useAdminNavigation'
+import useAdminNavigation, { adminAreas, buildAdminBreadcrumbs } from '@/admin/Navigation/useAdminNavigation'
+import type { AdminNavigationEntry } from '@/admin/Navigation/useAdminNavigation'
 
 const props = defineProps<{
     sidebarCollapsed: boolean

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import ManageFormPage from '../../../../Components/ManageFormPage.vue'
+import ManageFormPage from '@/admin/Components/ManageFormPage.vue'
 import PassportClientForm from './Partials/PassportClientForm.vue'
 import type { PassportClientFormData } from './Partials/PassportClientForm.vue'
-import { Routes } from '../../../../Navigation/Routes'
+import { Routes } from '@/admin/Navigation/Routes'
 import type { InertiaForm } from '@inertiajs/vue3'
 
 function submit(form: InertiaForm<PassportClientFormData>): void {

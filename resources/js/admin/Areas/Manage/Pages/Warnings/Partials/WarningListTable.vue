@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { Routes } from '../../../../../Navigation/Routes'
-import LinkButton from '../../../../../Components/LinkButton.vue'
+import { Routes } from '@/admin/Navigation/Routes'
+import LinkButton from '@/admin/Components/LinkButton.vue'
 import { Link } from '@inertiajs/vue3'
-import Pill from '../../../../../Components/Pill.vue'
-import OutlinedButton from '../../../../../Components/OutlinedButton.vue'
-import SvgIcon from '../../../../../Components/SvgIcon.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import DataTable from '../../../../../Components/DataTable.vue'
-import MinecraftAvatar from '../../../../../Components/MinecraftAvatar.vue'
-import usePermissions from '../../../../../Composables/usePermissions'
-import type { SortableTableProps } from '../../../../../Composables/useTableSorting'
+import Pill from '@/admin/Components/Pill.vue'
+import OutlinedButton from '@/admin/Components/OutlinedButton.vue'
+import SvgIcon from '@/admin/Components/SvgIcon.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import DataTable from '@/admin/Components/DataTable.vue'
+import MinecraftAvatar from '@/admin/Components/MinecraftAvatar.vue'
+import usePermissions from '@/admin/Composables/usePermissions'
+import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {
     warnings: App.Http.Data.AdminPlayerWarningData[],

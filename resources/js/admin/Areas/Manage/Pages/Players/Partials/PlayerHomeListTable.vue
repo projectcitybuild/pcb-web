@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { Routes } from '../../../../../Navigation/Routes'
-import usePermissions from '../../../../../Composables/usePermissions'
-import SvgIcon from '../../../../../Components/SvgIcon.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import LinkButton from '../../../../../Components/LinkButton.vue'
-import DataTable from '../../../../../Components/DataTable.vue'
-import CopyIconButton from '../../../../../Components/CopyIconButton.vue'
-import { formatLocationCoordinates } from '../../../../../Utilities/LocationCoordinates'
-import RelativeTime from '../../../../../Components/RelativeTime.vue'
+import { Routes } from '@/admin/Navigation/Routes'
+import usePermissions from '@/admin/Composables/usePermissions'
+import SvgIcon from '@/admin/Components/SvgIcon.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import LinkButton from '@/admin/Components/LinkButton.vue'
+import DataTable from '@/admin/Components/DataTable.vue'
+import CopyIconButton from '@/admin/Components/CopyIconButton.vue'
+import { formatLocationCoordinates } from '@/admin/Utilities/LocationCoordinates'
+import RelativeTime from '@/admin/Components/RelativeTime.vue'
 
 interface Props {
     homes: App.Http.Data.MinecraftHomeData[],

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import Card from '../../../../../Components/Card.vue'
+import Card from '@/admin/Components/Card.vue'
 import { useForm } from '@inertiajs/vue3'
-import ErrorAlert from '../../../../../Components/ErrorAlert.vue'
-import ConfirmDialog from '../../../../../Components/ConfirmDialog.vue'
+import ErrorAlert from '@/admin/Components/ErrorAlert.vue'
+import ConfirmDialog from '@/admin/Components/ConfirmDialog.vue'
 import { computed, ref } from 'vue'
-import Button from '../../../../../Components/Button.vue'
-import Textarea from '../../../../../Components/Textarea.vue'
-import { Routes } from '../../../../../Navigation/Routes'
+import Button from '@/admin/Components/Button.vue'
+import Textarea from '@/admin/Components/Textarea.vue'
+import { Routes } from '@/admin/Navigation/Routes'
 
 interface Props {
     application: App.Http.Data.AdminStaffApplicationData,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Card from '../../../../../Components/Card.vue'
-import DateTime from '../../../../../Components/DateTime.vue'
+import Card from '@/admin/Components/Card.vue'
+import DateTime from '@/admin/Components/DateTime.vue'
 
 interface Props {
     application: App.Http.Data.AdminStaffApplicationData,

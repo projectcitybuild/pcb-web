@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3'
 import { onBeforeUnmount, onMounted } from 'vue'
-import Card from '../../../../Components/ManageCard.vue'
-import BroadcastProgress from '../../../../Components/PlayerMail/BroadcastProgress.vue'
-import BroadcastStatus from '../../../../Components/PlayerMail/BroadcastStatus.vue'
-import MailPreview from '../../../../Components/PlayerMail/MailPreview.vue'
-import PageHeader from '../../../../Components/PageHeader.vue'
-import DateTime from '../../../../Components/DateTime.vue'
+import Card from '@/admin/Components/ManageCard.vue'
+import BroadcastProgress from '@/admin/Components/PlayerMail/BroadcastProgress.vue'
+import BroadcastStatus from '@/admin/Components/PlayerMail/BroadcastStatus.vue'
+import MailPreview from '@/admin/Components/PlayerMail/MailPreview.vue'
+import PageHeader from '@/admin/Components/PageHeader.vue'
+import DateTime from '@/admin/Components/DateTime.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/PlayerMail/Show']>()
 let refreshTimer: ReturnType<typeof setInterval> | undefined

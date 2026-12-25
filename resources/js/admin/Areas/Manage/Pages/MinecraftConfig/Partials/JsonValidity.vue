@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Spinner from '../../../../../Components/Spinner.vue'
+import Spinner from '@/admin/Components/Spinner.vue'
 
 defineProps({
     isValid: Boolean,

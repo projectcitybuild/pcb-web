@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import Card from '../../../../../Components/ManageCard.vue'
-import TabPanel from '../../../../../Components/TabPanel.vue'
+import Card from '@/admin/Components/ManageCard.vue'
+import TabPanel from '@/admin/Components/TabPanel.vue'
 import PlayerBanListTable from './PlayerBanListTable.vue'
 import PlayerWarningListTable from './PlayerWarningListTable.vue'
-import InfinitePagination from '../../../../../Components/InfinitePagination.vue'
-import LinkButton from '../../../../../Components/LinkButton.vue'
-import SvgIcon from '../../../../../Components/SvgIcon.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import { Routes } from '../../../../../Navigation/Routes'
-import usePermissions from '../../../../../Composables/usePermissions'
+import InfinitePagination from '@/admin/Components/InfinitePagination.vue'
+import LinkButton from '@/admin/Components/LinkButton.vue'
+import SvgIcon from '@/admin/Components/SvgIcon.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import { Routes } from '@/admin/Navigation/Routes'
+import usePermissions from '@/admin/Composables/usePermissions'
 
 interface Props {
     player: App.Http.Data.MinecraftPlayerData

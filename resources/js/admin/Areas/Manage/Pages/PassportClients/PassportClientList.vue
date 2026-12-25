@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3'
 import { computed, ref } from 'vue'
-import PageHeader from '../../../../Components/PageHeader.vue'
-import LinkButton from '../../../../Components/LinkButton.vue'
-import ListPage from '../../../../Components/ListPage.vue'
-import SvgIcon from '../../../../Components/SvgIcon.vue'
-import Select from '../../../../Components/Select.vue'
-import OutlinedButton from '../../../../Components/OutlinedButton.vue'
-import { Icons } from '../../../../Components/SvgIcon.vue'
-import { Routes } from '../../../../Navigation/Routes'
-import usePermissions from '../../../../Composables/usePermissions'
-import CopyIconButton from '../../../../Components/CopyIconButton.vue'
-import Pill from '../../../../Components/Pill.vue'
+import PageHeader from '@/admin/Components/PageHeader.vue'
+import LinkButton from '@/admin/Components/LinkButton.vue'
+import ListPage from '@/admin/Components/ListPage.vue'
+import SvgIcon from '@/admin/Components/SvgIcon.vue'
+import Select from '@/admin/Components/Select.vue'
+import OutlinedButton from '@/admin/Components/OutlinedButton.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import { Routes } from '@/admin/Navigation/Routes'
+import usePermissions from '@/admin/Composables/usePermissions'
+import CopyIconButton from '@/admin/Components/CopyIconButton.vue'
+import Pill from '@/admin/Components/Pill.vue'
 
 const props = defineProps<AdminPageProps<'manage/PassportClients/PassportClientList'>>()
 const { can } = usePermissions()

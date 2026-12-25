@@ -10,6 +10,11 @@ const globalTypeFiles = [
 ]
 
 export default defineConfig({
+    resolve: {
+        alias: {
+            '@': fileURLToPath(new URL('./resources/js', import.meta.url)),
+        },
+    },
     plugins: [
         tailwindcss(),
         laravel({

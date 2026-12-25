@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import DataTable from '../../../../../Components/DataTable.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import DataTable from '@/admin/Components/DataTable.vue'
 
 interface Props {
     permissions: App.Http.Data.AdminPermissionData[],

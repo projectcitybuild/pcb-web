@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { Routes } from '../../../../Navigation/Routes'
+import { Routes } from '@/admin/Navigation/Routes'
 import { Head } from '@inertiajs/vue3'
 import ServerTokenListTable from './Partials/ServerTokenListTable.vue'
-import SvgIcon from '../../../../Components/SvgIcon.vue'
-import { Icons } from '../../../../Components/SvgIcon.vue'
-import usePermissions from '../../../../Composables/usePermissions'
-import PageHeader from '../../../../Components/PageHeader.vue'
-import LinkButton from '../../../../Components/LinkButton.vue'
-import { useServerListSorting } from '../../../../Composables/useTableSorting'
-import ListPage from '../../../../Components/ListPage.vue'
-import CopyIconButton from '../../../../Components/CopyIconButton.vue'
+import SvgIcon from '@/admin/Components/SvgIcon.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import usePermissions from '@/admin/Composables/usePermissions'
+import PageHeader from '@/admin/Components/PageHeader.vue'
+import LinkButton from '@/admin/Components/LinkButton.vue'
+import { useServerListSorting } from '@/admin/Composables/useTableSorting'
+import ListPage from '@/admin/Components/ListPage.vue'
+import CopyIconButton from '@/admin/Components/CopyIconButton.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/ServerTokens/ServerTokensList']>()
 const onSort = useServerListSorting(() => ({ sort: props.sort, direction: props.direction }))

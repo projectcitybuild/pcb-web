@@ -18,6 +18,9 @@ export default async function globalSetup(): Promise<void> {
         configFile: false,
         root: projectDirectory,
         logLevel: 'warn',
+        resolve: {
+            alias: { '@': path.join(projectDirectory, 'resources/js') },
+        },
         plugins: [
             tailwindcss(),
             laravel({

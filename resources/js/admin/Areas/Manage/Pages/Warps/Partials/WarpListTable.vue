@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { Routes } from '../../../../../Navigation/Routes'
-import LinkButton from '../../../../../Components/LinkButton.vue'
-import SvgIcon from '../../../../../Components/SvgIcon.vue'
-import { Icons } from '../../../../../Components/SvgIcon.vue'
-import DataTable from '../../../../../Components/DataTable.vue'
-import usePermissions from '../../../../../Composables/usePermissions'
-import CopyIconButton from '../../../../../Components/CopyIconButton.vue'
-import { formatLocationCoordinates } from '../../../../../Utilities/LocationCoordinates'
-import type { SortableTableProps } from '../../../../../Composables/useTableSorting'
+import { Routes } from '@/admin/Navigation/Routes'
+import LinkButton from '@/admin/Components/LinkButton.vue'
+import SvgIcon from '@/admin/Components/SvgIcon.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import DataTable from '@/admin/Components/DataTable.vue'
+import usePermissions from '@/admin/Composables/usePermissions'
+import CopyIconButton from '@/admin/Components/CopyIconButton.vue'
+import { formatLocationCoordinates } from '@/admin/Utilities/LocationCoordinates'
+import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {
     warps: App.Http.Data.MinecraftWarpData[],

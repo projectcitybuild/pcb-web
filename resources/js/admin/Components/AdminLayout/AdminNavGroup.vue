@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AdminNavLink from './AdminNavLink.vue'
-import type { SidebarChild } from '../../Navigation/Sidebar'
+import type { SidebarChild } from '@/admin/Navigation/Sidebar'
 
 defineProps<{
     /** Omitted when it would repeat the area name shown above the navigation. */

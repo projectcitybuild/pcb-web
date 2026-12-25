@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
-import Card from '../../../Components/Card.vue'
-import PageHeader from '../../../Components/PageHeader.vue'
-import EmptyState from '../../../Components/EmptyState.vue'
-import { Icons } from '../../../Components/SvgIcon.vue'
-import MinecraftAvatar from '../../../Components/MinecraftAvatar.vue'
-import RelativeTime from '../../../Components/RelativeTime.vue'
+import Card from '@/admin/Components/Card.vue'
+import PageHeader from '@/admin/Components/PageHeader.vue'
+import EmptyState from '@/admin/Components/EmptyState.vue'
+import { Icons } from '@/admin/Components/SvgIcon.vue'
+import MinecraftAvatar from '@/admin/Components/MinecraftAvatar.vue'
+import RelativeTime from '@/admin/Components/RelativeTime.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Home']>()
 
