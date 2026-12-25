@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import SvgIcon from '../Ui/SvgIcon.vue'
-import { Icons, type IconComponent } from '../Ui/SvgIcon.vue'
+import SvgIcon from '@/admin/Components/Ui/SvgIcon.vue'
+import { Icons, type IconComponent } from '@/admin/Components/Ui/SvgIcon.vue'
 import { Link } from '@inertiajs/vue3'
 import { Routes } from '@/admin/Navigation/Routes'
 import { preloadAreaPages, type AreaId } from '@/admin/Navigation/areaPages'

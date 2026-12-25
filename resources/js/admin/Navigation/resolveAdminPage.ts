@@ -1,6 +1,6 @@
 import type { Page } from '@inertiajs/core'
 import type { DefineComponent } from 'vue'
-import AdminAppLayout from '../Layouts/Admin/AdminAppLayout.vue'
+import AdminAppLayout from '../Layouts/AdminAppLayout.vue'
 import { areaPages } from './areaPages'
 import { adminAreas, isAdminPathWithin } from './useAdminNavigation'
 

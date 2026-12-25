@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AdminLayout from './AdminLayout.vue'
-import { adminMenus } from '@/admin/Navigation/adminMenus'
-import useAdminNavigation, { type AdminNavigationEntry } from '@/admin/Navigation/useAdminNavigation'
+import { adminMenus } from '../Navigation/adminMenus'
+import useAdminNavigation, { type AdminNavigationEntry } from '../Navigation/useAdminNavigation'
 import { usePage } from '@inertiajs/vue3'
 
 const page = usePage()

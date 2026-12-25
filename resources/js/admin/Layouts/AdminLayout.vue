@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, provide, ref, watch } from 'vue'
 import { usePage } from '@inertiajs/vue3'
-import AdminAreaRail from '@/admin/Components/AdminLayout/AdminAreaRail.vue'
-import AdminHeader from '@/admin/Components/AdminLayout/AdminHeader.vue'
-import AdminSidebar from '@/admin/Components/AdminLayout/AdminSidebar.vue'
-import FilledButton from '@/admin/Components/Ui/FilledButton.vue'
-import Toaster from '@/admin/Components/Ui/Toaster.vue'
-import useTheme from '@/admin/Composables/useTheme'
-import useRolePermissionPreview from '@/admin/Composables/useRolePermissionPreview'
-import type { AdminNavigationEntry } from '@/admin/Navigation/useAdminNavigation'
+import AdminAreaRail from './Partials/AdminAreaRail.vue'
+import AdminHeader from './Partials/AdminHeader.vue'
+import AdminSidebar from './Partials/AdminSidebar.vue'
+import FilledButton from '../Components/Ui/FilledButton.vue'
+import Toaster from '../Components/Ui/Toaster.vue'
+import useTheme from '../Composables/useTheme'
+import useRolePermissionPreview from '../Composables/useRolePermissionPreview'
+import type { AdminNavigationEntry } from '../Navigation/useAdminNavigation'
 
 const props = withDefaults(defineProps<{
     areaBadges?: Record<string, number | string>

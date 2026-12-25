@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
-import Badge from '../Ui/Badge.vue'
+import Badge from '@/admin/Components/Ui/Badge.vue'
 import { isAdminPathActive } from '@/admin/Navigation/useAdminNavigation'
 
 const props = defineProps<{
