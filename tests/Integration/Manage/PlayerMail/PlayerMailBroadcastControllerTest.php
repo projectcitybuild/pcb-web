@@ -102,7 +102,7 @@ it('renders authorized player mail pages with the expected data', function () {
 
     $indexResponse->assertSee('<script data-page="app" type="application/json">', false);
     $indexResponse->assertInertia(fn (Assert $page) => $page
-        ->component('PlayerMail/Index')
+        ->component('PlayerMail/PlayerMailList')
         ->where('filters.search', 'notice')
         ->where('filters.status', 'queued')
         ->where('broadcasts.data.0', [
@@ -117,7 +117,7 @@ it('renders authorized player mail pages with the expected data', function () {
 
     $this->get(route(RoutesWebAdmin::MANAGE_PLAYER_MAIL_CREATE))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('PlayerMail/Create')
+            ->component('PlayerMail/PlayerMailCreate')
             ->where('recipientCount', 2)
             ->where('sender', $account->username)
         );
@@ -129,7 +129,7 @@ it('renders authorized player mail pages with the expected data', function () {
         'page' => 3,
     ]))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('PlayerMail/Show')
+            ->component('PlayerMail/PlayerMailShow')
             ->where('broadcast', [
                 'id' => $broadcast->id,
                 'subject' => 'Server notice',
@@ -182,7 +182,7 @@ it('sorts player mail broadcasts by related subject before pagination', function
     $this->actingAs($account)
         ->get(route(RoutesWebAdmin::MANAGE_PLAYER_MAIL_INDEX, ['sort' => 'subject', 'direction' => 'asc']))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('PlayerMail/Index')
+            ->component('PlayerMail/PlayerMailList')
             ->where('sort', 'subject')
             ->where('direction', 'asc')
             ->where('broadcasts.data.0.id', $alpha->id)
@@ -295,7 +295,7 @@ it('filters broadcasts by subject and status', function () {
         ->get(route(RoutesWebAdmin::MANAGE_PLAYER_MAIL_INDEX, ['search' => 'notice', 'status' => 'queued']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('PlayerMail/Index')
+            ->component('PlayerMail/PlayerMailList')
             ->has('broadcasts.data', 1)
             ->where('broadcasts.data.0.id', $matching->id)
         );
@@ -314,7 +314,7 @@ it('labels broadcasts whose staff author was deleted', function () {
         ->get(route(RoutesWebAdmin::MANAGE_PLAYER_MAIL_SHOW, $broadcast))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('PlayerMail/Show')
+            ->component('PlayerMail/PlayerMailShow')
             ->where('broadcast.sender', 'Deleted staff account')
         );
 });

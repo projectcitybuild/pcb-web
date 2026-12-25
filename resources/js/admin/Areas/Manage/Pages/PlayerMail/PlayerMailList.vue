@@ -17,7 +17,7 @@ import ListPage from '@/admin/Components/Page/ListPage.vue'
 import OutlinedButton from '@/admin/Components/Ui/OutlinedButton.vue'
 import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 
-const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/PlayerMail/Index']>()
+const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/PlayerMail/PlayerMailList']>()
 const search = ref(props.filters.search)
 const status = ref(props.filters.status)
 const onSort = useServerListSorting(() => ({ sort: props.sort, direction: props.direction }))

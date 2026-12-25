@@ -101,7 +101,7 @@ declare global {
         'manage/Servers/ServerList': App.Http.Data.AdminServerListPageData
         'manage/Servers/ServerCreate': {}
         'manage/Servers/ServerEdit': App.Http.Data.AdminServerEditPageData
-        'manage/ServerTokens/ServerTokensList': App.Http.Data.AdminServerTokenListPageData
+        'manage/ServerTokens/ServerTokenList': App.Http.Data.AdminServerTokenListPageData
         'manage/ServerTokens/ServerTokenCreate': App.Http.Data.AdminServerTokenCreatePageData
         'manage/ServerTokens/ServerTokenEdit': App.Http.Data.AdminServerTokenEditPageData
         'manage/PlayerBans/PlayerBanList': AdminListSort & {
@@ -190,9 +190,9 @@ declare global {
         'manage/Home': App.Http.Data.AdminManageHomePageData
         'review/Home': App.Http.Data.AdminReviewHomePageData
         'manage/MinecraftConfig/MinecraftConfig': App.Http.Data.AdminMinecraftConfigPageData
-        'manage/PlayerMail/Index': App.Http.Data.AdminPlayerMailListPageData
-        'manage/PlayerMail/Create': App.Http.Data.PlayerMailComposePageData
-        'manage/PlayerMail/Show': App.Http.Data.AdminPlayerMailPageData
+        'manage/PlayerMail/PlayerMailList': App.Http.Data.AdminPlayerMailListPageData
+        'manage/PlayerMail/PlayerMailCreate': App.Http.Data.PlayerMailComposePageData
+        'manage/PlayerMail/PlayerMailShow': App.Http.Data.AdminPlayerMailPageData
     }
 
     type AdminPageProps<Component extends keyof AdminInertiaPageProps> =

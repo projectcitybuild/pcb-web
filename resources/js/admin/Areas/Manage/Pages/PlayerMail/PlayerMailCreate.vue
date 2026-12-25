@@ -7,7 +7,7 @@ import Button from '@/admin/Components/Ui/Button.vue'
 import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
 import MailPreview from './Partials/MailPreview.vue'
 
-defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/PlayerMail/Create']>()
+defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/PlayerMail/PlayerMailCreate']>()
 
 const form = useForm({
     subject: '',

@@ -26,7 +26,7 @@ it('serializes server token list and edit pages through the server token DTO wit
         ->get(route(RoutesWebAdmin::MANAGE_SERVER_TOKENS_INDEX))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('ServerTokens/ServerTokensList')
+            ->component('ServerTokens/ServerTokenList')
             ->where('tokens.0.id', $token->id)
             ->where('tokens.0.allowed_ips', '192.0.2.1')
             ->where('tokens.0.server_id', $token->server_id)

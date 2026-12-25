@@ -42,7 +42,7 @@ class ServerTokenController extends WebController
         $tokens = $query->get()
             ->map(fn (ServerToken $serverToken): AdminServerTokenData => AdminServerTokenData::fromModel($serverToken));
 
-        return $this->inertiaRender('ServerTokens/ServerTokensList', new AdminServerTokenListPageData(
+        return $this->inertiaRender('ServerTokens/ServerTokenList', new AdminServerTokenListPageData(
             ...$sortState,
             tokens: $tokens->all(),
             // Only present on the request immediately after creation; see store()

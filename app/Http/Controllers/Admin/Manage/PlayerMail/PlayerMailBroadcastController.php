@@ -68,7 +68,7 @@ class PlayerMailBroadcastController extends WebController
                 created_at: $broadcast->created_at->toISOString(),
             ))->toArray());
 
-        return $this->inertiaRender('PlayerMail/Index', new AdminPlayerMailListPageData(
+        return $this->inertiaRender('PlayerMail/PlayerMailList', new AdminPlayerMailListPageData(
             ...$sortState,
             broadcasts: $broadcasts->toArray(),
             filters: [
@@ -85,7 +85,7 @@ class PlayerMailBroadcastController extends WebController
         $account = $request->user();
         abort_unless($account instanceof Account, 401);
 
-        return $this->inertiaRender('PlayerMail/Create', new PlayerMailComposePageData(
+        return $this->inertiaRender('PlayerMail/PlayerMailCreate', new PlayerMailComposePageData(
             recipientCount: MinecraftPlayer::query()->count(),
             sender: $account->username,
         ));
@@ -102,7 +102,7 @@ class PlayerMailBroadcastController extends WebController
             fn (mixed $value): bool => $value !== null && $value !== '',
         );
 
-        return $this->inertiaRender('PlayerMail/Show', new AdminPlayerMailPageData(
+        return $this->inertiaRender('PlayerMail/PlayerMailShow', new AdminPlayerMailPageData(
             broadcast: new PlayerMailBroadcastPageData(
                 id: $broadcast->id,
                 subject: $broadcast->mail->subject,

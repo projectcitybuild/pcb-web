@@ -11,7 +11,7 @@ import { useServerListSorting } from '@/admin/Composables/useTableSorting'
 import ListPage from '@/admin/Components/Page/ListPage.vue'
 import CopyIconButton from '@/admin/Components/Ui/CopyIconButton.vue'
 
-const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/ServerTokens/ServerTokensList']>()
+const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/ServerTokens/ServerTokenList']>()
 const onSort = useServerListSorting(() => ({ sort: props.sort, direction: props.direction }))
 
 const { can } = usePermissions()
