@@ -18,9 +18,8 @@ enum CosmeticSlot: string
 
     case NAME_COLOR = 'name_color';
     case TAB_NAME = 'tab_name';
-    case TITLE = 'title';
     case CHAT_ICON = 'chat_icon';
-    case CHAT_COLOR = 'chat_color';
+    case CHAT_ICON_COLOR = 'chat_icon_color';
     case JOIN_MESSAGE = 'join_message';
     case LEAVE_MESSAGE = 'leave_message';
     case TRAIL = 'trail';
@@ -29,7 +28,6 @@ enum CosmeticSlot: string
     case AURA = 'aura';
     case TELEPORT = 'teleport';
     case HAT = 'hat';
-    case BACK = 'back';
     case PET = 'pet';
 
     public static function fromCosmeticId(string $cosmeticId): ?self
@@ -42,9 +40,8 @@ enum CosmeticSlot: string
         return match ($this) {
             self::NAME_COLOR => 'Name color',
             self::TAB_NAME => 'Tab list name',
-            self::TITLE => 'Chat title',
             self::CHAT_ICON => 'Chat icon',
-            self::CHAT_COLOR => 'Chat color',
+            self::CHAT_ICON_COLOR => 'Chat icon color',
             self::JOIN_MESSAGE => 'Join message',
             self::LEAVE_MESSAGE => 'Leave message',
             self::TRAIL => 'Walking trail',
@@ -53,7 +50,6 @@ enum CosmeticSlot: string
             self::AURA => 'Aura',
             self::TELEPORT => 'Teleport effect',
             self::HAT => 'Hat',
-            self::BACK => 'Back item',
             self::PET => 'Pet',
         };
     }
@@ -62,15 +58,15 @@ enum CosmeticSlot: string
     public function fields(): array
     {
         return match ($this) {
-            self::NAME_COLOR, self::CHAT_COLOR => ['colors' => Field::colors(max: 8)],
+            self::NAME_COLOR => ['colors' => Field::colors(max: 8)],
             self::TAB_NAME => [
                 'colors' => Field::colors(max: 8),
                 'prefix' => Field::text(max: 8, isRequired: false),
                 'suffix' => Field::text(max: 8, isRequired: false),
             ],
-            // Never imitate a role of the server, because players would think that the owner is staff
-            self::TITLE => ['text' => Field::text(max: 24), 'colors' => Field::colors(max: 8)],
             self::CHAT_ICON => ['icon' => Field::text(max: 4), 'colors' => Field::colors(max: 8)],
+            // Replaces the colors of the chat icon, or of the badge icon for players without a chat icon
+            self::CHAT_ICON_COLOR => ['color' => Field::color()],
             // The name of the player goes between the two texts
             self::JOIN_MESSAGE, self::LEAVE_MESSAGE => [
                 'before' => Field::text(max: 60, isRequired: false),
@@ -86,7 +82,9 @@ enum CosmeticSlot: string
             self::AURA => [
                 // The speed also selects the color of notes
                 'particle' => Field::particle(['speed' => Field::number(min: 0, max: 1, isRequired: false)]),
-                'shape' => Field::choice(['ring', 'helix', 'halo', 'orbit']),
+                'shape' => Field::choice([
+                    'ring', 'helix', 'halo', 'orbit', 'wings', 'crown', 'vortex', 'spiral', 'atom',
+                ]),
             ],
             self::TELEPORT => [
                 'particle' => Field::particle([
@@ -98,11 +96,6 @@ enum CosmeticSlot: string
                 'sound_pitch' => Field::number(min: 0.5, max: 2, isRequired: false),
             ],
             self::HAT => ['item' => Field::resource()],
-            self::BACK => [
-                'item' => Field::resource(),
-                'scale' => Field::number(min: 0.1, max: 1.5),
-                'tilt' => Field::number(min: -180, max: 180),
-            ],
             self::PET => ['mob' => Field::choice([
                 'allay', 'axolotl', 'bee', 'cat', 'chicken', 'fox', 'panda', 'parrot', 'rabbit', 'snow_fox', 'wolf',
             ])],

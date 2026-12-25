@@ -22,6 +22,7 @@ function precognitiveForms(): array
         'homes' => ['manage.homes.store', WebManagePermission::HOMES_EDIT, 'name'],
         'ip bans' => ['manage.ip-bans.store', WebManagePermission::IP_BANS_EDIT, 'banner_uuid'],
         'warps' => ['manage.minecraft.warps.store', WebManagePermission::WARPS_EDIT, 'name'],
+        'cosmetics' => ['manage.cosmetics.store', WebManagePermission::SHOP_EDIT, 'slot'],
         'perks' => ['manage.perks.store', WebManagePermission::SHOP_EDIT, 'name'],
         'player bans' => ['manage.player-bans.store', WebManagePermission::UUID_BANS_EDIT, 'banned_uuid'],
         'players' => ['manage.players.store', WebManagePermission::PLAYERS_EDIT, 'uuid'],

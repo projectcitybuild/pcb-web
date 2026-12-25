@@ -43,28 +43,48 @@ export const CommandExecutionOutcome = {
 export const CosmeticParticle = {
     "cherryLeaves": "cherry_leaves",
     "cloud": "cloud",
+    "copperFireFlame": "copper_fire_flame",
     "dust": "dust",
     "electricSpark": "electric_spark",
     "enchant": "enchant",
+    "enchantedHit": "enchanted_hit",
     "endRod": "end_rod",
     "firework": "firework",
     "glow": "glow",
+    "happyVillager": "happy_villager",
     "heart": "heart",
+    "nautilus": "nautilus",
     "note": "note",
+    "paleOakLeaves": "pale_oak_leaves",
     "poof": "poof",
     "portal": "portal",
+    "reversePortal": "reverse_portal",
+    "scrape": "scrape",
     "smallFlame": "small_flame",
     "snowflake": "snowflake",
+    "soul": "soul",
     "soulFireFlame": "soul_fire_flame",
+    "totemOfUndying": "totem_of_undying",
     "waxOn": "wax_on",
+    "witch": "witch",
+} as const
+
+export const CosmeticSettingKind = {
+    "text": "text",
+    "color": "color",
+    "colors": "colors",
+    "integer": "integer",
+    "number": "number",
+    "choice": "choice",
+    "resource": "resource",
+    "particle": "particle",
 } as const
 
 export const CosmeticSlot = {
     "nameColor": "name_color",
     "tabName": "tab_name",
-    "title": "title",
     "chatIcon": "chat_icon",
-    "chatColor": "chat_color",
+    "chatIconColor": "chat_icon_color",
     "joinMessage": "join_message",
     "leaveMessage": "leave_message",
     "trail": "trail",
@@ -73,8 +93,14 @@ export const CosmeticSlot = {
     "aura": "aura",
     "teleport": "teleport",
     "hat": "hat",
-    "back": "back",
     "pet": "pet",
+} as const
+
+export const CosmeticStatus = {
+    "draft": "draft",
+    "changed": "changed",
+    "published": "published",
+    "retired": "retired",
 } as const
 
 export const CurrencySource = {

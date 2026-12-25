@@ -83,7 +83,11 @@
                     </nav>
 
                     @foreach ($sections as $title => $items)
-                        <section id="{{ Str::slug($title) }}" class="mb-14 scroll-mt-28 last:mb-0">
+                        <section
+                            id="{{ Str::slug($title) }}"
+                            @if ($playerUuid) data-player-uuid="{{ $playerUuid }}" @endif
+                            class="mb-14 scroll-mt-28 last:mb-0"
+                        >
                             <h2 class="mb-5 font-display text-4xl leading-none text-white">{{ $title }}</h2>
                             <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                                 @foreach ($items as $item)

@@ -5,10 +5,10 @@ import type { Letter } from './pixel-font'
 /** The same as in `ColorStyle.kt` of PCBridge, so the preview has the same steps as the game. */
 const MAX_SEGMENTS = 24
 const SAMPLE_NAME = 'YourName'
+/** The badge icon that PCBridge shows by default. */
+const SAMPLE_ICON = '★'
 const PLAIN_COLOR = '#FFFFFF'
 const SAMPLE_MESSAGE = 'Hello from Project City Build!'
-/** Shows that the new message is a part of a chat. */
-const EARLIER_MESSAGES = ['Alex: Anyone up for a tour?', 'Robin: On my way']
 
 const parseColor = (color: string): number[] => [1, 3, 5].map(start => parseInt(color.slice(start, start + 2), 16))
 
@@ -41,11 +41,11 @@ const styled = (text: string, colors: string[]): Letter[] => {
 const plain = (text: string, color = PLAIN_COLOR) => styled(text, [color])
 
 /** The format of `AsyncChatListener.kt` in PCBridge. */
-const chatLine = (parts: { before?: Letter[], name?: Letter[], message?: Letter[] }): Letter[] => [
+const chatLine = (parts: { before?: Letter[], name?: Letter[] }): Letter[] => [
     ...(parts.before ? [...parts.before, ...plain(' ')] : []),
     ...(parts.name ?? plain(SAMPLE_NAME)),
     ...plain(': '),
-    ...(parts.message ?? plain(SAMPLE_MESSAGE)),
+    ...plain(SAMPLE_MESSAGE),
 ]
 
 const connectionLine = (settings: Record<string, any>): Letter[] => [
@@ -100,9 +100,9 @@ const createCanvas = (label: string, draw: (context: CanvasRenderingContext2D) =
 
 const textOf = (letters: Letter[]): string => letters.map(({ text }) => text).join('')
 
-/** Shows messages at the lower left, with the newest at the bottom. */
+/** Shows the message at the lower left. */
 const chat = (message: Letter[]): HTMLCanvasElement => createCanvas(textOf(message), context => {
-    const lines = [...EARLIER_MESSAGES.map(it => plain(it)), message].flatMap(it => wrap(it, WIDTH - CHAT_MARGIN * 2))
+    const lines = wrap(message, WIDTH - CHAT_MARGIN * 2)
     const top = CHAT_BOTTOM - lines.length * LINE_HEIGHT
 
     context.fillStyle = 'rgba(0, 0, 0, 0.5)'
@@ -139,7 +139,7 @@ const tabList = (name: Letter[]): HTMLCanvasElement => createCanvas(textOf(name)
     const players: { name: Letter[], head: [hair: string, skin: string] }[] = [
         { name: plain('Alex'), head: ['#C9702B', '#EFC5A0'] },
         { name: plain('Robin'), head: ['#2B2B30', '#8A5A3C'] },
-        { name, head: ['#4A2F22', '#C98F68'] },
+        { name, head: ['#2F200D', '#AA7259'] },
     ]
     const nameWidth = Math.max(...players.map(it => widthOf(it.name)))
     const width = TAB_HEAD_WIDTH + nameWidth + TAB_PING_WIDTH
@@ -166,12 +166,10 @@ export const createTextPreview = ({ slot, settings }: Cosmetic): HTMLCanvasEleme
             return chat(chatLine({ name: styled(SAMPLE_NAME, settings.colors) }))
         case 'tab_name':
             return tabList(styled(`${settings.prefix ?? ''}${SAMPLE_NAME}${settings.suffix ?? ''}`, settings.colors))
-        case 'title':
-            return chat(chatLine({ before: styled(`[${settings.text}]`, settings.colors) }))
         case 'chat_icon':
             return chat(chatLine({ before: styled(settings.icon, settings.colors) }))
-        case 'chat_color':
-            return chat(chatLine({ message: styled(SAMPLE_MESSAGE, settings.colors) }))
+        case 'chat_icon_color':
+            return chat(chatLine({ before: plain(SAMPLE_ICON, settings.color) }))
         case 'join_message':
         case 'leave_message':
             return chat(connectionLine(settings))

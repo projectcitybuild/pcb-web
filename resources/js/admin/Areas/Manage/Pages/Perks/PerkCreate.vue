@@ -8,6 +8,6 @@ defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Perks/PerkCreat
 
 <template>
     <ManageFormPage title="Create Perk" description="Create an extra that accounts can be given in-game.">
-        <PerkForm :allowed-permission-nodes="allowed_permission_nodes" method="post" :url="Routes.manage.perks.list" />
+        <PerkForm :allowed-permission-nodes="allowed_permission_nodes" :cosmetics="cosmetics" method="post" :url="Routes.manage.perks.list" />
     </ManageFormPage>
 </template>

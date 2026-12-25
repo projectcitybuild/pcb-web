@@ -4,6 +4,7 @@ use App\Domains\Entitlements\Events\EntitlementsChanged;
 use App\Domains\Perks\Data\PerkStacking;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
+use App\Models\Cosmetic;
 use App\Models\Perk;
 use App\Models\PerkGrant;
 use Illuminate\Support\Facades\Event;
@@ -30,6 +31,7 @@ function perkForm(array $overrides = []): array
         'stacking' => PerkStacking::EXTEND->value,
         'max_quantity' => null,
         'permission_nodes' => ['pcbridge.build.nightvision'],
+        'cosmetic_ids' => [],
         ...$overrides,
     ];
 }
@@ -70,6 +72,32 @@ it('syncs only current holders when what the perk grants changes', function () {
     Event::assertDispatchedTimes(EntitlementsChanged::class, 1);
     Event::assertDispatched(EntitlementsChanged::class, fn (EntitlementsChanged $event): bool => $event->accountId === $holder->account_id);
 });
+
+it('grants cosmetics to current holders, and keeps a retired one that the perk already has', function () {
+    $retired = Cosmetic::factory()->published()->create(['retired_at' => now()]);
+    $added = Cosmetic::factory()->published()->create();
+    $perk = Perk::factory()->create();
+    $perk->cosmetics()->attach($retired);
+    $holder = PerkGrant::factory()->for($perk)->create();
+    Event::fake([EntitlementsChanged::class]);
+
+    $this->actingAs($this->editor)
+        ->put(route(RoutesWebAdmin::MANAGE_PERKS_UPDATE, $perk), perkForm(['permission_nodes' => [], 'cosmetic_ids' => [$retired->id, $added->id]]))
+        ->assertSessionHasNoErrors();
+
+    expect($perk->cosmetics()->pluck('key')->all())->toEqualCanonicalizing([$retired->key, $added->key])
+        ->and($perk->audits()->where('event', 'sync')->sole()->new_values)->toBe(['cosmetics' => [$added->key]]);
+    Event::assertDispatched(EntitlementsChanged::class, fn (EntitlementsChanged $event): bool => $event->accountId === $holder->account_id);
+});
+
+it('refuses cosmetics that cannot be sold', function (Closure $createCosmetic) {
+    $this->actingAs($this->editor)
+        ->post(route(RoutesWebAdmin::MANAGE_PERKS_STORE), perkForm(['cosmetic_ids' => [$createCosmetic()->id]]))
+        ->assertSessionHasErrors('cosmetic_ids.0');
+})->with([
+    'draft' => [fn () => Cosmetic::factory()->create()],
+    'retired' => [fn () => Cosmetic::factory()->published()->create(['retired_at' => now()])],
+]);
 
 it('does not sync holders when only the description changes', function () {
     $perk = Perk::factory()->create();

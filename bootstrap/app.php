@@ -79,6 +79,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'require-server-token' => RequireServerToken::class,
             'deleted-account.read-only' => PreventChangesToDeletedAccount::class,
         ]);
+        // Spaces around the text of a cosmetic are part of it, such as the space before the name of the player
+        $middleware->trimStrings(except: ['settings.before', 'settings.after', 'settings.prefix', 'settings.suffix']);
         // Stripe webhooks need to bypass Laravel's CSRF protection
         // https://laravel.com/docs/12.x/billing#handling-stripe-webhooks
         $middleware->validateCsrfTokens(except: [

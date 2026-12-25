@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Cache;
 /**
  * The avatar shown for an account is the UUID of one of its linked players.
  *
- * Cached so that every admin page load does not query for it. Entries are
+ * Cached so that every page load does not query for it. Entries are
  * forgotten by AccountAvatarUuidObserver whenever a linked player changes.
  */
 final class AccountAvatarUuid

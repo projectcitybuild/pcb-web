@@ -19,6 +19,11 @@ export const createPixelTexture = (width: number, height: number, paint: PixelPa
         }
     }
 
+    return toPixelTexture(canvas)
+}
+
+/** Keeps the pixels sharp. */
+export const toPixelTexture = (canvas: HTMLCanvasElement): CanvasTexture => {
     const texture = new CanvasTexture(canvas)
     texture.magFilter = NearestFilter
     texture.minFilter = NearestFilter

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Manage\Shop;
 
+use App\Domains\Cosmetics\Data\CosmeticSlot;
 use App\Domains\Perks\UseCases\SavePerk;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
@@ -13,6 +14,7 @@ use App\Http\Data\AdminPerkData;
 use App\Http\Data\AdminPerkEditPageData;
 use App\Http\Requests\Admin\Manage\PerkRequest;
 use App\Http\Routes\RoutesWebAdmin;
+use App\Models\Cosmetic;
 use App\Models\Perk;
 use Illuminate\Http\Request;
 
@@ -35,7 +37,7 @@ class PerkController extends WebController
         $sortState = $this->adminListSortState($request, $sortableColumns);
 
         $perks = function () use ($sortableColumns, $sortState) {
-            $query = Perk::with('permissions')->withExists(['grants', 'shopItems']);
+            $query = Perk::with(['permissions', 'cosmetics'])->withExists(['grants', 'shopItems']);
             $this->applyAdminListSort($query, $sortableColumns, $sortState, 'name', 'asc');
 
             return $query->paginate(50);
@@ -57,12 +59,13 @@ class PerkController extends WebController
 
         return $this->inertiaRender('Perks/PerkCreate', new AdminPerkCreatePageData(
             allowed_permission_nodes: config('perks.allowed_permission_nodes'),
+            cosmetics: $this->cosmeticOptions(new Perk),
         ));
     }
 
     public function store(PerkRequest $request, SavePerk $savePerk)
     {
-        $savePerk->execute(new Perk, $request->perkAttributes(), $request->permissionNodes());
+        $savePerk->execute(new Perk, $request->perkAttributes(), $request->permissionNodes(), $request->cosmeticIds());
 
         return to_route(RoutesWebAdmin::MANAGE_PERKS_INDEX)
             ->with(['success' => 'Perk created successfully.']);
@@ -72,17 +75,18 @@ class PerkController extends WebController
     {
         $this->requires(WebManagePermission::SHOP_EDIT);
 
-        $perk->load('permissions')->loadExists(['grants', 'shopItems']);
+        $perk->load(['permissions', 'cosmetics'])->loadExists(['grants', 'shopItems']);
 
         return $this->inertiaRender('Perks/PerkEdit', new AdminPerkEditPageData(
             perk: AdminPerkData::fromModel($perk),
             allowed_permission_nodes: config('perks.allowed_permission_nodes'),
+            cosmetics: $this->cosmeticOptions($perk),
         ));
     }
 
     public function update(PerkRequest $request, Perk $perk, SavePerk $savePerk)
     {
-        $savePerk->execute($perk, $request->perkAttributes(), $request->permissionNodes());
+        $savePerk->execute($perk, $request->perkAttributes(), $request->permissionNodes(), $request->cosmeticIds());
 
         return to_route(RoutesWebAdmin::MANAGE_PERKS_INDEX)
             ->with(['success' => 'Perk updated successfully.']);
@@ -102,5 +106,22 @@ class PerkController extends WebController
 
         return to_route(RoutesWebAdmin::MANAGE_PERKS_INDEX)
             ->with(['success' => 'Perk deleted successfully.']);
+    }
+
+    /**
+     * @return list<array{id: int, name: string}>
+     */
+    private function cosmeticOptions(Perk $perk): array
+    {
+        return Cosmetic::grantableBy($perk)
+            ->with('publishedRevision')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Cosmetic $cosmetic): array => [
+                'id' => $cosmetic->id,
+                'name' => CosmeticSlot::fromCosmeticId($cosmetic->key)->label().": {$cosmetic->publishedRevision->name}",
+            ])
+            ->all();
     }
 }

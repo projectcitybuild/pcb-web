@@ -84,6 +84,33 @@ const note = pixelArt(['....Xo..', '....X.o.', '....X.d.', '....o...', '....o...
 const flameShape = ['...A....', '...BA...', '...CB...', '...CB...', '..BCC...', '..CDCB..', '..CDDC..', '..BCCB..']
 const flame = pixelArt(flameShape, { A: '#FF2A00', B: '#FF7A0A', C: '#FFD21A', D: '#FFF6CF' })
 const soulFlame = pixelArt(flameShape, { A: '#04868A', B: '#08A6AA', C: '#62F2F8', D: '#FFFFFF' })
+const copperFlame = pixelArt(flameShape, { A: '#1E8A3C', B: '#3CC45A', C: '#A6F59A', D: '#FFFFFF' })
+/** A spark with four thin arms. */
+const strike = pixelArt(['...o....', '...X....', '..oX....', 'oXXXXXo.', '...Xo...', '...X....', '...o....', '........'], { X: '#FFFFFF', o: '#BDBDBD' })
+const greenStar = pixelArt(['........', '...G....', '...H....', '.GHLHG..', '...H....', '...G....', '........', '........'], { L: '#D9FFC2', H: '#6BE04B', G: '#2F9E2B' })
+const shell = pixelArt(['..OOOO..', '.OWWWWO.', 'OWOOOWWO', 'OWOWOOWO', 'OWOWWOWO', 'OWWOOOWO', '.OWWWO..', '..OOO...'], { O: '#C9603F', W: '#F6DDBE' })
+/** A small ring that opens and breaks up. */
+const spells = frameNumbers.map((frame): PixelPainter => (x, y) => {
+    const distance = Math.hypot(x - 3.5, y - 3.5)
+    const radius = 3.6 - frame * 0.4
+    if (Math.abs(distance - radius) < 0.6 && hash(x + frame * 5, y) > 0.3) {
+        return '#FFFFFF'
+    }
+
+    return frame > 3 && distance < 1 ? '#D0D0D0' : null
+})
+/** A face that becomes thin smoke. */
+const wisps = [
+    ['..CCCC..', '.CWWWWC.', '.WDWWDW.', '.WDWWDW.', '.CWWWWC.', '..WDDW..', '..CWWC..', '...CC...'],
+    ['...CC...', '..CWWC..', '.CWWWWC.', '.WDWWDW.', '.CWWWWC.', '..CDDC..', '...CC...', '...C....'],
+    ['....C...', '...CC...', '..CWWC..', '..WDDW..', '..CWWC..', '...CC...', '....C...', '...C....'],
+    ['...C....', '....C...', '...CC...', '..CWC...', '...CC...', '...C....', '....C...', '........'],
+].map(rows => pixelArt(rows, { W: '#CFF6F5', C: '#6FC9CB', D: '#2B5C62' }))
+const paleLeaves = ['#8C9389', '#7D857B', '#9BA198', '#6E766D'].map((color, index): PixelPainter => (x, y) => {
+    const across = Math.abs(x - y + (index % 2))
+
+    return across <= 2 && x + y > 1 && x + y < 13 ? (across === 0 ? '#5F665E' : color) : null
+})
 const petals = ['#F8BBDC', '#F2A8D0', '#E588BC', '#DF77B0'].map((color, index): PixelPainter => (x, y) => {
     const [column, row] = [Math.floor(x * 3 / CANVAS), Math.floor(y * 3 / CANVAS)]
 
@@ -125,6 +152,27 @@ const flameBehavior = (random: Random, motion: Vector3, picture: PixelPainter, s
     scaleAt: progress => 1 - progress * progress * 0.5,
 })
 
+/** Starts away from its place, flies to it, and falls the last part. */
+const flyingBehavior = (random: Random, motion: Vector3, picture: PixelPainter): Behavior => {
+    const brightness = random() * 0.6 + 0.4
+
+    return {
+        frames: [picture],
+        lifetime: 30 + wholeBelow(random, 10),
+        size: 0.1 * (random() * 0.5 + 0.2),
+        color: rgb(0.9 * brightness, 0.9 * brightness, brightness),
+        pathAt: progress => motion.clone().multiplyScalar(1 - progress).setY(motion.y * (1 - progress) - progress ** 4 * 1.2),
+    }
+}
+
+/** Without a speed, these move much less to the sides. */
+const driftingVelocity = (random: Random, motion: Vector3): Vector3 => {
+    const sideways = motion.x === 0 && motion.z === 0 ? 0.1 : 1
+
+    return usualVelocity(random, new Vector3(0.5 - random(), motion.y, 0.5 - random()))
+        .multiply(new Vector3(sideways, 0.2, sideways))
+}
+
 const behaviors: Record<ParticleType, (random: Random, motion: Vector3, colors: string[]) => Behavior> = {
     cherry_leaves: random => {
         const angle = random() * Math.PI / 3
@@ -156,6 +204,7 @@ const behaviors: Record<ParticleType, (random: Random, motion: Vector3, colors: 
         followsPlayer: true,
         scaleAt: growsFast,
     }),
+    copper_fire_flame: (random, motion) => flameBehavior(random, motion, copperFlame, 1),
     dust: (random, motion, colors) => {
         const brightness = random() * 0.4 + 0.6
         const vary = (color: string) => {
@@ -185,15 +234,22 @@ const behaviors: Record<ParticleType, (random: Random, motion: Vector3, colors: 
         friction: 0.96,
         color: rgb(1, 0.9, 1),
     }),
-    enchant: (random, motion) => {
-        const brightness = random() * 0.6 + 0.4
+    enchant: (random, motion) => flyingBehavior(random, motion, pick(random, runes)),
+    enchanted_hit: (random, motion) => {
+        const brightness = random() * 0.3 + 0.6
+        const lifetime = Math.max(1, usualLifetime(random, 6, 0.6))
+        const [red, green, blue] = [brightness * 0.3, brightness * 0.8, brightness]
 
         return {
-            frames: [pick(random, runes)],
-            lifetime: 30 + wholeBelow(random, 10),
-            size: 0.1 * (random() * 0.5 + 0.2),
-            color: rgb(0.9 * brightness, 0.9 * brightness, brightness),
-            pathAt: progress => motion.clone().multiplyScalar(1 - progress).setY(motion.y * (1 - progress) - progress ** 4 * 1.2),
+            frames: [strike],
+            lifetime,
+            size: usualSize(random) * 0.75,
+            velocity: usualVelocity(random).multiplyScalar(0.1).add(motion.multiplyScalar(0.4)),
+            friction: 0.7,
+            fall: 0.04 * 0.5,
+            color: rgb(red, green, blue),
+            endColor: rgb(red, green * 0.96 ** lifetime, blue * 0.9 ** lifetime),
+            scaleAt: growsFast,
         }
     },
     end_rod: (random, motion) => ({
@@ -216,19 +272,21 @@ const behaviors: Record<ParticleType, (random: Random, motion: Vector3, colors: 
         fades: true,
         collides: true,
     }),
-    glow: (random, motion) => {
-        const velocity = usualVelocity(random, new Vector3(0.5 - random(), motion.y, 0.5 - random()))
-        const sideways = motion.x === 0 && motion.z === 0 ? 0.1 : 1
-
-        return {
-            frames: [glow],
-            lifetime: usualLifetime(random, 8),
-            size: usualSize(random) * 0.75,
-            velocity: velocity.multiply(new Vector3(sideways, 0.2, sideways)),
-            friction: 0.96,
-            color: random() < 0.5 ? rgb(0.6, 1, 0.8) : rgb(0.08, 0.4, 0.4),
-        }
-    },
+    glow: (random, motion) => ({
+        frames: [glow],
+        lifetime: usualLifetime(random, 8),
+        size: usualSize(random) * 0.75,
+        velocity: driftingVelocity(random, motion),
+        friction: 0.96,
+        color: random() < 0.5 ? rgb(0.6, 1, 0.8) : rgb(0.08, 0.4, 0.4),
+    }),
+    happy_villager: (random, motion) => ({
+        frames: [greenStar],
+        lifetime: usualLifetime(random, 20),
+        size: usualSize(random) * (random() * 0.6 + 0.5),
+        velocity: usualVelocity(random, motion).multiplyScalar(0.02),
+        friction: 0.99,
+    }),
     heart: random => ({
         frames: [heart],
         lifetime: 16,
@@ -237,6 +295,7 @@ const behaviors: Record<ParticleType, (random: Random, motion: Vector3, colors: 
         friction: 0.86,
         scaleAt: growsFast,
     }),
+    nautilus: (random, motion) => flyingBehavior(random, motion, shell),
     note: (random, motion) => {
         // The speed selects the color, so notes without speed are always green
         const channel = (offset: number) => Math.max(0, Math.sin((motion.x + offset) * Math.PI * 2) * 0.65 + 0.35)
@@ -250,6 +309,27 @@ const behaviors: Record<ParticleType, (random: Random, motion: Vector3, colors: 
             color: rgb(channel(0), channel(1 / 3), channel(2 / 3)),
             collides: true,
             scaleAt: growsFast,
+        }
+    },
+    pale_oak_leaves: random => {
+        const period = (1000 + random() * 3000) * Math.PI / 180
+        const turn = random() < 0.5 ? -1 : 1
+
+        return {
+            frames: [pick(random, paleLeaves)],
+            lifetime: 300,
+            size: random() < 0.5 ? 0.1 : 0.15,
+            velocity: new Vector3(0, -0.021, 0),
+            friction: 1,
+            fall: 0.07 * 1.2 * 0.0025,
+            collides: true,
+            diesOnFloor: true,
+            spin: turn * Math.PI / 6 / 20,
+            steer: (velocity, progress) => {
+                const push = 10 * progress * 0.0025
+                velocity.x += Math.cos(progress * period) * push
+                velocity.z += Math.sin(progress * period) * push
+            },
         }
     },
     poof: (random, motion) => ({
@@ -279,6 +359,28 @@ const behaviors: Record<ParticleType, (random: Random, motion: Vector3, colors: 
             },
         }
     },
+    reverse_portal: (random, motion) => {
+        const brightness = random() * 0.6 + 0.4
+        const lifetime = 60 + wholeBelow(random, 2)
+
+        return {
+            frames: [pick(random, puffs)],
+            lifetime,
+            size: 0.1 * (random() * 0.2 + 0.5) * 1.5,
+            color: rgb(brightness * 0.9, brightness * 0.3, brightness),
+            scaleAt: progress => 1 - progress / 1.5,
+            // Goes faster and faster
+            pathAt: progress => motion.clone().multiplyScalar(progress * progress * lifetime / 2),
+        }
+    },
+    scrape: (random, motion) => ({
+        frames: [glow],
+        lifetime: 10 + wholeBelow(random, 30),
+        size: usualSize(random) * 0.75,
+        velocity: motion.multiplyScalar(0.01),
+        friction: 0.96,
+        color: random() < 0.5 ? rgb(0.29, 0.58, 0.51) : rgb(0.43, 0.77, 0.62),
+    }),
     small_flame: (random, motion) => flameBehavior(random, motion, flame, 0.5),
     snowflake: (random, motion) => ({
         frames: puffs,
@@ -290,7 +392,27 @@ const behaviors: Record<ParticleType, (random: Random, motion: Vector3, colors: 
         color: rgb(0.923, 0.964, 0.999),
         collides: true,
     }),
+    soul: (random, motion) => ({
+        frames: wisps,
+        lifetime: usualLifetime(random, 8) + 4,
+        size: usualSize(random) * 1.5,
+        velocity: usualVelocity(random).multiplyScalar(0.01).add(motion),
+        friction: 0.96,
+    }),
     soul_fire_flame: (random, motion) => flameBehavior(random, motion, soulFlame, 1),
+    totem_of_undying: (random, motion) => ({
+        frames: glitters,
+        lifetime: 60 + wholeBelow(random, 12),
+        size: usualSize(random) * 0.75,
+        velocity: motion,
+        friction: 0.6,
+        fall: 0.04 * 1.25,
+        color: random() < 0.25
+            ? rgb(0.6 + random() * 0.2, 0.6 + random() * 0.3, random() * 0.2)
+            : rgb(0.1 + random() * 0.2, 0.4 + random() * 0.3, random() * 0.2),
+        fades: true,
+        collides: true,
+    }),
     wax_on: (random, motion) => ({
         frames: [glow],
         lifetime: 10 + wholeBelow(random, 30),
@@ -299,6 +421,19 @@ const behaviors: Record<ParticleType, (random: Random, motion: Vector3, colors: 
         friction: 0.96,
         color: rgb(0.91, 0.55, 0.08),
     }),
+    witch: (random, motion) => {
+        const brightness = random() * 0.5 + 0.35
+
+        return {
+            frames: spells,
+            lifetime: usualLifetime(random, 8),
+            size: usualSize(random) * 0.75,
+            velocity: driftingVelocity(random, motion),
+            friction: 0.96,
+            fall: 0.04 * -0.1,
+            color: rgb(brightness, 0, brightness),
+        }
+    },
 }
 
 const TICKS_PER_SECOND = 20

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin\Manage;
 
 use App\Domains\Perks\Data\PerkStacking;
 use App\Domains\Permissions\WebManagePermission;
+use App\Models\Cosmetic;
 use App\Models\Perk;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
@@ -36,6 +37,8 @@ class PerkRequest extends ManageFormRequest
             'max_quantity' => ['nullable', 'integer', 'between:1,1000', 'prohibited_unless:stacking,'.PerkStacking::STACK->value],
             'permission_nodes' => ['present', 'array'],
             'permission_nodes.*' => ['string', 'distinct', Rule::in(config('perks.allowed_permission_nodes'))],
+            'cosmetic_ids' => ['present', 'array'],
+            'cosmetic_ids.*' => ['integer', 'distinct', Rule::in(Cosmetic::grantableBy($perk ?? new Perk)->pluck('id'))],
         ];
     }
 
@@ -57,7 +60,7 @@ class PerkRequest extends ManageFormRequest
     {
         return [
             'max_quantity' => null,
-            ...$this->safe()->except('permission_nodes'),
+            ...$this->safe()->except(['permission_nodes', 'cosmetic_ids']),
         ];
     }
 
@@ -67,5 +70,13 @@ class PerkRequest extends ManageFormRequest
     public function permissionNodes(): array
     {
         return array_values($this->validated('permission_nodes'));
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function cosmeticIds(): array
+    {
+        return array_map(intval(...), array_values($this->validated('cosmetic_ids')));
     }
 }

@@ -1,4 +1,5 @@
 import type { Cosmetic } from '@/lib/cosmetics/cosmetic'
+import { usePlayerSkin } from '@/lib/cosmetics/player-skin'
 import { PreviewStage } from '@/lib/cosmetics/stage'
 import { createTextPreview } from '@/lib/cosmetics/text-preview'
 
@@ -40,6 +41,8 @@ export const mountCosmeticPreview = (container: HTMLElement): void => {
 
                 return
             }
+
+            usePlayerSkin(container.closest<HTMLElement>('[data-player-uuid]')?.dataset.playerUuid)
 
             // A browser without WebGL can still show the text previews
             try {

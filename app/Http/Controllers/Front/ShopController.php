@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Front;
 
 use App\Domains\Cosmetics\Data\CosmeticSlot;
 use App\Domains\Currency\Exceptions\InsufficientCurrencyException;
+use App\Domains\MinecraftPlayers\AccountAvatarUuid;
 use App\Domains\Shop\Exceptions\ItemUnavailableException;
 use App\Domains\Shop\Services\ItemAvailabilityChecker;
 use App\Domains\Shop\UseCases\BeginCurrencyCheckout;
@@ -20,7 +21,7 @@ final class ShopController extends WebController
 {
     private const string OTHER_SECTION = 'Other perks';
 
-    public function index(Request $request, ItemAvailabilityChecker $availabilityChecker)
+    public function index(Request $request, ItemAvailabilityChecker $availabilityChecker, AccountAvatarUuid $avatars)
     {
         $items = ShopItem::where('is_listed', true)
             ->with(['perks.perk.cosmetics' => fn (Builder $query) => $query->orderBy('sort_order'), 'perks.perk.cosmetics.publishedRevision'])
@@ -32,6 +33,8 @@ final class ShopController extends WebController
         return view('front.pages.shop.shop', [
             'currencyPacks' => StripeProduct::whereForCurrency()->where('is_listed', true)->orderBy('unit_amount')->get(),
             'sections' => $this->sections($items),
+            // The previews show the skin of this player
+            'playerUuid' => $account === null ? null : $avatars->forAccount($account),
             'availability' => $account === null ? [] : $availabilityChecker->forItems($account, $items),
         ]);
     }

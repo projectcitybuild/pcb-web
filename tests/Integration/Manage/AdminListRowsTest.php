@@ -7,6 +7,7 @@ use App\Models\Account;
 use App\Models\Badge;
 use App\Models\BanAppeal;
 use App\Models\BuilderRankApplication;
+use App\Models\Cosmetic;
 use App\Models\Donation;
 use App\Models\DonationPerk;
 use App\Models\Event;
@@ -71,6 +72,7 @@ it('sends the same rows with the page as when more rows are requested', function
     'warnings' => [WebManagePermission::WARNINGS_VIEW, RoutesWebAdmin::MANAGE_WARNINGS_INDEX, 'Warnings/WarningList', 'warnings', fn () => PlayerWarning::factory()->warnedPlayer(MinecraftPlayer::factory())->warnedBy(MinecraftPlayer::factory())->create()],
     'players' => [WebManagePermission::PLAYERS_VIEW, RoutesWebAdmin::MANAGE_PLAYERS_INDEX, 'Players/PlayerList', 'players', fn () => MinecraftPlayer::factory()->create()],
     'accounts' => [WebManagePermission::ACCOUNTS_VIEW, RoutesWebAdmin::MANAGE_ACCOUNTS_INDEX, 'Accounts/AccountList', 'accounts', fn () => Account::factory()->create()],
+    'cosmetics' => [WebManagePermission::SHOP_VIEW, RoutesWebAdmin::MANAGE_COSMETICS_INDEX, 'Cosmetics/CosmeticList', 'cosmetics', fn () => Cosmetic::factory()->published()->create()],
     'shop perks' => [WebManagePermission::SHOP_VIEW, RoutesWebAdmin::MANAGE_PERKS_INDEX, 'Perks/PerkList', 'perks', fn () => Perk::factory()->create()],
     'products' => [WebManagePermission::SHOP_VIEW, RoutesWebAdmin::MANAGE_PRODUCTS_INDEX, 'Products/ProductList', 'products', fn () => StripeProduct::factory()->currencyPack()->create()],
     'shop items' => [WebManagePermission::SHOP_VIEW, RoutesWebAdmin::MANAGE_SHOP_ITEMS_INDEX, 'ShopItems/ShopItemList', 'items', fn () => ShopItem::factory()->create()],

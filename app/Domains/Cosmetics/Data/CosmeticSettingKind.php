@@ -2,14 +2,14 @@
 
 namespace App\Domains\Cosmetics\Data;
 
-enum CosmeticSettingKind
+enum CosmeticSettingKind: string
 {
-    case TEXT;
-    case COLOR;
-    case COLORS;
-    case INTEGER;
-    case NUMBER;
-    case CHOICE;
-    case RESOURCE;
-    case PARTICLE;
+    case TEXT = 'text';
+    case COLOR = 'color';
+    case COLORS = 'colors';
+    case INTEGER = 'integer';
+    case NUMBER = 'number';
+    case CHOICE = 'choice';
+    case RESOURCE = 'resource';
+    case PARTICLE = 'particle';
 }

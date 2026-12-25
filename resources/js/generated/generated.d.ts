@@ -51,26 +51,44 @@ declare namespace App {
                 export type CosmeticParticle =
                     | "cherry_leaves"
                     | "cloud"
+                    | "copper_fire_flame"
                     | "dust"
                     | "electric_spark"
                     | "enchant"
+                    | "enchanted_hit"
                     | "end_rod"
                     | "firework"
                     | "glow"
+                    | "happy_villager"
                     | "heart"
+                    | "nautilus"
                     | "note"
+                    | "pale_oak_leaves"
                     | "poof"
                     | "portal"
+                    | "reverse_portal"
+                    | "scrape"
                     | "small_flame"
                     | "snowflake"
+                    | "soul"
                     | "soul_fire_flame"
-                    | "wax_on";
+                    | "totem_of_undying"
+                    | "wax_on"
+                    | "witch";
+                export type CosmeticSettingKind =
+                    | "text"
+                    | "color"
+                    | "colors"
+                    | "integer"
+                    | "number"
+                    | "choice"
+                    | "resource"
+                    | "particle";
                 export type CosmeticSlot =
                     | "name_color"
                     | "tab_name"
-                    | "title"
                     | "chat_icon"
-                    | "chat_color"
+                    | "chat_icon_color"
                     | "join_message"
                     | "leave_message"
                     | "trail"
@@ -79,8 +97,9 @@ declare namespace App {
                     | "aura"
                     | "teleport"
                     | "hat"
-                    | "back"
                     | "pet";
+                export type CosmeticStatus =
+                    "draft" | "changed" | "published" | "retired";
             }
         }
         export namespace Currency {
@@ -870,6 +889,37 @@ declare namespace App {
                 failures: number;
                 lastUsedAt: string;
             };
+            export type AdminCosmeticCreatePageData = {
+                slots: App.Http.Data.AdminCosmeticSlotData[];
+            };
+            export type AdminCosmeticData = {
+                id: number;
+                key: string;
+                slot: App.Domains.Cosmetics.Data.CosmeticSlot;
+                slot_label: string;
+                name: string;
+                settings: Record<string, any>;
+                status: App.Domains.Cosmetics.Data.CosmeticStatus;
+                status_label: string;
+            };
+            export type AdminCosmeticEditPageData = {
+                cosmetic: App.Http.Data.AdminCosmeticData;
+                slots: App.Http.Data.AdminCosmeticSlotData[];
+            };
+            export type AdminCosmeticFieldData = {
+                name: string;
+                kind: App.Domains.Cosmetics.Data.CosmeticSettingKind;
+                is_required: boolean;
+                min: number;
+                max: number;
+                options: string[];
+                fields: App.Http.Data.AdminCosmeticFieldData[];
+            };
+            export type AdminCosmeticSlotData = {
+                value: App.Domains.Cosmetics.Data.CosmeticSlot;
+                label: string;
+                fields: App.Http.Data.AdminCosmeticFieldData[];
+            };
             export type AdminCurrencyPaymentData = {
                 id: number;
                 account_id: number | null;
@@ -1107,6 +1157,10 @@ declare namespace App {
             };
             export type AdminPerkCreatePageData = {
                 allowed_permission_nodes: string[];
+                cosmetics: {
+                    id: number;
+                    name: string;
+                }[];
             };
             export type AdminPerkData = {
                 id: number;
@@ -1116,12 +1170,17 @@ declare namespace App {
                 stacking: string;
                 max_quantity: number | null;
                 permission_nodes: string[];
+                cosmetic_ids: number[];
                 has_grants: boolean;
                 is_deletable: boolean;
             };
             export type AdminPerkEditPageData = {
                 perk: App.Http.Data.AdminPerkData;
                 allowed_permission_nodes: string[];
+                cosmetics: {
+                    id: number;
+                    name: string;
+                }[];
             };
             export type AdminPermissionData = {
                 name: string;
@@ -1911,6 +1970,12 @@ declare namespace App {
                 | "manage.accounts"
                 | "manage.badges.index"
                 | "manage.discord-role-mappings.index"
+                | "manage.cosmetics"
+                | "manage.cosmetics.index"
+                | "manage.cosmetics.create"
+                | "manage.cosmetics.store"
+                | "manage.cosmetics.edit"
+                | "manage.cosmetics.update"
                 | "manage.perks"
                 | "manage.perks.index"
                 | "manage.perks.create"

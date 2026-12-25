@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import DangerZone from '@/admin/Components/Forms/DangerZone.vue'
 import FormActions from '@/admin/Components/Forms/FormActions.vue'
 import FormErrorSummary from '@/admin/Components/Forms/FormErrorSummary.vue'
@@ -15,6 +15,7 @@ import { Routes } from '@/admin/Navigation/Routes'
 interface Props {
     perk?: App.Http.Data.AdminPerkData,
     allowedPermissionNodes: string[],
+    cosmetics: { id: number, name: string }[],
     method: 'post' | 'put',
     url: string,
 }
@@ -26,6 +27,7 @@ interface PerkFormData {
     stacking: string,
     max_quantity: number | string | null,
     permission_nodes: string[],
+    cosmetic_ids: number[],
 }
 
 const props = defineProps<Props>()
@@ -37,11 +39,20 @@ const form = useForm<PerkFormData>(() => props.method, () => props.url, {
     stacking: props.perk?.stacking ?? 'extend',
     max_quantity: props.perk?.max_quantity ?? null,
     permission_nodes: props.perk?.permission_nodes ?? [],
+    cosmetic_ids: props.perk?.cosmetic_ids ?? [],
 })
 form.transform(data => ({
     ...data,
     max_quantity: data.stacking === 'stack' && data.max_quantity !== '' ? data.max_quantity : null,
 }))
+
+const cosmeticSearch = ref('')
+/** Selected ones always stay in the list, so a search can't hide what the perk grants. */
+const visibleCosmetics = computed(() => {
+    const search = cosmeticSearch.value.trim().toLowerCase()
+
+    return props.cosmetics.filter(({ id, name }) => form.cosmetic_ids.includes(id) || name.toLowerCase().includes(search))
+})
 
 const isEdit = computed(() => props.perk != null)
 useUnsavedChangesWarning(form)
@@ -93,6 +104,17 @@ function destroy(): void {
                     </label>
                 </fieldset>
             </div>
+            <fieldset class="grid content-start gap-3">
+                <legend class="mb-1.5 text-sm font-medium text-foreground">Cosmetics ({{ form.cosmetic_ids.length }} selected)</legend>
+                <Input v-model="cosmeticSearch" type="search" placeholder="Search cosmetics" aria-label="Search cosmetics" @keydown.enter.prevent />
+                <div class="grid max-h-64 gap-2 overflow-y-auto rounded-md border border-border p-3 sm:grid-cols-2">
+                    <label v-for="cosmetic in visibleCosmetics" :key="cosmetic.id" class="flex items-center gap-2 text-sm text-foreground">
+                        <input v-model="form.cosmetic_ids" :value="cosmetic.id" type="checkbox">
+                        {{ cosmetic.name }}
+                    </label>
+                    <p v-if="visibleCosmetics.length === 0" class="text-sm text-muted">No published cosmetics match.</p>
+                </div>
+            </fieldset>
         </FormSection>
 
         <FormSection title="Buying Again" description="What happens when an account that has this perk buys it again.">

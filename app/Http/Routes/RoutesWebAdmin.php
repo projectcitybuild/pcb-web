@@ -16,6 +16,12 @@ enum RoutesWebAdmin: string
     case MANAGE_ACCOUNTS = 'manage.accounts';
     case MANAGE_BADGES_INDEX = 'manage.badges.index';
     case MANAGE_DISCORD_ROLE_MAPPINGS_INDEX = 'manage.discord-role-mappings.index';
+    case MANAGE_COSMETICS = 'manage.cosmetics';
+    case MANAGE_COSMETICS_INDEX = 'manage.cosmetics.index';
+    case MANAGE_COSMETICS_CREATE = 'manage.cosmetics.create';
+    case MANAGE_COSMETICS_STORE = 'manage.cosmetics.store';
+    case MANAGE_COSMETICS_EDIT = 'manage.cosmetics.edit';
+    case MANAGE_COSMETICS_UPDATE = 'manage.cosmetics.update';
     case MANAGE_PERKS = 'manage.perks';
     case MANAGE_PERKS_INDEX = 'manage.perks.index';
     case MANAGE_PERKS_CREATE = 'manage.perks.create';

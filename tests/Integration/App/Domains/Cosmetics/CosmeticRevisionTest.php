@@ -43,7 +43,7 @@ it('refuses keys that PCBridge would not understand', function (string $key) {
 it('accepts every imported cosmetic', function () {
     $cosmetics = Cosmetic::with('publishedRevision')->get();
 
-    expect($cosmetics)->toHaveCount(98);
+    expect($cosmetics)->toHaveCount(127);
     $cosmetics->each(fn (Cosmetic $it) => CosmeticSlot::fromCosmeticId($it->key)->validate($it->publishedRevision->settings));
 });
 
@@ -51,7 +51,7 @@ it('accepts settings at their limits', function (CosmeticSlot $slot, array $sett
     $slot->validate($settings);
 })->with([
     'most particles' => [CosmeticSlot::TELEPORT, ['particle' => ['type' => 'dust', 'colors' => ['#000000', '#ffffff'], 'count' => 60, 'spread' => 2, 'speed' => 0]]],
-    'longest title' => [CosmeticSlot::TITLE, ['text' => str_repeat('é', 24), 'colors' => array_fill(0, 8, '#ABCDEF')]],
+    'longest icon' => [CosmeticSlot::CHAT_ICON, ['icon' => str_repeat('é', 4), 'colors' => array_fill(0, 8, '#ABCDEF')]],
     'message without text around the name' => [CosmeticSlot::JOIN_MESSAGE, ['before' => '', 'color' => '#ABCDEF', 'name_color' => '#ABCDEF']],
 ])->throwsNoExceptions();
 
@@ -73,8 +73,8 @@ it('refuses settings that PCBridge could not show', function (CosmeticSlot $slot
     'unknown setting' => [CosmeticSlot::HAT, ['item' => 'cake', 'size' => 5], 'settings'],
     'unknown particle setting' => [CosmeticSlot::AURA, ['particle' => ['type' => 'cloud', 'count' => 5], 'shape' => 'ring'], 'settings.particle'],
     'missing setting' => [CosmeticSlot::HAT, [], 'settings'],
-    'named color' => [CosmeticSlot::CHAT_COLOR, ['colors' => ['red']], 'settings.colors.0'],
-    'too many colors' => [CosmeticSlot::CHAT_COLOR, ['colors' => array_fill(0, 9, '#FFFFFF')], 'settings.colors'],
-    'formatting code' => [CosmeticSlot::TITLE, ['text' => '§kOwner', 'colors' => ['#FFFFFF']], 'settings.text'],
-    'new line' => [CosmeticSlot::TITLE, ['text' => "A\nB", 'colors' => ['#FFFFFF']], 'settings.text'],
+    'named color' => [CosmeticSlot::NAME_COLOR, ['colors' => ['red']], 'settings.colors.0'],
+    'too many colors' => [CosmeticSlot::NAME_COLOR, ['colors' => array_fill(0, 9, '#FFFFFF')], 'settings.colors'],
+    'formatting code' => [CosmeticSlot::CHAT_ICON, ['icon' => '§kA', 'colors' => ['#FFFFFF']], 'settings.icon'],
+    'new line' => [CosmeticSlot::CHAT_ICON, ['icon' => "A\nB", 'colors' => ['#FFFFFF']], 'settings.icon'],
 ]);

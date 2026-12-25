@@ -1,5 +1,6 @@
 import { PerspectiveCamera, WebGLRenderer } from 'three'
 import type { Cosmetic, PreviewScene } from './cosmetic'
+import { whenPlayerSkinLoads } from './player-skin'
 import { createPreviewScene, disposePreviewScene } from './scenes'
 
 /** Longer steps happen when the tab was in the background. */
@@ -85,7 +86,10 @@ let sharedRenderer: SharedRenderer | null = null
 export class PreviewStage {
     private readonly renderer: SharedRenderer
     private readonly isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    private readonly observers: { disconnect: () => void }[] = []
     private preview: PreviewScene | null = null
+    private shownSlot: Cosmetic['slot'] | null = null
+    private startYaw = 0
     private elapsed = 0
     private yaw = 0
     private pitch = 0
@@ -98,21 +102,25 @@ export class PreviewStage {
         this.renderer = sharedRenderer ??= new SharedRenderer()
         this.followPointer()
 
-        new ResizeObserver(() => {
+        const resizeObserver = new ResizeObserver(() => {
             const ratio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO)
             canvas.width = Math.round(canvas.clientWidth * ratio)
             canvas.height = Math.round(canvas.clientHeight * ratio)
             this.draw()
-        }).observe(canvas)
+        })
+        resizeObserver.observe(canvas)
+        this.observers.push(resizeObserver)
 
         if (!this.isStill) {
-            new IntersectionObserver(([entry]) => {
+            const intersectionObserver = new IntersectionObserver(([entry]) => {
                 if (entry.isIntersecting) {
                     this.renderer.show(this)
                 } else {
                     this.renderer.hide(this)
                 }
-            }).observe(canvas)
+            })
+            intersectionObserver.observe(canvas)
+            this.observers.push(intersectionObserver)
         }
     }
 
@@ -127,16 +135,50 @@ export class PreviewStage {
         }
 
         this.elapsed = 0
-        this.yaw = this.preview.camera.yaw
+        this.shownSlot = cosmetic.slot
+        this.startYaw = this.preview.camera.yaw
+        this.yaw = this.startYaw
         this.pitch = this.preview.camera.pitch
         if (this.isStill) {
             this.skipTo(this.preview.stillAt)
+            whenPlayerSkinLoads(() => this.draw())
         } else {
             this.preview.update(0, 0)
         }
         this.draw()
 
         return true
+    }
+
+    /**
+     * Shows a change to the cosmetic, and keeps the camera where the visitor put it. Particles that are in the air stay
+     * there if possible.
+     *
+     * @returns false if this page can't draw the cosmetic
+     */
+    edit(cosmetic: Cosmetic): boolean {
+        const isSameSlot = cosmetic.slot === this.shownSlot
+        if (isSameSlot && !this.isStill && this.preview?.change?.(cosmetic.settings)) {
+            return true
+        }
+
+        const { yaw, pitch, startYaw } = this
+        const isShown = this.show(cosmetic)
+        // Some effects are only visible from their own side, such as wings
+        if (isShown && isSameSlot && startYaw === this.startYaw) {
+            this.yaw = yaw
+            this.pitch = pitch
+            this.draw()
+        }
+
+        return isShown
+    }
+
+    /** Releases everything. The stage can't be used after this. */
+    dispose(): void {
+        this.observers.forEach(observer => observer.disconnect())
+        this.renderer.hide(this)
+        this.clear()
     }
 
     clear(): void {

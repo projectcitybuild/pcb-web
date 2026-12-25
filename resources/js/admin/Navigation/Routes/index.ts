@@ -80,6 +80,12 @@ export const Routes = {
         permissions: {
             list: manage('permissions'),
         },
+        cosmetics: {
+            list: manage('cosmetics'),
+            create: manage('cosmetics/create'),
+            edit: (id: RouteParameter) => manage(`cosmetics/${id}/edit`),
+            update: (id: RouteParameter) => manage(`cosmetics/${id}`),
+        },
         perks: {
             list: manage('perks'),
             create: manage('perks/create'),

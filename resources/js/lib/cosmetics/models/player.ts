@@ -1,20 +1,21 @@
 import { Group } from 'three'
 import { PlayerObject } from 'skinview3d'
-import { createPixelTexture, grain } from '../pixels'
+import { createPixelTexture, grain, toPixelTexture } from '../pixels'
 import type { PixelPainter } from '../pixels'
+import { whenPlayerSkinLoads } from '../player-skin'
 
 /** The game draws players a bit smaller than blocks, which have 16 pixels. */
 const PIXEL = 0.9375 / 16
 
-const SKIN = '#C98F68'
-const HAIR = '#4A2F22'
-const SHIRT = '#F59E0B'
-const TROUSERS = '#26364F'
-const SHOES = '#1B2230'
+const SKIN = '#AA7259'
+const HAIR = '#2F200D'
+const SHIRT = '#00A8A8'
+const TROUSERS = '#463AA5'
+const SHOES = '#4A4A4A'
 
 /**
- * Draws the skin of the model in the layout of a Minecraft skin file. We draw it because the skins of the game belong
- * to Mojang.
+ * Draws a skin with the colors of Steve in the layout of a Minecraft skin file. Previews show it until the real skin
+ * loads, or if that fails. We draw it because the skins of the game belong to Mojang.
  */
 const paintSkin: PixelPainter = (x, y) => {
     const isIn = (left: number, top: number, width: number, height: number) =>
@@ -30,10 +31,10 @@ const paintSkin: PixelPainter = (x, y) => {
             return '#FFFFFF'
         }
         if (row === 4 && [2, 5].includes(column)) {
-            return '#2F5D8C'
+            return '#523D89'
         }
         if (row === 6 && column > 2 && column < 5) {
-            return '#A3694A'
+            return '#6A4030'
         }
 
         return grain(SKIN, x, y, 0.04)
@@ -83,6 +84,12 @@ export const createPlayer = ({ hasElytra = false } = {}): PlayerModel => {
     player.skin.map = createPixelTexture(64, 64, paintSkin)
     player.skin.modelType = 'default'
     player.skin.setOuterLayerVisible(false)
+    whenPlayerSkinLoads(({ image, modelType }) => {
+        player.skin.map?.dispose()
+        player.skin.map = toPixelTexture(image)
+        player.skin.modelType = modelType
+        player.skin.setOuterLayerVisible(true)
+    })
     player.backEquipment = null
     player.ears.visible = false
     if (hasElytra) {

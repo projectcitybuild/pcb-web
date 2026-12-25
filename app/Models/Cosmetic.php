@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Core\Utilities\Traits\HasStaticTable;
 use Database\Factories\CosmeticFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -34,6 +35,21 @@ final class Cosmetic extends Model
         'sort_order' => 'integer',
         'retired_at' => 'datetime',
     ];
+
+    /**
+     * Players can only see published cosmetics. A perk that has a retired one keeps it, because players own it.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function grantableBy(Builder $query, Perk $perk): void
+    {
+        $query
+            ->whereHas('publishedRevision')
+            ->where(fn (Builder $query) => $query
+                ->whereNull('retired_at')
+                ->orWhereIn('id', $perk->cosmetics()->allRelatedIds()));
+    }
 
     /** @return HasMany<CosmeticRevision, $this> */
     public function revisions(): HasMany

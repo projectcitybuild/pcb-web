@@ -89,6 +89,6 @@ final class Perk extends Model implements AuditableContract, LinkableAuditModel
     {
         return AuditAttributes::build()
             ->add('name', 'description', 'additional_homes', 'stacking', 'max_quantity')
-            ->addArray('permission_nodes');
+            ->addArray('permission_nodes', 'cosmetics');
     }
 }

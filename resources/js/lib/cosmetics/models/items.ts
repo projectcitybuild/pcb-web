@@ -221,6 +221,9 @@ const items: Record<string, () => Item> = {
     ], { K: '#3A4150', G: '#4C5464', R: '#8A4B30', O: '#D9702C', A: '#EFA04D', Y: '#FFD873', L: '#FFF27E', W: '#FFFFD2' }),
 }
 
+/** The items that have a drawing. */
+export const itemNames = Object.keys(items)
+
 /**
  * Makes the model of a Minecraft item, or returns null if nobody drew it yet.
  */

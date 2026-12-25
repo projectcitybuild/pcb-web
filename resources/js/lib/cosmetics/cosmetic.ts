@@ -25,6 +25,8 @@ export type PreviewScene = {
     /** Seconds until the preview shows the effect well. A still picture is taken then. */
     stillAt: number
     update: (deltaSeconds: number, elapsedSeconds: number) => void
+    /** Changes the settings while the preview runs. Returns false if only a new scene can show them. */
+    change?: (settings: Cosmetic['settings']) => boolean
 }
 
 /** Always gives the same numbers, so a still preview always looks the same. */

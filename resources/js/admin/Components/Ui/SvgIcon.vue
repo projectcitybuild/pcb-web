@@ -61,6 +61,7 @@ import {
     IconX,
     IconMedal,
     IconGift,
+    IconSparkles,
     IconPrompt,
     IconUserExclamation,
 } from '@tabler/icons-vue'
@@ -126,6 +127,7 @@ export const Icons = {
     unlink: IconUnlink,
     hourglass: IconHourglass,
     gift: IconGift,
+    sparkles: IconSparkles,
     clockSearch: IconClockSearch,
     flag: IconFlag,
     prompt: IconPrompt,

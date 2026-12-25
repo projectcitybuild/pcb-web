@@ -92,6 +92,12 @@ declare global {
         }
         'manage/DonationPerks/DonationPerkCreate': App.Http.Data.AdminDonationPerkCreatePageData
         'manage/DonationPerks/DonationPerkEdit': App.Http.Data.AdminDonationPerkEditPageData
+        'manage/Cosmetics/CosmeticList': AdminListSort & {
+            cosmetics?: AdminPaginator<App.Http.Data.AdminCosmeticData>
+            slots: { value: App.Domains.Cosmetics.Data.CosmeticSlot, label: string }[]
+        }
+        'manage/Cosmetics/CosmeticCreate': App.Http.Data.AdminCosmeticCreatePageData
+        'manage/Cosmetics/CosmeticEdit': App.Http.Data.AdminCosmeticEditPageData
         'manage/Perks/PerkList': AdminListSort & {
             perks?: AdminPaginator<App.Http.Data.AdminPerkData>
         }

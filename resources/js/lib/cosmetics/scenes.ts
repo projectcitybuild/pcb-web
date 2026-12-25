@@ -73,7 +73,8 @@ const createTrail = (slot: keyof typeof movements, settings: { particle: Particl
     scene.add(player.root)
 
     const particles = new ParticleField(scene, createRandom(), altitude === 0)
-    const emit = everyGameFrame(() => particles.emit(settings.particle, TRAIL_POSITION))
+    let { particle } = settings
+    const emit = everyGameFrame(() => particles.emit(particle, TRAIL_POSITION))
     const wind = new Vector3(0, 0, -speed)
 
     return {
@@ -86,6 +87,11 @@ const createTrail = (slot: keyof typeof movements, settings: { particle: Particl
             particles.update(delta, wind)
             emit(elapsed)
         },
+        change: next => {
+            particle = next.particle
+
+            return true
+        },
     }
 }
 
@@ -93,6 +99,13 @@ const HEAD_HEIGHT = 1.9
 
 const circle = (angle: number, radius: number, height: number) =>
     new Vector3(Math.cos(angle) * radius, height, Math.sin(angle) * radius)
+
+/** The distance from the middle of the back, and the height. */
+const wingEdge = [[0.15, 1.3], [0.5, 1.75], [1.15, 2], [1.1, 1.5], [0.8, 1.1], [0.5, 0.75], [0.15, 1]]
+const WING_Z = -0.3
+const ATOM_RADIUS = 0.95
+const ATOM_TILT = Math.PI / 3
+const thirds = [0, 1, 2].map(index => index * 2 * Math.PI / 3)
 
 /** The same positions as `AuraShape` in PCBridge. */
 const auraShapes: Record<string, (angle: number) => Vector3[]> = {
@@ -102,8 +115,42 @@ const auraShapes: Record<string, (angle: number) => Vector3[]> = {
 
         return [circle(angle, 0.8, height), circle(angle + Math.PI, 0.8, height)]
     },
-    halo: angle => [0, 1, 2].map(index => circle(angle + index * 2 * Math.PI / 3, 0.35, HEAD_HEIGHT + 0.2)),
+    halo: angle => thirds.map(offset => circle(angle + offset, 0.35, HEAD_HEIGHT + 0.2)),
     orbit: angle => [circle(angle, 1, 1.1 + Math.sin(angle / 2) * 0.5)],
+    wings: angle => {
+        const position = angle / Math.PI % 1 * wingEdge.length
+        const [fromX, fromY] = wingEdge[Math.floor(position)]
+        const [toX, toY] = wingEdge[(Math.floor(position) + 1) % wingEdge.length]
+        const part = position % 1
+        const [x, y] = [fromX + (toX - fromX) * part, fromY + (toY - fromY) * part]
+
+        return [new Vector3(x, y, WING_Z), new Vector3(-x, y, WING_Z)]
+    },
+    crown: angle => thirds.map(offset => {
+        const turn = angle * 1.3 + offset
+
+        return circle(turn, 0.33, HEAD_HEIGHT + 0.1 + Math.abs(Math.sin(turn * 2.5)) * 0.25)
+    }),
+    vortex: angle => {
+        const progress = angle / (2 * Math.PI) % 1
+
+        return thirds.map(offset => circle(angle * 2 + offset, 0.25 + progress * 0.75, progress * 2.1))
+    },
+    spiral: angle => {
+        const progress = angle / (2 * Math.PI) % 1
+
+        return thirds.map(offset => circle(angle / 2 + offset, 0.2 + progress * 1.2, 0.15))
+    },
+    atom: angle => thirds.map(direction => {
+        const along = Math.cos(angle * 1.5 + direction) * ATOM_RADIUS
+        const across = Math.sin(angle * 1.5 + direction) * ATOM_RADIUS
+
+        return new Vector3(
+            Math.cos(direction) * along - Math.sin(direction) * Math.cos(ATOM_TILT) * across,
+            1 + Math.sin(ATOM_TILT) * across,
+            Math.sin(direction) * along + Math.cos(direction) * Math.cos(ATOM_TILT) * across,
+        )
+    }),
 }
 const AURA_STEP = 0.35
 
@@ -114,19 +161,25 @@ const createAura = (settings: { particle: ParticleSettings, shape: string }): Pr
     scene.add(player.root)
     const particles = new ParticleField(scene, createRandom(), true)
     const positions = auraShapes[settings.shape] ?? auraShapes.ring
+    let { particle } = settings
     const emit = everyGameFrame(frame => {
-        positions(frame * AURA_STEP).forEach(position => particles.emit(settings.particle, position))
+        positions(frame * AURA_STEP).forEach(position => particles.emit(particle, position))
     })
 
     return {
         scene,
-        camera: { target: new Vector3(0, 1.1, 0), distance: 4.7, yaw: 0.45, pitch: 0.14 },
+        camera: { target: new Vector3(0, 1.1, 0), distance: 4.7, yaw: settings.shape === 'wings' ? Math.PI - 0.6 : 0.45, pitch: 0.14 },
         stillAt: 2.5,
         update: (delta, elapsed) => {
             world.update(elapsed)
             animatePlayer(player, elapsed, 0)
             particles.update(delta, STILL)
             emit(elapsed)
+        },
+        change: next => {
+            particle = next.particle
+
+            return next.shape === settings.shape
         },
     }
 }
@@ -141,6 +194,7 @@ const createTeleport = (settings: { particle: ParticleSettings }): PreviewScene 
     const particles = new ParticleField(scene, createRandom(), true)
     const places = [new Vector3(-1.1, 0, 0), new Vector3(1.1, 0, 0)]
     let teleports = 0
+    let { particle } = settings
 
     return {
         scene,
@@ -155,11 +209,16 @@ const createTeleport = (settings: { particle: ParticleSettings }): PreviewScene 
             if (due > teleports) {
                 teleports = due
                 // The game shows the effect at both places
-                places.forEach(place => particles.emit(settings.particle, place.clone().setY(1)))
+                places.forEach(place => particles.emit(particle, place.clone().setY(1)))
             }
             player.root.position.copy(places[teleports % 2])
             particles.player.copy(player.root.position)
             animatePlayer(player, elapsed, 0)
+        },
+        change: next => {
+            particle = next.particle
+
+            return true
         },
     }
 }
@@ -192,39 +251,6 @@ const createHat = (settings: { item: string }): PreviewScene | null => {
     return {
         scene,
         camera: { target: new Vector3(0, 1.6, 0), distance: 3.2, yaw: 0.5, pitch: 0.12, turnSpeed: 0.5 },
-        stillAt: 0,
-        update: (_, elapsed) => {
-            world.update(elapsed)
-            animatePlayer(player, elapsed, 0)
-        },
-    }
-}
-
-/** The position of the item in `BackItemDisplay` of PCBridge. */
-const BACK_HEIGHT = 1.15
-const BACK_DISTANCE = 0.32
-
-const createBackItem = (settings: { item: string, scale: number, tilt: number }): PreviewScene | null => {
-    const item = createItem(settings.item)
-    if (!item) {
-        return null
-    }
-
-    const world = createWorld()
-    const { scene } = world
-    const player = createPlayer()
-    const holder = new Group()
-    holder.position.set(0, BACK_HEIGHT, -BACK_DISTANCE)
-    holder.rotation.y = Math.PI
-    // The game tilts the item before it turns it around, and three.js does it after
-    holder.rotation.z = -settings.tilt * Math.PI / 180
-    holder.scale.setScalar(settings.scale)
-    holder.add(item.model)
-    scene.add(player.root, holder)
-
-    return {
-        scene,
-        camera: { target: new Vector3(0, 1.05, 0), distance: 3.7, yaw: Math.PI - 0.6, pitch: 0.1, turnSpeed: 0.5 },
         stillAt: 0,
         update: (_, elapsed) => {
             world.update(elapsed)
@@ -282,8 +308,6 @@ export const createPreviewScene = ({ slot, settings }: Cosmetic): PreviewScene |
             return createTeleport(settings as Parameters<typeof createTeleport>[0])
         case 'hat':
             return createHat(settings as Parameters<typeof createHat>[0])
-        case 'back':
-            return createBackItem(settings as Parameters<typeof createBackItem>[0])
         case 'pet':
             return createPet(settings as Parameters<typeof createPet>[0])
         default:

@@ -164,6 +164,12 @@ export const sidebarMenu: SidebarSection[] = [
             permission: 'web.manage.shop.view',
         },
         {
+            title: 'Cosmetics',
+            icon: 'sparkles',
+            route: Routes.manage.cosmetics.list,
+            permission: 'web.manage.shop.view',
+        },
+        {
             title: 'Perks',
             icon: 'gift',
             route: Routes.manage.perks.list,

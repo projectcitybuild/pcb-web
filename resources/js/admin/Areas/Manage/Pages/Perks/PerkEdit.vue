@@ -11,6 +11,7 @@ defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Perks/PerkEdit'
         <PerkForm
             :perk="perk"
             :allowed-permission-nodes="allowed_permission_nodes"
+            :cosmetics="cosmetics"
             method="put"
             :url="Routes.manage.perks.update(perk.id)"
         />

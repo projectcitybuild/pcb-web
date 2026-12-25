@@ -6,6 +6,7 @@ use App\Domains\Currency\UseCases\CreditCurrency;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 use App\Models\Cosmetic;
+use App\Models\MinecraftPlayer;
 use App\Models\Perk;
 use App\Models\PerkGrant;
 use App\Models\ShopItem;
@@ -223,4 +224,14 @@ it('gives the published look of cosmetics to the previews', function () {
     preg_match_all('/data-cosmetic="([^"]*)"/', $response->getContent(), $matches);
     expect(array_map(fn (string $json): array => json_decode(html_entity_decode($json, ENT_QUOTES), associative: true), $matches[1]))
         ->toBe([['slot' => 'hat', 'name' => 'Party "hat"', 'settings' => ['item' => 'cake']]]);
+});
+
+it('gives the previews the linked player of the visitor', function () {
+    shopItemFor(Perk::factory()->create());
+    $player = MinecraftPlayer::factory()->for($this->account)->create();
+    $url = route(RoutesWebFront::FRONT_SHOP);
+
+    $this->get($url)->assertOk()->assertDontSee('data-player-uuid', false);
+    $this->actingAs(Account::factory()->create())->get($url)->assertOk()->assertDontSee('data-player-uuid', false);
+    $this->actingAs($this->account)->get($url)->assertOk()->assertSee('data-player-uuid="'.$player->uuid.'"', false);
 });

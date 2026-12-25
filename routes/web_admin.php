@@ -50,6 +50,7 @@ use App\Http\Controllers\Admin\Manage\Roles\RoleController;
 use App\Http\Controllers\Admin\Manage\Roles\RolePermissionController;
 use App\Http\Controllers\Admin\Manage\Servers\ServerController;
 use App\Http\Controllers\Admin\Manage\Servers\ServerTokenController;
+use App\Http\Controllers\Admin\Manage\Shop\CosmeticController;
 use App\Http\Controllers\Admin\Manage\Shop\CurrencyPaymentController;
 use App\Http\Controllers\Admin\Manage\Shop\PerkController;
 use App\Http\Controllers\Admin\Manage\Shop\ProductController;
@@ -257,6 +258,10 @@ Route::prefix('manage')
         Route::resource('donation-perks', DonationPerkController::class)
             ->except(['show'])
             ->names(RoutesWebAdmin::MANAGE_DONATION_PERKS->value);
+
+        Route::resource('cosmetics', CosmeticController::class)
+            ->except(['show', 'destroy'])
+            ->names(RoutesWebAdmin::MANAGE_COSMETICS->value);
 
         Route::resource('perks', PerkController::class)
             ->except(['show'])

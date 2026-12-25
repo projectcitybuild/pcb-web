@@ -40,6 +40,7 @@ function managePagesBehindAreaMiddleware(): array
         'milestone list' => [fn () => route(RoutesWebAdmin::MANAGE_MILESTONES_INDEX)],
         'event list' => [fn () => route(RoutesWebAdmin::MANAGE_EVENTS_INDEX)],
         'badge holders' => [fn () => route(RoutesWebAdmin::MANAGE_BADGES_ACCOUNTS, Badge::factory()->create())],
+        'cosmetic list' => [fn () => route(RoutesWebAdmin::MANAGE_COSMETICS_INDEX)],
         'perk list' => [fn () => route(RoutesWebAdmin::MANAGE_PERKS_INDEX)],
         'product list' => [fn () => route(RoutesWebAdmin::MANAGE_PRODUCTS_INDEX)],
         'purchase list' => [fn () => route(RoutesWebAdmin::MANAGE_PURCHASES_INDEX)],

@@ -4,6 +4,7 @@ namespace App\Domains\Perks\UseCases;
 
 use App\Core\Domains\Auditing\AuditEventRecorder;
 use App\Domains\Perks\Jobs\SyncPerkHoldersJob;
+use App\Models\Cosmetic;
 use App\Models\Perk;
 use Illuminate\Support\Facades\DB;
 
@@ -14,21 +15,23 @@ final class SavePerk
     ) {}
 
     /**
-     * Saves the perk and the permission nodes it grants. Accounts that already have the perk get the changes too.
+     * Saves the perk, and the permission nodes and cosmetics it grants. Accounts that already have the perk get the changes too.
      *
      * @param  array<string, mixed>  $attributes
      * @param  list<string>  $nodes
+     * @param  list<int>  $cosmeticIds
      */
-    public function execute(Perk $perk, array $attributes, array $nodes): Perk
+    public function execute(Perk $perk, array $attributes, array $nodes, array $cosmeticIds): Perk
     {
-        return DB::transaction(function () use ($perk, $attributes, $nodes): Perk {
+        return DB::transaction(function () use ($perk, $attributes, $nodes, $cosmeticIds): Perk {
             $perk->fill($attributes);
             $areHomesChanged = $perk->exists && $perk->isDirty('additional_homes');
             $perk->save();
 
             $areNodesChanged = $this->replaceNodes($perk, $nodes);
+            $areCosmeticsChanged = $this->replaceCosmetics($perk, $cosmeticIds);
 
-            if (! $perk->wasRecentlyCreated && ($areHomesChanged || $areNodesChanged)) {
+            if (! $perk->wasRecentlyCreated && ($areHomesChanged || $areNodesChanged || $areCosmeticsChanged)) {
                 SyncPerkHoldersJob::dispatch($perk->id)->afterCommit();
             }
 
@@ -58,6 +61,28 @@ final class SavePerk
             event: 'sync',
             oldValues: ['permission_nodes' => $removed],
             newValues: ['permission_nodes' => $added],
+        );
+
+        return true;
+    }
+
+    /**
+     * @param  list<int>  $cosmeticIds
+     */
+    private function replaceCosmetics(Perk $perk, array $cosmeticIds): bool
+    {
+        ['attached' => $added, 'detached' => $removed] = $perk->cosmetics()->sync($cosmeticIds);
+
+        if ($removed === [] && $added === []) {
+            return false;
+        }
+
+        $keysById = Cosmetic::whereKey([...$removed, ...$added])->orderBy('key')->pluck('key', 'id');
+        $this->auditEventRecorder->record(
+            subject: $perk,
+            event: 'sync',
+            oldValues: ['cosmetics' => $keysById->only($removed)->values()->all()],
+            newValues: ['cosmetics' => $keysById->only($added)->values()->all()],
         );
 
         return true;
