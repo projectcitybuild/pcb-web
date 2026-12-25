@@ -60,8 +60,8 @@ A **perk** defines an extra: a number of homes, some permission nodes, or both. 
 |---|---|
 | `perks` | Name, extra homes, and what happens when it's bought again |
 | `perk_permissions` | The permission nodes a perk includes |
-| `perk_grants` | Who has it, how many, when it starts and ends, and which payment it came from |
-| `product_perks` | Which perks a shop product grants, and for how long |
+| `perk_grants` | Who has it, how many, when it starts and ends, and which purchase it came from |
+| `shop_item_perks` | Which perks a shop item grants, and for how long |
 
 An account has a perk while it has a grant that has started, hasn't expired and isn't revoked. Grants are never deleted, so the table is also the history.
 
@@ -128,7 +128,7 @@ Donation tiers are older than perks and will eventually be removed. They have th
 | You want to | Do this |
 |---|---|
 | Restrict an admin page | Add a web permission |
-| Sell more homes, or an allowed node | Create a perk and a product in the admin panel. No code needed. |
+| Sell more homes, or an allowed node | Create a perk and a shop item in the admin panel. No code needed. |
 | Sell a new permission node | Add it to `config/perks.php`, then create the perk |
 | Grant perks from a new source, such as events | Add a case to [PerkGrantSource](../../../app/Domains/Perks/Data/PerkGrantSource.php), then call `GrantPerk` |
 | Give perks a new kind of benefit, such as extra warps | Add it to `perks`, and combine it in `EntitlementService` |

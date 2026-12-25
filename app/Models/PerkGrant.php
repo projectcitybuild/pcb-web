@@ -46,7 +46,7 @@ final class PerkGrant extends Model implements AuditableContract, LinkableAuditM
         'account_id',
         'perk_id',
         'source',
-        'payment_id',
+        'shop_purchase_id',
         'quantity',
         'starts_at',
         'expires_at',
@@ -73,10 +73,10 @@ final class PerkGrant extends Model implements AuditableContract, LinkableAuditM
         return $this->belongsTo(Perk::class);
     }
 
-    /** @return BelongsTo<Payment, $this> */
-    public function payment(): BelongsTo
+    /** @return BelongsTo<ShopPurchase, $this> */
+    public function purchase(): BelongsTo
     {
-        return $this->belongsTo(Payment::class);
+        return $this->belongsTo(ShopPurchase::class, 'shop_purchase_id');
     }
 
     public function getActivitySubjectLink(): ?string

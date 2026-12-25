@@ -50,9 +50,11 @@ use App\Http\Controllers\Admin\Manage\Roles\RoleController;
 use App\Http\Controllers\Admin\Manage\Roles\RolePermissionController;
 use App\Http\Controllers\Admin\Manage\Servers\ServerController;
 use App\Http\Controllers\Admin\Manage\Servers\ServerTokenController;
+use App\Http\Controllers\Admin\Manage\Shop\CurrencyPaymentController;
 use App\Http\Controllers\Admin\Manage\Shop\PerkController;
 use App\Http\Controllers\Admin\Manage\Shop\ProductController;
 use App\Http\Controllers\Admin\Manage\Shop\PurchaseController;
+use App\Http\Controllers\Admin\Manage\Shop\ShopItemController;
 use App\Http\Controllers\Admin\Manage\Trophies\TrophyAccountSearchController;
 use App\Http\Controllers\Admin\Manage\Trophies\TrophyController;
 use App\Http\Controllers\Admin\Manage\Warnings\PlayerWarningController;
@@ -264,9 +266,16 @@ Route::prefix('manage')
             ->except(['show', 'destroy'])
             ->names(RoutesWebAdmin::MANAGE_PRODUCTS->value);
 
+        Route::get('currency-payments', [CurrencyPaymentController::class, 'index'])
+            ->name(RoutesWebAdmin::MANAGE_CURRENCY_PAYMENTS_INDEX);
+
+        Route::resource('shop-items', ShopItemController::class)
+            ->except(['show', 'destroy'])
+            ->names(RoutesWebAdmin::MANAGE_SHOP_ITEMS->value);
+
         Route::get('purchases', [PurchaseController::class, 'index'])
             ->name(RoutesWebAdmin::MANAGE_PURCHASES_INDEX);
-        Route::post('purchases/{payment}/revoke', [PurchaseController::class, 'revoke'])
+        Route::post('purchases/{purchase}/revoke', [PurchaseController::class, 'revoke'])
             ->name(RoutesWebAdmin::MANAGE_PURCHASES_REVOKE);
 
         Route::resource('servers', ServerController::class)

@@ -4,6 +4,6 @@ namespace App\Domains\Perks\Data;
 
 enum PerkGrantSource: string
 {
-    case PAYMENT = 'payment';
+    case PURCHASE = 'purchase';
     case STAFF = 'staff';
 }

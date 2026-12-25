@@ -7,7 +7,7 @@ defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Products/Produc
 </script>
 
 <template>
-    <ManageFormPage title="Create Product" description="Sell one or more perks in the shop.">
-        <ProductForm :perks="perks" method="post" :url="Routes.manage.products.list" />
+    <ManageFormPage title="Create Currency Pack" description="Sell in-game currency for real money.">
+        <ProductForm method="post" :url="Routes.manage.products.list" />
     </ManageFormPage>
 </template>

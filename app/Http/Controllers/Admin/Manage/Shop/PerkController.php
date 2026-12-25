@@ -35,7 +35,7 @@ class PerkController extends WebController
         $sortState = $this->adminListSortState($request, $sortableColumns);
 
         $perks = function () use ($sortableColumns, $sortState) {
-            $query = Perk::with('permissions')->withExists(['grants', 'products']);
+            $query = Perk::with('permissions')->withExists(['grants', 'shopItems']);
             $this->applyAdminListSort($query, $sortableColumns, $sortState, 'name', 'asc');
 
             return $query->paginate(50);
@@ -72,7 +72,7 @@ class PerkController extends WebController
     {
         $this->requires(WebManagePermission::SHOP_EDIT);
 
-        $perk->load('permissions')->loadExists(['grants', 'products']);
+        $perk->load('permissions')->loadExists(['grants', 'shopItems']);
 
         return $this->inertiaRender('Perks/PerkEdit', new AdminPerkEditPageData(
             perk: AdminPerkData::fromModel($perk),
@@ -92,9 +92,9 @@ class PerkController extends WebController
     {
         $this->requires(WebManagePermission::SHOP_EDIT);
 
-        if ($perk->grants()->exists() || $perk->products()->exists()) {
+        if ($perk->grants()->exists() || $perk->shopItems()->exists()) {
             return back()->withErrors([
-                'name' => 'This perk cannot be deleted, because a product includes it or an account was given it.',
+                'name' => 'This perk cannot be deleted, because a shop item includes it or an account was given it.',
             ]);
         }
 

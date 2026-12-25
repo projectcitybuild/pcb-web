@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 
 final class Payment extends Model
@@ -53,19 +53,19 @@ final class Payment extends Model
         );
     }
 
-    /** @return HasMany<PerkGrant, $this> */
-    public function perkGrants(): HasMany
+    /** @return MorphMany<CurrencyTransaction, $this> */
+    public function currencyTransactions(): MorphMany
     {
-        return $this->hasMany(PerkGrant::class);
+        return $this->morphMany(CurrencyTransaction::class, 'reference');
     }
 
-    public function scopeWhereForShop(Builder $query): void
+    public function scopeWhereForCurrency(Builder $query): void
     {
         $query->whereExists(fn (QueryBuilder $query) => $query
             ->from('stripe_products')
             ->whereColumn('stripe_products.product_id', 'payments.stripe_product')
             ->whereColumn('stripe_products.price_id', 'payments.stripe_price')
-            ->where('stripe_products.kind', ProductKind::SHOP->value));
+            ->where('stripe_products.kind', ProductKind::CURRENCY->value));
     }
 
     /**
@@ -78,9 +78,9 @@ final class Payment extends Model
             ->first();
     }
 
-    public function isForShop(): bool
+    public function isForCurrency(): bool
     {
-        return $this->stripeProduct()?->kind === ProductKind::SHOP;
+        return $this->stripeProduct()?->kind === ProductKind::CURRENCY;
     }
 
     public function formattedTotalPaidAmount(): string

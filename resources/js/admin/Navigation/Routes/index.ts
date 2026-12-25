@@ -93,6 +93,15 @@ export const Routes = {
             edit: (id: RouteParameter) => manage(`products/${id}/edit`),
             update: (id: RouteParameter) => manage(`products/${id}`),
         },
+        shopItems: {
+            list: manage('shop-items'),
+            create: manage('shop-items/create'),
+            edit: (id: RouteParameter) => manage(`shop-items/${id}/edit`),
+            update: (id: RouteParameter) => manage(`shop-items/${id}`),
+        },
+        currencyPayments: {
+            list: manage('currency-payments'),
+        },
         purchases: {
             list: manage('purchases'),
             revoke: (id: RouteParameter) => manage(`purchases/${id}/revoke`),

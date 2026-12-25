@@ -16,7 +16,7 @@ const itemCount = ref(0)
     <Head title="Manage Purchases" />
 
     <div class="space-y-6">
-        <PageHeader title="Purchases" description="Review shop purchases, refunds and disputes." />
+        <PageHeader title="Purchases" description="Review what players bought with in-game currency." />
 
         <ListPage
             :count="purchases ? itemCount : undefined"

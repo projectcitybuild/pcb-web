@@ -21,12 +21,12 @@
                 Please note that this can take time depending on payment method and provider - this is not under our control.
             </p>
             <p class="mt-6">
-                Once the payment completes, your perks will be added to your account automatically.
+                Once the payment completes, the in-game currency will be added to your account automatically.
             </p>
 
             <div class="flex flex-row gap-2 mt-12">
-                <x-front::button href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_HOME) }}">
-                    Go Home
+                <x-front::button href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_SHOP) }}">
+                    Back to the shop
                 </x-front::button>
             </div>
         </div>

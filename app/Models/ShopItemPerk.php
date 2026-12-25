@@ -7,15 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * A perk granted to an account that buys the product.
+ * A perk granted to an account that buys the item.
  */
-final class ProductPerk extends Model
+final class ShopItemPerk extends Model
 {
     use HasStaticTable;
 
-    protected $table = 'product_perks';
+    protected $table = 'shop_item_perks';
     protected $fillable = [
-        'stripe_product_id',
+        'shop_item_id',
         'perk_id',
         'duration_months',
     ];
@@ -24,10 +24,10 @@ final class ProductPerk extends Model
     ];
     public $timestamps = false;
 
-    /** @return BelongsTo<StripeProduct, $this> */
-    public function product(): BelongsTo
+    /** @return BelongsTo<ShopItem, $this> */
+    public function item(): BelongsTo
     {
-        return $this->belongsTo(StripeProduct::class, 'stripe_product_id');
+        return $this->belongsTo(ShopItem::class, 'shop_item_id');
     }
 
     /** @return BelongsTo<Perk, $this> */

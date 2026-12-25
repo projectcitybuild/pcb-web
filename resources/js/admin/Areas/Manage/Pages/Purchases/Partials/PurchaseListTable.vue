@@ -23,45 +23,49 @@ const { can } = usePermissions()
 const fields = [
     { key: 'id', label: 'ID' },
     { key: 'account_username', label: 'Account', sortable: false },
-    { key: 'product_name', label: 'Product', sortable: false },
-    { key: 'amount_paid', label: 'Paid', sortable: false },
-    { key: 'payment_status', label: 'Payment', sortable: false },
-    { key: 'perk_status', label: 'Perks', sortable: false },
+    { key: 'item_name', label: 'Item', sortable: false },
+    { key: 'price', label: 'Price (in-game currency)', sortable: false },
+    { key: 'status', label: 'Status', sortable: false },
     { key: 'created_at', label: 'Bought', type: 'datetime' as const },
 ]
 
-const paymentStatuses: Record<string, { label: string, variant: PillVariant }> = {
-    paid: { label: 'Paid', variant: 'success' },
-    partially_refunded: { label: 'Partly refunded', variant: 'warning' },
+const statuses: Record<string, { label: string, variant: PillVariant }> = {
+    delivered: { label: 'Delivered', variant: 'success' },
     refunded: { label: 'Refunded', variant: 'default' },
-    disputed: { label: 'Disputed', variant: 'danger' },
-}
-const perkStatuses: Record<string, { label: string, variant: PillVariant }> = {
-    pending: { label: 'Not delivered', variant: 'warning' },
-    granted: { label: 'Delivered', variant: 'success' },
-    revoked: { label: 'Revoked', variant: 'default' },
+    revoked: { label: 'Revoked', variant: 'danger' },
 }
 
-const revokeDialog = ref<InstanceType<typeof ConfirmDialog>>()
-const purchaseToRevoke = ref<Purchase | null>(null)
-const revokeMessage = computed(() => {
-    const purchase = purchaseToRevoke.value
+const dialog = ref<InstanceType<typeof ConfirmDialog>>()
+const selected = ref<{ purchase: Purchase, isRefund: boolean } | null>(null)
+const title = computed(() => selected.value?.isRefund ? 'Refund purchase?' : 'Revoke purchase?')
+const message = computed(() => {
+    if (!selected.value) {
+        return ''
+    }
+    const { purchase, isRefund } = selected.value
+    const currency = isRefund
+        ? `gives ${purchase.price.toLocaleString()} in-game currency back`
+        : 'does not give the in-game currency back'
 
-    return `This removes the perks from purchase #${purchase?.id} (${purchase?.product_name}) and cannot be undone. It does not refund the payment.`
+    return `This removes the perks from purchase #${purchase.id} (${purchase.item_name}) and ${currency}. It cannot be undone.`
 })
 
-function requestRevoke(purchase: Purchase): void {
-    purchaseToRevoke.value = purchase
-    revokeDialog.value?.open()
+function request(purchase: Purchase, isRefund: boolean): void {
+    selected.value = { purchase, isRefund }
+    dialog.value?.open()
 }
 
-function revoke(): void {
-    const purchase = purchaseToRevoke.value
+function confirm(): void {
+    const selection = selected.value
 
-    revokeDialog.value?.close()
+    dialog.value?.close()
 
-    if (purchase) {
-        router.post(Routes.manage.purchases.revoke(purchase.id), {}, { preserveScroll: true })
+    if (selection) {
+        router.post(
+            Routes.manage.purchases.revoke(selection.purchase.id),
+            { is_refund: selection.isRefund },
+            { preserveScroll: true },
+        )
     }
 }
 </script>
@@ -80,31 +84,26 @@ function revoke(): void {
                 <template v-else>-</template>
             </template>
 
-            <template #payment_status="{ item }">
-                <Pill dot :variant="paymentStatuses[item.payment_status].variant">
-                    {{ paymentStatuses[item.payment_status].label }}{{ item.amount_refunded ? ` (${item.amount_refunded})` : '' }}
-                </Pill>
-            </template>
+            <template #price="{ item }">{{ item.price.toLocaleString() }}</template>
 
-            <template #perk_status="{ item }">
-                <Pill dot :variant="perkStatuses[item.perk_status].variant">
-                    {{ perkStatuses[item.perk_status].label }}
-                </Pill>
+            <template #status="{ item }">
+                <Pill dot :variant="statuses[item.status].variant">{{ statuses[item.status].label }}</Pill>
             </template>
 
             <template #actions="{ item }" v-if="can('web.manage.shop.edit')">
-                <OutlinedButton v-if="item.perk_status === 'granted'" variant="danger" @click="requestRevoke(item)">
-                    Revoke perks
-                </OutlinedButton>
+                <div v-if="item.status === 'delivered'" class="flex gap-2">
+                    <OutlinedButton variant="secondary" @click="request(item, true)">Refund</OutlinedButton>
+                    <OutlinedButton variant="danger" @click="request(item, false)">Revoke</OutlinedButton>
+                </div>
             </template>
         </DataTable>
 
         <ConfirmDialog
-            ref="revokeDialog"
-            title="Revoke perks?"
-            :message="revokeMessage"
-            confirm-title="Revoke perks"
-            :on-confirm="revoke"
+            ref="dialog"
+            :title="title"
+            :message="message"
+            :confirm-title="selected?.isRefund ? 'Refund' : 'Revoke'"
+            :on-confirm="confirm"
         />
     </div>
 </template>

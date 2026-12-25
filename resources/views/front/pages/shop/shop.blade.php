@@ -1,7 +1,7 @@
 @extends('front.layouts.root-layout')
 
 @section('title', 'Shop')
-@section('meta_description', 'Buy extra perks for your Project City Build account.')
+@section('meta_description', 'Spend in-game currency on extras for your Project City Build account.')
 
 @section('body')
     <div class="relative isolate">
@@ -31,61 +31,132 @@
 
         <main class="bg-gray-950 pb-16 text-gray-100 sm:pb-20">
             <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                @if (session('success'))
+                    <x-success-alert class="mb-10">{{ session('success') }}</x-success-alert>
+                @endif
                 @if ($errors->any())
                     <x-validation-error class="mb-10">{{ $errors->first() }}</x-validation-error>
                 @endif
 
-                @if ($products->isEmpty())
-                    <x-front::empty-state icon="gift" title="Nothing for sale yet" class="mx-auto max-w-2xl" />
-                @else
-                    <ul class="flex flex-wrap justify-center gap-6">
-                        @foreach ($products as $product)
-                            <li class="flex w-full max-w-md flex-col rounded-2xl border border-amber-900/50 bg-gray-900 p-6 sm:p-8 md:w-[calc(50%-0.75rem)] lg:w-[calc((100%-3rem)/3)]">
-                                <div class="flex items-start justify-between gap-4">
-                                    <h2 class="min-w-0 pt-1 text-xl font-bold break-words text-white">{{ $product->name }}</h2>
-                                    <p class="shrink-0 font-display text-4xl leading-none text-amber-300">{{ $product->formattedPrice() }}</p>
-                                </div>
-
-                                @if ($product->description)
-                                    <p class="mt-3 text-sm leading-6 text-gray-300">{{ $product->description }}</p>
-                                @endif
-
-                                <ul class="mt-6 mb-8 flex flex-1 flex-col gap-4 border-t border-gray-800 pt-6 text-sm text-gray-200">
-                                    @foreach ($product->perks as $productPerk)
-                                        <li>
-                                            <div class="flex items-baseline justify-between gap-3">
-                                                <span class="font-semibold text-white">{{ $productPerk->perk->name }}</span>
-                                                <span class="shrink-0 text-gray-300">{{ $productPerk->durationLabel() }}</span>
-                                            </div>
-                                            @if ($productPerk->perk->description)
-                                                <p class="mt-1 leading-6 text-gray-400">{{ $productPerk->perk->description }}</p>
-                                            @endif
-                                        </li>
-                                    @endforeach
-                                </ul>
-
-                                @guest
-                                    <x-front::button href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_LOGIN) }}" variant="outlined" size="md">
-                                        Log in to buy
-                                    </x-front::button>
-                                @else
-                                    @if ($unavailableMessage = $availability[$product->id]->message())
-                                        <p class="rounded-md border border-gray-700 px-4 py-3 text-center text-sm text-gray-400">
-                                            {{ $unavailableMessage }}
-                                        </p>
+                @if ($currencyPacks->isNotEmpty())
+                    <section id="currency" class="mb-14 scroll-mt-28">
+                        <h2 class="font-display text-4xl leading-none text-white">Get in-game currency</h2>
+                        <p class="mt-2 mb-5 text-sm leading-6 text-gray-300">Everything in the shop is paid for with it.</p>
+                        <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                            @foreach ($currencyPacks as $currencyPack)
+                                <li class="flex flex-col rounded-2xl border border-emerald-500/40 bg-gray-900 p-5">
+                                    <h3 class="flex items-center gap-3 text-2xl font-bold text-white tabular-nums">
+                                        <x-front::currency-icon class="size-9 shrink-0" />
+                                        {{ number_format($currencyPack->currency_amount) }}
+                                    </h3>
+                                    <p class="mt-2 mb-5 flex-1 text-sm leading-6 text-gray-300">{{ $currencyPack->description ?? $currencyPack->name }}</p>
+                                    @guest
+                                        <x-front::button href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_LOGIN) }}" variant="outlined" size="md">
+                                            Log in to buy for {{ $currencyPack->formattedPrice() }}
+                                        </x-front::button>
                                     @else
                                         <form method="post" action="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_SHOP_CHECKOUT) }}">
                                             @csrf
-                                            <input type="hidden" name="product_id" value="{{ $product->id }}">
-                                            <x-front::button type="submit" scheme="primary" size="md" class="w-full font-bold" aria-label="Buy {{ $product->name }}">
-                                                Buy
+                                            <input type="hidden" name="product_id" value="{{ $currencyPack->id }}">
+                                            <x-front::button type="submit" scheme="primary" size="md" class="w-full font-bold" aria-label="Buy {{ $currencyPack->name }} for {{ $currencyPack->formattedPrice() }}">
+                                                Buy for {{ $currencyPack->formattedPrice() }}
                                             </x-front::button>
                                         </form>
-                                    @endif
-                                @endguest
-                            </li>
-                        @endforeach
-                    </ul>
+                                    @endguest
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+
+                @if ($sections->isEmpty())
+                    <x-front::empty-state icon="gift" title="Nothing for sale yet" class="mx-auto max-w-2xl" />
+                @else
+                    <nav aria-label="Shop sections" class="mb-12">
+                        <ul class="flex flex-wrap justify-center gap-2">
+                            @foreach ($sections->keys() as $title)
+                                <li>
+                                    <a href="#{{ Str::slug($title) }}" class="block rounded-full border border-gray-700 px-3.5 py-1.5 text-sm text-gray-200 hover:border-amber-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300">{{ $title }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </nav>
+
+                    @foreach ($sections as $title => $items)
+                        <section id="{{ Str::slug($title) }}" class="mb-14 scroll-mt-28 last:mb-0">
+                            <h2 class="mb-5 font-display text-4xl leading-none text-white">{{ $title }}</h2>
+                            <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                                @foreach ($items as $item)
+                                    <li class="flex flex-col rounded-2xl border border-amber-900/50 bg-gray-900 p-4">
+                                        <div class="flex items-start justify-between gap-3">
+                                            <h3 class="min-w-0 font-bold break-words text-white">{{ $item->name }}</h3>
+                                            <p class="flex shrink-0 items-center gap-1 font-bold text-emerald-300 tabular-nums">
+                                                <x-front::currency-icon class="size-5" />
+                                                {{ number_format($item->price) }}
+                                                <span class="sr-only">in-game currency</span>
+                                            </p>
+                                        </div>
+
+                                        @foreach ($item->publishedCosmetics() as $cosmetic)
+                                            <x-front::cosmetic-preview :cosmetic="$cosmetic" class="order-first mb-4" />
+                                        @endforeach
+
+                                        @if ($item->description)
+                                            <p class="mt-2 text-sm leading-6 text-gray-300">{{ $item->description }}</p>
+                                        @endif
+
+                                        <ul class="mt-2 mb-5 flex flex-1 flex-col gap-2 text-sm text-gray-300">
+                                            @foreach ($item->perks as $itemPerk)
+                                                <li>
+                                                    <div class="flex items-baseline justify-between gap-3">
+                                                        {{-- An item with one perk often has the name of that perk --}}
+                                                        @if ($itemPerk->perk->name !== $item->name)
+                                                            <span class="font-semibold text-white">{{ $itemPerk->perk->name }}</span>
+                                                        @endif
+                                                        <span class="shrink-0">{{ $itemPerk->durationLabel() }}</span>
+                                                    </div>
+                                                    @if ($itemPerk->perk->description)
+                                                        <p class="mt-1 leading-6 text-gray-400">{{ $itemPerk->perk->description }}</p>
+                                                    @endif
+                                                </li>
+                                            @endforeach
+                                        </ul>
+
+                                        @guest
+                                            <x-front::button href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_LOGIN) }}" variant="outlined" size="md">
+                                                Log in to buy
+                                            </x-front::button>
+                                        @else
+                                            @php($missing = $item->price - auth()->user()->currency_balance)
+                                            @if ($unavailableMessage = $availability[$item->id]->message())
+                                                <p class="rounded-md border border-gray-700 px-4 py-3 text-center text-sm text-gray-400">
+                                                    {{ $unavailableMessage }}
+                                                </p>
+                                            @elseif ($missing > 0)
+                                                <a href="#currency" class="rounded-md border border-gray-700 px-4 py-3 text-center text-sm text-gray-300 hover:border-emerald-400 hover:text-white">
+                                                    You need {{ number_format($missing) }} more
+                                                </a>
+                                            @else
+                                                <form
+                                                    method="post"
+                                                    action="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_SHOP_BUY) }}"
+                                                    data-confirm="Buy {{ $item->name }} for {{ number_format($item->price) }} in-game currency?"
+                                                >
+                                                    @csrf
+                                                    <input type="hidden" name="shop_item_id" value="{{ $item->id }}">
+                                                    <input type="hidden" name="price" value="{{ $item->price }}">
+                                                    <input type="hidden" name="idempotency_key" value="{{ Str::uuid() }}">
+                                                    <x-front::button type="submit" scheme="primary" size="md" class="w-full font-bold" aria-label="Buy {{ $item->name }}">
+                                                        Buy
+                                                    </x-front::button>
+                                                </form>
+                                            @endif
+                                        @endguest
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </section>
+                    @endforeach
                 @endif
             </div>
         </main>

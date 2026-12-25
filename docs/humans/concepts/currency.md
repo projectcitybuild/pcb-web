@@ -2,11 +2,23 @@
 
 Accounts can hold in-game currency. __Every change to a balance is recorded as a transaction__, much like a bank statement, so we can always explain how an account got its balance.
 
-This is not real money. For donations and purchases, read [Stripe payments](stripe-payments.md).
+Players buy currency with real money, and spend it on items in the shop. How the real money is taken is covered in [Stripe payments](stripe-payments.md).
 
-!!! note
+| Source | When |
+|---|---|
+| `PAYMENT` | A currency pack was paid for |
+| `PAYMENT_REVERSAL` | That payment was refunded or disputed |
+| `PURCHASE` | A shop item was bought |
+| `PURCHASE_REFUND` | Staff refunded a shop item |
+| `STAFF` | A staff member changed the balance. Nothing uses this yet |
 
-    The ledger is ready, but nothing uses it yet. The only source defined so far is `STAFF`, for changes made by a staff member.
+## Buying from the shop
+
+`BuyShopItem` takes the price from the balance, records a `shop_purchases` row and grants the item's perks. It all happens in one transaction, so nobody can pay without receiving the item.
+
+It refuses the purchase if the account can't afford it, if the price changed since the buyer saw it, or if the item would add nothing (they already own it permanently, or have reached the perk's `max_quantity`). The form carries a random key, so sending it twice buys once.
+
+`RevokePurchase` ends the perks of a purchase, with or without giving the currency back. Staff can do both on the Purchases page.
 
 ## How it's stored
 
@@ -54,7 +66,7 @@ Using a key again for a different account, amount or source throws `CurrencyEntr
 
 To reward votes, for example:
 
-1. Add a case to `CurrencySource`.
+1. Add a case to `CurrencySource`, and to the table above.
 2. Call `CreditCurrency` with a key based on the vote's ID.
 3. Pass the vote as the `reference`, so that the transaction links back to it. The model must be in the morph map in `AppServiceProvider`.
 

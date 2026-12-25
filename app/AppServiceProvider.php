@@ -25,6 +25,7 @@ use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftWarp;
 use App\Models\MinecraftWorld;
+use App\Models\Payment;
 use App\Models\Perk;
 use App\Models\PerkGrant;
 use App\Models\PlayerOpElevation;
@@ -32,6 +33,8 @@ use App\Models\PlayerWarning;
 use App\Models\Role;
 use App\Models\Server;
 use App\Models\ServerToken;
+use App\Models\ShopItem;
+use App\Models\ShopPurchase;
 use App\Models\StaffApplication;
 use App\Models\StripeProduct;
 use App\Models\Trophy;
@@ -126,12 +129,15 @@ final class AppServiceProvider extends ServiceProvider
             'minecraft_home' => MinecraftHome::class,
             'minecraft_warp' => MinecraftWarp::class,
             'minecraft_world' => MinecraftWorld::class,
+            'payment' => Payment::class,
             'perk' => Perk::class,
             'perk_grant' => PerkGrant::class,
             'player_op_elevation' => PlayerOpElevation::class,
             'role' => Role::class,
             'server' => Server::class,
             'server_token' => ServerToken::class,
+            'shop_item' => ShopItem::class,
+            'shop_purchase' => ShopPurchase::class,
             'staff_application' => StaffApplication::class,
             'stripe_product' => StripeProduct::class,
             'player_warning' => PlayerWarning::class,

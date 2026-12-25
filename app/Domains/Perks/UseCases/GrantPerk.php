@@ -6,9 +6,9 @@ use App\Domains\Entitlements\Events\EntitlementsChanged;
 use App\Domains\Perks\Data\PerkGrantSource;
 use App\Domains\Perks\Data\PerkStacking;
 use App\Models\Account;
-use App\Models\Payment;
 use App\Models\Perk;
 use App\Models\PerkGrant;
+use App\Models\ShopPurchase;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -16,7 +16,7 @@ use InvalidArgumentException;
 final class GrantPerk
 {
     /**
-     * Grants the perk to the account. A payment grants each perk once, so repeating the call for the same payment
+     * Grants the perk to the account. A purchase grants each perk once, so repeating the call for the same purchase
      * returns the existing grant.
      *
      * @param  int|null  $months  How long the grant lasts, or null if it is permanent
@@ -28,17 +28,17 @@ final class GrantPerk
         PerkGrantSource $source,
         ?int $months,
         int $quantity = 1,
-        ?Payment $payment = null,
+        ?ShopPurchase $purchase = null,
     ): PerkGrant {
-        $this->assertValid($perk, $source, $months, $quantity, $payment);
+        $this->assertValid($perk, $source, $months, $quantity, $purchase);
 
-        return DB::transaction(function () use ($account, $perk, $source, $months, $quantity, $payment): PerkGrant {
+        return DB::transaction(function () use ($account, $perk, $source, $months, $quantity, $purchase): PerkGrant {
             // Serialises grants per account, so that concurrent grants cannot start from the same expiry.
             // Must run before any non-locking read in this transaction (see MySQL REPEATABLE READ).
             Account::whereKey($account->id)->lockForUpdate()->firstOrFail();
 
-            if ($payment !== null) {
-                $existingGrant = PerkGrant::where('payment_id', $payment->id)
+            if ($purchase !== null) {
+                $existingGrant = PerkGrant::where('shop_purchase_id', $purchase->id)
                     ->where('perk_id', $perk->id)
                     ->first();
 
@@ -53,7 +53,7 @@ final class GrantPerk
                 'account_id' => $account->id,
                 'perk_id' => $perk->id,
                 'source' => $source,
-                'payment_id' => $payment?->id,
+                'shop_purchase_id' => $purchase?->id,
                 'quantity' => $quantity,
                 'starts_at' => $startsAt,
                 'expires_at' => $months === null ? null : $startsAt->copy()->addMonths($months),
@@ -70,7 +70,7 @@ final class GrantPerk
         PerkGrantSource $source,
         ?int $months,
         int $quantity,
-        ?Payment $payment,
+        ?ShopPurchase $purchase,
     ): void {
         if ($months !== null && $months <= 0) {
             throw new InvalidArgumentException('A grant must last at least 1 month');
@@ -81,8 +81,8 @@ final class GrantPerk
         if ($quantity > 1 && $perk->stacking !== PerkStacking::STACK) {
             throw new InvalidArgumentException('Only a stackable perk can be granted more than once at a time');
         }
-        if (($source === PerkGrantSource::PAYMENT) !== ($payment !== null)) {
-            throw new InvalidArgumentException('A payment must be given if, and only if, it is the source of the grant');
+        if (($source === PerkGrantSource::PURCHASE) !== ($purchase !== null)) {
+            throw new InvalidArgumentException('A purchase must be given if, and only if, it is the source of the grant');
         }
     }
 

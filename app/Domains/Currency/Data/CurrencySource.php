@@ -8,4 +8,14 @@ namespace App\Domains\Currency\Data;
 enum CurrencySource: string
 {
     case STAFF = 'staff';
+
+    // Bought with real money
+    case PAYMENT = 'payment';
+
+    // Taken back because the real money was returned
+    case PAYMENT_REVERSAL = 'payment_reversal';
+
+    // Spent on a shop item
+    case PURCHASE = 'purchase';
+    case PURCHASE_REFUND = 'purchase_refund';
 }

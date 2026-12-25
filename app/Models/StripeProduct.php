@@ -12,10 +12,12 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
+/**
+ * What a Stripe price pays for: a donation tier, or an amount of in-game currency.
+ */
 final class StripeProduct extends Model implements AuditableContract, LinkableAuditModel
 {
     use Auditable;
@@ -38,6 +40,7 @@ final class StripeProduct extends Model implements AuditableContract, LinkableAu
         'donation_tier_id',
         'unit_amount',
         'currency',
+        'currency_amount',
         'is_listed',
         'created_at',
         'updated_at',
@@ -48,6 +51,7 @@ final class StripeProduct extends Model implements AuditableContract, LinkableAu
     protected $casts = [
         'kind' => ProductKind::class,
         'unit_amount' => 'integer',
+        'currency_amount' => 'integer',
         'is_listed' => 'boolean',
     ];
 
@@ -60,19 +64,9 @@ final class StripeProduct extends Model implements AuditableContract, LinkableAu
         );
     }
 
-    /**
-     * Only for shop products. A donation grants its tier instead.
-     *
-     * @return HasMany<ProductPerk, $this>
-     */
-    public function perks(): HasMany
+    public function scopeWhereForCurrency(Builder $query): void
     {
-        return $this->hasMany(ProductPerk::class);
-    }
-
-    public function scopeWhereForShop(Builder $query): void
-    {
-        $query->where('kind', ProductKind::SHOP);
+        $query->where('kind', ProductKind::CURRENCY);
     }
 
     public function formattedPrice(): ?string
@@ -86,7 +80,7 @@ final class StripeProduct extends Model implements AuditableContract, LinkableAu
 
     public function getActivitySubjectLink(): ?string
     {
-        return $this->kind === ProductKind::SHOP
+        return $this->kind === ProductKind::CURRENCY
             ? route(RoutesWebAdmin::MANAGE_PRODUCTS_EDIT, $this)
             : null;
     }
@@ -100,7 +94,6 @@ final class StripeProduct extends Model implements AuditableContract, LinkableAu
     {
         return AuditAttributes::build()
             ->add('name', 'description', 'price_id')
-            ->addBoolean('is_listed')
-            ->addArray('perks');
+            ->addBoolean('is_listed');
     }
 }

@@ -1,11 +1,14 @@
 <?php
 
 use App\Core\Domains\Payment\Data\PaymentReversalReason;
+use App\Domains\Currency\Data\CurrencyEntry;
+use App\Domains\Currency\Data\CurrencySource;
+use App\Domains\Currency\UseCases\DebitCurrency;
 use App\Models\Account;
+use App\Models\CurrencyTransaction;
 use App\Models\Donation;
 use App\Models\Payment;
-use App\Models\Perk;
-use App\Models\PerkGrant;
+use App\Models\SecurityAlert;
 use App\Models\StripeProduct;
 use Laravel\Cashier\Events\WebhookReceived;
 use Tests\Support\FakeStripeHttpClient;
@@ -18,16 +21,14 @@ beforeEach(function () {
 
     $this->stripe = FakeStripeHttpClient::install();
     $this->account = Account::factory()->create(['stripe_id' => 'cus_JyjQ8xLdu1UmFs']);
-    $this->perk = Perk::factory()->create();
-    $this->product = StripeProduct::factory()->shop()->create(['price_id' => 'price_shop', 'product_id' => 'prod_shop']);
-    $this->product->perks()->create(['perk_id' => $this->perk->id, 'duration_months' => 2]);
+    StripeProduct::factory()->currencyPack()->create(['price_id' => 'price_shop', 'product_id' => 'prod_shop', 'currency_amount' => 500]);
 });
 
 afterEach(function () {
     FakeStripeHttpClient::uninstall();
 });
 
-function payForShopProduct(FakeStripeHttpClient $stripe): Payment
+function payForCurrencyPack(FakeStripeHttpClient $stripe): Payment
 {
     $event = JsonFixture::loadFromStorage('stripe/webhook-checkout-session-completed.json');
     $sessionId = $event['data']['object']['id'];
@@ -60,14 +61,11 @@ function sendStripeEvent(string $type, array $object, string $id = 'evt_later'):
     event(new WebhookReceived(['id' => $id, 'type' => $type, 'data' => ['object' => $object]]));
 }
 
-it('grants the perks of a paid shop product without recording a donation', function () {
-    $payment = payForShopProduct($this->stripe);
+it('credits the currency of a paid pack without recording a donation', function () {
+    $payment = payForCurrencyPack($this->stripe);
 
-    $grant = PerkGrant::sole();
-    expect($grant->account_id)->toBe($this->account->id)
-        ->and($grant->perk_id)->toBe($this->perk->id)
-        ->and($grant->payment_id)->toBe($payment->id)
-        ->and($grant->expires_at->toDateTimeString())->toBe('2026-05-15 12:00:00');
+    expect($this->account->fresh()->currency_balance)->toBe(500)
+        ->and(CurrencyTransaction::sole()->reference->is($payment))->toBeTrue();
     $this->assertDatabaseCount(Donation::tableName(), 0);
     $this->assertDatabaseHas('payment_fulfilment_outbox', [
         'payment_id' => $payment->id,
@@ -75,8 +73,22 @@ it('grants the perks of a paid shop product without recording a donation', funct
     ]);
 });
 
-it('revokes the perks when the payment is fully refunded', function () {
-    $payment = payForShopProduct($this->stripe);
+it('takes the currency back when the money is returned', function (string $event, array $object, PaymentReversalReason $reason) {
+    $payment = payForCurrencyPack($this->stripe);
+
+    sendStripeEvent($event, ['payment_intent' => $payment->stripe_payment_intent, ...$object]);
+
+    expect($payment->fresh()->reversal_reason)->toBe($reason)
+        ->and($this->account->fresh()->currency_balance)->toBe(0);
+    $this->assertDatabaseCount(SecurityAlert::class, 0);
+})->with([
+    'full refund' => ['charge.refunded', ['amount_refunded' => 500, 'refunded' => true], PaymentReversalReason::REFUNDED],
+    'dispute' => ['charge.dispute.funds_withdrawn', [], PaymentReversalReason::DISPUTED],
+]);
+
+it('takes what is left and alerts staff if some of the currency was already spent', function (int $spent, int $missing) {
+    $payment = payForCurrencyPack($this->stripe);
+    app(DebitCurrency::class)->execute($this->account, $spent, new CurrencyEntry(CurrencySource::PURCHASE, 'purchase:test'));
 
     sendStripeEvent('charge.refunded', [
         'payment_intent' => $payment->stripe_payment_intent,
@@ -84,16 +96,15 @@ it('revokes the perks when the payment is fully refunded', function () {
         'refunded' => true,
     ]);
 
-    expect($payment->fresh())
-        ->refunded_amount->toBe(500)
-        ->reversal_reason->toBe(PaymentReversalReason::REFUNDED);
-    expect(PerkGrant::sole())
-        ->revoked_at->not->toBeNull()
-        ->revoke_reason->toBe('Payment refunded');
-});
+    expect($this->account->fresh()->currency_balance)->toBe(0)
+        ->and(SecurityAlert::sole()->evidence)->toMatchArray(['payment_id' => $payment->id, 'missing_currency' => $missing]);
+})->with([
+    'some' => [300, 300],
+    'all' => [500, 500],
+]);
 
-it('keeps the perks after a partial refund', function () {
-    $payment = payForShopProduct($this->stripe);
+it('keeps the currency after a partial refund', function () {
+    $payment = payForCurrencyPack($this->stripe);
 
     sendStripeEvent('charge.refunded', [
         'payment_intent' => $payment->stripe_payment_intent,
@@ -102,20 +113,11 @@ it('keeps the perks after a partial refund', function () {
     ]);
 
     expect($payment->fresh())->refunded_amount->toBe(200)->reversed_at->toBeNull();
-    expect(PerkGrant::sole()->revoked_at)->toBeNull();
-});
-
-it('revokes the perks when a dispute withdraws the money', function () {
-    $payment = payForShopProduct($this->stripe);
-
-    sendStripeEvent('charge.dispute.funds_withdrawn', ['payment_intent' => $payment->stripe_payment_intent]);
-
-    expect($payment->fresh()->reversal_reason)->toBe(PaymentReversalReason::DISPUTED);
-    expect(PerkGrant::sole()->revoke_reason)->toBe('Payment disputed');
+    expect($this->account->fresh()->currency_balance)->toBe(500);
 });
 
 it('ignores a refund of a payment it does not know', function () {
-    payForShopProduct($this->stripe);
+    payForCurrencyPack($this->stripe);
 
     sendStripeEvent('charge.refunded', [
         'payment_intent' => 'pi_unknown',
@@ -123,6 +125,6 @@ it('ignores a refund of a payment it does not know', function () {
         'refunded' => true,
     ]);
 
-    expect(PerkGrant::sole()->revoked_at)->toBeNull();
+    expect($this->account->fresh()->currency_balance)->toBe(500);
     $this->assertDatabaseMissing('event_receipts', ['event_id' => 'evt_later']);
 });

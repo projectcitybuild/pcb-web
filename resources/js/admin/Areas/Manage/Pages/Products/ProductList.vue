@@ -20,10 +20,10 @@ const { can } = usePermissions()
 </script>
 
 <template>
-    <Head title="Manage Products" />
+    <Head title="Manage Currency Packs" />
 
     <div class="space-y-6">
-        <PageHeader title="Products" description="Manage what is sold in the shop.">
+        <PageHeader title="Currency packs" description="Manage the in-game currency that players buy with real money.">
             <template #actions>
                 <LinkButton
                     v-if="can('web.manage.shop.edit')"
@@ -31,7 +31,7 @@ const { can } = usePermissions()
                     variant="primary"
                 >
                     <SvgIcon :svg="Icons.plus" aria-hidden="true" />
-                    Create Product
+                    Create Pack
                 </LinkButton>
             </template>
         </PageHeader>
@@ -39,7 +39,7 @@ const { can } = usePermissions()
         <ListPage
             :count="products ? itemCount : undefined"
             :total="products?.total"
-            count-label="products"
+            count-label="packs"
         >
             <Deferred data="products">
                 <template #fallback>

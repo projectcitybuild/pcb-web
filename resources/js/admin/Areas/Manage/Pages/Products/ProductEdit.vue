@@ -7,7 +7,7 @@ defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Products/Produc
 </script>
 
 <template>
-    <ManageFormPage title="Edit Product" description="Changes only apply to future purchases.">
-        <ProductForm :product="product" :perks="perks" method="put" :url="Routes.manage.products.update(product.id)" />
+    <ManageFormPage title="Edit Currency Pack" description="Changes only apply to future purchases.">
+        <ProductForm :product="product" method="put" :url="Routes.manage.products.update(product.id)" />
     </ManageFormPage>
 </template>

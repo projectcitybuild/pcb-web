@@ -20,7 +20,7 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
  */
 /**
  * @property-read bool $grants_exists Only when loaded with `withExists`
- * @property-read bool $products_exists Only when loaded with `withExists`
+ * @property-read bool $shop_items_exists Only when loaded with `withExists`
  */
 final class Perk extends Model implements AuditableContract, LinkableAuditModel
 {
@@ -69,10 +69,10 @@ final class Perk extends Model implements AuditableContract, LinkableAuditModel
         return $this->hasMany(PerkGrant::class);
     }
 
-    /** @return HasMany<ProductPerk, $this> */
-    public function products(): HasMany
+    /** @return HasMany<ShopItemPerk, $this> */
+    public function shopItems(): HasMany
     {
-        return $this->hasMany(ProductPerk::class);
+        return $this->hasMany(ShopItemPerk::class);
     }
 
     public function getActivitySubjectLink(): string

@@ -21,6 +21,8 @@ use App\Models\Payment;
 use App\Models\Perk;
 use App\Models\PlayerWarning;
 use App\Models\Role;
+use App\Models\ShopItem;
+use App\Models\ShopPurchase;
 use App\Models\StaffApplication;
 use App\Models\StripeProduct;
 use App\Models\Trophy;
@@ -70,8 +72,10 @@ it('sends the same rows with the page as when more rows are requested', function
     'players' => [WebManagePermission::PLAYERS_VIEW, RoutesWebAdmin::MANAGE_PLAYERS_INDEX, 'Players/PlayerList', 'players', fn () => MinecraftPlayer::factory()->create()],
     'accounts' => [WebManagePermission::ACCOUNTS_VIEW, RoutesWebAdmin::MANAGE_ACCOUNTS_INDEX, 'Accounts/AccountList', 'accounts', fn () => Account::factory()->create()],
     'shop perks' => [WebManagePermission::SHOP_VIEW, RoutesWebAdmin::MANAGE_PERKS_INDEX, 'Perks/PerkList', 'perks', fn () => Perk::factory()->create()],
-    'products' => [WebManagePermission::SHOP_VIEW, RoutesWebAdmin::MANAGE_PRODUCTS_INDEX, 'Products/ProductList', 'products', fn () => StripeProduct::factory()->shop()->create()],
-    'purchases' => [WebManagePermission::SHOP_VIEW, RoutesWebAdmin::MANAGE_PURCHASES_INDEX, 'Purchases/PurchaseList', 'purchases', fn () => Payment::factory()->product(StripeProduct::factory()->shop()->create())->create()],
+    'products' => [WebManagePermission::SHOP_VIEW, RoutesWebAdmin::MANAGE_PRODUCTS_INDEX, 'Products/ProductList', 'products', fn () => StripeProduct::factory()->currencyPack()->create()],
+    'shop items' => [WebManagePermission::SHOP_VIEW, RoutesWebAdmin::MANAGE_SHOP_ITEMS_INDEX, 'ShopItems/ShopItemList', 'items', fn () => ShopItem::factory()->create()],
+    'purchases' => [WebManagePermission::SHOP_VIEW, RoutesWebAdmin::MANAGE_PURCHASES_INDEX, 'Purchases/PurchaseList', 'purchases', fn () => ShopPurchase::factory()->create()],
+    'currency payments' => [WebManagePermission::SHOP_VIEW, RoutesWebAdmin::MANAGE_CURRENCY_PAYMENTS_INDEX, 'CurrencyPayments/CurrencyPaymentList', 'payments', fn () => Payment::factory()->product(StripeProduct::factory()->currencyPack()->create())->create()],
     'ban appeals' => [WebReviewPermission::BAN_APPEALS_VIEW, RoutesWebAdmin::REVIEW_BAN_APPEALS_INDEX, 'BanAppeals/BanAppealList', 'banAppeals', fn () => BanAppeal::factory()->create()],
     'builder rank applications' => [WebReviewPermission::BUILD_RANK_APPS_VIEW, RoutesWebAdmin::REVIEW_BUILDER_RANKS_INDEX, 'BuilderRankApplications/BuilderRankApplicationList', 'applications', fn () => BuilderRankApplication::factory()->create()],
     'staff applications' => [WebReviewPermission::STAFF_APPS_VIEW, RoutesWebAdmin::REVIEW_STAFF_APPLICATIONS_INDEX, 'StaffApplications/StaffApplicationList', 'applications', fn () => StaffApplication::factory()->create()],

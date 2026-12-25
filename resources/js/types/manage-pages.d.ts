@@ -100,8 +100,16 @@ declare global {
         'manage/Products/ProductList': AdminListSort & {
             products?: AdminPaginator<App.Http.Data.AdminProductData>
         }
-        'manage/Products/ProductCreate': App.Http.Data.AdminProductCreatePageData
+        'manage/Products/ProductCreate': {}
         'manage/Products/ProductEdit': App.Http.Data.AdminProductEditPageData
+        'manage/ShopItems/ShopItemList': AdminListSort & {
+            items?: AdminPaginator<App.Http.Data.AdminShopItemData>
+        }
+        'manage/ShopItems/ShopItemCreate': App.Http.Data.AdminShopItemCreatePageData
+        'manage/ShopItems/ShopItemEdit': App.Http.Data.AdminShopItemEditPageData
+        'manage/CurrencyPayments/CurrencyPaymentList': AdminListSort & {
+            payments?: AdminPaginator<App.Http.Data.AdminCurrencyPaymentData>
+        }
         'manage/Purchases/PurchaseList': AdminListSort & {
             purchases?: AdminPaginator<App.Http.Data.AdminPurchaseData>
         }

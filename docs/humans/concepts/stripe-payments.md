@@ -1,6 +1,6 @@
 # Stripe Payments
 
-Donations and shop products are sold through Stripe. Donors can pay once or subscribe monthly, and each payment extends their donor perks. Shop products are one-off purchases that grant perks. Stripe Checkout takes the payment, and Laravel Cashier handles the Stripe customer and subscription records. Everything else (recording the payment and granting perks) is our code, driven by Stripe webhooks.
+Donations and packs of in-game currency are sold through Stripe. Donors can pay once or subscribe monthly, and each payment extends their donor perks. Currency packs are one-off purchases that add to the buyer's balance. Everything else in the shop is bought with that currency, not through Stripe: read [in-game currency](currency.md). Stripe Checkout takes the payment, and Laravel Cashier handles the Stripe customer and subscription records. Everything else (recording the payment, granting perks and crediting currency) is our code, driven by Stripe webhooks.
 
 The webhook flow is covered in detail below. For what perks and grants are, read [roles, perks and permissions](roles-perks-and-permissions.md).
 
@@ -19,10 +19,10 @@ flowchart TD
     PaymentCreated -->|everything else| DonationListener[DonationListener]
     DonationListener --> ProcessDonation[ProcessDonation]
     DonationListener -->|fulfilled_at| Outbox
-    PaymentCreated -->|shop products| ShopPaymentListener[ShopPaymentListener]
-    ShopPaymentListener --> FulfilPurchase[FulfilPurchase]
-    ShopPaymentListener -->|fulfilled_at| Outbox
-    Listener -->|refund or dispute| RevokePurchase[RevokePurchase]
+    PaymentCreated -->|currency packs| CurrencyPaymentListener[CurrencyPaymentListener]
+    CurrencyPaymentListener --> CreditCurrencyPayment[CreditCurrencyPayment]
+    CurrencyPaymentListener -->|fulfilled_at| Outbox
+    Listener -->|refund or dispute| TakeBackCurrencyPayment[TakeBackCurrencyPayment]
 ```
 
 Stripe never tells us about a payment through the browser redirect. The success page doesn't grant anything. Only the webhook does, so a donor who closes the tab after paying still gets their perks.
@@ -41,9 +41,9 @@ Stripe never tells us about a payment through the browser redirect. The success 
 | Event deduplication | `app/Core/Domains/Idempotency/EventIdempotency.php` |
 | Donation fulfilment listener | `app/Domains/Donations/Listeners/DonationListener.php` |
 | Donation fulfilment | `app/Domains/Donations/UseCases/ProcessDonation.php` |
-| Shop checkout start | `app/Domains/Shop/UseCases/BeginShopCheckout.php` |
-| Shop fulfilment | `app/Domains/Shop/Listeners/ShopPaymentListener.php` and `app/Domains/Shop/UseCases/FulfilPurchase.php` |
-| Refunds and disputes | `app/Core/Domains/Payment/UseCases/RecordRefund.php` and `app/Domains/Shop/UseCases/RevokePurchase.php` |
+| Currency checkout start | `app/Domains/Shop/UseCases/BeginCurrencyCheckout.php` |
+| Currency fulfilment | `app/Domains/Shop/Listeners/CurrencyPaymentListener.php` and `app/Domains/Shop/UseCases/CreditCurrencyPayment.php` |
+| Refunds and disputes | `app/Core/Domains/Payment/UseCases/RecordRefund.php` and `app/Domains/Shop/UseCases/TakeBackCurrencyPayment.php` |
 | Customer link to accounts | `app/Models/Account.php` and `app/Core/Support/Cashier/CashierServiceProvider.php` |
 | Price IDs per tier | `config/donations.php` |
 
@@ -58,15 +58,13 @@ Stripe never tells us about a payment through the browser redirect. The success 
 
 The `stripe_products` rows are what connect a Stripe price to a donation tier. If a price isn't in that table, checkout fails.
 
-### Donations and shop products
+### Donations and currency packs
 
-`stripe_products.kind` is `donation` or `shop`, and decides which listener fulfils a payment. `DonationListener` and `ShopPaymentListener` each check it in `shouldQueue()`, so only one of them runs and sets `fulfilled_at`. A payment for an unknown product goes to `DonationListener`, which fails and is retried.
+`stripe_products.kind` is `donation` or `currency`, and decides which listener fulfils a payment. `DonationListener` and `CurrencyPaymentListener` each check it in `shouldQueue()`, so only one of them runs and sets `fulfilled_at`. A payment for an unknown product goes to `DonationListener`, which fails and is retried.
 
-Shop products are created in the admin panel from a Stripe price ID. Their `product_perks` rows say which perks are granted and for how long. The price ID can't be changed and products can't be deleted, because a checkout that is still open would then have no matching product. Hide the product instead.
+Currency packs are created in the admin panel from a Stripe price ID, and `currency_amount` says how much the buyer gets. Neither can be changed and packs can't be deleted, because a checkout that is still open must give what it promised. Hide the pack and create a new one instead.
 
-`BeginShopCheckout` refuses a product if the account already has one of its perks permanently, or has reached a stackable perk's `max_quantity`. If two checkouts are open at once and both are paid, both are honoured.
-
-Shop purchases don't create a `Donation`, so they don't count towards the annual goal.
+Payments for currency don't create a `Donation`, so they don't count towards the annual goal.
 
 ## Webhooks
 
@@ -96,10 +94,10 @@ We listen to `WebhookReceived` in `PaymentServiceProvider` and act on six types:
 | --- | --- | --- |
 | `checkout.session.completed` | A Checkout session finished | Records a payment for one-off purchases when `payment_status` is `paid`. Sessions that are `unpaid` (a delayed method is still pending) or `no_payment_required` (for example, fully discounted) are skipped. Subscription sessions are skipped in all cases. |
 | `checkout.session.async_payment_succeeded` | A delayed payment method settled | Records the one-off payment the same way as above, once the session is `paid`. |
-| `checkout.session.async_payment_failed` | A delayed payment method failed to settle | Logs a warning. Nothing is recorded and no perks are granted. |
+| `checkout.session.async_payment_failed` | A delayed payment method failed to settle | Logs a warning. Nothing is recorded and nothing is granted. |
 | `invoice.paid` | An invoice was paid | Records a payment for each subscription invoice, including the first. |
-| `charge.refunded` | A charge was partly or fully refunded | Updates `payments.refunded_amount`. A full refund also revokes the perks of a shop purchase. After a partial refund, staff decide on the Purchases page. |
-| `charge.dispute.funds_withdrawn` | The bank took the money back for a dispute | Revokes the perks of a shop purchase. |
+| `charge.refunded` | A charge was partly or fully refunded | Updates `payments.refunded_amount`. A full refund also takes back the currency of a pack. A partial refund doesn't, so staff have to decide what to do. |
+| `charge.dispute.funds_withdrawn` | The bank took the money back for a dispute | Takes back the currency of a pack. |
 
 Subscriptions are handled by `invoice.paid` only. The `checkout.session.completed` event also fires for subscriptions, so the listener returns early for those to avoid counting the payment twice.
 
@@ -133,15 +131,19 @@ A row can be dispatched more than once, for example if the process dies after th
 
 #### The webhook endpoint must be subscribed to refunds and disputes.
 
-Stripe only sends the event types selected for the endpoint. Without `charge.refunded` and `charge.dispute.funds_withdrawn`, refunded buyers keep their perks.
+Stripe only sends the event types selected for the endpoint. Without `charge.refunded` and `charge.dispute.funds_withdrawn`, refunded buyers keep their currency.
 
 #### Refunds don't affect donations.
 
 Refund events are matched by `payments.stripe_payment_intent`, which is only stored for one-off payments. Donor perks are never revoked by a refund.
 
-#### A won dispute doesn't restore perks.
+#### Currency that was already spent can't be taken back.
 
-`charge.dispute.funds_reinstated` isn't handled, and a revoked grant can't be undone.
+A balance can't go below zero. If a buyer spent some of the currency before the money was returned, we take what is left and raise a [security alert](auditing-and-alerting.md#security-alerts). Staff can then revoke what the buyer bought on the Purchases page.
+
+#### A won dispute doesn't restore currency.
+
+`charge.dispute.funds_reinstated` isn't handled.
 
 #### Stripe redeliveries are deduplicated, but only through the receipt.
 

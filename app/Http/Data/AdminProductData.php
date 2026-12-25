@@ -2,23 +2,22 @@
 
 namespace App\Http\Data;
 
-use App\Models\ProductPerk;
 use App\Models\StripeProduct;
 use Spatie\LaravelData\Data;
 
+/**
+ * A pack of in-game currency.
+ */
 class AdminProductData extends Data
 {
-    /**
-     * @param  list<AdminProductPerkData>  $perks
-     */
     public function __construct(
         public int $id,
         public string $name,
         public ?string $description,
+        public int $currency_amount,
         public string $price_id,
         public ?string $price,
         public bool $is_listed,
-        public array $perks,
     ) {}
 
     public static function fromModel(StripeProduct $product): self
@@ -27,12 +26,10 @@ class AdminProductData extends Data
             id: $product->id,
             name: $product->name,
             description: $product->description,
+            currency_amount: $product->currency_amount,
             price_id: $product->price_id,
             price: $product->formattedPrice(),
             is_listed: $product->is_listed,
-            perks: $product->perks
-                ->map(fn (ProductPerk $productPerk): AdminProductPerkData => AdminProductPerkData::fromModel($productPerk))
-                ->all(),
         );
     }
 }

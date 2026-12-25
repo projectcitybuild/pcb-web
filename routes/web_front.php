@@ -100,6 +100,10 @@ Route::prefix('shop')->group(function () {
     Route::get('/', [ShopController::class, 'index'])
         ->name(RoutesWebFront::FRONT_SHOP);
 
+    Route::post('buy', [ShopController::class, 'buy'])
+        ->name(RoutesWebFront::FRONT_SHOP_BUY)
+        ->middleware('throttle:30,1');
+
     Route::post('checkout', [ShopController::class, 'checkout'])
         ->name(RoutesWebFront::FRONT_SHOP_CHECKOUT)
         ->middleware('throttle:10,1');

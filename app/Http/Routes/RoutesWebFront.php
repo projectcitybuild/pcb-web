@@ -17,6 +17,7 @@ enum RoutesWebFront: string
     case FRONT_CONTACT_SUBMIT = 'front.contact.submit';
     case FRONT_DONATE = 'front.donate';
     case FRONT_SHOP = 'front.shop';
+    case FRONT_SHOP_BUY = 'front.shop.buy';
     case FRONT_SHOP_CHECKOUT = 'front.shop.checkout';
     case FRONT_SHOP_SUCCESS = 'front.shop.success';
     case FRONT_DONATIONS_CHECKOUT = 'front.donations.checkout';

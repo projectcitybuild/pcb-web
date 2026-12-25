@@ -24,6 +24,18 @@ document.querySelectorAll<HTMLElement>('[data-session-activity-scroll]').forEach
     scrollContainer.scrollLeft = scrollContainer.scrollWidth
 })
 
+const cosmeticPreviewContainers = document.querySelectorAll<HTMLElement>('[data-cosmetic]')
+
+if (cosmeticPreviewContainers.length > 0) {
+    void import('./shop/cosmetic-preview')
+        .then(({ mountCosmeticPreview }) => {
+            cosmeticPreviewContainers.forEach(mountCosmeticPreview)
+        })
+        .catch(error => {
+            console.error('Unable to load the cosmetic previews.', error)
+        })
+}
+
 const playerSkinViewerContainer = document.querySelector<HTMLElement>('[data-player-skin-viewer]')
 
 if (playerSkinViewerContainer) {
@@ -47,6 +59,14 @@ if (playerSkinViewerContainer) {
             }
         })
 }
+
+document.querySelectorAll<HTMLFormElement>('form[data-confirm]').forEach(form => {
+    form.addEventListener('submit', event => {
+        if (!window.confirm(form.dataset.confirm)) {
+            event.preventDefault()
+        }
+    })
+})
 
 const instagramCarouselElement = document.querySelector<HTMLElement>('#instagram-carousel-app')
 

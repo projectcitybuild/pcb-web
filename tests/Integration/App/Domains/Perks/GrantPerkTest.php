@@ -4,9 +4,9 @@ use App\Domains\Entitlements\Events\EntitlementsChanged;
 use App\Domains\Perks\Data\PerkGrantSource;
 use App\Domains\Perks\UseCases\GrantPerk;
 use App\Models\Account;
-use App\Models\Payment;
 use App\Models\Perk;
 use App\Models\PerkGrant;
+use App\Models\ShopPurchase;
 use Illuminate\Support\Facades\Event;
 
 beforeEach(function () {
@@ -71,24 +71,24 @@ it('starts every grant of a stackable perk immediately', function () {
         ->and($second->quantity)->toBe(3);
 });
 
-it('grants each perk once per payment', function () {
+it('grants each perk once per purchase', function () {
     $perk = Perk::factory()->stackable()->create();
     $otherPerk = Perk::factory()->create();
-    $payment = Payment::factory()->for($this->account)->create();
-    $grantForPayment = fn (Perk $perk): PerkGrant => app(GrantPerk::class)->execute(
+    $purchase = ShopPurchase::factory()->for($this->account)->create();
+    $grantForPurchase = fn (Perk $perk): PerkGrant => app(GrantPerk::class)->execute(
         account: $this->account,
         perk: $perk,
-        source: PerkGrantSource::PAYMENT,
+        source: PerkGrantSource::PURCHASE,
         months: null,
-        payment: $payment,
+        purchase: $purchase,
     );
-    $grant = $grantForPayment($perk);
+    $grant = $grantForPurchase($perk);
 
-    $repeated = $grantForPayment($perk);
-    $grantForPayment($otherPerk);
+    $repeated = $grantForPurchase($perk);
+    $grantForPurchase($otherPerk);
 
     expect($repeated->is($grant))->toBeTrue()
-        ->and(PerkGrant::where('payment_id', $payment->id)->pluck('perk_id')->all())
+        ->and(PerkGrant::where('shop_purchase_id', $purchase->id)->pluck('perk_id')->all())
         ->toEqualCanonicalizing([$perk->id, $otherPerk->id]);
 });
 
@@ -106,5 +106,5 @@ it('rejects an invalid grant without recording it', function (array $arguments) 
     'no months' => [['months' => 0]],
     'no quantity' => [['quantity' => 0]],
     'several units of an extending perk' => [['quantity' => 2]],
-    'payment source without a payment' => [['source' => PerkGrantSource::PAYMENT]],
+    'purchase source without a purchase' => [['source' => PerkGrantSource::PURCHASE]],
 ]);

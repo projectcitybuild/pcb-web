@@ -77,6 +77,14 @@ export const CosmeticSlot = {
     "pet": "pet",
 } as const
 
+export const CurrencySource = {
+    "staff": "staff",
+    "payment": "payment",
+    "paymentReversal": "payment_reversal",
+    "purchase": "purchase",
+    "purchaseRefund": "purchase_refund",
+} as const
+
 export const DeletionRiskLevel = {
     "low": "low",
     "high": "high",
@@ -92,6 +100,13 @@ export const EnvironmentLevel = {
 export const FriendRequestOutcome = {
     "sent": "sent",
     "accepted": "accepted",
+} as const
+
+export const ItemAvailability = {
+    "available": "available",
+    "alreadyOwned": "already_owned",
+    "limitReached": "limit_reached",
+    "priceChanged": "price_changed",
 } as const
 
 export const ItemContentScanStatus = {
@@ -173,7 +188,7 @@ export const PcbService = {
 } as const
 
 export const PerkGrantSource = {
-    "payment": "payment",
+    "purchase": "purchase",
     "staff": "staff",
 } as const
 
@@ -209,15 +224,9 @@ export const PlayerReportVisibility = {
     "administrators": "administrators",
 } as const
 
-export const ProductAvailability = {
-    "available": "available",
-    "alreadyOwned": "already_owned",
-    "limitReached": "limit_reached",
-} as const
-
 export const ProductKind = {
     "donation": "donation",
-    "shop": "shop",
+    "currency": "currency",
 } as const
 
 export const ReviewDiscussionStatus = {

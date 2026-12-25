@@ -6,16 +6,16 @@ use App\Core\Data\JobQueue;
 use App\Core\Domains\Payment\Events\PaymentCreated;
 use App\Core\Domains\Payment\Services\PaymentFulfilmentOutbox;
 use App\Domains\Donations\Listeners\DonationListener;
-use App\Domains\Shop\UseCases\FulfilPurchase;
+use App\Domains\Shop\UseCases\CreditCurrencyPayment;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Throwable;
 
 /**
- * Handles payments for shop products. All others are donations.
+ * Handles payments for in-game currency. All others are donations.
  *
  * @see DonationListener
  */
-final class ShopPaymentListener implements ShouldQueue
+final class CurrencyPaymentListener implements ShouldQueue
 {
     public function viaQueue(): string
     {
@@ -23,18 +23,18 @@ final class ShopPaymentListener implements ShouldQueue
     }
 
     public function __construct(
-        private readonly FulfilPurchase $fulfilPurchase,
+        private readonly CreditCurrencyPayment $creditCurrencyPayment,
         private readonly PaymentFulfilmentOutbox $paymentFulfilmentOutbox,
     ) {}
 
     public function shouldQueue(PaymentCreated $event): bool
     {
-        return $event->payment->isForShop();
+        return $event->payment->isForCurrency();
     }
 
     public function handle(PaymentCreated $event): void
     {
-        $this->fulfilPurchase->execute($event->payment);
+        $this->creditCurrencyPayment->execute($event->payment);
 
         $this->paymentFulfilmentOutbox->markFulfilled($event->payment->id);
     }

@@ -28,13 +28,14 @@ class StripeProductFactory extends Factory
         ];
     }
 
-    public function shop(): static
+    public function currencyPack(): static
     {
         return $this->state(fn (): array => [
-            'kind' => ProductKind::SHOP,
+            'kind' => ProductKind::CURRENCY,
             'name' => fake()->unique()->words(3, asText: true),
             'unit_amount' => 500,
             'currency' => 'usd',
+            'currency_amount' => 500,
             'is_listed' => true,
         ]);
     }

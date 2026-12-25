@@ -7,43 +7,34 @@ import FormField from '@/admin/Components/Forms/FormField.vue'
 import FormSection from '@/admin/Components/Forms/FormSection.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
 import Input from '@/admin/Components/Ui/Input.vue'
-import OutlinedButton from '@/admin/Components/Ui/OutlinedButton.vue'
-import Select from '@/admin/Components/Ui/Select.vue'
 import Textarea from '@/admin/Components/Ui/Textarea.vue'
 import { Routes } from '@/admin/Navigation/Routes'
 
 interface Props {
     product?: App.Http.Data.AdminProductData,
-    perks: { id: number, name: string }[],
     method: 'post' | 'put',
     url: string,
 }
 
 interface ProductFormData {
     price_id: string,
+    currency_amount: number | string,
     name: string,
     description: string,
     is_listed: boolean,
-    perks: { perk_id: number | string, duration_months: number | string | null }[],
 }
 
 const props = defineProps<Props>()
 
 const form = useForm<ProductFormData>(() => props.method, () => props.url, {
     price_id: props.product?.price_id ?? '',
+    currency_amount: props.product?.currency_amount ?? '',
     name: props.product?.name ?? '',
     description: props.product?.description ?? '',
     is_listed: props.product?.is_listed ?? false,
-    perks: props.product?.perks.map(({ perk_id, duration_months }) => ({ perk_id, duration_months }))
-        ?? [{ perk_id: '', duration_months: null }],
 })
-form.transform(data => ({
-    ...data,
-    perks: data.perks.map(perk => ({ ...perk, duration_months: perk.duration_months || null })),
-}))
 
 const isEdit = computed(() => props.product != null)
-const errors = computed(() => form.errors as Record<string, string | undefined>)
 useUnsavedChangesWarning(form)
 
 function submit(): void {
@@ -57,19 +48,29 @@ function submit(): void {
     <form class="grid gap-6" @submit.prevent="submit">
         <FormErrorSummary :errors="form.errors" />
 
-        <FormSection title="Product Details" description="Shown to buyers in the shop.">
+        <FormSection title="Pack Details" description="Shown to buyers in the shop.">
             <div class="grid items-start gap-4 sm:grid-cols-2">
                 <FormField
                     id="price_id"
                     label="Stripe price ID"
                     :description="isEdit
-                        ? `${props.product?.price ?? ''}. To change the price, hide this product and create a new one.`
+                        ? `${props.product?.price ?? ''}. To change the price, hide this pack and create a new one.`
                         : 'A one-off price from the Stripe dashboard. It cannot be changed later.'"
                     :error="form.errors.price_id"
                     :required="!isEdit"
                     v-slot="field"
                 >
                     <Input v-bind="field" v-model="form.price_id" placeholder="price_..." :disabled="isEdit" @change="form.validate('price_id')" />
+                </FormField>
+                <FormField
+                    id="currency_amount"
+                    label="In-game currency"
+                    :description="isEdit ? 'To change the amount, hide this pack and create a new one.' : 'How much the buyer gets. It cannot be changed later.'"
+                    :error="form.errors.currency_amount"
+                    :required="!isEdit"
+                    v-slot="field"
+                >
+                    <Input v-bind="field" v-model.number="form.currency_amount" type="number" min="1" :disabled="isEdit" @change="form.validate('currency_amount')" />
                 </FormField>
                 <FormField id="name" label="Name" :error="form.errors.name" required v-slot="field">
                     <Input v-bind="field" v-model="form.name" @change="form.validate('name')" />
@@ -80,7 +81,7 @@ function submit(): void {
                 <FormField
                     id="is_listed"
                     label="For sale"
-                    description="Hidden products cannot be bought. People who already bought them keep their perks."
+                    description="Hidden packs cannot be bought. People who already bought them keep their currency."
                     :error="form.errors.is_listed"
                     v-slot="field"
                 >
@@ -95,51 +96,8 @@ function submit(): void {
             </div>
         </FormSection>
 
-        <FormSection title="Perks" description="Everything the buyer receives.">
-            <div class="grid gap-4">
-                <div
-                    v-for="(perk, index) in form.perks"
-                    :key="index"
-                    class="grid items-start gap-4 sm:grid-cols-[1fr_1fr_auto]"
-                >
-                    <FormField :id="`perk-${index}`" label="Perk" :error="errors[`perks.${index}.perk_id`]" required v-slot="field">
-                        <Select v-bind="field" v-model.number="perk.perk_id" placeholder="Select a perk">
-                            <option v-for="option in props.perks" :key="option.id" :value="option.id">
-                                {{ option.name }}
-                            </option>
-                        </Select>
-                    </FormField>
-                    <FormField
-                        :id="`duration-${index}`"
-                        label="Months"
-                        description="Leave empty if it is permanent."
-                        :error="errors[`perks.${index}.duration_months`]"
-                        v-slot="field"
-                    >
-                        <Input v-bind="field" v-model.number="perk.duration_months" type="number" min="1" max="120" />
-                    </FormField>
-                    <OutlinedButton
-                        class="sm:mt-6"
-                        type="button"
-                        variant="danger"
-                        :disabled="form.perks.length === 1"
-                        :aria-label="`Remove perk ${index + 1}`"
-                        @click="form.perks.splice(index, 1)"
-                    >
-                        Remove
-                    </OutlinedButton>
-                </div>
-
-                <div>
-                    <OutlinedButton type="button" variant="secondary" @click="form.perks.push({ perk_id: '', duration_months: null })">
-                        Add another perk
-                    </OutlinedButton>
-                </div>
-            </div>
-        </FormSection>
-
         <FormActions
-            :submit-label="isEdit ? 'Update product' : 'Create product'"
+            :submit-label="isEdit ? 'Update pack' : 'Create pack'"
             :cancel-href="Routes.manage.products.list"
             :processing="form.processing"
             sticky

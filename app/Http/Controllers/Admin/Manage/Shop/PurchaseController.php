@@ -9,11 +9,12 @@ use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\AdminPurchaseData;
-use App\Models\Payment;
-use App\Models\StripeProduct;
+use App\Models\ShopPurchase;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 
+/**
+ * Manages what players bought with in-game currency.
+ */
 class PurchaseController extends WebController
 {
     use AuthorizesPermissions;
@@ -31,39 +32,29 @@ class PurchaseController extends WebController
         $sortState = $this->adminListSortState($request, $sortableColumns);
 
         $purchases = function () use ($sortableColumns, $sortState) {
-            $query = Payment::whereForShop()->with(['account:id,username', 'perkGrants']);
+            $query = ShopPurchase::with(['account:id,username', 'item']);
             $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
 
             return $query->paginate(50);
         };
+
         return $this->adminList(
             $request,
             component: 'Purchases/PurchaseList',
             prop: 'purchases',
             paginate: $purchases,
-            toData: fn (Payment $payment): AdminPurchaseData => AdminPurchaseData::fromModel(
-                $payment,
-                productName: $this->productNames()[$payment->stripe_price],
-            ),
+            toData: fn (ShopPurchase $purchase): AdminPurchaseData => AdminPurchaseData::fromModel($purchase),
             props: $sortState,
         );
     }
 
-    /**
-     * @return Collection<string, string> Product names by Stripe price ID
-     */
-    private function productNames(): Collection
-    {
-        return once(fn (): Collection => StripeProduct::whereForShop()->pluck('name', 'price_id'));
-    }
-
-    public function revoke(Payment $payment, RevokePurchase $revokePurchase)
+    public function revoke(Request $request, ShopPurchase $purchase, RevokePurchase $revokePurchase)
     {
         $this->requires(WebManagePermission::SHOP_EDIT);
-        abort_unless($payment->isForShop(), 404);
+        $isRefund = $request->validate(['is_refund' => ['required', 'boolean']])['is_refund'];
 
-        $revokePurchase->execute($payment, 'Revoked by staff');
+        $revokePurchase->execute($purchase, (bool) $isRefund, $isRefund ? 'Refunded by staff' : 'Revoked by staff');
 
-        return back()->with(['success' => 'Purchase revoked successfully.']);
+        return back()->with(['success' => $isRefund ? 'Purchase refunded successfully.' : 'Purchase revoked successfully.']);
     }
 }

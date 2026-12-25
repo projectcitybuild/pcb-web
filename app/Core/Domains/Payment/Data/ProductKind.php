@@ -8,5 +8,5 @@ namespace App\Core\Domains\Payment\Data;
 enum ProductKind: string
 {
     case DONATION = 'donation';
-    case SHOP = 'shop';
+    case CURRENCY = 'currency';
 }

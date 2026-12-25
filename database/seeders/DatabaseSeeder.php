@@ -38,6 +38,7 @@ class DatabaseSeeder extends Seeder
         $this->call(GameBanSeeder::class);
         $this->call(PlayerWarningSeeder::class);
         $this->call(DonationSeeder::class);
+        $this->call(ShopSeeder::class);
         $this->call(BadgeSeeder::class);
         $this->call(BanAppealSeeder::class);
         $this->call(BuilderRankApplicationSeeder::class);

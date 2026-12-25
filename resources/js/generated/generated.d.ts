@@ -26,7 +26,7 @@ declare namespace App {
             export namespace Payment {
                 export namespace Data {
                     export type PaymentReversalReason = "refunded" | "disputed";
-                    export type ProductKind = "donation" | "shop";
+                    export type ProductKind = "donation" | "currency";
                 }
             }
         }
@@ -85,7 +85,12 @@ declare namespace App {
         }
         export namespace Currency {
             export namespace Data {
-                export type CurrencySource = "staff";
+                export type CurrencySource =
+                    | "staff"
+                    | "payment"
+                    | "payment_reversal"
+                    | "purchase"
+                    | "purchase_refund";
             }
         }
         export namespace Milestones {
@@ -333,7 +338,7 @@ declare namespace App {
         }
         export namespace Perks {
             export namespace Data {
-                export type PerkGrantSource = "payment" | "staff";
+                export type PerkGrantSource = "purchase" | "staff";
                 export type PerkStacking = "extend" | "stack";
             }
         }
@@ -416,8 +421,11 @@ declare namespace App {
         }
         export namespace Shop {
             export namespace Data {
-                export type ProductAvailability =
-                    "available" | "already_owned" | "limit_reached";
+                export type ItemAvailability =
+                    | "available"
+                    | "already_owned"
+                    | "limit_reached"
+                    | "price_changed";
             }
         }
         export namespace Social {
@@ -862,6 +870,18 @@ declare namespace App {
                 failures: number;
                 lastUsedAt: string;
             };
+            export type AdminCurrencyPaymentData = {
+                id: number;
+                account_id: number | null;
+                account_username: string | null;
+                product_name: string;
+                currency_amount: number | null;
+                amount_paid: string;
+                amount_refunded: string | null;
+                payment_status: string;
+                currency_status: string;
+                created_at: string | null;
+            };
             export type AdminDiscordAccountData = {
                 provider_user_id: string;
                 username: string | null;
@@ -1193,43 +1213,25 @@ declare namespace App {
                 warned_player: App.Http.Data.MinecraftPlayerData;
                 warner_player: App.Http.Data.MinecraftPlayerData;
             };
-            export type AdminProductCreatePageData = {
-                perks: {
-                    id: number;
-                    name: string;
-                }[];
-            };
             export type AdminProductData = {
                 id: number;
                 name: string;
                 description: string | null;
+                currency_amount: number;
                 price_id: string;
                 price: string | null;
                 is_listed: boolean;
-                perks: App.Http.Data.AdminProductPerkData[];
             };
             export type AdminProductEditPageData = {
                 product: App.Http.Data.AdminProductData;
-                perks: {
-                    id: number;
-                    name: string;
-                }[];
-            };
-            export type AdminProductPerkData = {
-                perk_id: number;
-                name: string;
-                duration_months: number | null;
-                duration_label: string;
             };
             export type AdminPurchaseData = {
                 id: number;
-                account_id: number | null;
+                account_id: number;
                 account_username: string | null;
-                product_name: string;
-                amount_paid: string;
-                amount_refunded: string | null;
-                payment_status: string;
-                perk_status: string;
+                item_name: string;
+                price: number;
+                status: string;
                 created_at: string | null;
             };
             export type AdminRecentBackgroundJobRunData = {
@@ -1471,6 +1473,33 @@ declare namespace App {
                 pending_staff_apps?: number | null;
                 is_admin: boolean;
                 permissions: string[] | null;
+            };
+            export type AdminShopItemCreatePageData = {
+                perks: {
+                    id: number;
+                    name: string;
+                }[];
+            };
+            export type AdminShopItemData = {
+                id: number;
+                name: string;
+                description: string | null;
+                price: number;
+                is_listed: boolean;
+                perks: App.Http.Data.AdminShopItemPerkData[];
+            };
+            export type AdminShopItemEditPageData = {
+                item: App.Http.Data.AdminShopItemData;
+                perks: {
+                    id: number;
+                    name: string;
+                }[];
+            };
+            export type AdminShopItemPerkData = {
+                perk_id: number;
+                name: string;
+                duration_months: number | null;
+                duration_label: string;
             };
             export type AdminStaffApplicationData = {
                 id: number;
@@ -1895,6 +1924,13 @@ declare namespace App {
                 | "manage.products.store"
                 | "manage.products.edit"
                 | "manage.products.update"
+                | "manage.shop-items"
+                | "manage.shop-items.index"
+                | "manage.shop-items.create"
+                | "manage.shop-items.store"
+                | "manage.shop-items.edit"
+                | "manage.shop-items.update"
+                | "manage.currency-payments.index"
                 | "manage.purchases.index"
                 | "manage.purchases.revoke"
                 | "manage.donation-perks.edit"
@@ -2073,6 +2109,7 @@ declare namespace App {
                 | "front.contact.submit"
                 | "front.donate"
                 | "front.shop"
+                | "front.shop.buy"
                 | "front.shop.checkout"
                 | "front.shop.success"
                 | "front.donations.checkout"

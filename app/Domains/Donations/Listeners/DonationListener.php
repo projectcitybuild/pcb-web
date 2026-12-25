@@ -24,11 +24,11 @@ class DonationListener implements ShouldQueue
     ) {}
 
     /**
-     * Payments for shop products are handled by the shop.
+     * Payments for in-game currency are handled by the shop.
      */
     public function shouldQueue(PaymentCreated $event): bool
     {
-        return ! $event->payment->isForShop();
+        return ! $event->payment->isForCurrency();
     }
 
     public function handle(PaymentCreated $event): void

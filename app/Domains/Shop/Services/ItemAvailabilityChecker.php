@@ -3,12 +3,12 @@
 namespace App\Domains\Shop\Services;
 
 use App\Domains\Perks\Data\PerkStacking;
-use App\Domains\Shop\Data\ProductAvailability;
+use App\Domains\Shop\Data\ItemAvailability;
 use App\Models\Account;
 use App\Models\Perk;
 use App\Models\PerkGrant;
-use App\Models\ProductPerk;
-use App\Models\StripeProduct;
+use App\Models\ShopItem;
+use App\Models\ShopItemPerk;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -16,18 +16,18 @@ use Illuminate\Support\Collection;
 /**
  * Stops an account from paying for something it would not benefit from.
  */
-final class ProductAvailabilityChecker
+final class ItemAvailabilityChecker
 {
     /**
-     * @param  EloquentCollection<int, StripeProduct>  $products
-     * @return array<int, ProductAvailability> Keyed by product ID
+     * @param  EloquentCollection<int, ShopItem>  $items
+     * @return array<int, ItemAvailability> Keyed by item ID
      */
-    public function forProducts(Account $account, EloquentCollection $products): array
+    public function forItems(Account $account, EloquentCollection $items): array
     {
-        $products->loadMissing('perks.perk');
+        $items->loadMissing('perks.perk');
 
         $grants = PerkGrant::where('account_id', $account->id)
-            ->whereIn('perk_id', $products->flatMap->perks->pluck('perk_id')->unique())
+            ->whereIn('perk_id', $items->flatMap->perks->pluck('perk_id')->unique())
             ->whereNull('revoked_at')
             ->where(fn (Builder $query) => $query
                 ->whereNull('expires_at')
@@ -35,9 +35,9 @@ final class ProductAvailabilityChecker
             ->get()
             ->groupBy('perk_id');
 
-        return $products
-            ->mapWithKeys(fn (StripeProduct $product): array => [
-                $product->id => $this->forProduct($product, $grants),
+        return $items
+            ->mapWithKeys(fn (ShopItem $item): array => [
+                $item->id => $this->forItem($item, $grants),
             ])
             ->all();
     }
@@ -47,33 +47,33 @@ final class ProductAvailabilityChecker
      *
      * @param  Collection<int|string, EloquentCollection<int, PerkGrant>>  $grants  The account's current grants, keyed by perk ID
      */
-    private function forProduct(StripeProduct $product, Collection $grants): ProductAvailability
+    private function forItem(ShopItem $item, Collection $grants): ItemAvailability
     {
-        return $product->perks
-            ->map(fn (ProductPerk $productPerk): ProductAvailability => $this->forPerk(
-                $productPerk->perk,
-                $grants->get($productPerk->perk_id, collect()),
+        return $item->perks
+            ->map(fn (ShopItemPerk $itemPerk): ItemAvailability => $this->forPerk(
+                $itemPerk->perk,
+                $grants->get($itemPerk->perk_id, collect()),
             ))
             ->first(
-                fn (ProductAvailability $availability): bool => $availability !== ProductAvailability::AVAILABLE,
-                ProductAvailability::AVAILABLE,
+                fn (ItemAvailability $availability): bool => $availability !== ItemAvailability::AVAILABLE,
+                ItemAvailability::AVAILABLE,
             );
     }
 
     /**
      * @param  Collection<int, PerkGrant>  $grants  The account's current grants of the perk
      */
-    private function forPerk(Perk $perk, Collection $grants): ProductAvailability
+    private function forPerk(Perk $perk, Collection $grants): ItemAvailability
     {
         if ($perk->stacking === PerkStacking::STACK) {
             return $perk->max_quantity !== null && $grants->sum('quantity') >= $perk->max_quantity
-                ? ProductAvailability::LIMIT_REACHED
-                : ProductAvailability::AVAILABLE;
+                ? ItemAvailability::LIMIT_REACHED
+                : ItemAvailability::AVAILABLE;
         }
 
         // More time can be added to a timed grant, but not to a permanent one
         return $grants->contains(fn (PerkGrant $grant): bool => $grant->expires_at === null)
-            ? ProductAvailability::ALREADY_OWNED
-            : ProductAvailability::AVAILABLE;
+            ? ItemAvailability::ALREADY_OWNED
+            : ItemAvailability::AVAILABLE;
     }
 }

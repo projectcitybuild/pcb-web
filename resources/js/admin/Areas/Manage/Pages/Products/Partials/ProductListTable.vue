@@ -18,19 +18,15 @@ const { can } = usePermissions()
 const fields = [
     { key: 'id', label: 'ID' },
     { key: 'name', label: 'Name' },
+    { key: 'currency_amount', label: 'In-game currency' },
     { key: 'price', label: 'Price' },
-    { key: 'perks', label: 'Perks', sortable: false },
     { key: 'is_listed', label: 'Status' },
 ]
 </script>
 
 <template>
     <DataTable :fields="fields" :rows="props.products" :sort="props.sort" :direction="props.direction" :on-sort="props.onSort" :empty-icon="Icons.cube">
-        <template #perks="{ item }">
-            <ul>
-                <li v-for="perk in item.perks" :key="perk.perk_id">{{ perk.name }} ({{ perk.duration_label }})</li>
-            </ul>
-        </template>
+        <template #currency_amount="{ item }">{{ item.currency_amount.toLocaleString() }}</template>
 
         <template #is_listed="{ item }">
             <Pill dot :variant="item.is_listed ? 'success' : 'default'">

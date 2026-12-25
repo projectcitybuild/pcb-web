@@ -35,7 +35,7 @@ class AdminPerkData extends Data
             max_quantity: $perk->max_quantity,
             permission_nodes: $perk->permissions->pluck('node')->all(),
             has_grants: $perk->grants_exists,
-            is_deletable: ! $perk->grants_exists && ! $perk->products_exists,
+            is_deletable: ! $perk->grants_exists && ! $perk->shop_items_exists,
         );
     }
 }

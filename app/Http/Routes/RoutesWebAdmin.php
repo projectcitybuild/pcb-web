@@ -29,6 +29,13 @@ enum RoutesWebAdmin: string
     case MANAGE_PRODUCTS_STORE = 'manage.products.store';
     case MANAGE_PRODUCTS_EDIT = 'manage.products.edit';
     case MANAGE_PRODUCTS_UPDATE = 'manage.products.update';
+    case MANAGE_SHOP_ITEMS = 'manage.shop-items';
+    case MANAGE_SHOP_ITEMS_INDEX = 'manage.shop-items.index';
+    case MANAGE_SHOP_ITEMS_CREATE = 'manage.shop-items.create';
+    case MANAGE_SHOP_ITEMS_STORE = 'manage.shop-items.store';
+    case MANAGE_SHOP_ITEMS_EDIT = 'manage.shop-items.edit';
+    case MANAGE_SHOP_ITEMS_UPDATE = 'manage.shop-items.update';
+    case MANAGE_CURRENCY_PAYMENTS_INDEX = 'manage.currency-payments.index';
     case MANAGE_PURCHASES_INDEX = 'manage.purchases.index';
     case MANAGE_PURCHASES_REVOKE = 'manage.purchases.revoke';
     case MANAGE_DONATION_PERKS_EDIT = 'manage.donation-perks.edit';
