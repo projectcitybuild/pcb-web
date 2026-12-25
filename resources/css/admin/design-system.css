@@ -179,7 +179,7 @@
     color: var(--app-color-text-subtle);
 }
 
-:is(input:not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='button']):not([type='reset']):not([type='file']):not([type='color']):not([type='range']), select, textarea):hover:not(:disabled):not(:focus-visible) {
+:is(input:not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='button']):not([type='reset']):not([type='file']):not([type='color']):not([type='range']), select, textarea):hover:not(:disabled):not(:focus-visible):not([aria-invalid='true']) {
     border-color: var(--app-color-text-subtle);
 }
 
@@ -190,6 +190,21 @@
     box-shadow: none;
 }
 
+:is(input:not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='button']):not([type='reset']):not([type='file']):not([type='color']):not([type='range']), select, textarea)[readonly] {
+    background-color: var(--app-color-surface-muted);
+}
+
+:is(input:not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='button']):not([type='reset']):not([type='file']):not([type='color']):not([type='range']), select, textarea)[aria-invalid='true']:not(:disabled) {
+    border-color: var(--app-color-danger);
+    box-shadow: none;
+}
+
+:is(input:not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='button']):not([type='reset']):not([type='file']):not([type='color']):not([type='range']), select, textarea)[aria-invalid='true']:focus-visible {
+    outline-color: var(--app-color-danger);
+}
+
+/* The first selector is as specific as the rules above, which would otherwise keep a disabled control looking editable. */
+:is(input:not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='button']):not([type='reset']):not([type='file']):not([type='color']):not([type='range']), select, textarea):disabled,
 :is(input, select, textarea):disabled {
     cursor: not-allowed;
     border-color: var(--app-color-disabled);
