@@ -2,99 +2,73 @@
 
 namespace App\Domains\MinecraftEventBus;
 
+use App\Console\Commands\PruneMinecraftServerEvents;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
+use App\Core\Domains\Scheduling\SchedulesTasks;
+use App\Core\Domains\Scheduling\TaskSchedule;
+use App\Domains\MinecraftEventBus\Data\ServerEventType;
+use App\Domains\MinecraftEventBus\Data\ServerMailEventData;
 use App\Domains\MinecraftEventBus\Events\CosmeticsUpdated;
 use App\Domains\MinecraftEventBus\Events\IpAddressBanned;
 use App\Domains\MinecraftEventBus\Events\MinecraftConfigUpdated;
 use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
 use App\Domains\MinecraftEventBus\Events\MinecraftUuidBanned;
 use App\Domains\MinecraftEventBus\Events\PlayerMailReceived;
-use App\Domains\MinecraftEventBus\Jobs\NotifyCosmeticsUpdatedJob;
-use App\Domains\MinecraftEventBus\Jobs\NotifyIpBannedJob;
-use App\Domains\MinecraftEventBus\Jobs\NotifyMinecraftConfigUpdatedJob;
-use App\Domains\MinecraftEventBus\Jobs\NotifyMinecraftPlayerUpdatedJob;
-use App\Domains\MinecraftEventBus\Jobs\NotifyPlayerMailReceivedJob;
-use App\Domains\MinecraftEventBus\Jobs\NotifyUuidBannedJob;
+use App\Domains\MinecraftEventBus\Services\ServerEventQueue;
 use App\Domains\MinecraftPlayers\Services\MinecraftPlayerPresence;
-use App\Models\Server;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
+use App\Models\MinecraftPlayer;
+use App\Models\MinecraftPlayerIp;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\ServiceProvider;
 
 class MinecraftEventBusServiceProvider extends ServiceProvider
 {
-    public function boot()
+    use SchedulesTasks;
+
+    public function boot(): void
     {
-        Event::listen(function (MinecraftPlayerUpdated $event) {
-            Log::debug('Dispatching NotifyMinecraftPlayerUpdatedJob');
+        Event::listen(fn (MinecraftPlayerUpdated $event) => $this->publishPlayerChange($event->player));
 
-            $servers = $this->getServers();
-            Log::debug('Fetched servers', $servers->toArray());
+        // The server fetches the player, sees the ban and kicks them
+        Event::listen(fn (MinecraftUuidBanned $event) => $this->publishPlayerChange($event->ban->bannedPlayer));
 
-            $servers->each(
-                fn (Server $server) => NotifyMinecraftPlayerUpdatedJob::dispatch(
-                    $server,
-                    new MinecraftUUID($event->player->uuid),
-                )
-            );
-        });
+        // Every connection is recorded with its IP address, so these are all the players who can be online from it
+        Event::listen(fn (IpAddressBanned $event) => MinecraftPlayer::query()
+            ->whereIn('id', MinecraftPlayerIp::query()->where('ip', $event->ban->ip_address)->select('player_id'))
+            ->get()
+            ->each($this->publishPlayerChange(...)));
 
-        Event::listen(function (MinecraftUuidBanned $event) {
-            Log::debug('Dispatching NotifyUuidBannedJob');
+        Event::listen(fn (MinecraftConfigUpdated $event) => $this->events()->publishChange(ServerEventType::CONFIG_CHANGED));
 
-            $this->getServers()->each(
-                fn (Server $server) => NotifyUuidBannedJob::dispatch($server, $event->ban),
-            );
-        });
+        Event::listen(fn (CosmeticsUpdated $event) => $this->events()->publishChange(ServerEventType::COSMETICS_CHANGED));
 
-        Event::listen(function (IpAddressBanned $event) {
-            Log::debug('Dispatching NotifyIpBannedJob');
-
-            $this->getServers()->each(
-                fn (Server $server) => NotifyIpBannedJob::dispatch($server, $event->ban),
-            );
-        });
-
-        Event::listen(function (MinecraftConfigUpdated $event) {
-            Log::debug('Dispatching NotifyMinecraftConfigUpdatedJob');
-
-            $this->getServers()->each(
-                fn (Server $server) => NotifyMinecraftConfigUpdatedJob::dispatch($server, $event->config),
-            );
-        });
-
-        Event::listen(function (CosmeticsUpdated $event) {
-            Log::debug('Dispatching NotifyCosmeticsUpdatedJob');
-
-            $this->getServers()->each(
-                fn (Server $server) => NotifyCosmeticsUpdatedJob::dispatch($server),
-            );
-        });
-
-        Event::listen(function (PlayerMailReceived $event) {
+        Event::listen(function (PlayerMailReceived $event): void {
             // Only the servers that a recipient is online on are told
-            $onlineUuidsByServer = app(MinecraftPlayerPresence::class)->onlinePlayerUuidsByServer($event->playerIds);
-            if ($onlineUuidsByServer->isEmpty()) {
-                return;
-            }
+            app(MinecraftPlayerPresence::class)
+                ->onlinePlayerUuidsByServer($event->playerIds)
+                ->each(fn (array $uuids, int $serverId) => $this->events()->publishMail($serverId, new ServerMailEventData(
+                    player_uuids: $uuids,
+                    category: $event->category,
+                    sender: $event->senderName,
+                )));
+        });
 
-            $this->getServers()
-                ->filter(fn (Server $server): bool => $onlineUuidsByServer->has($server->id))
-                ->each(fn (Server $server) => NotifyPlayerMailReceivedJob::dispatch(
-                    $server,
-                    $onlineUuidsByServer->get($server->id),
-                    $event->category,
-                    $event->senderName,
-                ));
+        $this->scheduleTasks(function (TaskSchedule $schedule): void {
+            $schedule->command(PruneMinecraftServerEvents::class, 'Remove expired Minecraft server events')
+                ->hourly();
         });
     }
 
-    /**
-     * @return Collection<int, Server>
-     */
-    private function getServers(): Collection
+    private function publishPlayerChange(MinecraftPlayer $player): void
     {
-        return Server::whereNotNull('web_port')->get();
+        $this->events()->publishChange(
+            ServerEventType::PLAYER_CHANGED,
+            key: (new MinecraftUUID($player->uuid))->trimmed(),
+        );
+    }
+
+    private function events(): ServerEventQueue
+    {
+        return app(ServerEventQueue::class);
     }
 }

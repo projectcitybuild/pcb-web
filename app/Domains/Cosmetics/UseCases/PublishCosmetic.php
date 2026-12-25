@@ -28,7 +28,7 @@ final class PublishCosmetic
 
             CosmeticSlot::fromCosmeticId($cosmetic->key)->validate($revision->settings);
             $revision->update(['published_at' => now()]);
-            DB::afterCommit(fn () => CosmeticsUpdated::dispatch());
+            CosmeticsUpdated::dispatch();
 
             return $revision;
         });

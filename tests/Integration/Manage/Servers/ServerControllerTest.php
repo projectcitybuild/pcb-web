@@ -45,24 +45,6 @@ it('creates a server', function () {
     ]);
 });
 
-it('saves the web port used to push events to the server', function () {
-    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::SERVERS_EDIT->value]);
-
-    $this->actingAs($manager)
-        ->post(route('manage.servers.store'), [
-            'name' => 'Survival',
-            'ip' => '192.0.2.10',
-            'port' => 25565,
-            'web_port' => 8123,
-        ])
-        ->assertRedirect(route(RoutesWebAdmin::MANAGE_SERVERS_INDEX));
-
-    $this->assertDatabaseHas('minecraft_servers', [
-        'name' => 'Survival',
-        'web_port' => '8123',
-    ]);
-});
-
 it('rejects a server with a non-numeric port', function () {
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::SERVERS_EDIT->value]);
 

@@ -623,6 +623,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v3/server/players/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Returns the current data of a player who is online already. Unlike `connection/authorize`, this does not count
+         *     as a connection
+         */
+        post: operations["server.minecraftPlayerState"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v3/players/{minecraftUUID}/teleports": {
         parameters: {
             query?: never;
@@ -713,6 +733,26 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["minecraftSecurityAlert.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v3/server/events/poll": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Removes the events that the server handled, then returns the events that wait for it, oldest first.
+         *     An event is returned again until the server acknowledges it, so the server must be able to handle it twice
+         */
+        post: operations["server.minecraftServerEvent"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1472,6 +1512,23 @@ export interface components {
             /** Format: date-time */
             teleported_at: string;
         };
+        /** MinecraftServerEventData */
+        MinecraftServerEventData: {
+            id: number;
+            type: components["schemas"]["ServerEventType"];
+            key: string | null;
+            mail: components["schemas"]["MinecraftServerMailEventData"] | null;
+        };
+        /** MinecraftServerEventsData */
+        MinecraftServerEventsData: {
+            events: components["schemas"]["MinecraftServerEventData"][];
+        };
+        /** MinecraftServerMailEventData */
+        MinecraftServerMailEventData: {
+            player_uuids: string[];
+            category: components["schemas"]["MailCategory"];
+            sender: string;
+        };
         /** MinecraftTeleportLocationData */
         MinecraftTeleportLocationData: {
             world_uuid: string;
@@ -1602,6 +1659,12 @@ export interface components {
          * @enum {string}
          */
         SecurityAlertSeverity: "low" | "medium" | "high" | "critical";
+        /**
+         * ServerEventType
+         * @description Something that a Minecraft server must act on. PCBridge generates its types from this enum, so the values are a contract: do not rename them.
+         * @enum {string}
+         */
+        ServerEventType: "player_changed" | "config_changed" | "cosmetics_changed" | "mail_received";
         /** SocialAccountData */
         SocialAccountData: {
             name: string;
@@ -3277,6 +3340,35 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "server.minecraftPlayerState": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    uuid: string;
+                    ip?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description `MinecraftConnectionAuthData` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MinecraftConnectionAuthData"];
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "minecraftPlayerTeleport.index": {
         parameters: {
             query?: {
@@ -3543,6 +3635,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": Record<string, never>;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "server.minecraftServerEvent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    acknowledged_ids: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description `MinecraftServerEventsData` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MinecraftServerEventsData"];
                 };
             };
             422: components["responses"]["ValidationException"];

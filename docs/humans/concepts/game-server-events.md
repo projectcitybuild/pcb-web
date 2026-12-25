@@ -1,6 +1,6 @@
 # Game Server Events
 
-When something changes on the website that a Minecraft server needs to know about, such as a new ban, the web app sends that server an event. __An event is an HTTP `POST` from a queued job to the server's web port.__ On the other end is [PCBridge](https://github.com/projectcitybuild/pcbridge), our Minecraft server plugin, which runs a small web server to receive them.
+When something changes on the website that a Minecraft server needs to know about, such as a new ban, the web app saves an event for that server. __The server asks for its events every 5 seconds. The web app never connects to a server.__ On the server, [PCBridge](https://github.com/projectcitybuild/pcbridge), our Minecraft plugin, does this.
 
 This page covers events going from the web app to a server. For the other direction, where servers report votes, kills and stats to us, read [server event idempotency](server-event-idempotency.md).
 
@@ -10,68 +10,63 @@ This page covers events going from the web app to a server. For the other direct
 flowchart LR
     Code[Your code] -->|dispatches| Event[Laravel event]
     Event --> Bus[MinecraftEventBusServiceProvider]
-    Bus -->|one job per server| Job[Notify... job]
-    Job -->|HTTP POST + server token| PCBridge
+    Bus -->|one row per server| Table[(minecraft_server_events)]
+    PCBridge -->|polls and acknowledges| Table
+    PCBridge -->|fetches current data| API[Other API endpoints]
 ```
 
 Suppose an admin bans a player:
 
 1. The ban is saved and `MinecraftUuidBanned` is dispatched.
-2. `MinecraftEventBusServiceProvider` listens for it and queues one `NotifyUuidBannedJob` for each server.
-3. The job posts the ban to `events/ban/uuid` on that server.
-4. If the player is online there, PCBridge kicks them.
+2. `MinecraftEventBusServiceProvider` listens for it and saves a `player_changed` event for each server.
+3. Within 5 seconds, PCBridge calls `POST /v3/server/events/poll` and receives the event.
+4. If the player is online there, PCBridge fetches their current data. The response contains the ban, so PCBridge kicks them.
+5. PCBridge calls the endpoint again with the ID of the event in `acknowledged_ids`, and the web app deletes the event.
 
-The code that creates the ban knows nothing about servers or HTTP. It only dispatches the Laravel event. Everything after that lives in `app/Domains/MinecraftEventBus`.
+The code that creates the ban knows nothing about servers. It only dispatches the Laravel event. Everything after that lives in `app/Domains/MinecraftEventBus`.
 
 ## The events
 
-| Laravel event | Sent when | Path | What PCBridge does |
-|---|---|---|---|
-| `MinecraftPlayerUpdated` | A player's account link, roles, perks, badges, trophies or social relationships change | `events/player/sync` | Fetches the player's data again from our API, if they're online |
-| `MinecraftUuidBanned` | A player ban is created or edited, and is still active | `events/ban/uuid` | Kicks the player, if they're online |
-| `IpAddressBanned` | An IP address is banned | `events/ban/ip` | Kicks everyone online from that address |
-| `MinecraftConfigUpdated` | An admin saves the Minecraft config | `events/config` | Replaces its config with the one in the event |
-| `PlayerMailReceived` | A player receives in-game mail | `events/mail/received` | Shows the player a chat message, if they're online |
+Most events carry no data. They mean "this is out of date", and PCBridge asks the API for the rest. It doesn't matter which change triggered the event, so PCBridge handles several events with the same type and key once.
 
-The player sync event carries only a UUID. It means "this player is out of date", and PCBridge asks the API for the rest. This lets several quick changes to one player share a single job, because it doesn't matter which change triggered it.
+| Type | Laravel event | Key | What PCBridge does |
+|---|---|---|---|
+| `player_changed` | `MinecraftPlayerUpdated`, `MinecraftUuidBanned`, `IpAddressBanned` | The player's UUID | Fetches the player's data again, if they're online. Kicks them if they are banned |
+| `config_changed` | `MinecraftConfigUpdated` | None | Fetches the Minecraft config |
+| `cosmetics_changed` | `CosmeticsUpdated` | None | Fetches the cosmetics |
+| `mail_received` | `PlayerMailReceived` | None | Shows the recipients a chat message. This is the only event with its own data |
+
+An IP ban becomes one `player_changed` event for each player who has connected from that address.
+
+PCBridge fetches a player with `POST /v3/server/players/state`. It returns the same data as `connection/authorize`, but doesn't count as a connection.
 
 ## Which servers receive an event
 
-Every server with a `web_port` set receives every event. A server without one is ignored.
+Every server with a [server token](server-tokens.md) receives every event. A server without one can't call the API, so nothing is saved for it.
 
 Mail is the exception. It only goes to servers where one of the recipients is currently online.
 
-The job authenticates with the server's token, which must match `web_server.token` in PCBridge's `config.json`. See [server tokens](server-tokens.md) for how those are managed.
-
 ## When a server is offline
 
-An event is a prompt to act now, not a guaranteed delivery. If the server is unreachable or returns an error, the queue worker tries the job up to 3 times in total. The retries aren't delayed, so they won't outlast a server restart. Mail is only tried once.
+The events wait in the table until the server is back. They expire after 24 hours, or after 10 minutes for mail, and an hourly task removes them. A server that was offline for longer misses nothing important, because it fetches current data when it starts and when a player joins.
 
-After that the job is marked as failed. This is usually harmless, because PCBridge asks the API for current data at other times:
-
-| Missed event | How the server catches up |
-|---|---|
-| Player sync | Player data is fetched when the player next joins |
-| Ban | Bans are checked whenever a player joins. A player who is already online stays until they leave |
-| Config | Fetched when PCBridge starts, or when someone runs `/config reload` in-game |
-| Mail | Players are told about mail when they next join |
-
-Keep this in mind when you add an event. __The server should always have another way to get the same information.__
+If PCBridge can't handle an event, it doesn't acknowledge it, and receives it again at the next request. __An event can therefore arrive twice, and must be safe to repeat.__
 
 ## Adding a new event
 
-1. Create the Laravel event in `MinecraftEventBus/Events`, and dispatch it from the code that makes the change.
-2. Create a job in `MinecraftEventBus/Jobs` that calls `PostEventToServer`. Copy an existing job, and choose a [queue](queues-and-scheduled-tasks.md#choosing-a-queue).
-3. Listen for the event in `MinecraftEventBusServiceProvider`, and dispatch the job for each server.
-4. In PCBridge, add a `WebhookRoute` for the path and a listener that handles it.
+If the server only needs to know that something changed:
 
-Release the PCBridge side first. Otherwise the server responds with a 404 and the jobs fail.
+1. Add a case to `ServerEventType`.
+2. Dispatch a Laravel event from the code that makes the change, and listen for it in `MinecraftEventBusServiceProvider`. Call `ServerEventQueue::publishChange()` there.
+3. Run `npm run generate:contracts`.
+4. In PCBridge, update the API specification, then implement and bind a `ServerEventHandler`.
+
+Only add data to an event if the server can't fetch it later, as with mail.
+
+You can release the two sides in any order, but PCBridge logs and discards events of a type that it doesn't know. Release PCBridge first if those events matter.
 
 ## Things to watch for
 
-- **Dispatch after the database commit.** The job runs in another process, and may start before your transaction has finished. Have the Laravel event implement `ShouldDispatchAfterCommit`, as `MinecraftUuidBanned` does.
-- **A missing token doesn't fail the job.** The event is skipped with a log warning, and the job counts as successful. If a server receives nothing but no jobs have failed, check its token first.
-- **Only send active bans.** PCBridge kicks the player without checking whether the ban has ended. `PlayerBanService` checks this before it sends the event.
-- **`events/warps/sync` is never sent.** PCBridge accepts it, but nothing in the web app sends it.
-
-To find failed events, look for the `Notify...` jobs on the [background jobs page](queues-and-scheduled-tasks.md#the-background-jobs-page).
+- **Dispatch inside the transaction.** The event is a row in the same database, so it's saved together with the change, or not at all. If you dispatch after the commit and the process stops in between, the event is lost.
+- **Two servers must not share a token.** The token decides which server's events are returned. Two servers with the same token would each receive only some of the events.
+- **Rows that don't disappear mean that a server isn't polling.** Look at the oldest row in `minecraft_server_events` for that server, then check its token and the PCBridge log.

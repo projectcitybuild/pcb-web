@@ -3,13 +3,12 @@
 namespace App\Domains\MinecraftEventBus\Events;
 
 use App\Domains\MinecraftPlayerMail\Data\MailCategory;
-use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Foundation\Events\Dispatchable;
 
 /**
  * Players received new mail. The servers that the players are online on tell them.
  */
-class PlayerMailReceived implements ShouldDispatchAfterCommit
+class PlayerMailReceived
 {
     use Dispatchable;
 

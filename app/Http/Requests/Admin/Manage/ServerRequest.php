@@ -21,7 +21,6 @@ class ServerRequest extends ManageFormRequest
             'name' => ['required'],
             'ip' => ['required'],
             'port' => ['required', 'int'],
-            'web_port' => ['nullable', 'int'],
         ];
     }
 }

@@ -4,7 +4,6 @@ namespace App\Domains\MinecraftPlayers\UseCases;
 
 use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
 use App\Models\MinecraftPlayer;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Links a player to an account, or unlinks it.
@@ -27,7 +26,7 @@ final class ChangePlayerAccount
         $player->unsetRelation('account');
 
         if ($hasChanged) {
-            DB::afterCommit(fn () => MinecraftPlayerUpdated::dispatch($player));
+            MinecraftPlayerUpdated::dispatch($player);
         }
     }
 }

@@ -18,7 +18,6 @@ class DatabaseSeeder extends Seeder
             'ip' => 'host.docker.internal',
             'ip_alias' => 'pcbmc.co',
             'port' => '25565',
-            'web_port' => '8080',
         ]);
 
         ServerToken::create([

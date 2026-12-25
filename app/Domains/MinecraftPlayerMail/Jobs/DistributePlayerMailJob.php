@@ -82,7 +82,6 @@ class DistributePlayerMailJob implements ShouldBeUnique, ShouldQueue
             $broadcast->recipients_count += $insertedRecipients;
             $broadcast->save();
 
-            // Sent after the commit, so online players of this batch can read the mail when they are told
             $mail = $broadcast->mail()->first(['id', 'category', 'sender_name']);
             PlayerMailReceived::dispatch($playerIds->all(), $mail->category, $mail->sender_name);
 

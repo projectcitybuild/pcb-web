@@ -18,7 +18,6 @@ it('serializes server list and edit pages through the server DTO', function () {
     $server = Server::factory()->create([
         'name' => 'Contract Server',
         'ip_alias' => 'play.example.test',
-        'web_port' => null,
     ]);
 
     $this->actingAs($manager)
@@ -28,7 +27,6 @@ it('serializes server list and edit pages through the server DTO', function () {
             ->component('Servers/ServerList')
             ->where('servers.0.id', $server->id)
             ->where('servers.0.ip_alias', 'play.example.test')
-            ->where('servers.0.web_port', null)
         );
 
     $this->get(route(RoutesWebAdmin::MANAGE_SERVERS_EDIT, $server))

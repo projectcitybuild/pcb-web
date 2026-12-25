@@ -31,15 +31,8 @@ final class ConnectPlayer
         if ($player->wasRecentlyCreated) {
             $player->refresh(); // Loads the database defaults
         }
-        $player->load(['account.roles', 'account.donationPerks.donationTier.role']);
+        $connection = $this->describe($player, $ip);
         $player->last_connected_at = $now;
-
-        $connection = new PlayerConnection(
-            player: $player,
-            ip: $ip,
-            playerBan: $this->playerBanService->firstActive($player),
-            ipBan: $ip === null ? null : $this->ipBanService->find(ip: $ip),
-        );
 
         // Only update `last_seen_at` if the user has joined the server at least once.
         // This keeps the field `null` so that clients can determine whether this is a
@@ -49,6 +42,18 @@ final class ConnectPlayer
         }
 
         return $connection;
+    }
+
+    /**
+     * Looks up a player who is online already, without changing anything.
+     *
+     * @return PlayerConnection|null Null if the player does not exist
+     */
+    public function inspect(MinecraftUUID $uuid, ?string $ip): ?PlayerConnection
+    {
+        $player = MinecraftPlayer::whereUuid($uuid)->first();
+
+        return $player === null ? null : $this->describe($player, $ip);
     }
 
     /**
@@ -76,6 +81,18 @@ final class ConnectPlayer
                 'times_connected' => DB::raw('times_connected + 1'),
                 'updated_at',
             ],
+        );
+    }
+
+    private function describe(MinecraftPlayer $player, ?string $ip): PlayerConnection
+    {
+        $player->load(['account.roles', 'account.donationPerks.donationTier.role']);
+
+        return new PlayerConnection(
+            player: $player,
+            ip: $ip,
+            playerBan: $this->playerBanService->firstActive($player),
+            ipBan: $ip === null ? null : $this->ipBanService->find(ip: $ip),
         );
     }
 }

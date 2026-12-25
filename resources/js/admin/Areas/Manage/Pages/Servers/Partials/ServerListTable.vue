@@ -19,7 +19,6 @@ const fields = [
     { key: 'name', label: 'Name' },
     { key: 'ip', label: 'IP Address' },
     { key: 'port', label: 'Port' },
-    { key: 'web_port', label: 'Web Port' },
 ]
 </script>
 

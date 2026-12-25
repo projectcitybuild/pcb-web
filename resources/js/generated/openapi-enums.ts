@@ -301,6 +301,13 @@ export const SecurityAlertStatus = {
     "closed": "closed",
 } as const
 
+export const ServerEventType = {
+    "playerChanged": "player_changed",
+    "configChanged": "config_changed",
+    "cosmeticsChanged": "cosmetics_changed",
+    "mailReceived": "mail_received",
+} as const
+
 export const StaffApplicationStatus = {
     "pending": "pending",
     "approved": "approved",

@@ -315,6 +315,16 @@ declare namespace App {
                     unbanner_player_id: number | null;
                     unban_type: string | null;
                 };
+                export type ServerEventType =
+                    | "player_changed"
+                    | "config_changed"
+                    | "cosmetics_changed"
+                    | "mail_received";
+                export type ServerMailEventData = {
+                    player_uuids: string[];
+                    category: App.Domains.MinecraftPlayerMail.Data.MailCategory;
+                    sender: string;
+                };
             }
         }
         export namespace MinecraftItemContentModeration {
@@ -1482,7 +1492,6 @@ declare namespace App {
                 ip: string;
                 ip_alias: string | null;
                 port: string | null;
-                web_port: string | null;
                 created_at: string | null;
                 updated_at: string | null;
             };
@@ -1821,6 +1830,15 @@ declare namespace App {
                 from: App.Http.Data.MinecraftTeleportLocationData;
                 to: App.Http.Data.MinecraftTeleportLocationData;
                 teleported_at: string;
+            };
+            export type MinecraftServerEventData = {
+                id: number;
+                type: App.Domains.MinecraftEventBus.Data.ServerEventType;
+                key: string | null;
+                mail: App.Domains.MinecraftEventBus.Data.ServerMailEventData | null;
+            };
+            export type MinecraftServerEventsData = {
+                events: App.Http.Data.MinecraftServerEventData[];
             };
             export type MinecraftTeleportLocationData = {
                 world_uuid: string;

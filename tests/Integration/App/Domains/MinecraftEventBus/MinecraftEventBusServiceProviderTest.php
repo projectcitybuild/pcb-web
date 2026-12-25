@@ -1,172 +1,96 @@
 <?php
 
-use App\Core\Data\JobQueue;
+use App\Domains\MinecraftEventBus\Data\ServerEventType;
 use App\Domains\MinecraftEventBus\Events\CosmeticsUpdated;
 use App\Domains\MinecraftEventBus\Events\IpAddressBanned;
 use App\Domains\MinecraftEventBus\Events\MinecraftConfigUpdated;
 use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
 use App\Domains\MinecraftEventBus\Events\MinecraftUuidBanned;
 use App\Domains\MinecraftEventBus\Events\PlayerMailReceived;
-use App\Domains\MinecraftEventBus\Jobs\NotifyCosmeticsUpdatedJob;
-use App\Domains\MinecraftEventBus\Jobs\NotifyIpBannedJob;
-use App\Domains\MinecraftEventBus\Jobs\NotifyMinecraftConfigUpdatedJob;
-use App\Domains\MinecraftEventBus\Jobs\NotifyMinecraftPlayerUpdatedJob;
-use App\Domains\MinecraftEventBus\Jobs\NotifyPlayerMailReceivedJob;
-use App\Domains\MinecraftEventBus\Jobs\NotifyUuidBannedJob;
 use App\Domains\MinecraftPlayerMail\Data\MailCategory;
 use App\Models\GameIPBan;
 use App\Models\GamePlayerBan;
 use App\Models\MinecraftConfig;
 use App\Models\MinecraftPlayer;
+use App\Models\MinecraftPlayerIp;
 use App\Models\MinecraftPlayerSession;
+use App\Models\MinecraftServerEvent;
 use App\Models\Server;
 use App\Models\ServerToken;
-use Illuminate\Http\Client\Request;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Queue;
 
-/**
- * Creates a server with an event web port and a token, plus a server without a web port.
- */
-function createEventBusServers(): Server
-{
-    $server = Server::factory()->create(['ip' => '10.0.0.5', 'web_port' => 8080]);
-    ServerToken::factory()->create(['server_id' => $server->id, 'token' => 'event-token']);
-
-    $serverWithoutEvents = Server::factory()->create(['ip' => '10.0.0.6', 'web_port' => null]);
-    ServerToken::factory()->create(['server_id' => $serverWithoutEvents->id]);
-
-    return $server;
-}
-
-it('queues a notification job for each server that accepts events', function (Closure $dispatchEvent, string $jobClass, JobQueue $queue) {
-    $server = createEventBusServers();
-    $secondServer = Server::factory()->create(['web_port' => 8081]);
-    Queue::fake([$jobClass]);
+it('publishes a change once to each server that has a token', function (Closure $dispatchEvent, ServerEventType $type, ?string $key) {
+    $server = ServerToken::factory()->create()->server;
+    ServerToken::factory()->create(['server_id' => $server->id]);
+    $otherServer = ServerToken::factory()->create()->server;
+    Server::factory()->create();
 
     $dispatchEvent();
 
-    Queue::assertPushedTimes($jobClass, 2);
-    expect(Queue::pushed($jobClass)->map(fn (object $job): array => [$job->server->id, $job->queue])->all())
+    expect(MinecraftServerEvent::all()->map(fn (MinecraftServerEvent $event): array => [$event->server_id, $event->type, $event->key])->all())
         ->toEqualCanonicalizing([
-            [$server->id, $queue->value],
-            [$secondServer->id, $queue->value],
+            [$server->id, $type, $key],
+            [$otherServer->id, $type, $key],
         ]);
 })->with([
     'player updated' => [
-        fn () => MinecraftPlayerUpdated::dispatch(MinecraftPlayer::factory()->create()),
-        NotifyMinecraftPlayerUpdatedJob::class,
-        JobQueue::INTERACTIVE,
+        fn () => MinecraftPlayerUpdated::dispatch(MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5'])),
+        ServerEventType::PLAYER_CHANGED,
+        '069a79f444e94726a5befca90e38aaf5',
     ],
     'player banned' => [
-        fn () => MinecraftUuidBanned::dispatch(GamePlayerBan::factory()->bannedPlayer(MinecraftPlayer::factory())->create()),
-        NotifyUuidBannedJob::class,
-        JobQueue::CRITICAL,
-    ],
-    'IP banned' => [
-        fn () => IpAddressBanned::dispatch(GameIPBan::factory()->bannedBy(MinecraftPlayer::factory())->create()),
-        NotifyIpBannedJob::class,
-        JobQueue::CRITICAL,
+        fn () => MinecraftUuidBanned::dispatch(GamePlayerBan::factory()
+            ->bannedPlayer(MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5']))
+            ->create()),
+        ServerEventType::PLAYER_CHANGED,
+        '069a79f444e94726a5befca90e38aaf5',
     ],
     'config updated' => [
         fn () => MinecraftConfigUpdated::dispatch(MinecraftConfig::factory()->create()),
-        NotifyMinecraftConfigUpdatedJob::class,
-        JobQueue::INTERACTIVE,
+        ServerEventType::CONFIG_CHANGED,
+        null,
     ],
     'cosmetics updated' => [
         fn () => CosmeticsUpdated::dispatch(),
-        NotifyCosmeticsUpdatedJob::class,
-        JobQueue::INTERACTIVE,
+        ServerEventType::COSMETICS_CHANGED,
+        null,
     ],
 ]);
 
-it('tells servers to resync an updated player by trimmed UUID', function () {
-    createEventBusServers();
-    $player = MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5']);
-    Http::fake(['http://10.0.0.5:8080/events/player/sync' => Http::response()]);
+it('publishes an IP ban as a change to every player who connected from that address', function () {
+    ServerToken::factory()->create();
+    $players = MinecraftPlayer::factory()->count(2)->create();
+    $otherPlayer = MinecraftPlayer::factory()->create();
+    foreach ($players as $player) {
+        MinecraftPlayerIp::create(['player_id' => $player->id, 'ip' => '203.0.113.9', 'times_connected' => 1]);
+    }
+    MinecraftPlayerIp::create(['player_id' => $otherPlayer->id, 'ip' => '203.0.113.10', 'times_connected' => 1]);
 
-    MinecraftPlayerUpdated::dispatch($player);
+    IpAddressBanned::dispatch(GameIPBan::factory()->bannedBy(MinecraftPlayer::factory())->create(['ip_address' => '203.0.113.9']));
 
-    Http::assertSentCount(1);
-    Http::assertSent(fn (Request $request): bool => $request->url() === 'http://10.0.0.5:8080/events/player/sync'
-        && $request->hasHeader('Authorization', 'Bearer event-token')
-        && $request->data() === ['uuid' => '069a79f444e94726a5befca90e38aaf5']);
-});
-
-it('sends a player ban to servers with the banned and banning players', function () {
-    createEventBusServers();
-    $bannedPlayer = MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5']);
-    $staffPlayer = MinecraftPlayer::factory()->create(['uuid' => '853c80ef3c3749fdaa49938b674adae6']);
-    $ban = GamePlayerBan::factory()
-        ->bannedPlayer($bannedPlayer)
-        ->bannedBy($staffPlayer)
-        ->create(['reason' => 'Griefing']);
-    Http::fake(['http://10.0.0.5:8080/events/ban/uuid' => Http::response()]);
-
-    MinecraftUuidBanned::dispatch($ban);
-
-    Http::assertSentCount(1);
-    Http::assertSent(fn (Request $request): bool => $request->url() === 'http://10.0.0.5:8080/events/ban/uuid'
-        && $request['id'] === $ban->id
-        && $request['reason'] === 'Griefing'
-        && $request['banned_player']['uuid'] === '069a79f444e94726a5befca90e38aaf5'
-        && $request['banner_player']['uuid'] === '853c80ef3c3749fdaa49938b674adae6');
-});
-
-it('sends an IP ban to servers with the banning player', function () {
-    createEventBusServers();
-    $staffPlayer = MinecraftPlayer::factory()->create(['uuid' => '853c80ef3c3749fdaa49938b674adae6']);
-    $ban = GameIPBan::factory()->bannedBy($staffPlayer)->create(['ip_address' => '203.0.113.9']);
-    Http::fake(['http://10.0.0.5:8080/events/ban/ip' => Http::response()]);
-
-    IpAddressBanned::dispatch($ban);
-
-    Http::assertSentCount(1);
-    Http::assertSent(fn (Request $request): bool => $request->url() === 'http://10.0.0.5:8080/events/ban/ip'
-        && $request['id'] === $ban->id
-        && $request['ip_address'] === '203.0.113.9'
-        && $request['banner_player']['uuid'] === '853c80ef3c3749fdaa49938b674adae6');
-});
-
-it('sends an updated config to servers', function () {
-    createEventBusServers();
-    $config = MinecraftConfig::factory()->create([
-        'version' => 7,
-        'config' => ['warps' => ['items_per_page' => 20]],
-    ]);
-    Http::fake(['http://10.0.0.5:8080/events/config' => Http::response()]);
-
-    MinecraftConfigUpdated::dispatch($config);
-
-    Http::assertSentCount(1);
-    Http::assertSent(fn (Request $request): bool => $request->url() === 'http://10.0.0.5:8080/events/config'
-        && $request['version'] === 7
-        && json_decode($request->body(), true)['config'] === ['warps' => ['items_per_page' => 20]]);
+    expect(MinecraftServerEvent::pluck('key')->all())
+        ->toEqualCanonicalizing($players->map(fn (MinecraftPlayer $player): string => str_replace('-', '', $player->uuid))->all());
 });
 
 /**
- * Opens a session for the player on the server, last reported as online at the given time.
+ * Opens a session for the player on the server.
  */
-function playerOnline(MinecraftPlayer $player, Server $server, string $lastSeenAt = 'now'): void
+function playerOnline(MinecraftPlayer $player, Server $server): void
 {
     MinecraftPlayerSession::create([
         'player_id' => $player->id,
         'server_id' => $server->id,
         'starts_at' => now()->subHour(),
-        'last_seen_at' => $lastSeenAt,
+        'last_seen_at' => now(),
     ]);
 }
 
 it('tells only the servers that the mail recipients are online on', function () {
-    $server = createEventBusServers();
-    $otherServer = Server::factory()->create(['web_port' => 8081]);
-    $idleServer = Server::factory()->create(['web_port' => 8082]);
+    [$server, $otherServer] = ServerToken::factory()->count(3)->create()->pluck('server');
     $recipient = MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5']);
     $otherRecipient = MinecraftPlayer::factory()->create(['uuid' => '853c80ef3c3749fdaa49938b674adae6']);
     $offlineRecipient = MinecraftPlayer::factory()->create();
     playerOnline($recipient, $server);
     playerOnline($otherRecipient, $otherServer);
-    Queue::fake([NotifyPlayerMailReceivedJob::class]);
 
     PlayerMailReceived::dispatch(
         [$recipient->id, $otherRecipient->id, $offlineRecipient->id],
@@ -174,22 +98,16 @@ it('tells only the servers that the mail recipients are online on', function () 
         'Staff',
     );
 
-    Queue::assertPushedTimes(NotifyPlayerMailReceivedJob::class, 2);
-    expect(Queue::pushed(NotifyPlayerMailReceivedJob::class)->map(fn (NotifyPlayerMailReceivedJob $job): array => [
-        $job->server->id,
-        $job->playerUuids,
-        $job->queue,
-        $job->tries,
-    ])->all())->toEqualCanonicalizing([
-        [$server->id, ['069a79f444e94726a5befca90e38aaf5'], JobQueue::INTERACTIVE->value, 1],
-        [$otherServer->id, ['853c80ef3c3749fdaa49938b674adae6'], JobQueue::INTERACTIVE->value, 1],
-    ]);
-    Queue::assertNotPushed(NotifyPlayerMailReceivedJob::class, fn (NotifyPlayerMailReceivedJob $job): bool => $job->server->is($idleServer));
+    expect(MinecraftServerEvent::all()->map(fn (MinecraftServerEvent $event): array => [$event->server_id, $event->payload['player_uuids']])->all())
+        ->toEqualCanonicalizing([
+            [$server->id, ['069a79f444e94726a5befca90e38aaf5']],
+            [$otherServer->id, ['853c80ef3c3749fdaa49938b674adae6']],
+        ]);
 });
 
 it('does not tell any server about mail for players that are offline', function (?string $lastSeenAt, bool $sessionEnded) {
     $this->freezeSecond();
-    $server = createEventBusServers();
+    $server = ServerToken::factory()->create()->server;
     $recipient = MinecraftPlayer::factory()->create();
     if ($lastSeenAt !== null) {
         MinecraftPlayerSession::create([
@@ -201,66 +119,12 @@ it('does not tell any server about mail for players that are offline', function 
             'seconds' => $sessionEnded ? 3540 : null,
         ]);
     }
-    Queue::fake([NotifyPlayerMailReceivedJob::class]);
 
     PlayerMailReceived::dispatch([$recipient->id], MailCategory::DIRECT, 'Notch');
 
-    Queue::assertNotPushed(NotifyPlayerMailReceivedJob::class);
+    expect(MinecraftServerEvent::count())->toBe(0);
 })->with([
     'never joined' => [null, false],
     'session ended' => ['1 minute', true],
     'server stopped reporting the player' => ['181 seconds', false],
-]);
-
-it('tells the server which online players received mail', function () {
-    $server = createEventBusServers();
-    $recipient = MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5']);
-    playerOnline($recipient, $server);
-    Http::fake(['http://10.0.0.5:8080/events/mail/received' => Http::response()]);
-
-    PlayerMailReceived::dispatch([$recipient->id], MailCategory::DIRECT, 'Notch');
-
-    Http::assertSentCount(1);
-    Http::assertSent(fn (Request $request): bool => $request->url() === 'http://10.0.0.5:8080/events/mail/received'
-        && $request->hasHeader('Authorization', 'Bearer event-token')
-        && $request->data() === [
-            'player_uuids' => ['069a79f444e94726a5befca90e38aaf5'],
-            'category' => 'direct',
-            'sender' => 'Notch',
-        ]);
-});
-
-it('sends exactly the documented fields, since PCBridge parses events with its API models', function (Closure $dispatchEvent, string $schema, array $players) {
-    createEventBusServers();
-    Http::fake(['http://10.0.0.5:8080/*' => Http::response()]);
-
-    $dispatchEvent();
-
-    $payload = Http::recorded()->sole()[0]->data();
-    $schemas = json_decode(file_get_contents(base_path('docs/openapi/v3.json')), true)['components']['schemas'];
-    $documented = fn (string $name): array => array_keys($schemas[$name]['properties']);
-
-    expect(array_keys($payload))->toEqualCanonicalizing([...$documented($schema), ...$players]);
-    foreach ($players as $player) {
-        expect(array_keys($payload[$player]))->toEqualCanonicalizing($documented('MinecraftPlayer'));
-    }
-})->with([
-    'player banned' => [
-        fn () => MinecraftUuidBanned::dispatch(GamePlayerBan::factory()
-            ->bannedPlayer(MinecraftPlayer::factory())
-            ->bannedBy(MinecraftPlayer::factory())
-            ->create()),
-        'MinecraftPlayerBanData',
-        ['banned_player', 'banner_player'],
-    ],
-    'IP banned' => [
-        fn () => IpAddressBanned::dispatch(GameIPBan::factory()->bannedBy(MinecraftPlayer::factory())->create()),
-        'GameIPBan',
-        ['banner_player'],
-    ],
-    'config updated' => [
-        fn () => MinecraftConfigUpdated::dispatch(MinecraftConfig::factory()->create()),
-        'MinecraftConfigApiData',
-        [],
-    ],
 ]);

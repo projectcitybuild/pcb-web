@@ -3,10 +3,11 @@
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\MinecraftBans\Data\CreatePlayerBan;
 use App\Domains\MinecraftBans\Services\PlayerBanService;
-use App\Domains\MinecraftEventBus\Events\MinecraftUuidBanned;
+use App\Domains\MinecraftEventBus\Data\ServerEventType;
 use App\Models\GamePlayerBan;
+use App\Models\MinecraftServerEvent;
+use App\Models\ServerToken;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
 
 function createBanRequest(): CreatePlayerBan
 {
@@ -19,20 +20,19 @@ function createBanRequest(): CreatePlayerBan
     );
 }
 
-it('notifies servers of a ban only after the surrounding transaction commits', function () {
-    Event::fake([MinecraftUuidBanned::class]);
+it('tells servers about a new ban', function () {
+    ServerToken::factory()->create();
+    $request = createBanRequest();
 
-    DB::transaction(function () {
-        app(PlayerBanService::class)->storeFromServerEvent(createBanRequest());
+    app(PlayerBanService::class)->storeFromServerEvent($request);
 
-        Event::assertNotDispatched(MinecraftUuidBanned::class);
-    });
-
-    Event::assertDispatchedTimes(MinecraftUuidBanned::class, 1);
+    expect(MinecraftServerEvent::sole())
+        ->type->toBe(ServerEventType::PLAYER_CHANGED)
+        ->key->toBe($request->bannedUuid->trimmed());
 });
 
 it('does not notify servers of a ban whose transaction rolls back', function () {
-    Event::fake([MinecraftUuidBanned::class]);
+    ServerToken::factory()->create();
 
     expect(fn () => DB::transaction(function () {
         app(PlayerBanService::class)->storeFromServerEvent(createBanRequest());
@@ -41,5 +41,5 @@ it('does not notify servers of a ban whose transaction rolls back', function () 
     }))->toThrow(RuntimeException::class);
 
     $this->assertDatabaseCount(GamePlayerBan::tableName(), 0);
-    Event::assertNotDispatched(MinecraftUuidBanned::class);
+    $this->assertDatabaseCount(MinecraftServerEvent::tableName(), 0);
 });

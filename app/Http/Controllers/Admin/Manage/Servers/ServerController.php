@@ -31,7 +31,6 @@ class ServerController extends WebController
             'name' => 'name',
             'ip' => 'ip',
             'port' => 'port',
-            'web_port' => 'web_port',
         ];
         $sortState = $this->adminListSortState($request, $sortableColumns);
 

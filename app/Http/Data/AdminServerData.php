@@ -16,7 +16,6 @@ class AdminServerData extends Data
         public string $ip,
         public ?string $ip_alias,
         public ?string $port,
-        public ?string $web_port,
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: 'Y-m-d\\TH:i:s.u\\Z', setTimeZone: 'UTC')]
         public ?CarbonInterface $created_at,
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: 'Y-m-d\\TH:i:s.u\\Z', setTimeZone: 'UTC')]
@@ -31,7 +30,6 @@ class AdminServerData extends Data
             ip: $server->ip,
             ip_alias: $server->ip_alias,
             port: $server->port,
-            web_port: $server->web_port,
             created_at: $server->created_at,
             updated_at: $server->updated_at,
         );

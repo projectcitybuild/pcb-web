@@ -20,7 +20,6 @@ interface ServerFormData {
     name: string,
     ip: string,
     port: number | string,
-    web_port: number | string | null,
 }
 
 const props = defineProps<Props>()
@@ -29,7 +28,6 @@ const form = useForm<ServerFormData>(() => props.method, () => props.url, {
     name: props.server?.name ?? '',
     ip: props.server?.ip ?? '',
     port: props.server?.port ?? '',
-    web_port: props.server?.web_port ?? null,
 })
 
 const isEdit = computed(() => props.server != null)
@@ -52,7 +50,7 @@ function destroy(): void {
 
         <FormSection
             title="Server Connection"
-            description="Configure the Minecraft server address and webhook port."
+            description="Configure the Minecraft server address."
         >
             <div class="grid gap-4 sm:grid-cols-2">
                 <FormField
@@ -82,15 +80,6 @@ function destroy(): void {
                     v-slot="field"
                 >
                     <Input v-bind="field" v-model="form.port" @change="form.validate('port')" placeholder="25565" />
-                </FormField>
-                <FormField
-                    id="web_port"
-                    label="Web Port"
-                    description="The web port to send webhook events to."
-                    :error="form.errors.web_port"
-                    v-slot="field"
-                >
-                    <Input v-bind="field" v-model="form.web_port" @change="form.validate('web_port')" placeholder="8080" />
                 </FormField>
             </div>
         </FormSection>
