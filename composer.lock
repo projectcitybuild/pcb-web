@@ -6387,16 +6387,16 @@
         },
         {
             "name": "spatie/laravel-backup",
-            "version": "10.5.2",
+            "version": "10.5.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-backup.git",
-                "reference": "fdfe993ac21a50caa63b54286003188344e536ab"
+                "reference": "89cbcdb5af2f186fc87e780a1d0b854ddeca16ea"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-backup/zipball/fdfe993ac21a50caa63b54286003188344e536ab",
-                "reference": "fdfe993ac21a50caa63b54286003188344e536ab",
+                "url": "https://api.github.com/repos/spatie/laravel-backup/zipball/89cbcdb5af2f186fc87e780a1d0b854ddeca16ea",
+                "reference": "89cbcdb5af2f186fc87e780a1d0b854ddeca16ea",
                 "shasum": ""
             },
             "require": {
@@ -6471,7 +6471,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/laravel-backup/issues",
-                "source": "https://github.com/spatie/laravel-backup/tree/10.5.2"
+                "source": "https://github.com/spatie/laravel-backup/tree/10.5.5"
             },
             "funding": [
                 {
@@ -6483,7 +6483,8 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-12-09T08:47:59+00:00"
+            "time": "2026-12-16T10:29:20+00:00",
+            "published-time": "2026-12-16T10:30:47+00:00"
         },
         {
             "name": "spatie/laravel-data",
