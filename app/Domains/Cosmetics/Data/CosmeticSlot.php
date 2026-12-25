@@ -37,6 +37,27 @@ enum CosmeticSlot: string
         return self::tryFrom(strstr($cosmeticId, '.', before_needle: true) ?: '');
     }
 
+    public function label(): string
+    {
+        return match ($this) {
+            self::NAME_COLOR => 'Name color',
+            self::TAB_NAME => 'Tab list name',
+            self::TITLE => 'Chat title',
+            self::CHAT_ICON => 'Chat icon',
+            self::CHAT_COLOR => 'Chat color',
+            self::JOIN_MESSAGE => 'Join message',
+            self::LEAVE_MESSAGE => 'Leave message',
+            self::TRAIL => 'Walking trail',
+            self::FLIGHT_TRAIL => 'Flying trail',
+            self::ELYTRA_TRAIL => 'Elytra trail',
+            self::AURA => 'Aura',
+            self::TELEPORT => 'Teleport effect',
+            self::HAT => 'Hat',
+            self::BACK => 'Back item',
+            self::PET => 'Pet',
+        };
+    }
+
     /** @return array<string, Field> */
     public function fields(): array
     {
@@ -63,7 +84,8 @@ enum CosmeticSlot: string
                 'speed' => Field::number(min: 0, max: 0.5),
             ])],
             self::AURA => [
-                'particle' => Field::particle(),
+                // The speed also selects the color of notes
+                'particle' => Field::particle(['speed' => Field::number(min: 0, max: 1, isRequired: false)]),
                 'shape' => Field::choice(['ring', 'helix', 'halo', 'orbit']),
             ],
             self::TELEPORT => [
