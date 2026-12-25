@@ -16,7 +16,7 @@ final class RegisterRequest extends FormRequest
     public function rules(CaptchaRule $captchaRule): array
     {
         return [
-            'email' => ['required', 'email', 'unique:accounts,email', new NotAwaitingDeletion],
+            'email' => ['bail', 'required', 'email', 'unique:accounts,email', new NotAwaitingDeletion],
             'username' => ['required', 'unique:accounts,username', new DiscourseUsernameRule],
             'password' => ['required', Password::defaults()],
             'captcha-response' => ['required', $captchaRule],
