@@ -116,7 +116,7 @@ class TrophyController extends WebController
     }
 
     /**
-     * Tells the game servers to refresh the accounts' players. Trophies are not part of the player data yet.
+     * Tells the game servers to refresh the accounts' players, whose data includes their trophies.
      */
     private function updatePlayersInGame(int ...$accountIds): void
     {

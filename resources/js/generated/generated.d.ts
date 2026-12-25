@@ -1558,6 +1558,10 @@ declare namespace App {
                 uuid: App.Domains.MinecraftEventBus.Data.MinecraftPlayerBanData | null;
                 ip: App.Domains.MinecraftEventBus.Data.GameIPBanApiData | null;
             };
+            export type MinecraftConnectionMilestoneData = {
+                display_name: string;
+                unicode_icon: string;
+            };
             export type MinecraftConnectionPermissionGroupData = {
                 name: string;
                 expires_at: string | null;
@@ -1569,6 +1573,8 @@ declare namespace App {
             export type MinecraftConnectionPlayerData = {
                 roles: App.Http.Data.MinecraftConnectionRoleData[];
                 badges: App.Http.Data.MinecraftConnectionBadgeData[];
+                trophies: App.Http.Data.MinecraftConnectionTrophyData[];
+                milestones: App.Http.Data.MinecraftConnectionMilestoneData[];
                 permission_groups: App.Http.Data.MinecraftConnectionPermissionGroupData[];
                 permission_nodes: App.Http.Data.MinecraftConnectionPermissionNodeData[];
                 account: App.Http.Data.AccountApiData | null;
@@ -1588,6 +1594,10 @@ declare namespace App {
             export type MinecraftConnectionSocialData = {
                 blocked_uuids: string[];
                 incoming_friend_requests: number;
+            };
+            export type MinecraftConnectionTrophyData = {
+                event_title: string;
+                placement: number | null;
             };
             export type MinecraftHomeData = {
                 id: number;

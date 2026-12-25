@@ -15,6 +15,12 @@ class MinecraftConnectionPlayerData extends Data
     /** @var list<MinecraftConnectionBadgeData> */
     public array $badges;
 
+    /** @var list<MinecraftConnectionTrophyData> */
+    public array $trophies;
+
+    /** @var list<MinecraftConnectionMilestoneData> */
+    public array $milestones;
+
     /** @var list<MinecraftConnectionPermissionGroupData> */
     public array $permission_groups;
 
@@ -26,6 +32,8 @@ class MinecraftConnectionPlayerData extends Data
         public MinecraftPlayerApiData $player,
         array $roles,
         array $badges,
+        array $trophies,
+        array $milestones,
         array $permission_groups,
         array $permission_nodes,
         public ?PlayerOpElevationApiData $elevation,
@@ -33,6 +41,8 @@ class MinecraftConnectionPlayerData extends Data
     ) {
         $this->roles = $roles;
         $this->badges = $badges;
+        $this->trophies = $trophies;
+        $this->milestones = $milestones;
         $this->permission_groups = $permission_groups;
         $this->permission_nodes = $permission_nodes;
     }

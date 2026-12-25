@@ -17,14 +17,17 @@ use App\Http\Data\AccountApiData;
 use App\Http\Data\MinecraftConnectionAuthData;
 use App\Http\Data\MinecraftConnectionBadgeData;
 use App\Http\Data\MinecraftConnectionBansData;
+use App\Http\Data\MinecraftConnectionMilestoneData;
 use App\Http\Data\MinecraftConnectionPermissionGroupData;
 use App\Http\Data\MinecraftConnectionPermissionNodeData;
 use App\Http\Data\MinecraftConnectionPlayerData;
 use App\Http\Data\MinecraftConnectionRoleData;
 use App\Http\Data\MinecraftConnectionSocialData;
+use App\Http\Data\MinecraftConnectionTrophyData;
 use App\Http\Data\PlayerOpElevationApiData;
 use App\Models\Account;
 use App\Models\AccountFriendRequest;
+use App\Models\Milestone;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerOpElevation;
 use Dedoc\Scramble\Attributes\Response as OpenApiResponse;
@@ -92,6 +95,8 @@ final class MinecraftConnectionAuthController extends ApiController
             player: MinecraftPlayerApiData::fromModel($player),
             roles: array_map(MinecraftConnectionRoleData::fromModel(...), $entitlements->roles ?? []),
             badges: $this->getBadges->execute($player)->map(MinecraftConnectionBadgeData::fromModel(...))->all(),
+            trophies: $this->getTrophies($account),
+            milestones: $this->getMilestones($account),
             permission_groups: array_map(
                 MinecraftConnectionPermissionGroupData::fromEntitlement(...),
                 $entitlements->permissionGroups ?? [],
@@ -103,6 +108,41 @@ final class MinecraftConnectionAuthController extends ApiController
             elevation: $elevation === null ? null : PlayerOpElevationApiData::fromModel($elevation),
             social: $this->getSocialData($account),
         );
+    }
+
+    /**
+     * @return list<MinecraftConnectionTrophyData> Newest first
+     */
+    private function getTrophies(?Account $account): array
+    {
+        if ($account === null) {
+            return [];
+        }
+
+        return $account->trophies()
+            ->with('event')
+            ->orderByDesc('awarded_on')
+            ->orderByDesc('id')
+            ->get()
+            ->map(MinecraftConnectionTrophyData::fromModel(...))
+            ->all();
+    }
+
+    /**
+     * @return list<MinecraftConnectionMilestoneData>
+     */
+    private function getMilestones(?Account $account): array
+    {
+        if ($account === null) {
+            return [];
+        }
+
+        return Milestone::whereRelation('accountMilestones', 'account_id', $account->id)
+            ->orderBy('type')
+            ->orderBy('threshold')
+            ->get()
+            ->map(MinecraftConnectionMilestoneData::fromModel(...))
+            ->all();
     }
 
     private function getSocialData(?Account $account): MinecraftConnectionSocialData

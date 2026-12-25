@@ -27,7 +27,7 @@ The code that creates the ban knows nothing about servers or HTTP. It only dispa
 
 | Laravel event | Sent when | Path | What PCBridge does |
 |---|---|---|---|
-| `MinecraftPlayerUpdated` | A player's account link, roles, perks, badges or social relationships change | `events/player/sync` | Fetches the player's data again from our API, if they're online |
+| `MinecraftPlayerUpdated` | A player's account link, roles, perks, badges, trophies or social relationships change | `events/player/sync` | Fetches the player's data again from our API, if they're online |
 | `MinecraftUuidBanned` | A player ban is created or edited, and is still active | `events/ban/uuid` | Kicks the player, if they're online |
 | `IpAddressBanned` | An IP address is banned | `events/ban/ip` | Kicks everyone online from that address |
 | `MinecraftConfigUpdated` | An admin saves the Minecraft config | `events/config` | Replaces its config with the one in the event |

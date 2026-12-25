@@ -1234,6 +1234,11 @@ export interface components {
             uuid: components["schemas"]["MinecraftPlayerBanData"] | null;
             ip: components["schemas"]["GameIPBan"] | null;
         };
+        /** MinecraftConnectionMilestoneData */
+        MinecraftConnectionMilestoneData: {
+            display_name: string;
+            unicode_icon: string;
+        };
         /** MinecraftConnectionPermissionGroupData */
         MinecraftConnectionPermissionGroupData: {
             name: string;
@@ -1248,6 +1253,8 @@ export interface components {
         MinecraftConnectionPlayerData: {
             roles: components["schemas"]["MinecraftConnectionRoleData"][];
             badges: components["schemas"]["MinecraftConnectionBadgeData"][];
+            trophies: components["schemas"]["MinecraftConnectionTrophyData"][];
+            milestones: components["schemas"]["MinecraftConnectionMilestoneData"][];
             permission_groups: components["schemas"]["MinecraftConnectionPermissionGroupData"][];
             permission_nodes: components["schemas"]["MinecraftConnectionPermissionNodeData"][];
             account: components["schemas"]["Account"] | null;
@@ -1269,6 +1276,11 @@ export interface components {
         MinecraftConnectionSocialData: {
             blocked_uuids: string[];
             incoming_friend_requests: number;
+        };
+        /** MinecraftConnectionTrophyData */
+        MinecraftConnectionTrophyData: {
+            event_title: string;
+            placement: number | null;
         };
         /** MinecraftHomeData */
         MinecraftHomeData: {

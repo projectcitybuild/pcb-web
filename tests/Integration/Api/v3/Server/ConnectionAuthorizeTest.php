@@ -8,14 +8,17 @@ use App\Models\Badge;
 use App\Models\Donation;
 use App\Models\DonationPerk;
 use App\Models\DonationTier;
+use App\Models\Event;
 use App\Models\GameIPBan;
 use App\Models\GamePlayerBan;
+use App\Models\Milestone;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerIp;
 use App\Models\Perk;
 use App\Models\PerkGrant;
 use App\Models\PlayerOpElevation;
 use App\Models\Role;
+use App\Models\Trophy;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Tests\Support\SocialPlayers;
 
@@ -62,6 +65,8 @@ it('creates new player', function () {
                 ->where('player.account', null)
                 ->where('player.roles', [])
                 ->where('player.badges', [])
+                ->where('player.trophies', [])
+                ->where('player.milestones', [])
                 ->etc()
             );
     });
@@ -374,6 +379,49 @@ describe('existing player', function () {
                 )
                 ->etc()
             );
+    });
+
+    it('contains the trophies of the account, newest first', function () {
+        $account = Account::factory()->create();
+        $player = MinecraftPlayer::factory()->for($account)->create();
+        Trophy::factory()->for($account)->create([
+            'event_id' => null,
+            'event_name' => 'Old Contest',
+            'placement' => null,
+            'awarded_on' => '2020-01-01',
+        ]);
+        Trophy::factory()->for($account)
+            ->for(Event::factory()->create(['title' => 'Build Contest']))
+            ->create(['placement' => 1, 'awarded_on' => '2026-01-01']);
+        Trophy::factory()->create();
+
+        $this->withServerToken()
+            ->postJson('http://api.localhost/v3/server/connection/authorize', ['uuid' => $player->uuid])
+            ->assertJsonPath('player.trophies', [
+                ['event_title' => 'Build Contest', 'placement' => 1],
+                ['event_title' => 'Old Contest', 'placement' => null],
+            ]);
+    });
+
+    it('contains only the milestones that the account reached', function () {
+        $account = Account::factory()->create();
+        $player = MinecraftPlayer::factory()->for($account)->create();
+        [$second, $first, $unreached] = [
+            Milestone::factory()->create(['display_name' => '5 years', 'unicode_icon' => '✦', 'threshold' => 5]),
+            Milestone::factory()->create(['display_name' => '1 year', 'unicode_icon' => '⌚', 'threshold' => 1]),
+            Milestone::factory()->create(['threshold' => 10]),
+        ];
+        foreach ([$second, $first] as $milestone) {
+            $account->milestones()->create(['milestone_id' => $milestone->id, 'reached_at' => now()]);
+        }
+        Account::factory()->create()->milestones()->create(['milestone_id' => $unreached->id, 'reached_at' => now()]);
+
+        $this->withServerToken()
+            ->postJson('http://api.localhost/v3/server/connection/authorize', ['uuid' => $player->uuid])
+            ->assertJsonPath('player.milestones', [
+                ['display_name' => '1 year', 'unicode_icon' => '⌚'],
+                ['display_name' => '5 years', 'unicode_icon' => '✦'],
+            ]);
     });
 
     it('contains active op elevation', function () {
