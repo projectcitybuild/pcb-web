@@ -24,7 +24,7 @@ export default async function globalSetup(): Promise<void> {
         plugins: [
             tailwindcss(),
             laravel({
-                input: ['resources/css/front.css', 'resources/js/front/front.ts'],
+                input: ['resources/css/front.css', 'resources/js/front/front.ts', 'resources/js/front/bans/bans.ts'],
                 assets: ['resources/images/**'],
                 publicDirectory: path.relative(projectDirectory, frontDirectory),
             }),
