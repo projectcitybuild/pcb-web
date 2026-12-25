@@ -39,7 +39,6 @@
         "codemirror": "^6.0.2",
         "date-fns": "^4.4.0",
         "minimessage-js": "^2.1.2",
-        "openapi-fetch": "^0.17.0",
         "skinview3d": "^3.4.2",
         "typescript-result": "^3.5.2",
         "vue": "^3.5.47"
