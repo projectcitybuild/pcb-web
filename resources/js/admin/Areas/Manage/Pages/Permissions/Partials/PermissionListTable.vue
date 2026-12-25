@@ -3,7 +3,7 @@ import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import DataTable from '@/admin/Components/Table/DataTable.vue'
 
 interface Props {
-    permissions: App.Http.Data.AdminPermissionData[],
+    permissions: App.Http.Data.Admin.Manage.Permissions.AdminPermissionData[],
 }
 const props = defineProps<Props>()
 

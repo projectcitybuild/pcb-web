@@ -6,7 +6,7 @@ import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {
-    accounts: App.Http.Data.AdminAccountData[],
+    accounts: App.Http.Data.Admin.Manage.Accounts.AdminAccountData[],
 }
 
 const props = defineProps<Props>()

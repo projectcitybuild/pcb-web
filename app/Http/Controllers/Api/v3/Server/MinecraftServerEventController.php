@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api\v3\Server;
 
 use App\Domains\MinecraftEventBus\Services\ServerEventQueue;
 use App\Http\Controllers\ApiController;
-use App\Http\Data\MinecraftServerEventsData;
+use App\Http\Data\Api\v3\Server\MinecraftServerEventsData;
 use App\Http\Middleware\RequireServerToken;
 use Illuminate\Http\Request;
 

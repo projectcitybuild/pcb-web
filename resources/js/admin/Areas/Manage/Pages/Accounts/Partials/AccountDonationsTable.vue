@@ -9,7 +9,7 @@ import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 
 interface Props {
-    donations: App.Http.Data.AdminDonationData[],
+    donations: App.Http.Data.Admin.Manage.Donations.AdminDonationData[],
 }
 defineProps<Props>()
 

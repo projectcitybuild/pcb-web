@@ -6,8 +6,8 @@ import { DiscordMarkdown } from './DiscordMarkdown'
 import OutlinedButton from '../Ui/OutlinedButton.vue'
 import RelativeTime from '../Ui/RelativeTime.vue'
 
-type Discussion = App.Http.Data.AdminReviewDiscussionData
-type Message = App.Http.Data.AdminReviewDiscussionMessageData
+type Discussion = App.Http.Data.Admin.Review.AdminReviewDiscussionData
+type Message = App.Http.Data.Admin.Review.AdminReviewDiscussionMessageData
 
 const props = defineProps<{
     discussion: Discussion | null,

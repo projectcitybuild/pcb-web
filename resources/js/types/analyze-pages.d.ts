@@ -1,12 +1,12 @@
 declare global {
     interface AdminAnalyzePageProps {
         'analyze/CommandUsage/CommandUsageDashboard': AdminListSort & {
-            filters: App.Http.Data.AdminCommandUsageFiltersData
-            dashboard: App.Http.Data.AdminCommandUsageDashboardData
+            filters: App.Http.Data.Admin.Analyze.AdminCommandUsageFiltersData
+            dashboard: App.Http.Data.Admin.Analyze.AdminCommandUsageDashboardData
             commandOptions: string[]
-            commands: AdminPaginator<App.Http.Data.AdminCommandUsageRowData>
+            commands: AdminPaginator<App.Http.Data.Admin.Analyze.AdminCommandUsageRowData>
         }
-        'analyze/Server/ServerDashboard': App.Http.Data.AdminServerAnalyticsPageData
+        'analyze/Server/ServerDashboard': App.Http.Data.Admin.Analyze.AdminServerAnalyticsPageData
     }
 }
 

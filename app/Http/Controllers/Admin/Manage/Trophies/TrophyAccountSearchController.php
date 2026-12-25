@@ -6,7 +6,7 @@ use App\Core\Utilities\LikePattern;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\WebController;
-use App\Http\Data\AdminAccountOptionData;
+use App\Http\Data\Admin\Manage\Accounts\AdminAccountOptionData;
 use App\Models\Account;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;

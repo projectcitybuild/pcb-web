@@ -4,7 +4,7 @@ import { Link } from '@inertiajs/vue3'
 import Badge from '@/admin/Components/Ui/Badge.vue'
 
 const props = defineProps<{
-    change: App.Http.Data.AdminAuditChangeData,
+    change: App.Http.Data.Admin.Auditing.Activity.AdminAuditChangeData,
 }>()
 
 const sides = computed(() => [

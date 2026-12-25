@@ -6,7 +6,7 @@ use App\Core\Domains\MinecraftCoordinate\ValidatesCoordinates;
 use App\Core\Domains\Pagination\HasPaginatedApi;
 use App\Domains\MinecraftWorlds\Services\MinecraftWorldResolver;
 use App\Http\Controllers\ApiController;
-use App\Http\Data\MinecraftWarpData;
+use App\Http\Data\Api\v3\Warps\MinecraftWarpData;
 use App\Models\MinecraftWarp;
 use Dedoc\Scramble\Attributes\Response as OpenApiResponse;
 use Illuminate\Http\JsonResponse;

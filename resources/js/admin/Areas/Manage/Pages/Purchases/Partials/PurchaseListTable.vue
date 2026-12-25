@@ -10,7 +10,7 @@ import usePermissions from '@/admin/Composables/usePermissions'
 import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 import { Routes } from '@/admin/Navigation/Routes'
 
-type Purchase = App.Http.Data.AdminPurchaseData
+type Purchase = App.Http.Data.Admin.Manage.Shop.AdminPurchaseData
 type PillVariant = 'default' | 'danger' | 'success' | 'warning'
 
 interface Props extends SortableTableProps {

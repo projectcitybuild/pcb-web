@@ -3,7 +3,7 @@ import DataTable from '@/admin/Components/Table/DataTable.vue'
 import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 
 interface Props {
-    roles: App.Http.Data.AdminAccountRoleData[],
+    roles: App.Http.Data.Admin.Manage.Accounts.AdminAccountRoleData[],
 }
 defineProps<Props>()
 

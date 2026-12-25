@@ -8,7 +8,7 @@ import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 import { staffApplicationStatuses, staffTeamLabels } from './staffApplicationLabels'
 
 interface Props {
-    applications: App.Http.Data.AdminStaffApplicationData[],
+    applications: App.Http.Data.Admin.Review.StaffApplications.AdminStaffApplicationData[],
 }
 defineProps<Props>()
 </script>

@@ -9,7 +9,7 @@ import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 import { Routes } from '@/admin/Navigation/Routes'
 
 interface Props extends SortableTableProps {
-    items: App.Http.Data.AdminShopItemData[],
+    items: App.Http.Data.Admin.Manage.Shop.AdminShopItemData[],
 }
 const props = defineProps<Props>()
 

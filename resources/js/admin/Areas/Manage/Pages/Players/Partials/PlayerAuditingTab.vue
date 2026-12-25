@@ -6,7 +6,7 @@ import InfinitePagination from '@/admin/Components/Table/InfinitePagination.vue'
 import ErrorAlert from '@/admin/Components/Ui/ErrorAlert.vue'
 
 interface Props {
-    player: App.Http.Data.MinecraftPlayerData
+    player: App.Http.Data.Api.v3.Players.MinecraftPlayerData
     activeTab: string
 }
 
@@ -20,7 +20,7 @@ const props = defineProps<Props>()
                 <h2 class="text-base font-semibold text-foreground">Audit log</h2>
                 <p class="mt-0.5 text-sm text-muted">Changes made by or to this player.</p>
             </div>
-            <!-- @vue-generic {App.Http.Data.AdminAuditListEntryData} -->
+            <!-- @vue-generic {App.Http.Data.Admin.Auditing.Activity.AdminAuditListEntryData} -->
             <InfinitePagination
                 :path="'/manage/players/' + player.id + '/audits'"
                 v-slot="source"

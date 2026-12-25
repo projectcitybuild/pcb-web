@@ -4,7 +4,7 @@ namespace App\Http\Requests\Api\v3\Server;
 
 use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
 use App\Domains\SecurityAlerts\Data\SecurityAlertSeverity;
-use App\Http\Data\SecurityAlertEvidenceData;
+use App\Http\Data\Api\v3\Server\SecurityAlertEvidenceData;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;

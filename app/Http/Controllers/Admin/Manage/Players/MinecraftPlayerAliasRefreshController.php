@@ -7,7 +7,7 @@ use App\Core\Domains\MinecraftUUID\UseCases\LookupMinecraftUUID;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\WebController;
-use App\Http\Data\MinecraftPlayerData;
+use App\Http\Data\Api\v3\Players\MinecraftPlayerData;
 use App\Models\MinecraftPlayer;
 use Illuminate\Validation\ValidationException;
 

@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin\Manage\Accounts;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\WebController;
-use App\Http\Data\AdminBuilderRankApplicationData;
+use App\Http\Data\Admin\Review\BuilderRanks\AdminBuilderRankApplicationData;
 use App\Models\Account;
 use App\Models\BuilderRankApplication;
 

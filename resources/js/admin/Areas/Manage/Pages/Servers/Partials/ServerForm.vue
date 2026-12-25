@@ -11,7 +11,7 @@ import Input from '@/admin/Components/Ui/Input.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
 
 interface Props {
-    server?: App.Http.Data.AdminServerData,
+    server?: App.Http.Data.Admin.Manage.Servers.AdminServerData,
     method: 'post' | 'put',
     url: string,
 }

@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin\Review\BuilderRanks;
 use App\Domains\ReviewDiscussions\Authorization\ReviewDiscussionAccess;
 use App\Domains\ReviewDiscussions\Services\ReviewDiscussionService;
 use App\Http\Controllers\WebController;
-use App\Http\Data\AdminReviewDiscussionData;
+use App\Http\Data\Admin\Review\AdminReviewDiscussionData;
 use App\Models\Account;
 use App\Models\BuilderRankApplication;
 use App\Models\ReviewDiscussion;

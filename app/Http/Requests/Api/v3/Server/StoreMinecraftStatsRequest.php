@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Api\v3\Server;
 
-use App\Http\Data\MinecraftPlayerStatsData;
+use App\Http\Data\Api\v3\Server\MinecraftPlayerStatsData;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class StoreMinecraftStatsRequest extends FormRequest

@@ -8,7 +8,7 @@ import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 import { Routes } from '@/admin/Navigation/Routes'
 
 interface Props extends SortableTableProps {
-    perks: App.Http.Data.AdminPerkData[],
+    perks: App.Http.Data.Admin.Manage.Shop.AdminPerkData[],
 }
 const props = defineProps<Props>()
 

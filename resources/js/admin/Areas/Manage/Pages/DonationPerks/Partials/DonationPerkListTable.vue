@@ -10,7 +10,7 @@ import usePermissions from '@/admin/Composables/usePermissions'
 import Pill from '@/admin/Components/Ui/Pill.vue'
 
 interface Props extends SortableTableProps {
-    perks: App.Http.Data.AdminDonationPerkData[],
+    perks: App.Http.Data.Admin.Manage.Donations.AdminDonationPerkData[],
 }
 const props = defineProps<Props>()
 

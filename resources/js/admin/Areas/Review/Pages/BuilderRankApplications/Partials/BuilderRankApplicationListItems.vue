@@ -20,7 +20,7 @@ const statusVariants: Record<App.Domains.MinecraftBuilderRankApplications.Data.A
 }
 
 interface Props {
-    applications: App.Http.Data.AdminBuilderRankApplicationData[],
+    applications: App.Http.Data.Admin.Review.BuilderRanks.AdminBuilderRankApplicationData[],
 }
 defineProps<Props>()
 </script>

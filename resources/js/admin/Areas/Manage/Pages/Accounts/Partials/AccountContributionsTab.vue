@@ -7,7 +7,7 @@ import TabPanel from '@/admin/Components/Ui/TabPanel.vue'
 import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
 
 interface Props {
-    account: App.Http.Data.AdminAccountData,
+    account: App.Http.Data.Admin.Manage.Accounts.AdminAccountData,
     activeTab: string,
 }
 const props = defineProps<Props>()

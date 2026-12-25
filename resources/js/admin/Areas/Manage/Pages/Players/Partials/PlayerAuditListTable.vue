@@ -6,7 +6,7 @@ import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 
 interface Props {
-    audits: App.Http.Data.AdminAuditListEntryData[]
+    audits: App.Http.Data.Admin.Auditing.Activity.AdminAuditListEntryData[]
 }
 
 defineProps<Props>()

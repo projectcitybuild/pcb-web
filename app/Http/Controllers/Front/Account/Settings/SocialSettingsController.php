@@ -8,7 +8,7 @@ use App\Domains\Social\UseCases\DeclineFriendRequest;
 use App\Domains\Social\UseCases\RemoveFriend;
 use App\Domains\Social\UseCases\UnblockAccount;
 use App\Http\Controllers\WebController;
-use App\Http\Data\SocialAccountData;
+use App\Http\Data\Api\v3\Players\Social\SocialAccountData;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 use App\Models\AccountBlock;

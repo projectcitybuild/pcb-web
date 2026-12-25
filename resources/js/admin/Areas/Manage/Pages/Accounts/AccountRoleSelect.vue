@@ -20,7 +20,7 @@ const fields = [
     { key: 'role_type', label: 'Role Type' },
 ]
 
-function toggleRole(role: App.Http.Data.AdminAccountRoleData): void {
+function toggleRole(role: App.Http.Data.Admin.Manage.Accounts.AdminAccountRoleData): void {
     form.account_role_ids = form.account_role_ids.includes(role.id)
         ? form.account_role_ids.filter(id => id !== role.id)
         : [...form.account_role_ids, role.id]

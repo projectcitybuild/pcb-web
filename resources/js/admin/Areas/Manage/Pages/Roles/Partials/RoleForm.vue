@@ -13,7 +13,7 @@ import Input from '@/admin/Components/Ui/Input.vue'
 import Select from '@/admin/Components/Ui/Select.vue'
 
 interface Props {
-    role?: App.Http.Data.AdminRoleData,
+    role?: App.Http.Data.Admin.Manage.Roles.AdminRoleData,
     method: 'post' | 'put',
     url: string,
 }

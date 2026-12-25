@@ -8,7 +8,7 @@ import usePermissions from '@/admin/Composables/usePermissions'
 import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {
-    players: App.Http.Data.MinecraftPlayerData[],
+    players: App.Http.Data.Api.v3.Players.MinecraftPlayerData[],
 }
 const props = defineProps<Props>()
 

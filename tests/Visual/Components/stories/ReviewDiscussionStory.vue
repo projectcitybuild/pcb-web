@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ReviewDiscussion from '../../../../resources/js/admin/Components/Discussion/ReviewDiscussion.vue'
 
-type Discussion = App.Http.Data.AdminReviewDiscussionData
+type Discussion = App.Http.Data.Admin.Review.AdminReviewDiscussionData
 type Message = Discussion['messages'][number]
 
 const props = defineProps<{ state: 'messages' | 'failed' | 'missing' }>()

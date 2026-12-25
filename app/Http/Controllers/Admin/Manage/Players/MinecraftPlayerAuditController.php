@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin\Manage\Players;
 
 use App\Http\Controllers\WebController;
-use App\Http\Data\AdminAuditListEntryData;
+use App\Http\Data\Admin\Auditing\Activity\AdminAuditListEntryData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\Audit;

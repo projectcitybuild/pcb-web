@@ -1,25 +1,25 @@
 declare global {
     interface AdminReviewPageProps {
         'review/BuilderRankApplications/BuilderRankApplicationList': {
-            applications?: AdminPaginator<App.Http.Data.AdminBuilderRankApplicationData>
+            applications?: AdminPaginator<App.Http.Data.Admin.Review.BuilderRanks.AdminBuilderRankApplicationData>
             filters: { status: string }
         }
-        'review/BuilderRankApplications/BuilderRankApplicationShow': App.Http.Data.AdminBuilderRankApplicationPageData
+        'review/BuilderRankApplications/BuilderRankApplicationShow': App.Http.Data.Admin.Review.BuilderRanks.AdminBuilderRankApplicationPageData
         'review/StaffApplications/StaffApplicationList': {
-            applications?: AdminPaginator<App.Http.Data.AdminStaffApplicationData>
+            applications?: AdminPaginator<App.Http.Data.Admin.Review.StaffApplications.AdminStaffApplicationData>
             filters: { status: string }
         }
-        'review/StaffApplications/StaffApplicationShow': App.Http.Data.AdminStaffApplicationPageData
-        'review/BanAppeals/BanAppealShow': App.Http.Data.AdminBanAppealPageData
+        'review/StaffApplications/StaffApplicationShow': App.Http.Data.Admin.Review.StaffApplications.AdminStaffApplicationPageData
+        'review/BanAppeals/BanAppealShow': App.Http.Data.Admin.Review.BanAppeals.AdminBanAppealPageData
         'review/BanAppeals/BanAppealList': {
-            banAppeals?: AdminPaginator<App.Http.Data.AdminBanAppealData>
+            banAppeals?: AdminPaginator<App.Http.Data.Admin.Review.BanAppeals.AdminBanAppealData>
             filters: { status: string }
         }
-        'review/PlayerReports/PlayerReportList': App.Http.Data.AdminPlayerReportListPageData
-        'review/PlayerReports/PlayerReportShow': App.Http.Data.AdminPlayerReportPageData
-        'review/SecurityAlerts/SecurityAlertList': App.Http.Data.AdminSecurityAlertListPageData
-        'review/SecurityAlerts/SecurityAlertShow': App.Http.Data.AdminSecurityAlertPageData
-        'review/Home': App.Http.Data.AdminReviewHomePageData
+        'review/PlayerReports/PlayerReportList': App.Http.Data.Admin.Review.PlayerReports.AdminPlayerReportListPageData
+        'review/PlayerReports/PlayerReportShow': App.Http.Data.Admin.Review.PlayerReports.AdminPlayerReportPageData
+        'review/SecurityAlerts/SecurityAlertList': App.Http.Data.Admin.Review.SecurityAlerts.AdminSecurityAlertListPageData
+        'review/SecurityAlerts/SecurityAlertShow': App.Http.Data.Admin.Review.SecurityAlerts.AdminSecurityAlertPageData
+        'review/Home': App.Http.Data.Admin.Review.AdminReviewHomePageData
     }
 }
 

@@ -1,4 +1,4 @@
-type Field = App.Http.Data.AdminCosmeticFieldData
+type Field = App.Http.Data.Admin.Manage.Shop.AdminCosmeticFieldData
 export type Settings = Record<string, any>
 
 /** What a new cosmetic starts with, so its preview shows something from the beginning. */

@@ -5,7 +5,7 @@ import { formatDuration } from '@/admin/Utilities/DateFormatter'
 import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 
 interface Props {
-    sessions: App.Http.Data.MinecraftPlayerSessionData[]
+    sessions: App.Http.Data.Admin.Manage.Players.MinecraftPlayerSessionData[]
 }
 
 defineProps<Props>()

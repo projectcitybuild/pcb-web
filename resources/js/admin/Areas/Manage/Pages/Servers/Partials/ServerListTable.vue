@@ -8,7 +8,7 @@ import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
 import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {
-    servers: App.Http.Data.AdminServerData[],
+    servers: App.Http.Data.Admin.Manage.Servers.AdminServerData[],
 }
 const props = defineProps<Props>()
 

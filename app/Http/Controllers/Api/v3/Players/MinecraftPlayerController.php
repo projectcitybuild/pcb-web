@@ -6,7 +6,7 @@ use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\MinecraftPlayers\Data\MoveMode;
 use App\Domains\MinecraftPlayers\Data\TeleportMode;
 use App\Domains\MinecraftWorlds\Services\MinecraftWorldResolver;
-use App\Http\Data\MinecraftPlayerData;
+use App\Http\Data\Api\v3\Players\MinecraftPlayerData;
 use App\Models\MinecraftPlayer;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;

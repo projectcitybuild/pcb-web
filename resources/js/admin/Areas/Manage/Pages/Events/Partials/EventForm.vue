@@ -12,7 +12,7 @@ import Input from '@/admin/Components/Ui/Input.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
 
 interface Props {
-    event?: App.Http.Data.AdminEventData,
+    event?: App.Http.Data.Admin.Manage.Events.AdminEventData,
     method: 'post' | 'put',
     url: string,
 }

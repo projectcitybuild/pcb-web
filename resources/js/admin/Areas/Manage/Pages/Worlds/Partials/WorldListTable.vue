@@ -9,7 +9,7 @@ import CopyIconButton from '@/admin/Components/Ui/CopyIconButton.vue'
 import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {
-    worlds: App.Http.Data.MinecraftWorldData[],
+    worlds: App.Http.Data.Admin.Manage.Minecraft.MinecraftWorldData[],
 }
 const props = defineProps<Props>()
 

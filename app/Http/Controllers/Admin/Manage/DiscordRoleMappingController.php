@@ -8,7 +8,7 @@ use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
-use App\Http\Data\AdminDiscordRoleMappingListPageData;
+use App\Http\Data\Admin\Manage\AdminDiscordRoleMappingListPageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\DiscordRoleMapping;
 use App\Models\Role;

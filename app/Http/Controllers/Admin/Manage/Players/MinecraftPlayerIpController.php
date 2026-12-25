@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin\Manage\Players;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\WebController;
-use App\Http\Data\MinecraftPlayerIpData;
+use App\Http\Data\Admin\Manage\Players\MinecraftPlayerIpData;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerIp;
 

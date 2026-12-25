@@ -12,14 +12,14 @@ import Select from '@/admin/Components/Ui/Select.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
 
 interface Props {
-    milestone?: App.Http.Data.AdminMilestoneData,
-    types: App.Http.Data.AdminMilestoneTypeData[],
+    milestone?: App.Http.Data.Admin.Manage.Milestones.AdminMilestoneData,
+    types: App.Http.Data.Admin.Manage.Milestones.AdminMilestoneTypeData[],
     method: 'post' | 'put',
     url: string,
 }
 
 interface MilestoneFormData {
-    type: App.Http.Data.AdminMilestoneTypeData['value'],
+    type: App.Http.Data.Admin.Manage.Milestones.AdminMilestoneTypeData['value'],
     threshold: number | string,
     display_name: string,
     unicode_icon: string,

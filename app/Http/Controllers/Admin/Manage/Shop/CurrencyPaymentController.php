@@ -7,7 +7,7 @@ use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
-use App\Http\Data\AdminCurrencyPaymentData;
+use App\Http\Data\Admin\Manage\Shop\AdminCurrencyPaymentData;
 use App\Models\Payment;
 use App\Models\StripeProduct;
 use Illuminate\Http\Request;

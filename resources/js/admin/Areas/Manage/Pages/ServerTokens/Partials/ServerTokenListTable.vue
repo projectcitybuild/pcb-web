@@ -10,7 +10,7 @@ import usePermissions from '@/admin/Composables/usePermissions'
 import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {
-    tokens: App.Http.Data.AdminServerTokenData[],
+    tokens: App.Http.Data.Admin.Manage.Servers.AdminServerTokenData[],
 }
 const props = defineProps<Props>()
 

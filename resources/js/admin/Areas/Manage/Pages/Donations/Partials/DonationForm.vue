@@ -12,7 +12,7 @@ import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedCha
 import Input from '@/admin/Components/Ui/Input.vue'
 
 interface Props {
-    donation?: App.Http.Data.AdminDonationData,
+    donation?: App.Http.Data.Admin.Manage.Donations.AdminDonationData,
     method: 'post' | 'put',
     url: string,
 }

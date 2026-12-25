@@ -17,7 +17,7 @@ import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
 import FilledButton from '@/admin/Components/Ui/FilledButton.vue'
 
 interface Props {
-    account: App.Http.Data.AdminAccountData,
+    account: App.Http.Data.Admin.Manage.Accounts.AdminAccountData,
     activeTab: string,
 }
 const props = defineProps<Props>()

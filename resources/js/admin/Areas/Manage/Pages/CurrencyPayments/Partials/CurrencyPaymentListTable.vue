@@ -9,7 +9,7 @@ import { Routes } from '@/admin/Navigation/Routes'
 type PillVariant = 'default' | 'danger' | 'success' | 'warning'
 
 interface Props extends SortableTableProps {
-    payments: App.Http.Data.AdminCurrencyPaymentData[],
+    payments: App.Http.Data.Admin.Manage.Shop.AdminCurrencyPaymentData[],
 }
 const props = defineProps<Props>()
 

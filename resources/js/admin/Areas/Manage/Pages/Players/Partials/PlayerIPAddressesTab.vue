@@ -6,7 +6,7 @@ import InfinitePagination from '@/admin/Components/Table/InfinitePagination.vue'
 import usePermissions from '@/admin/Composables/usePermissions'
 
 interface Props {
-    player: App.Http.Data.MinecraftPlayerData
+    player: App.Http.Data.Api.v3.Players.MinecraftPlayerData
     activeTab: string
 }
 
@@ -21,7 +21,7 @@ const { can } = usePermissions()
                 <h2 class="text-base font-semibold text-foreground">Known IP addresses</h2>
                 <p class="mt-0.5 text-sm text-muted">Network addresses seen for this player.</p>
             </div>
-            <!-- @vue-generic {App.Http.Data.MinecraftPlayerIpData} -->
+            <!-- @vue-generic {App.Http.Data.Admin.Manage.Players.MinecraftPlayerIpData} -->
             <InfinitePagination
                 :path="'/manage/players/' + player.id + '/ips'"
                 v-slot="source"

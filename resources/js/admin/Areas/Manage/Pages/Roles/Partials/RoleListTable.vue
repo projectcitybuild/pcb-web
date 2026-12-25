@@ -10,7 +10,7 @@ import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
 import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {
-    roles: App.Http.Data.AdminRoleData[],
+    roles: App.Http.Data.Admin.Manage.Roles.AdminRoleData[],
 }
 const props = defineProps<Props>()
 

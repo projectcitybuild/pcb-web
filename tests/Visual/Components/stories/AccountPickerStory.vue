@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import AccountPicker from '../../../../resources/js/admin/Components/Forms/AccountPicker.vue'
 
-const account = ref<App.Http.Data.AdminAccountOptionData | null>(null)
+const account = ref<App.Http.Data.Admin.Manage.Accounts.AdminAccountOptionData | null>(null)
 </script>
 
 <template>

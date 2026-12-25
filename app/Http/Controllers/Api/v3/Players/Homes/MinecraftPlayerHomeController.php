@@ -9,7 +9,7 @@ use App\Core\Domains\Pagination\HasPaginatedApi;
 use App\Domains\MinecraftHomes\Exceptions\HomeLimitReachedException;
 use App\Domains\MinecraftHomes\Services\HomeService;
 use App\Http\Controllers\ApiController;
-use App\Http\Data\MinecraftHomeData;
+use App\Http\Data\Api\v3\Players\Homes\MinecraftHomeData;
 use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
 use Illuminate\Http\Request;

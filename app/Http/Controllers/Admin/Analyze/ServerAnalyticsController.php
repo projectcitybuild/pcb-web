@@ -7,7 +7,7 @@ use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebAnalyzePermission;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
-use App\Http\Data\AdminServerAnalyticsPageData;
+use App\Http\Data\Admin\Analyze\AdminServerAnalyticsPageData;
 use Illuminate\Http\Request;
 use Inertia\Response;
 

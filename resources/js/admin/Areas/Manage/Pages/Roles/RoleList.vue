@@ -19,7 +19,7 @@ import RoleManagementTabs from './Partials/RoleManagementTabs.vue'
 
 const { can } = usePermissions()
 
-type RoleListData = App.Http.Data.AdminRoleData & { permission_names: string[] }
+type RoleListData = App.Http.Data.Admin.Manage.Roles.AdminRoleData & { permission_names: string[] }
 
 interface Props extends Omit<AdminSharedPageProps & AdminInertiaPageProps['manage/Roles/RoleList'], 'roles'> {
     roles?: RoleListData[],

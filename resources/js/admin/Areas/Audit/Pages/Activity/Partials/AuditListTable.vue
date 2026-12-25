@@ -7,7 +7,7 @@ import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 
 interface Props extends SortableTableProps {
-    audits: App.Http.Data.AdminAuditListEntryData[],
+    audits: App.Http.Data.Admin.Auditing.Activity.AdminAuditListEntryData[],
 }
 const props = defineProps<Props>()
 

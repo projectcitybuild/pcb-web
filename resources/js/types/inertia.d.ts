@@ -9,8 +9,8 @@ declare module '@inertiajs/core' {
 declare global {
     type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue }
 
-    type AdminSharedPageProps = Pick<App.Http.Data.AdminSharedPagePropsData, 'is_admin' | 'permissions'>
-        & Partial<Omit<App.Http.Data.AdminSharedPagePropsData, 'is_admin' | 'permissions'>>
+    type AdminSharedPageProps = Pick<App.Http.Data.Admin.AdminSharedPagePropsData, 'is_admin' | 'permissions'>
+        & Partial<Omit<App.Http.Data.Admin.AdminSharedPagePropsData, 'is_admin' | 'permissions'>>
 
     /** A page of rows, as Laravel's LengthAwarePaginator sends it. */
     type AdminPaginator<Row> = {

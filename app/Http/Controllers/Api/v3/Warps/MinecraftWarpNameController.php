@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\v3\Warps;
 
 use App\Http\Controllers\ApiController;
-use App\Http\Data\MinecraftWarpNameData;
+use App\Http\Data\Api\v3\Warps\MinecraftWarpNameData;
 use App\Models\MinecraftWarp;
 use Illuminate\Http\Request;
 

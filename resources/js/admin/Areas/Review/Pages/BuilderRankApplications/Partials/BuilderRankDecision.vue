@@ -4,7 +4,7 @@ import Card from '@/admin/Components/Ui/Card.vue'
 import DateTime from '@/admin/Components/Ui/DateTime.vue'
 
 interface Props {
-    application: App.Http.Data.AdminBuilderRankApplicationData,
+    application: App.Http.Data.Admin.Review.BuilderRanks.AdminBuilderRankApplicationData,
 }
 defineProps<Props>()
 </script>

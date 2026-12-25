@@ -2,7 +2,7 @@
 
 namespace App\Domains\Permissions;
 
-use App\Http\Data\AdminSharedPagePropsData;
+use App\Http\Data\Admin\AdminSharedPagePropsData;
 use App\Models\Account;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;

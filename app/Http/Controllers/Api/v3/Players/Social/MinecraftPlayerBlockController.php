@@ -8,7 +8,7 @@ use App\Domains\Social\Services\SocialAccountResolver;
 use App\Domains\Social\UseCases\BlockAccount;
 use App\Domains\Social\UseCases\UnblockAccount;
 use App\Http\Controllers\ApiController;
-use App\Http\Data\SocialAccountData;
+use App\Http\Data\Api\v3\Players\Social\SocialAccountData;
 use App\Models\AccountBlock;
 use Dedoc\Scramble\Attributes\Response as OpenApiResponse;
 use Illuminate\Http\JsonResponse;

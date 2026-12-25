@@ -11,7 +11,7 @@ import { Routes } from '@/admin/Navigation/Routes'
 import usePermissions from '@/admin/Composables/usePermissions'
 
 interface Props {
-    player: App.Http.Data.MinecraftPlayerData
+    player: App.Http.Data.Api.v3.Players.MinecraftPlayerData
     activeTab: string
 }
 
@@ -32,7 +32,7 @@ const { can } = usePermissions()
                     Create
                 </LinkButton>
             </div>
-            <!-- @vue-generic {App.Http.Data.AdminGamePlayerBanData} -->
+            <!-- @vue-generic {App.Http.Data.Admin.Manage.Bans.AdminGamePlayerBanData} -->
             <InfinitePagination
                 :path="'/manage/players/' + player.id + '/bans'"
                 v-slot="source"
@@ -53,7 +53,7 @@ const { can } = usePermissions()
                     Create
                 </LinkButton>
             </div>
-            <!-- @vue-generic {App.Http.Data.AdminPlayerWarningData} -->
+            <!-- @vue-generic {App.Http.Data.Admin.Manage.Warnings.AdminPlayerWarningData} -->
             <InfinitePagination
                 :path="'/manage/players/' + player.id + '/warnings'"
                 v-slot="source"

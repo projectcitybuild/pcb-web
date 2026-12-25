@@ -10,7 +10,7 @@ import { formatLocationCoordinates } from '@/admin/Utilities/LocationCoordinates
 import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 
 interface Props {
-    homes: App.Http.Data.MinecraftHomeData[],
+    homes: App.Http.Data.Api.v3.Players.Homes.MinecraftHomeData[],
 }
 
 const props = defineProps<Props>()

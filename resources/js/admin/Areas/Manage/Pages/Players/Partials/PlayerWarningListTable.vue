@@ -9,7 +9,7 @@ import DataTable from '@/admin/Components/Table/DataTable.vue'
 import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 
 interface Props {
-    warnings: App.Http.Data.AdminPlayerWarningData[],
+    warnings: App.Http.Data.Admin.Manage.Warnings.AdminPlayerWarningData[],
 }
 defineProps<Props>()
 

@@ -22,7 +22,7 @@ const fields = [
 </script>
 
 <template>
-    <!-- @vue-generic {App.Http.Data.AdminBuilderRankApplicationData} -->
+    <!-- @vue-generic {App.Http.Data.Admin.Review.BuilderRanks.AdminBuilderRankApplicationData} -->
     <InfinitePagination
         :path="'/manage/accounts/' + account_id + '/builder-ranks'"
         v-slot="source"

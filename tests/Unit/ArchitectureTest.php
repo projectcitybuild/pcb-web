@@ -9,7 +9,7 @@ use App\Domains\Login\UseCases\LoginAccount;
 use App\Domains\MinecraftStats\UseCases\CreatePlayerStatsBatchJob;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\PermissionsServiceProvider;
-use App\Http\Data\AdminSharedPagePropsData;
+use App\Http\Data\Admin\AdminSharedPagePropsData;
 use Illuminate\Support\Facades\File;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\Finder\SplFileInfo;
@@ -104,9 +104,9 @@ it('gives no page prop the name of a shared prop, which would replace the shared
     );
     $sharedNames = $propertyNames(AdminSharedPagePropsData::class);
     $pageClasses = array_map(
-        fn (SplFileInfo $file): string => 'App\\Http\\Data\\'.$file->getBasename('.php'),
+        fn (SplFileInfo $file): string => 'App\\Http\\Data\\'.str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname()),
         array_values(array_filter(
-            File::files(app_path('Http/Data')),
+            File::allFiles(app_path('Http/Data')),
             fn (SplFileInfo $file): bool => str_ends_with($file->getFilename(), 'PageData.php'),
         )),
     );

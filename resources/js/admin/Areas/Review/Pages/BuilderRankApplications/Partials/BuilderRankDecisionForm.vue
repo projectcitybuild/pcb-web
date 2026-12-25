@@ -9,8 +9,8 @@ import Select from '@/admin/Components/Ui/Select.vue'
 import Textarea from '@/admin/Components/Ui/Textarea.vue'
 
 interface Props {
-    application: App.Http.Data.AdminBuilderRankApplicationData,
-    buildRoles: App.Http.Data.AdminRoleData[],
+    application: App.Http.Data.Admin.Review.BuilderRanks.AdminBuilderRankApplicationData,
+    buildRoles: App.Http.Data.Admin.Manage.Roles.AdminRoleData[],
 }
 const props = defineProps<Props>()
 

@@ -12,7 +12,7 @@ use App\Domains\MinecraftBans\Services\ServerBanStateService;
 use App\Domains\MinecraftEventBus\Data\MinecraftPlayerBanData;
 use App\Domains\MinecraftServerEvents\Services\ServerEventIdempotency;
 use App\Http\Controllers\ApiController;
-use App\Http\Data\PlayerBanEventResultData;
+use App\Http\Data\Api\v3\Bans\PlayerBanEventResultData;
 use App\Http\Middleware\RequireServerToken;
 use Dedoc\Scramble\Attributes\BodyParameter;
 use Dedoc\Scramble\Attributes\Response as OpenApiResponse;

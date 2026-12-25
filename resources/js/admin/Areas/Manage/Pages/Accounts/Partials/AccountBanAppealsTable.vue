@@ -21,7 +21,7 @@ const fields = [
 </script>
 
 <template>
-    <!-- @vue-generic {App.Http.Data.AdminBanAppealData} -->
+    <!-- @vue-generic {App.Http.Data.Admin.Review.BanAppeals.AdminBanAppealData} -->
     <InfinitePagination
         :path="'/manage/accounts/' + account_id + '/ban-appeals'"
         v-slot="source"

@@ -11,7 +11,7 @@ import usePermissions from '@/admin/Composables/usePermissions'
 import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {
-    bans: App.Http.Data.AdminGamePlayerBanData[],
+    bans: App.Http.Data.Admin.Manage.Bans.AdminGamePlayerBanData[],
 }
 const props = defineProps<Props>()
 

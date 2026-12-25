@@ -12,7 +12,7 @@ import Input from '@/admin/Components/Ui/Input.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
 
 interface Props {
-    badge?: App.Http.Data.AdminAccountBadgeData,
+    badge?: App.Http.Data.Admin.Manage.Accounts.AdminAccountBadgeData,
     method: 'post' | 'put',
     url: string,
 }

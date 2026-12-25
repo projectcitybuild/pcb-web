@@ -12,8 +12,8 @@ import usePermissions from '@/admin/Composables/usePermissions'
 import useToast from '@/admin/Composables/useToast'
 
 interface Props {
-    account: App.Http.Data.AdminAccountData,
-    deletion: App.Http.Data.AdminAccountDeletionData,
+    account: App.Http.Data.Admin.Manage.Accounts.AdminAccountData,
+    deletion: App.Http.Data.Admin.Manage.Accounts.AdminAccountDeletionData,
     activeTab: string,
 }
 const props = defineProps<Props>()

@@ -4,8 +4,8 @@ namespace App\Http\Middleware;
 
 use App\Domains\MinecraftPlayers\AccountAvatarUuid;
 use App\Domains\ReviewQueue\PendingReviewCounts;
-use App\Http\Data\AdminAccountSummaryData;
-use App\Http\Data\AdminSharedPagePropsData;
+use App\Http\Data\Admin\AdminAccountSummaryData;
+use App\Http\Data\Admin\AdminSharedPagePropsData;
 use App\Models\Account;
 use Illuminate\Http\Request;
 use Inertia\Middleware;

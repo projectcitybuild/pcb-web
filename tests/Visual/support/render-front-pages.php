@@ -20,7 +20,7 @@ use App\Domains\MinecraftStats\Data\LeaderboardPeriod;
 use App\Domains\MinecraftStats\Data\LeaderboardStat;
 use App\Domains\MinecraftStats\PlayerActivityCalendar;
 use App\Domains\MinecraftStats\PlayerProfileSummary;
-use App\Http\Data\SocialAccountData;
+use App\Http\Data\Api\v3\Players\Social\SocialAccountData;
 use App\Http\Middleware\MfaAuthenticated;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;

@@ -9,7 +9,7 @@ import ColorInput from './ColorInput.vue'
 import { visibleFields } from './cosmeticSettings'
 import type { Settings } from './cosmeticSettings'
 
-type Field = App.Http.Data.AdminCosmeticFieldData
+type Field = App.Http.Data.Admin.Manage.Shop.AdminCosmeticFieldData
 
 interface Props {
     fields: Field[],

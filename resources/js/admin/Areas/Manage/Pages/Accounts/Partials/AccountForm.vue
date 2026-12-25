@@ -13,7 +13,7 @@ import Input from '@/admin/Components/Ui/Input.vue'
 import usePermissions from '@/admin/Composables/usePermissions'
 
 interface Props {
-    account?: App.Http.Data.AdminAccountData,
+    account?: App.Http.Data.Admin.Manage.Accounts.AdminAccountData,
     method: 'post' | 'put',
     url: string,
 }

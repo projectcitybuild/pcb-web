@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin\Manage\Players;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\WebController;
-use App\Http\Data\AdminPlayerWarningData;
+use App\Http\Data\Admin\Manage\Warnings\AdminPlayerWarningData;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerWarning;
 

@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin\Manage\Players;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\WebController;
-use App\Http\Data\AdminGamePlayerBanData;
+use App\Http\Data\Admin\Manage\Bans\AdminGamePlayerBanData;
 use App\Models\GamePlayerBan;
 use App\Models\MinecraftPlayer;
 

@@ -16,7 +16,7 @@ import Select from '@/admin/Components/Ui/Select.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
 
 interface Props {
-    ban?: App.Http.Data.AdminGamePlayerBanData,
+    ban?: App.Http.Data.Admin.Manage.Bans.AdminGamePlayerBanData,
     method: 'post' | 'put',
     url: string,
 }

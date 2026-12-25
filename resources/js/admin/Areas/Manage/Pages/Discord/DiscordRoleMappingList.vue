@@ -15,7 +15,7 @@ import { Routes } from '@/admin/Navigation/Routes'
 import RoleManagementTabs from '../Roles/Partials/RoleManagementTabs.vue'
 import Pill from '@/admin/Components/Ui/Pill.vue'
 
-type RoleMapping = App.Http.Data.AdminDiscordRoleMappingListPageData['mappings'][number]
+type RoleMapping = App.Http.Data.Admin.Manage.AdminDiscordRoleMappingListPageData['mappings'][number]
 
 const props = defineProps<AdminPageProps<'manage/Discord/DiscordRoleMappingList'>>()
 const { can } = usePermissions()

@@ -62,7 +62,7 @@ async function refreshAlias() {
     isRefreshingAlias.value = true
 
     try {
-        const response = await axios.post<App.Http.Data.MinecraftPlayerData>(
+        const response = await axios.post<App.Http.Data.Api.v3.Players.MinecraftPlayerData>(
             '/manage/players/' + props.player.id + '/alias/refresh',
         )
         const player = response.data

@@ -8,7 +8,7 @@ import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 
 interface Props {
-    requests: App.Http.Data.AdminEmailChangeData[],
+    requests: App.Http.Data.Admin.Manage.Accounts.AdminEmailChangeData[],
     account_id: number,
 }
 const props = defineProps<Props>()

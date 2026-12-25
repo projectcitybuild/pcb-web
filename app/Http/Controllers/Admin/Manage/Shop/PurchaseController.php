@@ -8,7 +8,7 @@ use App\Domains\Shop\UseCases\RevokePurchase;
 use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
-use App\Http\Data\AdminPurchaseData;
+use App\Http\Data\Admin\Manage\Shop\AdminPurchaseData;
 use App\Models\ShopPurchase;
 use Illuminate\Http\Request;
 

@@ -7,8 +7,8 @@ use App\Domains\Permissions\WebManagePermission;
 use App\Domains\Permissions\WebPermissions;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
-use App\Http\Data\AdminPermissionData;
-use App\Http\Data\AdminPermissionListPageData;
+use App\Http\Data\Admin\Manage\Permissions\AdminPermissionData;
+use App\Http\Data\Admin\Manage\Permissions\AdminPermissionListPageData;
 
 class PermissionsController extends WebController
 {

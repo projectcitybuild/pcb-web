@@ -11,7 +11,7 @@ import Textarea from '@/admin/Components/Ui/Textarea.vue'
 import { Routes } from '@/admin/Navigation/Routes'
 
 interface Props {
-    product?: App.Http.Data.AdminProductData,
+    product?: App.Http.Data.Admin.Manage.Shop.AdminProductData,
     method: 'post' | 'put',
     url: string,
 }

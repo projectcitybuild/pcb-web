@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin\Review\StaffApplications;
 use App\Domains\ReviewDiscussions\Authorization\ReviewDiscussionAccess;
 use App\Domains\ReviewDiscussions\Services\ReviewDiscussionService;
 use App\Http\Controllers\WebController;
-use App\Http\Data\AdminReviewDiscussionData;
+use App\Http\Data\Admin\Review\AdminReviewDiscussionData;
 use App\Models\Account;
 use App\Models\ReviewDiscussion;
 use App\Models\StaffApplication;

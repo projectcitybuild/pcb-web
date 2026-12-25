@@ -6,7 +6,7 @@ use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\Social\Services\SocialAccountResolver;
 use App\Domains\Social\UseCases\RemoveFriend;
 use App\Http\Controllers\ApiController;
-use App\Http\Data\SocialAccountData;
+use App\Http\Data\Api\v3\Players\Social\SocialAccountData;
 use App\Models\AccountFriendship;
 use Illuminate\Http\JsonResponse;
 

@@ -26,7 +26,7 @@ export interface PassportClientFormData {
 }
 
 interface Props {
-    client?: App.Http.Data.AdminPassportClientData,
+    client?: App.Http.Data.Admin.Manage.PassportClients.AdminPassportClientData,
     submit: (form: InertiaForm<PassportClientFormData>) => void,
 }
 

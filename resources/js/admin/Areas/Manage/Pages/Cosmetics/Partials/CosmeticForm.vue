@@ -17,8 +17,8 @@ import { canPreview, editableSettings, submittedSettings } from './cosmeticSetti
 import type { Settings } from './cosmeticSettings'
 
 interface Props {
-    cosmetic?: App.Http.Data.AdminCosmeticData,
-    slots: App.Http.Data.AdminCosmeticSlotData[],
+    cosmetic?: App.Http.Data.Admin.Manage.Shop.AdminCosmeticData,
+    slots: App.Http.Data.Admin.Manage.Shop.AdminCosmeticSlotData[],
     method: 'post' | 'put',
     url: string,
 }

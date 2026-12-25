@@ -6,7 +6,7 @@ import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import usePermissions from '@/admin/Composables/usePermissions'
 
 interface Props {
-    trophies: App.Http.Data.AdminTrophyData[],
+    trophies: App.Http.Data.Admin.Manage.Trophies.AdminTrophyData[],
 }
 defineProps<Props>()
 

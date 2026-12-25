@@ -4,7 +4,7 @@ import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 
 interface Props {
-    ips: App.Http.Data.MinecraftPlayerIpData[],
+    ips: App.Http.Data.Admin.Manage.Players.MinecraftPlayerIpData[],
 }
 defineProps<Props>()
 

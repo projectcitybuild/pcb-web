@@ -4,7 +4,7 @@ import { compareAsc } from 'date-fns'
 import { computed } from 'vue'
 
 interface Props {
-    ban: Pick<App.Http.Data.AdminGamePlayerBanData, 'unbanned_at' | 'expires_at'>,
+    ban: Pick<App.Http.Data.Admin.Manage.Bans.AdminGamePlayerBanData, 'unbanned_at' | 'expires_at'>,
 }
 const props = defineProps<Props>()
 

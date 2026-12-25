@@ -15,7 +15,7 @@ import Input from '@/admin/Components/Ui/Input.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
 
 interface Props {
-    ban?: App.Http.Data.AdminGameIPBanData,
+    ban?: App.Http.Data.Admin.Manage.Bans.AdminGameIPBanData,
     method: 'post' | 'put',
     url: string,
 }

@@ -13,9 +13,9 @@ import Input from '@/admin/Components/Ui/Input.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
 
 interface Props {
-    trophy?: App.Http.Data.AdminTrophyData,
-    events: App.Http.Data.AdminEventOptionData[],
-    initialAccount?: App.Http.Data.AdminAccountOptionData | null,
+    trophy?: App.Http.Data.Admin.Manage.Trophies.AdminTrophyData,
+    events: App.Http.Data.Admin.Manage.Events.AdminEventOptionData[],
+    initialAccount?: App.Http.Data.Admin.Manage.Accounts.AdminAccountOptionData | null,
     initialEventId?: number | null,
     method: 'post' | 'put',
     url: string,
@@ -42,7 +42,7 @@ const form = useForm<TrophyFormData>(() => props.method, () => props.url, {
 const isEdit = computed(() => props.trophy != null)
 useUnsavedChangesWarning(form)
 
-const account = ref<App.Http.Data.AdminAccountOptionData | null>(props.trophy?.account ?? props.initialAccount ?? null)
+const account = ref<App.Http.Data.Admin.Manage.Accounts.AdminAccountOptionData | null>(props.trophy?.account ?? props.initialAccount ?? null)
 
 watch(account, (selected) => {
     form.account_id = selected?.id ?? null

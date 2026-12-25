@@ -7,7 +7,7 @@ import DataTable from '@/admin/Components/Table/DataTable.vue'
 import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 
 interface Props {
-    players: App.Http.Data.MinecraftPlayerData[],
+    players: App.Http.Data.Api.v3.Players.MinecraftPlayerData[],
 }
 defineProps<Props>()
 

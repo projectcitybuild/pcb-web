@@ -9,7 +9,7 @@ import Textarea from '@/admin/Components/Ui/Textarea.vue'
 import { Routes } from '@/admin/Navigation/Routes'
 
 interface Props {
-    application: App.Http.Data.AdminStaffApplicationData,
+    application: App.Http.Data.Admin.Review.StaffApplications.AdminStaffApplicationData,
 }
 const props = defineProps<Props>()
 

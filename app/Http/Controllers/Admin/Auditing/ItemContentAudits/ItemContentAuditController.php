@@ -9,8 +9,8 @@ use App\Domains\MinecraftItemContentModeration\Queries\ItemContentAuditListQuery
 use App\Domains\SecurityAlerts\Data\SecurityAlertSeverity;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
-use App\Http\Data\AdminItemContentAuditListData;
-use App\Http\Data\AdminItemContentAuditListPageData;
+use App\Http\Data\Admin\Auditing\ItemContentAudits\AdminItemContentAuditListData;
+use App\Http\Data\Admin\Auditing\ItemContentAudits\AdminItemContentAuditListPageData;
 use App\Models\ItemContentAudit;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;

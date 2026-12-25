@@ -10,7 +10,7 @@ import DataTable from '@/admin/Components/Table/DataTable.vue'
 import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 
 interface Props {
-    bans: App.Http.Data.AdminGamePlayerBanData[],
+    bans: App.Http.Data.Admin.Manage.Bans.AdminGamePlayerBanData[],
 }
 defineProps<Props>()
 

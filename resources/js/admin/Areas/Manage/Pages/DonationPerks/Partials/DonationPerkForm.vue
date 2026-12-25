@@ -13,7 +13,7 @@ import Input from '@/admin/Components/Ui/Input.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
 
 interface Props {
-    perk?: App.Http.Data.AdminDonationPerkData,
+    perk?: App.Http.Data.Admin.Manage.Donations.AdminDonationPerkData,
     tiers: { id: number, name: string }[],
     method: 'post' | 'put',
     url: string,

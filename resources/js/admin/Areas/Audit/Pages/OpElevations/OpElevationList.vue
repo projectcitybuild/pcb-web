@@ -23,7 +23,7 @@ const fields = [
     { key: 'duration', label: 'Duration', sortable: false },
 ]
 
-function duration(elevation: App.Http.Data.AdminPlayerOpElevationData): string {
+function duration(elevation: App.Http.Data.Admin.Auditing.OpElevations.AdminPlayerOpElevationData): string {
     return elevation.isActive
         ? distance(elevation.startedAt) ?? 'Unavailable'
         : distance(elevation.startedAt, elevation.endedAt) ?? 'Unavailable'

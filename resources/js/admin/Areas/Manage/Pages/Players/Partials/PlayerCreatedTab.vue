@@ -6,7 +6,7 @@ import InfinitePagination from '@/admin/Components/Table/InfinitePagination.vue'
 import usePermissions from '@/admin/Composables/usePermissions'
 
 interface Props {
-    player: App.Http.Data.MinecraftPlayerData
+    player: App.Http.Data.Api.v3.Players.MinecraftPlayerData
     activeTab: string
 }
 
@@ -21,7 +21,7 @@ const { can } = usePermissions()
                 <h2 class="text-base font-semibold text-foreground">Homes</h2>
                 <p class="mt-0.5 text-sm text-muted">Saved locations belonging to this player.</p>
             </div>
-            <!-- @vue-generic {App.Http.Data.MinecraftHomeData} -->
+            <!-- @vue-generic {App.Http.Data.Api.v3.Players.Homes.MinecraftHomeData} -->
             <InfinitePagination
                 :path="'/manage/players/' + player.id + '/homes'"
                 v-slot="source"

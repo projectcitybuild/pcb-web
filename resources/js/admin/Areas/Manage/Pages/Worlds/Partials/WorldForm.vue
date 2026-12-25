@@ -11,7 +11,7 @@ import Input from '@/admin/Components/Ui/Input.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
 
 interface Props {
-    world?: App.Http.Data.MinecraftWorldData,
+    world?: App.Http.Data.Admin.Manage.Minecraft.MinecraftWorldData,
     method: 'post' | 'put',
     url: string,
 }

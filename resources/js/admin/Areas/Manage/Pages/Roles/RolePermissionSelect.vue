@@ -17,7 +17,7 @@ import TableRow from '@/admin/Components/Table/TableRow.vue'
 
 interface PermissionGroup {
     name: string,
-    permissions: App.Http.Data.AdminPermissionData[],
+    permissions: App.Http.Data.Admin.Manage.Permissions.AdminPermissionData[],
 }
 
 const props = defineProps<AdminPageProps<'manage/Roles/RolePermissionSelect'>>()
@@ -32,7 +32,7 @@ const filteredPermissions = computed(() => {
     return props.available_permissions.filter(permission => permission.name.toLowerCase().includes(query))
 })
 const permissionGroups = computed<PermissionGroup[]>(() => {
-    const groups = new Map<string, App.Http.Data.AdminPermissionData[]>()
+    const groups = new Map<string, App.Http.Data.Admin.Manage.Permissions.AdminPermissionData[]>()
 
     for (const permission of filteredPermissions.value) {
         const segments = permission.name.split('.')

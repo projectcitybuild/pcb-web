@@ -9,7 +9,7 @@ use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
-use App\Http\Data\AdminAccountDeletionArchivePageData;
+use App\Http\Data\Admin\Manage\Accounts\AdminAccountDeletionArchivePageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use Illuminate\Http\Request;

@@ -26,7 +26,7 @@ function submit() {
     form.put('/manage/accounts/' + props.account_id + '/badges')
 }
 
-function toggleBadge(badge: App.Http.Data.AdminAccountBadgeData): void {
+function toggleBadge(badge: App.Http.Data.Admin.Manage.Accounts.AdminAccountBadgeData): void {
     form.account_badge_ids = form.account_badge_ids.includes(badge.id)
         ? form.account_badge_ids.filter(id => id !== badge.id)
         : [...form.account_badge_ids, badge.id]

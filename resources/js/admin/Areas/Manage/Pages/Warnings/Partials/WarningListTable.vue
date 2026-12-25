@@ -12,7 +12,7 @@ import usePermissions from '@/admin/Composables/usePermissions'
 import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {
-    warnings: App.Http.Data.AdminPlayerWarningData[],
+    warnings: App.Http.Data.Admin.Manage.Warnings.AdminPlayerWarningData[],
 }
 const props = defineProps<Props>()
 

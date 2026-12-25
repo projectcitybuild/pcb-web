@@ -8,7 +8,7 @@ import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 import usePermissions from '@/admin/Composables/usePermissions'
 
 interface Props extends SortableTableProps {
-    accounts: App.Http.Data.AdminAccountData[],
+    accounts: App.Http.Data.Admin.Manage.Accounts.AdminAccountData[],
 }
 const props = defineProps<Props>()
 const { can } = usePermissions()

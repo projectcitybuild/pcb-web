@@ -5,7 +5,7 @@ namespace App\Domains\MinecraftStats\UseCases;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\MinecraftStats\Data\PlayerStatIncrement;
 use App\Domains\MinecraftStats\Jobs\IncrementPlayerStatsBatchJob;
-use App\Http\Data\MinecraftPlayerStatsData;
+use App\Http\Data\Api\v3\Server\MinecraftPlayerStatsData;
 use Spatie\LaravelData\Optional;
 
 final class CreatePlayerStatsBatchJob

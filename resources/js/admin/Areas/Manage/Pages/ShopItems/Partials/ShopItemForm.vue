@@ -13,7 +13,7 @@ import Textarea from '@/admin/Components/Ui/Textarea.vue'
 import { Routes } from '@/admin/Navigation/Routes'
 
 interface Props {
-    item?: App.Http.Data.AdminShopItemData,
+    item?: App.Http.Data.Admin.Manage.Shop.AdminShopItemData,
     perks: { id: number, name: string }[],
     method: 'post' | 'put',
     url: string,

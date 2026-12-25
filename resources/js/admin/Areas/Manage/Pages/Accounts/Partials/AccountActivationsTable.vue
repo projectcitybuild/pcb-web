@@ -4,7 +4,7 @@ import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 
 interface Props {
-    activations: App.Http.Data.AdminAccountActivationData[],
+    activations: App.Http.Data.Admin.Manage.Accounts.AdminAccountActivationData[],
 }
 defineProps<Props>()
 

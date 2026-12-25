@@ -13,7 +13,7 @@ import Textarea from '@/admin/Components/Ui/Textarea.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
 
 interface Props {
-    warning?: App.Http.Data.AdminPlayerWarningData,
+    warning?: App.Http.Data.Admin.Manage.Warnings.AdminPlayerWarningData,
     method: 'post' | 'put',
     url: string,
 }

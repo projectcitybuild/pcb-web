@@ -3,7 +3,7 @@ import { nextTick, ref, watch } from 'vue'
 import axios from 'axios'
 import OutlinedButton from '../Ui/OutlinedButton.vue'
 
-type AccountOption = App.Http.Data.AdminAccountOptionData
+type AccountOption = App.Http.Data.Admin.Manage.Accounts.AdminAccountOptionData
 
 interface Props {
     id: string,

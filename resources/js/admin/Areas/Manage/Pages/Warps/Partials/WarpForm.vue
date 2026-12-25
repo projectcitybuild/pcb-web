@@ -13,8 +13,8 @@ import Select from '@/admin/Components/Ui/Select.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
 
 interface Props {
-    warp?: App.Http.Data.MinecraftWarpData,
-    worlds: App.Http.Data.MinecraftWorldData[],
+    warp?: App.Http.Data.Api.v3.Warps.MinecraftWarpData,
+    worlds: App.Http.Data.Admin.Manage.Minecraft.MinecraftWorldData[],
     method: 'post' | 'put',
     url: string,
 }

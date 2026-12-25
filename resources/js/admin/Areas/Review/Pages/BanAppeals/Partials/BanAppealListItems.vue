@@ -22,7 +22,7 @@ const statusVariants: Record<App.Domains.MinecraftBanAppeals.Data.BanAppealStatu
 }
 
 interface Props {
-    banAppeals: App.Http.Data.AdminBanAppealData[],
+    banAppeals: App.Http.Data.Admin.Review.BanAppeals.AdminBanAppealData[],
 }
 defineProps<Props>()
 </script>

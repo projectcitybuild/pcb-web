@@ -18,7 +18,7 @@ const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['review/H
 const page = usePage()
 const { can } = usePermissions()
 
-type QueueKey = keyof App.Http.Data.ReviewHomeOldestPendingData
+type QueueKey = keyof App.Http.Data.Admin.Review.ReviewHomeOldestPendingData
 type ReviewQueue = SidebarChild & { countKey: QueueKey }
 
 /** An item waiting longer than this is flagged so stalled queues stand out. */

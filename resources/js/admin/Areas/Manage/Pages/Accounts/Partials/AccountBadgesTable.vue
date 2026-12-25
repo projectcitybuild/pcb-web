@@ -4,7 +4,7 @@ import DataTable from '@/admin/Components/Table/DataTable.vue'
 import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 
 interface Props {
-    badges: App.Http.Data.AdminAccountBadgeData[],
+    badges: App.Http.Data.Admin.Manage.Accounts.AdminAccountBadgeData[],
 }
 defineProps<Props>()
 

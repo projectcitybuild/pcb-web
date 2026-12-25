@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api\v3\Builds;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
 use App\Http\Controllers\ApiController;
-use App\Http\Data\MinecraftBuildData;
+use App\Http\Data\Api\v3\Builds\MinecraftBuildData;
 use App\Models\MinecraftBuild;
 use App\Models\MinecraftBuildVote;
 use App\Models\MinecraftPlayer;

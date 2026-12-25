@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api\v3\Players;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Domains\Pagination\HasPaginatedApi;
 use App\Http\Controllers\ApiController;
-use App\Http\Data\MinecraftPlayerTeleportData;
+use App\Http\Data\Api\v3\Players\MinecraftPlayerTeleportData;
 use App\Http\Middleware\RequireServerToken;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerTeleport;

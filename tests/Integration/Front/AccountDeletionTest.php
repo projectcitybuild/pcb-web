@@ -4,7 +4,7 @@ namespace Tests\Integration\Front;
 
 use App\Domains\AccountDeletion\Data\DeletionRiskLevel;
 use App\Domains\AccountDeletion\Notifications\AccountDeletionRequestedNotification;
-use App\Http\Data\AdminAccountData;
+use App\Http\Data\Admin\Manage\Accounts\AdminAccountData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\v3\Server;
 
 use App\Http\Controllers\ApiController;
-use App\Http\Data\MinecraftCosmeticsData;
+use App\Http\Data\Api\v3\Server\MinecraftCosmeticsData;
 use App\Models\Cosmetic;
 
 final class MinecraftCosmeticController extends ApiController

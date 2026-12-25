@@ -10,7 +10,7 @@ import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
 import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {
-    badges: App.Http.Data.AdminAccountBadgeData[],
+    badges: App.Http.Data.Admin.Manage.Accounts.AdminAccountBadgeData[],
 }
 const props = defineProps<Props>()
 

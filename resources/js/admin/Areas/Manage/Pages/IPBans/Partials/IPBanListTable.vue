@@ -11,7 +11,7 @@ import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
 import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {
-    bans: App.Http.Data.AdminGameIPBanData[],
+    bans: App.Http.Data.Admin.Manage.Bans.AdminGameIPBanData[],
 }
 const props = defineProps<Props>()
 
@@ -24,7 +24,7 @@ const fields = [
     { key: 'reason', label: 'Reason' },
     { key: 'created_at', label: 'Created At', type: 'datetime' as const },
 ]
-function isActive(ban: App.Http.Data.AdminGameIPBanData) {
+function isActive(ban: App.Http.Data.Admin.Manage.Bans.AdminGameIPBanData) {
     return ban.unbanned_at == null
 }
 </script>
