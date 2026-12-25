@@ -58,7 +58,7 @@ Generated contract files and their sources are:
 
 After changing API or Laravel Data DTO contracts, run `npm run generate:contracts` and commit the generated output. Do not edit generated files manually.
 
-The browser REST client reads its API origin from the configured `API_URL` at runtime. Set `API_URL` to the browser-accessible API host and `APP_URL` to the frontend origin in each environment; CORS permits that frontend origin for `/v3/*` without enabling credentialed requests.
+Set `API_URL` to the browser-accessible API host and `APP_URL` to the frontend origin in each environment; CORS permits that frontend origin for `/v3/*` without enabling credentialed requests.
 
 ### Accounts
 
