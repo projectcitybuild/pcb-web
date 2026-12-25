@@ -38,6 +38,16 @@ jobs:
         with:
           command: vendor/bin/pint --test --parallel
 
+      # PHPStan only looks for changes in app/, so with an old cache it misses errors that a change to another file
+      # causes, such as a deleted view. The cache is therefore only reused while the first hash is the same.
+      - name: Restore static analysis cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: storage/framework/cache/phpstan
+          key: ${{ runner.os }}-phpstan-v1-${{ hashFiles('resources/views/**', 'config/**', 'database/**', 'lang/**', 'routes/**', 'bootstrap/*.php', 'phpstan*', 'composer.lock', '.docker/images/php/cli.Dockerfile') }}-${{ hashFiles('app/**') }}
+          restore-keys: |
+            ${{ runner.os }}-phpstan-v1-${{ hashFiles('resources/views/**', 'config/**', 'database/**', 'lang/**', 'routes/**', 'bootstrap/*.php', 'phpstan*', 'composer.lock', '.docker/images/php/cli.Dockerfile') }}-
+
       - name: Run static analysis
         uses: $/.github/actions/run-in-devcontainer
         with:
