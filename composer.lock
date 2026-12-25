@@ -6710,16 +6710,16 @@
         },
         {
             "name": "spatie/laravel-sitemap",
-            "version": "8.2.0",
+            "version": "8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-sitemap.git",
-                "reference": "51f52030ab22abf5e95ed037fea5f8073114e784"
+                "reference": "507de856fd7191adc5d431429a2783285ace237c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-sitemap/zipball/51f52030ab22abf5e95ed037fea5f8073114e784",
-                "reference": "51f52030ab22abf5e95ed037fea5f8073114e784",
+                "url": "https://api.github.com/repos/spatie/laravel-sitemap/zipball/507de856fd7191adc5d431429a2783285ace237c",
+                "reference": "507de856fd7191adc5d431429a2783285ace237c",
                 "shasum": ""
             },
             "require": {
@@ -6772,7 +6772,7 @@
                 "spatie"
             ],
             "support": {
-                "source": "https://github.com/spatie/laravel-sitemap/tree/8.2.0"
+                "source": "https://github.com/spatie/laravel-sitemap/tree/8.2.1"
             },
             "funding": [
                 {
@@ -6780,7 +6780,8 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-06-24T07:59:14+00:00"
+            "time": "2026-12-17T09:38:49+00:00",
+            "published-time": "2026-12-17T09:42:02+00:00"
         },
         {
             "name": "spatie/laravel-typescript-transformer",
