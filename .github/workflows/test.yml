@@ -12,11 +12,11 @@ concurrency:
 permissions: {}
 
 jobs:
-  unit-test:
-    name: Unit tests, typecheck and Pint
+  static-checks:
+    name: Static checks
     runs-on: ubuntu-latest
     permissions:
-      id-token: write
+      contents: read
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -25,13 +25,12 @@ jobs:
       - name: Start devcontainer
         uses: $/.github/actions/start-devcontainer
         with:
-          services: cli mariadb redis playwright
+          services: cli
 
       - name: Install Composer dependencies
         uses: $/.github/actions/install-composer-deps
 
       - name: Install npm dependencies
-        id: npm-deps
         uses: $/.github/actions/install-npm-deps
 
       - name: Run Pint
@@ -48,31 +47,6 @@ jobs:
         uses: $/.github/actions/run-in-devcontainer
         with:
           command: npm run typecheck
-
-      - name: Calculate front-end asset hash
-        id: get-assets-cache
-        uses: theowenyoung/folder-hash@v3
-        with:
-          path: |
-            resources/js
-            resources/css
-            public
-
-      - name: Restore front-end asset cache
-        id: assets-cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: |
-            resources/js
-            resources/css
-            public
-          key: ${{ runner.os }}-assets-v1-${{ steps.get-assets-cache.outputs.hash }}-${{ hashFiles('package-lock.json') }}
-
-      - name: Build front-end assets
-        if: steps.assets-cache.outputs.cache-hit != 'true'
-        uses: $/.github/actions/run-in-devcontainer
-        with:
-          command: npm run build
 
       - name: Prepare Laravel
         uses: $/.github/actions/run-in-devcontainer
@@ -95,6 +69,38 @@ jobs:
               echo "Generated declarations contain weak any types."
               exit 1
             fi
+
+      - name: Stop devcontainer
+        if: always()
+        run: docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml -f .docker/compose.ci.yaml down --volumes
+
+  php-tests:
+    name: PHP tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+            persist-credentials: false
+
+      - name: Start devcontainer
+        uses: $/.github/actions/start-devcontainer
+        with:
+          services: cli mariadb redis
+
+      - name: Install Composer dependencies
+        uses: $/.github/actions/install-composer-deps
+
+      # The tests render Blade pages, which read the Vite manifest.
+      - name: Build front-end assets
+        uses: $/.github/actions/build-front-end-assets
+
+      - name: Prepare Laravel
+        uses: $/.github/actions/run-in-devcontainer
+        with:
+          command: php artisan key:generate && chmod -R 755 storage bootstrap/cache
 
       - name: Prepare database
         uses: $/.github/actions/run-in-devcontainer
@@ -123,10 +129,38 @@ jobs:
           files: coverage.xml
           report_type: coverage
 
-      # Runs even when the PHP tests fail, so both results are reported.
+      - name: Stop devcontainer
+        if: always()
+        run: docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml -f .docker/compose.ci.yaml down --volumes
+
+  visual-tests:
+    name: Visual regression tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+            persist-credentials: false
+
+      - name: Start devcontainer
+        uses: $/.github/actions/start-devcontainer
+        with:
+          services: cli playwright
+
+      - name: Install Composer dependencies
+        uses: $/.github/actions/install-composer-deps
+
+      - name: Install npm dependencies
+        uses: $/.github/actions/install-npm-deps
+
+      - name: Prepare Laravel
+        uses: $/.github/actions/run-in-devcontainer
+        with:
+          command: php artisan key:generate && chmod -R 755 storage bootstrap/cache
+
       - name: Run visual regression tests
         id: visual-tests
-        if: ${{ !cancelled() && steps.npm-deps.outcome == 'success' }}
         uses: $/.github/actions/run-in-devcontainer
         with:
           command: CI=true npm run test:visual
@@ -187,9 +221,7 @@ jobs:
         uses: $/.github/actions/install-npm-deps
 
       - name: Build front-end assets
-        uses: $/.github/actions/run-in-devcontainer
-        with:
-          command: npm run build
+        uses: $/.github/actions/build-front-end-assets
 
       # The app containers run as 1000:1000 and must write logs and compiled views. They also sign
       # OIDC tokens with the Passport keys, which must be readable by their owner only.

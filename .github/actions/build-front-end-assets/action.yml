@@ -1,0 +1,23 @@
+name: Build front-end assets
+description: Restores public/build from the cache, or builds it if a source changed
+
+runs:
+  using: composite
+  steps:
+    # The views are included because Tailwind generates the classes that they use.
+    - name: Restore front-end assets
+      id: assets-cache
+      uses: actions/cache@v6.1.0
+      with:
+        path: public/build
+        key: ${{ runner.os }}-public-build-v1-${{ hashFiles('resources/js/**', 'resources/css/**', 'resources/images/**', 'resources/views/**', 'vite.config.mjs', 'tsconfig.json', 'package.json', 'package-lock.json') }}
+
+    - name: Install npm dependencies
+      if: ${{ steps.assets-cache.outputs.cache-hit != 'true' && hashFiles('node_modules/.package-lock.json') == '' }}
+      uses: $/.github/actions/install-npm-deps
+
+    - name: Build front-end assets
+      if: ${{ steps.assets-cache.outputs.cache-hit != 'true' }}
+      uses: $/.github/actions/run-in-devcontainer
+      with:
+        command: npm run build
