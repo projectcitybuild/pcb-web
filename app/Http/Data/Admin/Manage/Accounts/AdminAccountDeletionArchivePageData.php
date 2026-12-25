@@ -3,6 +3,7 @@
 namespace App\Http\Data\Admin\Manage\Accounts;
 
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 
 final class AdminAccountDeletionArchivePageData extends Data
 {
@@ -11,6 +12,7 @@ final class AdminAccountDeletionArchivePageData extends Data
      */
     public function __construct(
         public int $account_id,
+        #[LiteralTypeScriptType('Record<string, JsonValue>')]
         public array $archive,
     ) {}
 }

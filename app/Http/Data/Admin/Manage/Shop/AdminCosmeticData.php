@@ -6,6 +6,7 @@ use App\Domains\Cosmetics\Data\CosmeticSlot;
 use App\Domains\Cosmetics\Data\CosmeticStatus;
 use App\Models\Cosmetic;
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 
 /**
  * A cosmetic with its newest revision, which can be a draft that players don't see yet.
@@ -21,6 +22,7 @@ final class AdminCosmeticData extends Data
         public CosmeticSlot $slot,
         public string $slot_label,
         public string $name,
+        #[LiteralTypeScriptType('Record<string, JsonValue>')]
         public array $settings,
         public CosmeticStatus $status,
         public string $status_label,

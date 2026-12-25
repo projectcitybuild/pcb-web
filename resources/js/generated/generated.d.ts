@@ -985,7 +985,7 @@ declare namespace App {
                         };
                         export type AdminAccountDeletionArchivePageData = {
                             account_id: number;
-                            archive: Record<string, any>;
+                            archive: Record<string, JsonValue>;
                         };
                         export type AdminAccountDeletionData = {
                             status: string;
@@ -1393,7 +1393,7 @@ declare namespace App {
                             slot: App.Domains.Cosmetics.Data.CosmeticSlot;
                             slot_label: string;
                             name: string;
-                            settings: Record<string, any>;
+                            settings: Record<string, JsonValue>;
                             status: App.Domains.Cosmetics.Data.CosmeticStatus;
                             status_label: string;
                         };
