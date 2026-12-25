@@ -155,7 +155,7 @@ jobs:
 
       - name: Stop devcontainer
         if: always()
-        run: docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml down --volumes
+        run: docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml -f .docker/compose.ci.yaml down --volumes
 
   # Drives the account, sign-in and payment flows through the running app. Payments use Stripe's test mode,
   # and wait for the webhook (forwarded by stripe-cli) to be recorded. See tests/E2E.
@@ -169,7 +169,7 @@ jobs:
     permissions:
       contents: read
     env:
-      COMPOSE: docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml
+      COMPOSE: docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml -f .docker/compose.ci.yaml
     steps:
       - uses: actions/checkout@v7.0.1
         with:

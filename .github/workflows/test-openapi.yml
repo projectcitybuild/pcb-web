@@ -163,4 +163,4 @@ jobs:
 
       - name: Stop devcontainer
         if: always()
-        run: docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml down --volumes
+        run: docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml -f .docker/compose.ci.yaml down --volumes

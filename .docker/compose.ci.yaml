@@ -1,0 +1,32 @@
+# Added to compose.yaml and compose.dev.yaml by the GitHub Actions tests only. The database is in memory and its
+# contents are lost when the container stops, so never use this file for local development or production.
+
+services:
+  cli:
+    # Without an init process, `sleep` ignores the stop signal and each job waits 10 seconds for it.
+    init: true
+
+  mariadb:
+    command: ["--innodb-flush-log-at-trx-commit=0"]
+    volumes:
+      # Replaces the named volume of compose.yaml, which has the same target
+      - type: tmpfs
+        target: /var/lib/mysql
+    healthcheck:
+      interval: 1s
+      retries: 60
+
+  redis:
+    healthcheck:
+      interval: 1s
+      retries: 30
+
+  fpm:
+    healthcheck:
+      interval: 1s
+      retries: 30
+
+  nginx:
+    healthcheck:
+      interval: 1s
+      retries: 30

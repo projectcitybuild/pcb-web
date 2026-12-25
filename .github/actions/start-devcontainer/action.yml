@@ -3,7 +3,7 @@ description: Builds the repository devcontainer and starts the requested service
 
 inputs:
   services:
-    description: Compose services to start
+    description: Compose services to start. Services that they depend on are not started, so list those too
     required: false
     default: cli
 
@@ -41,4 +41,4 @@ runs:
         SERVICES: ${{ inputs.services }}
       run: |
         read -r -a services <<< "$SERVICES"
-        docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml up --detach --no-build --wait --wait-timeout 120 "${services[@]}"
+        docker compose --env-file .env -f .docker/compose.yaml -f .docker/compose.dev.yaml -f .docker/compose.ci.yaml up --detach --no-build --no-deps --wait --wait-timeout 120 "${services[@]}"
