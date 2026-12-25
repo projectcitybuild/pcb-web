@@ -5,7 +5,7 @@ import { ref } from 'vue'
 import ManageFormPage from '@/admin/Components/Page/ManageFormPage.vue'
 import Button from '@/admin/Components/Ui/Button.vue'
 import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
-import MailPreview from '@/admin/Components/PlayerMail/MailPreview.vue'
+import MailPreview from './Partials/MailPreview.vue'
 
 defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/PlayerMail/Create']>()
 

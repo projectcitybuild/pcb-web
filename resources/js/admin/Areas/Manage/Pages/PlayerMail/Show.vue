@@ -2,9 +2,9 @@
 import { Head, router } from '@inertiajs/vue3'
 import { onBeforeUnmount, onMounted } from 'vue'
 import Card from '@/admin/Components/Ui/Card.vue'
-import BroadcastProgress from '@/admin/Components/PlayerMail/BroadcastProgress.vue'
-import BroadcastStatus from '@/admin/Components/PlayerMail/BroadcastStatus.vue'
-import MailPreview from '@/admin/Components/PlayerMail/MailPreview.vue'
+import BroadcastProgress from './Partials/BroadcastProgress.vue'
+import BroadcastStatus from './Partials/BroadcastStatus.vue'
+import MailPreview from './Partials/MailPreview.vue'
 import PageHeader from '@/admin/Components/Page/PageHeader.vue'
 import DateTime from '@/admin/Components/Ui/DateTime.vue'
 

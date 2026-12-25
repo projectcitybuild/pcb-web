@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import MiniMessageRenderer from '../Minecraft/MiniMessageRenderer.vue'
+import MiniMessageRenderer from '@/admin/Components/Minecraft/MiniMessageRenderer.vue'
 
 interface Props {
     subject: string,

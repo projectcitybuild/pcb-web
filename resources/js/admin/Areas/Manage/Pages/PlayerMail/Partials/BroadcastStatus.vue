@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Pill from '../Ui/Pill.vue'
+import Pill from '@/admin/Components/Ui/Pill.vue'
 
 interface Props {
     status: string,
