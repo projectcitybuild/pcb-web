@@ -16,6 +16,10 @@ const isCi = !!process.env.CI
 const globalTypeFiles = [
     path.resolve(__dirname, 'resources/js/generated/generated.d.ts'),
     path.resolve(__dirname, 'resources/js/types/inertia.d.ts'),
+    path.resolve(__dirname, 'resources/js/types/manage-pages.d.ts'),
+    path.resolve(__dirname, 'resources/js/types/review-pages.d.ts'),
+    path.resolve(__dirname, 'resources/js/types/audit-pages.d.ts'),
+    path.resolve(__dirname, 'resources/js/types/analyze-pages.d.ts'),
 ]
 
 export default defineConfig({

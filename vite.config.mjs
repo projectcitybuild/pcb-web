@@ -7,6 +7,10 @@ import { fileURLToPath } from 'node:url'
 const globalTypeFiles = [
     fileURLToPath(new URL('./resources/js/generated/generated.d.ts', import.meta.url)),
     fileURLToPath(new URL('./resources/js/types/inertia.d.ts', import.meta.url)),
+    fileURLToPath(new URL('./resources/js/types/manage-pages.d.ts', import.meta.url)),
+    fileURLToPath(new URL('./resources/js/types/review-pages.d.ts', import.meta.url)),
+    fileURLToPath(new URL('./resources/js/types/audit-pages.d.ts', import.meta.url)),
+    fileURLToPath(new URL('./resources/js/types/analyze-pages.d.ts', import.meta.url)),
 ]
 
 export default defineConfig({
