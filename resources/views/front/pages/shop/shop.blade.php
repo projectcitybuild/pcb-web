@@ -72,6 +72,9 @@
                 @if ($sections->isEmpty())
                     <x-front::empty-state icon="gift" title="Nothing for sale yet" class="mx-auto max-w-2xl" />
                 @else
+                    <p class="mx-auto mb-8 max-w-2xl text-center text-sm leading-6 text-balance text-gray-300">
+                        Bought a cosmetic? Use the <code class="rounded bg-gray-800 px-1.5 py-0.5 font-mono text-amber-300">/loadout</code> command in Minecraft to equip it.
+                    </p>
                     <nav aria-label="Shop sections" class="mb-12">
                         <ul class="flex flex-wrap justify-center gap-2">
                             @foreach ($sections->keys() as $title)
