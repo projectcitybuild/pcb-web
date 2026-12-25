@@ -3,11 +3,13 @@
 namespace App\Domains\MinecraftEventBus;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
+use App\Domains\MinecraftEventBus\Events\CosmeticsUpdated;
 use App\Domains\MinecraftEventBus\Events\IpAddressBanned;
 use App\Domains\MinecraftEventBus\Events\MinecraftConfigUpdated;
 use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
 use App\Domains\MinecraftEventBus\Events\MinecraftUuidBanned;
 use App\Domains\MinecraftEventBus\Events\PlayerMailReceived;
+use App\Domains\MinecraftEventBus\Jobs\NotifyCosmeticsUpdatedJob;
 use App\Domains\MinecraftEventBus\Jobs\NotifyIpBannedJob;
 use App\Domains\MinecraftEventBus\Jobs\NotifyMinecraftConfigUpdatedJob;
 use App\Domains\MinecraftEventBus\Jobs\NotifyMinecraftPlayerUpdatedJob;
@@ -59,6 +61,14 @@ class MinecraftEventBusServiceProvider extends ServiceProvider
 
             $this->getServers()->each(
                 fn (Server $server) => NotifyMinecraftConfigUpdatedJob::dispatch($server, $event->config),
+            );
+        });
+
+        Event::listen(function (CosmeticsUpdated $event) {
+            Log::debug('Dispatching NotifyCosmeticsUpdatedJob');
+
+            $this->getServers()->each(
+                fn (Server $server) => NotifyCosmeticsUpdatedJob::dispatch($server),
             );
         });
 

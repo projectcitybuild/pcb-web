@@ -5,6 +5,7 @@ use App\Models\Account;
 use App\Models\AccountBlock;
 use App\Models\AccountFriendRequest;
 use App\Models\Badge;
+use App\Models\Cosmetic;
 use App\Models\Donation;
 use App\Models\DonationPerk;
 use App\Models\DonationTier;
@@ -14,6 +15,7 @@ use App\Models\GamePlayerBan;
 use App\Models\Milestone;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerIp;
+use App\Models\MinecraftPlayerLoadout;
 use App\Models\Perk;
 use App\Models\PerkGrant;
 use App\Models\PlayerOpElevation;
@@ -237,7 +239,30 @@ describe('existing player', function () {
             ->assertOk()
             ->assertJsonPath('player.roles', [])
             ->assertJsonPath('player.permission_groups', [])
-            ->assertJsonPath('player.permission_nodes', []);
+            ->assertJsonPath('player.permission_nodes', [])
+            ->assertJsonPath('player.cosmetics', [])
+            ->assertJsonPath('player.loadout', null);
+    });
+
+    it('contains the cosmetics of the account and the loadout of the player', function () {
+        $account = Account::factory()->create();
+        $player = MinecraftPlayer::factory()->create(['account_id' => $account->id]);
+        $perk = Perk::factory()->create();
+        $perk->cosmetics()->attach(Cosmetic::where('key', 'trail.flame')->sole());
+        PerkGrant::factory()->for($account)->for($perk)->create();
+        MinecraftPlayerLoadout::factory()->for($player, 'player')->create([
+            'cosmetic_ids' => ['trail.flame', 'pet.cat'],
+            'changed_at' => '2026-05-10 11:00:00.123',
+        ]);
+
+        $this->withServerToken()
+            ->postJson('http://api.localhost/v3/server/connection/authorize', ['uuid' => $player->uuid])
+            ->assertOk()
+            ->assertJsonPath('player.cosmetics', [['id' => 'trail.flame', 'expires_at' => null]])
+            ->assertJsonPath('player.loadout', [
+                'cosmetic_ids' => ['trail.flame', 'pet.cat'],
+                'changed_at' => '2026-05-10T11:00:00.123Z',
+            ]);
     });
 
     it('contains non-member roles', function () {

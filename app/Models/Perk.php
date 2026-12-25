@@ -10,6 +10,7 @@ use App\Http\Routes\RoutesWebAdmin;
 use Database\Factories\PerkFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
@@ -54,6 +55,12 @@ final class Perk extends Model implements AuditableContract, LinkableAuditModel
     public function permissions(): HasMany
     {
         return $this->hasMany(PerkPermission::class);
+    }
+
+    /** @return BelongsToMany<Cosmetic, $this> */
+    public function cosmetics(): BelongsToMany
+    {
+        return $this->belongsToMany(Cosmetic::class, 'perk_cosmetics');
     }
 
     /** @return HasMany<PerkGrant, $this> */

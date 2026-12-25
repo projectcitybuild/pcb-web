@@ -17,6 +17,8 @@ use App\Http\Data\AccountApiData;
 use App\Http\Data\MinecraftConnectionAuthData;
 use App\Http\Data\MinecraftConnectionBadgeData;
 use App\Http\Data\MinecraftConnectionBansData;
+use App\Http\Data\MinecraftConnectionCosmeticData;
+use App\Http\Data\MinecraftConnectionLoadoutData;
 use App\Http\Data\MinecraftConnectionMilestoneData;
 use App\Http\Data\MinecraftConnectionPermissionGroupData;
 use App\Http\Data\MinecraftConnectionPermissionNodeData;
@@ -105,6 +107,11 @@ final class MinecraftConnectionAuthController extends ApiController
                 MinecraftConnectionPermissionNodeData::fromEntitlement(...),
                 $entitlements->permissionNodes ?? [],
             ),
+            cosmetics: array_map(
+                MinecraftConnectionCosmeticData::fromEntitlement(...),
+                $entitlements->cosmetics ?? [],
+            ),
+            loadout: $player->loadout === null ? null : MinecraftConnectionLoadoutData::fromModel($player->loadout),
             elevation: $elevation === null ? null : PlayerOpElevationApiData::fromModel($elevation),
             social: $this->getSocialData($account),
         );

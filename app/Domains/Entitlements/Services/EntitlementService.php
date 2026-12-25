@@ -6,6 +6,7 @@ use App\Domains\Entitlements\Data\ActivePerk;
 use App\Domains\Entitlements\Data\Entitlements;
 use App\Domains\Entitlements\Data\GrantedRole;
 use App\Domains\Entitlements\Data\HomeAllowance;
+use App\Domains\Entitlements\Data\OwnedCosmetic;
 use App\Domains\Entitlements\Data\PermissionGroup;
 use App\Domains\Entitlements\Data\PermissionNode;
 use App\Domains\Entitlements\Sources\DonationTierRoles;
@@ -42,6 +43,7 @@ final class EntitlementService
             roles: $roles,
             permissionGroups: $this->permissionGroups($grantedRoles),
             permissionNodes: $this->permissionNodes($perks),
+            cosmetics: $this->cosmetics($perks),
             homes: HomeAllowance::from($roles, $perks),
         );
     }
@@ -105,6 +107,27 @@ final class EntitlementService
 
         return collect($expiriesByNode)
             ->map(fn (array $expiries, string $node): PermissionNode => new PermissionNode($node, $this->lastExpiry($expiries)))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Lists each cosmetic once.
+     *
+     * @param  list<ActivePerk>  $perks
+     * @return list<OwnedCosmetic>
+     */
+    private function cosmetics(array $perks): array
+    {
+        $expiriesById = [];
+        foreach ($perks as $activePerk) {
+            foreach ($activePerk->perk->cosmetics as $cosmetic) {
+                $expiriesById[$cosmetic->key][] = $activePerk->endsAt;
+            }
+        }
+
+        return collect($expiriesById)
+            ->map(fn (array $expiries, string $id): OwnedCosmetic => new OwnedCosmetic($id, $this->lastExpiry($expiries)))
             ->values()
             ->all();
     }

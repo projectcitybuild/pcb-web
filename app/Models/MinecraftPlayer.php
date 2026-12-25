@@ -186,6 +186,15 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
         );
     }
 
+    /** @return HasOne<MinecraftPlayerLoadout, $this> */
+    public function loadout(): HasOne
+    {
+        return $this->hasOne(
+            related: MinecraftPlayerLoadout::class,
+            foreignKey: 'player_id',
+        );
+    }
+
     public function latestSession(): HasOne
     {
         return $this->sessions()->one()->latestOfMany('starts_at');

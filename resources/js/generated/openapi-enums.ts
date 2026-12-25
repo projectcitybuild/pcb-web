@@ -40,6 +40,43 @@ export const CommandExecutionOutcome = {
     "unknown": "unknown",
 } as const
 
+export const CosmeticParticle = {
+    "cherryLeaves": "cherry_leaves",
+    "cloud": "cloud",
+    "dust": "dust",
+    "electricSpark": "electric_spark",
+    "enchant": "enchant",
+    "endRod": "end_rod",
+    "firework": "firework",
+    "glow": "glow",
+    "heart": "heart",
+    "note": "note",
+    "poof": "poof",
+    "portal": "portal",
+    "smallFlame": "small_flame",
+    "snowflake": "snowflake",
+    "soulFireFlame": "soul_fire_flame",
+    "waxOn": "wax_on",
+} as const
+
+export const CosmeticSlot = {
+    "nameColor": "name_color",
+    "tabName": "tab_name",
+    "title": "title",
+    "chatIcon": "chat_icon",
+    "chatColor": "chat_color",
+    "joinMessage": "join_message",
+    "leaveMessage": "leave_message",
+    "trail": "trail",
+    "flightTrail": "flight_trail",
+    "elytraTrail": "elytra_trail",
+    "aura": "aura",
+    "teleport": "teleport",
+    "hat": "hat",
+    "back": "back",
+    "pet": "pet",
+} as const
+
 export const DeletionRiskLevel = {
     "low": "low",
     "high": "high",

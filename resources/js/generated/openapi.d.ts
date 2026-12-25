@@ -180,6 +180,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v3/server/cosmetics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists every cosmetic that a player can own, which includes retired ones */
+        get: operations["server.minecraftCosmetic"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v3/server/audit/item-content": {
         parameters: {
             query?: never;
@@ -488,6 +505,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["minecraftPlayerKill.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v3/players/{uuid}/loadout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["minecraftPlayerLoadout.update"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1234,6 +1267,16 @@ export interface components {
             uuid: components["schemas"]["MinecraftPlayerBanData"] | null;
             ip: components["schemas"]["GameIPBan"] | null;
         };
+        /** MinecraftConnectionCosmeticData */
+        MinecraftConnectionCosmeticData: {
+            id: string;
+            expires_at: string | null;
+        };
+        /** MinecraftConnectionLoadoutData */
+        MinecraftConnectionLoadoutData: {
+            cosmetic_ids: string[];
+            changed_at: string;
+        };
         /** MinecraftConnectionMilestoneData */
         MinecraftConnectionMilestoneData: {
             display_name: string;
@@ -1257,8 +1300,10 @@ export interface components {
             milestones: components["schemas"]["MinecraftConnectionMilestoneData"][];
             permission_groups: components["schemas"]["MinecraftConnectionPermissionGroupData"][];
             permission_nodes: components["schemas"]["MinecraftConnectionPermissionNodeData"][];
+            cosmetics: components["schemas"]["MinecraftConnectionCosmeticData"][];
             account: components["schemas"]["Account"] | null;
             player: components["schemas"]["MinecraftPlayer"];
+            loadout: components["schemas"]["MinecraftConnectionLoadoutData"] | null;
             elevation: components["schemas"]["PlayerOpElevation"] | null;
             social: components["schemas"]["MinecraftConnectionSocialData"];
         };
@@ -1281,6 +1326,17 @@ export interface components {
         MinecraftConnectionTrophyData: {
             event_title: string;
             placement: number | null;
+        };
+        /** MinecraftCosmeticData */
+        MinecraftCosmeticData: {
+            id: string;
+            name: string;
+            schema_version: number;
+            settings: unknown;
+        };
+        /** MinecraftCosmeticsData */
+        MinecraftCosmeticsData: {
+            cosmetics: components["schemas"]["MinecraftCosmeticData"][];
         };
         /** MinecraftHomeData */
         MinecraftHomeData: {
@@ -2209,6 +2265,26 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "server.minecraftCosmetic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `MinecraftCosmeticsData` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MinecraftCosmeticsData"];
+                };
+            };
+        };
+    };
     "minecraftItemContentAudit.store": {
         parameters: {
             query?: never;
@@ -2941,6 +3017,37 @@ export interface operations {
                 };
                 content?: never;
             };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "minecraftPlayerLoadout.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The uuid ID */
+                uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    cosmetic_ids: string[];
+                    /** Format: date-time */
+                    changed_at: string;
+                };
+            };
+        };
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
         };
     };

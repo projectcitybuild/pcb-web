@@ -27,6 +27,9 @@ class MinecraftConnectionPlayerData extends Data
     /** @var list<MinecraftConnectionPermissionNodeData> */
     public array $permission_nodes;
 
+    /** @var list<MinecraftConnectionCosmeticData> */
+    public array $cosmetics;
+
     public function __construct(
         public ?AccountApiData $account,
         public MinecraftPlayerApiData $player,
@@ -36,6 +39,8 @@ class MinecraftConnectionPlayerData extends Data
         array $milestones,
         array $permission_groups,
         array $permission_nodes,
+        array $cosmetics,
+        public ?MinecraftConnectionLoadoutData $loadout,
         public ?PlayerOpElevationApiData $elevation,
         public MinecraftConnectionSocialData $social,
     ) {
@@ -45,5 +50,6 @@ class MinecraftConnectionPlayerData extends Data
         $this->milestones = $milestones;
         $this->permission_groups = $permission_groups;
         $this->permission_nodes = $permission_nodes;
+        $this->cosmetics = $cosmetics;
     }
 }

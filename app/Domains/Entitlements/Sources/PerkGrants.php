@@ -27,7 +27,7 @@ final class PerkGrants
     {
         $now = now();
 
-        return PerkGrant::with('perk.permissions')
+        return PerkGrant::with(['perk.permissions', 'perk.cosmetics'])
             ->where('account_id', $account->id)
             ->whereNull('revoked_at')
             ->where(fn (Builder $query) => $query

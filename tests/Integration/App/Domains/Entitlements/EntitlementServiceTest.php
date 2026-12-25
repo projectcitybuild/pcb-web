@@ -1,9 +1,11 @@
 <?php
 
+use App\Domains\Entitlements\Data\OwnedCosmetic;
 use App\Domains\Entitlements\Data\PermissionGroup;
 use App\Domains\Entitlements\Data\PermissionNode;
 use App\Domains\Entitlements\Services\EntitlementService;
 use App\Models\Account;
+use App\Models\Cosmetic;
 use App\Models\Donation;
 use App\Models\DonationPerk;
 use App\Models\DonationTier;
@@ -250,3 +252,20 @@ it('lists the LuckPerms group of each role with the expiry of what granted it', 
         ['copper_tier' => '2026-07-10 12:00:00'],
     ],
 ]);
+
+it('lists a cosmetic granted by several perks once with the longest expiry', function () {
+    foreach (['2026-06-10 12:00:00', '2026-07-10 12:00:00'] as $expiresAt) {
+        $perk = Perk::factory()->create();
+        $perk->cosmetics()->attach(Cosmetic::where('key', 'trail.flame')->sole());
+        grantPerkTo($this->account, $perk, ['expires_at' => $expiresAt]);
+    }
+    $revokedPerk = Perk::factory()->create();
+    $revokedPerk->cosmetics()->attach(Cosmetic::where('key', 'pet.cat')->sole());
+    PerkGrant::factory()->for($this->account)->for($revokedPerk)->revoked()->create();
+
+    $cosmetics = collect(app(EntitlementService::class)->for($this->account)->cosmetics)
+        ->mapWithKeys(fn (OwnedCosmetic $it): array => [$it->id => $it->expiresAt?->toDateTimeString()])
+        ->all();
+
+    expect($cosmetics)->toBe(['trail.flame' => '2026-07-11 00:00:00']);
+});

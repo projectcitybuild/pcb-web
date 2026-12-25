@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\v3\Players\Homes\MinecraftPlayerHomeNameController;
 use App\Http\Controllers\Api\v3\Players\Mail\MinecraftPlayerMailController;
 use App\Http\Controllers\Api\v3\Players\MinecraftPlayerBanController;
 use App\Http\Controllers\Api\v3\Players\MinecraftPlayerController;
+use App\Http\Controllers\Api\v3\Players\MinecraftPlayerLoadoutController;
 use App\Http\Controllers\Api\v3\Players\MinecraftPlayerTeleportController;
 use App\Http\Controllers\Api\v3\Players\Social\MinecraftPlayerBlockController;
 use App\Http\Controllers\Api\v3\Players\Social\MinecraftPlayerFriendController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\Api\v3\Server\MinecraftConfigController;
 use App\Http\Controllers\Api\v3\Server\MinecraftConnectionAuthController;
 use App\Http\Controllers\Api\v3\Server\MinecraftConnectionEndController;
 use App\Http\Controllers\Api\v3\Server\MinecraftConnectionStartController;
+use App\Http\Controllers\Api\v3\Server\MinecraftCosmeticController;
 use App\Http\Controllers\Api\v3\Server\MinecraftItemContentAuditController;
 use App\Http\Controllers\Api\v3\Server\MinecraftOnlinePlayersController;
 use App\Http\Controllers\Api\v3\Server\MinecraftOpAuditController;
@@ -88,6 +90,7 @@ Route::domain(config('app.api_url'))->group(function () {
             ->middleware('require-server-token')
             ->group(function () {
                 Route::get('config', MinecraftConfigController::class);
+                Route::get('cosmetics', MinecraftCosmeticController::class);
                 Route::post('connection/authorize', MinecraftConnectionAuthController::class);
                 Route::post('connection/start', MinecraftConnectionStartController::class);
                 Route::post('connection/end', MinecraftConnectionEndController::class);
@@ -161,6 +164,9 @@ Route::domain(config('app.api_url'))->group(function () {
                 ->middleware('require-server-token');
 
             Route::get('bans', [MinecraftPlayerBanController::class, 'index']);
+
+            Route::put('loadout', [MinecraftPlayerLoadoutController::class, 'update'])
+                ->middleware('require-server-token');
 
             Route::prefix('mail')
                 ->middleware('require-server-token')

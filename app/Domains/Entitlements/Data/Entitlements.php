@@ -19,11 +19,13 @@ final readonly class Entitlements
      * @param  list<Role>  $roles
      * @param  list<PermissionGroup>  $permissionGroups
      * @param  list<PermissionNode>  $permissionNodes
+     * @param  list<OwnedCosmetic>  $cosmetics
      */
     public function __construct(
         public array $roles,
         public array $permissionGroups,
         public array $permissionNodes,
+        public array $cosmetics,
         public HomeAllowance $homes,
     ) {}
 }

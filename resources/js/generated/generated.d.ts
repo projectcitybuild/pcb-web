@@ -46,6 +46,43 @@ declare namespace App {
                     "running" | "succeeded" | "failed";
             }
         }
+        export namespace Cosmetics {
+            export namespace Data {
+                export type CosmeticParticle =
+                    | "cherry_leaves"
+                    | "cloud"
+                    | "dust"
+                    | "electric_spark"
+                    | "enchant"
+                    | "end_rod"
+                    | "firework"
+                    | "glow"
+                    | "heart"
+                    | "note"
+                    | "poof"
+                    | "portal"
+                    | "small_flame"
+                    | "snowflake"
+                    | "soul_fire_flame"
+                    | "wax_on";
+                export type CosmeticSlot =
+                    | "name_color"
+                    | "tab_name"
+                    | "title"
+                    | "chat_icon"
+                    | "chat_color"
+                    | "join_message"
+                    | "leave_message"
+                    | "trail"
+                    | "flight_trail"
+                    | "elytra_trail"
+                    | "aura"
+                    | "teleport"
+                    | "hat"
+                    | "back"
+                    | "pet";
+            }
+        }
         export namespace Currency {
             export namespace Data {
                 export type CurrencySource = "staff";
@@ -1558,6 +1595,14 @@ declare namespace App {
                 uuid: App.Domains.MinecraftEventBus.Data.MinecraftPlayerBanData | null;
                 ip: App.Domains.MinecraftEventBus.Data.GameIPBanApiData | null;
             };
+            export type MinecraftConnectionCosmeticData = {
+                id: string;
+                expires_at: string | null;
+            };
+            export type MinecraftConnectionLoadoutData = {
+                cosmetic_ids: string[];
+                changed_at: string;
+            };
             export type MinecraftConnectionMilestoneData = {
                 display_name: string;
                 unicode_icon: string;
@@ -1577,8 +1622,10 @@ declare namespace App {
                 milestones: App.Http.Data.MinecraftConnectionMilestoneData[];
                 permission_groups: App.Http.Data.MinecraftConnectionPermissionGroupData[];
                 permission_nodes: App.Http.Data.MinecraftConnectionPermissionNodeData[];
+                cosmetics: App.Http.Data.MinecraftConnectionCosmeticData[];
                 account: App.Http.Data.AccountApiData | null;
                 player: App.Domains.MinecraftEventBus.Data.MinecraftPlayerApiData;
+                loadout: App.Http.Data.MinecraftConnectionLoadoutData | null;
                 elevation: App.Http.Data.PlayerOpElevationApiData | null;
                 social: App.Http.Data.MinecraftConnectionSocialData;
             };
@@ -1598,6 +1645,15 @@ declare namespace App {
             export type MinecraftConnectionTrophyData = {
                 event_title: string;
                 placement: number | null;
+            };
+            export type MinecraftCosmeticData = {
+                id: string;
+                name: string;
+                schema_version: number;
+                settings: object;
+            };
+            export type MinecraftCosmeticsData = {
+                cosmetics: App.Http.Data.MinecraftCosmeticData[];
             };
             export type MinecraftHomeData = {
                 id: number;

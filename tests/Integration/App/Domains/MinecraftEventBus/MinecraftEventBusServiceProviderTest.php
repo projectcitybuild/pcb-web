@@ -1,11 +1,13 @@
 <?php
 
 use App\Core\Data\JobQueue;
+use App\Domains\MinecraftEventBus\Events\CosmeticsUpdated;
 use App\Domains\MinecraftEventBus\Events\IpAddressBanned;
 use App\Domains\MinecraftEventBus\Events\MinecraftConfigUpdated;
 use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
 use App\Domains\MinecraftEventBus\Events\MinecraftUuidBanned;
 use App\Domains\MinecraftEventBus\Events\PlayerMailReceived;
+use App\Domains\MinecraftEventBus\Jobs\NotifyCosmeticsUpdatedJob;
 use App\Domains\MinecraftEventBus\Jobs\NotifyIpBannedJob;
 use App\Domains\MinecraftEventBus\Jobs\NotifyMinecraftConfigUpdatedJob;
 use App\Domains\MinecraftEventBus\Jobs\NotifyMinecraftPlayerUpdatedJob;
@@ -69,6 +71,11 @@ it('queues a notification job for each server that accepts events', function (Cl
     'config updated' => [
         fn () => MinecraftConfigUpdated::dispatch(MinecraftConfig::factory()->create()),
         NotifyMinecraftConfigUpdatedJob::class,
+        JobQueue::INTERACTIVE,
+    ],
+    'cosmetics updated' => [
+        fn () => CosmeticsUpdated::dispatch(),
+        NotifyCosmeticsUpdatedJob::class,
         JobQueue::INTERACTIVE,
     ],
 ]);
