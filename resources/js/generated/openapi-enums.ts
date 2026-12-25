@@ -90,6 +90,7 @@ export const CosmeticSlot = {
     "trail": "trail",
     "flightTrail": "flight_trail",
     "elytraTrail": "elytra_trail",
+    "arrow": "arrow",
     "aura": "aura",
     "teleport": "teleport",
     "hat": "hat",

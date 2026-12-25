@@ -25,6 +25,7 @@ enum CosmeticSlot: string
     case TRAIL = 'trail';
     case FLIGHT_TRAIL = 'flight_trail';
     case ELYTRA_TRAIL = 'elytra_trail';
+    case ARROW = 'arrow';
     case AURA = 'aura';
     case TELEPORT = 'teleport';
     case HAT = 'hat';
@@ -47,6 +48,7 @@ enum CosmeticSlot: string
             self::TRAIL => 'Walking trail',
             self::FLIGHT_TRAIL => 'Flying trail',
             self::ELYTRA_TRAIL => 'Elytra trail',
+            self::ARROW => 'Arrow effect',
             self::AURA => 'Aura',
             self::TELEPORT => 'Teleport effect',
             self::HAT => 'Hat',
@@ -79,6 +81,21 @@ enum CosmeticSlot: string
                 'spread' => Field::number(min: 0, max: 1),
                 'speed' => Field::number(min: 0, max: 0.5),
             ])],
+            self::ARROW => [
+                'particle' => Field::particle([
+                    'count' => Field::integer(min: 1, max: 8),
+                    'spread' => Field::number(min: 0, max: 1),
+                    'speed' => Field::number(min: 0, max: 0.5),
+                ]),
+                // What the particles draw around the path of the arrow
+                'shape' => Field::choice(['line', 'spiral', 'helix', 'rings']),
+                // Shows once, where the arrow hits something
+                'impact' => Field::particle([
+                    'count' => Field::integer(min: 1, max: 40),
+                    'spread' => Field::number(min: 0, max: 1),
+                    'speed' => Field::number(min: 0, max: 1),
+                ]),
+            ],
             self::AURA => [
                 // The speed also selects the color of notes
                 'particle' => Field::particle(['speed' => Field::number(min: 0, max: 1, isRequired: false)]),

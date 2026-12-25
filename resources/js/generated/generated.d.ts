@@ -94,6 +94,7 @@ declare namespace App {
                     | "trail"
                     | "flight_trail"
                     | "elytra_trail"
+                    | "arrow"
                     | "aura"
                     | "teleport"
                     | "hat"

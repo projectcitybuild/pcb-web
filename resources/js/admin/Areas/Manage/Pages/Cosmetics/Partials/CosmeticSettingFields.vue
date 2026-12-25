@@ -29,6 +29,7 @@ const shownFields = computed(() => visibleFields(props.fields, settings.value))
 
 const labels: Record<string, string> = {
     type: 'Particle',
+    impact: 'When the arrow hits something',
     before: 'Text before the name',
     after: 'Text after the name',
     name_color: 'Name color',
@@ -91,16 +92,18 @@ function removeColor(field: Field, index: number): void {
 <template>
     <div class="grid items-start gap-4 sm:grid-cols-2">
         <template v-for="field in shownFields" :key="field.name">
-            <CosmeticSettingFields
-                v-if="field.kind === 'particle'"
-                class="sm:col-span-2"
-                :fields="field.fields"
-                :path="pathOf(field)"
-                :errors="props.errors"
-                :model-value="settings[field.name]"
-                @update:model-value="set(field, $event)"
-                @change="emit('change', $event)"
-            />
+            <fieldset v-if="field.kind === 'particle'" class="min-w-0 sm:col-span-2">
+                <!-- Most cosmetics have one particle, which needs no title -->
+                <legend v-if="field.name !== 'particle'" class="mb-3 text-sm font-semibold text-foreground">{{ labelOf(field) }}</legend>
+                <CosmeticSettingFields
+                    :fields="field.fields"
+                    :path="pathOf(field)"
+                    :errors="props.errors"
+                    :model-value="settings[field.name]"
+                    @update:model-value="set(field, $event)"
+                    @change="emit('change', $event)"
+                />
+            </fieldset>
 
             <fieldset v-else-if="field.kind === 'colors'" class="grid gap-2 sm:col-span-2">
                 <legend class="mb-1.5 text-sm font-medium text-foreground">Colors</legend>

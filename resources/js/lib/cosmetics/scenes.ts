@@ -2,6 +2,7 @@ import { Group, InstancedMesh, Mesh, Vector3 } from 'three'
 import type { Object3D } from 'three'
 import { createRandom } from './cosmetic'
 import type { Cosmetic, PreviewScene } from './cosmetic'
+import { createArrow, createTarget } from './models/arrow'
 import { createItem } from './models/items'
 import { createMob } from './models/mobs'
 import { animatePlayer, createPlayer, poseGliding } from './models/player'
@@ -89,6 +90,113 @@ const createTrail = (slot: keyof typeof movements, settings: { particle: Particl
         },
         change: next => {
             particle = next.particle
+
+            return true
+        },
+    }
+}
+
+/** Radians per block. */
+const ARROW_TURN = 1.2
+
+type ArrowShape = {
+    /** Blocks between two steps along the path. */
+    spacing: number
+    /** Positions to the side of the path and up from it. */
+    around: (distance: number) => [side: number, up: number][]
+}
+
+const aroundPath = (count: number, radius: number, angle: number): [number, number][] =>
+    Array.from({ length: count }, (_, index) => {
+        const turn = angle + index * 2 * Math.PI / count
+
+        return [Math.cos(turn) * radius, Math.sin(turn) * radius]
+    })
+
+/** The same positions as `ArrowShape` in PCBridge. */
+const arrowShapes: Record<string, ArrowShape> = {
+    line: { spacing: 0.5, around: () => [[0, 0]] },
+    spiral: { spacing: 0.45, around: distance => aroundPath(1, 0.35, distance * ARROW_TURN) },
+    helix: { spacing: 0.9, around: distance => aroundPath(2, 0.35, distance * ARROW_TURN) },
+    rings: { spacing: 2, around: () => aroundPath(5, 0.6, 0) },
+}
+
+type ArrowSettings = { particle: ParticleSettings, shape: string, impact: ParticleSettings }
+
+/** Blocks per second. A third of a real shot, so visitors can see the particles. */
+const ARROW_SPEED = 20
+/** The height of the bullseye. */
+const ARROW_HEIGHT = 1.5
+/** In frames of the game. */
+const ARROW_FLIGHT_FRAMES = 18
+const ARROW_FLIGHT_SECONDS = ARROW_FLIGHT_FRAMES * SECONDS_PER_FRAME
+const ARROW_FLIGHT_BLOCKS = ARROW_FLIGHT_SECONDS * ARROW_SPEED
+/** Between the end of the last particle and the next shot. */
+const ARROW_PAUSE_SECONDS = 1.5
+/** From the middle of the arrow to the front of the target it's stuck in. */
+const TARGET_DISTANCE = 0.4
+/** PCBridge shows the burst this far before the surface. */
+const IMPACT_DISTANCE = 0.25
+
+const createArrowEffect = (initial: ArrowSettings): PreviewScene => {
+    const world = createWorld()
+    const { scene } = world
+    const arrow = createArrow()
+    arrow.position.y = ARROW_HEIGHT
+    const target = createTarget()
+    scene.add(arrow, target)
+
+    const particles = new ParticleField(scene, createRandom(), true)
+    // There is no player that could attract the particles
+    particles.player.set(0, -100, 0)
+    let settings = initial
+    let shots = 0
+    let shotAt = 0
+    let lastParticleAt = 0
+    /** Blocks since the shot. The arrow stays in the middle, and everything else moves. */
+    let flown = 0
+
+    const shoot = () => everyGameFrame(frame => {
+        if (frame < 1 || frame > ARROW_FLIGHT_FRAMES) {
+            return
+        }
+        const { spacing, around } = arrowShapes[settings.shape] ?? arrowShapes.line
+        const to = frame / ARROW_FLIGHT_FRAMES * ARROW_FLIGHT_BLOCKS
+        const from = (frame - 1) / ARROW_FLIGHT_FRAMES * ARROW_FLIGHT_BLOCKS
+        for (let step = Math.floor(from / spacing) + 1; step * spacing <= to; step++) {
+            around(step * spacing).forEach(([toSide, toUp]) =>
+                // The side is to the right of the arrow, which is -x
+                particles.emit(settings.particle, new Vector3(-toSide, ARROW_HEIGHT + toUp, step * spacing - flown)))
+        }
+        if (frame === ARROW_FLIGHT_FRAMES) {
+            particles.emit(settings.impact, new Vector3(0, ARROW_HEIGHT, TARGET_DISTANCE - IMPACT_DISTANCE))
+        }
+    })
+    let emit = shoot()
+
+    return {
+        scene,
+        camera: { target: new Vector3(0, ARROW_HEIGHT - 0.15, -0.9), distance: 5.2, yaw: 1.9, pitch: 0.16 },
+        stillAt: ARROW_FLIGHT_SECONDS + 0.15,
+        update: (delta, elapsed) => {
+            if (!particles.isEmpty || elapsed - shotAt < ARROW_FLIGHT_SECONDS) {
+                lastParticleAt = elapsed
+            } else if (elapsed - lastParticleAt >= ARROW_PAUSE_SECONDS) {
+                emit = shoot()
+                shots++
+                shotAt = elapsed
+                flown = 0
+            }
+
+            const previous = flown
+            flown = Math.min(elapsed - shotAt, ARROW_FLIGHT_SECONDS) * ARROW_SPEED
+            world.update(elapsed, shots * ARROW_FLIGHT_BLOCKS + flown)
+            target.position.z = ARROW_FLIGHT_BLOCKS - flown + TARGET_DISTANCE
+            particles.update(delta, delta > 0 ? new Vector3(0, 0, (previous - flown) / delta) : STILL)
+            emit(elapsed - shotAt)
+        },
+        change: next => {
+            settings = next as ArrowSettings
 
             return true
         },
@@ -302,6 +410,8 @@ export const createPreviewScene = ({ slot, settings }: Cosmetic): PreviewScene |
         case 'flight_trail':
         case 'elytra_trail':
             return createTrail(slot, settings as Parameters<typeof createTrail>[1])
+        case 'arrow':
+            return createArrowEffect(settings as ArrowSettings)
         case 'aura':
             return createAura(settings as Parameters<typeof createAura>[0])
         case 'teleport':

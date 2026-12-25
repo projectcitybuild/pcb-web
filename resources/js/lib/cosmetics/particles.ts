@@ -484,6 +484,10 @@ export class ParticleField {
         private readonly hasFloor: boolean,
     ) {}
 
+    get isEmpty(): boolean {
+        return this.particles.length === 0
+    }
+
     /** Does the same as the client when the server sends a particle. */
     emit({ type, colors = [], count = 1, spread = 0, speed = 0 }: ParticleSettings, position: Vector3): void {
         const behaviorOf = behaviors[type]

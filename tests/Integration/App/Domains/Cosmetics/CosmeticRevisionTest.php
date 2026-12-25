@@ -43,7 +43,7 @@ it('refuses keys that PCBridge would not understand', function (string $key) {
 it('accepts every imported cosmetic', function () {
     $cosmetics = Cosmetic::with('publishedRevision')->get();
 
-    expect($cosmetics)->toHaveCount(127);
+    expect($cosmetics)->toHaveCount(132);
     $cosmetics->each(fn (Cosmetic $it) => CosmeticSlot::fromCosmeticId($it->key)->validate($it->publishedRevision->settings));
 });
 
