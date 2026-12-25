@@ -16,7 +16,7 @@ const errorId = computed(() => `${props.id}-error`)
 </script>
 
 <template>
-    <div class="grid gap-1.5">
+    <div class="grid content-start gap-1.5">
         <label :for="id" class="text-sm font-medium text-foreground">
             {{ label }}<span v-if="required" class="ms-1 text-danger" aria-hidden="true">*</span>
             <span v-if="required" class="sr-only">(required)</span>
