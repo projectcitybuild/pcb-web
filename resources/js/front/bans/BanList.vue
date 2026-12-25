@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { components } from '../generated/openapi'
+import type { components } from '@/generated/openapi'
 import { onBeforeUnmount, ref, watch } from 'vue'
 
 type Ban = Pick<components['schemas']['MinecraftPlayerBanData'], 'id' | 'reason' | 'created_at'> & {

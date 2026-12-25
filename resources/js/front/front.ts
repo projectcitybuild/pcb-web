@@ -1,24 +1,24 @@
 import { createApp } from 'vue'
-import DonationDialog from './DonationDialog.vue'
-import InstagramCarousel from './InstagramCarousel.vue'
+import DonationDialog from './donate/DonationDialog.vue'
+import InstagramCarousel from './home/InstagramCarousel.vue'
 
 // Inform Vite where static assets are located
 import.meta.glob([
     '../../images/**',
 ]);
 
-import './player-report-form'
-import './staff-application-form'
+import './forms/player-report-form'
+import './forms/staff-application-form'
 
-import './menu-toggles'
-import './sticky-navbar'
-import './home-hero-background'
-import './home-reveal'
-import './server-address-copy'
-import './mfa-code-input'
-import './vote-countdown'
-import './mail-minimessage'
-import './mail-recipient-lookup'
+import './site/menu-toggles'
+import './site/sticky-navbar'
+import './home/home-hero-background'
+import './home/home-reveal'
+import './site/server-address-copy'
+import './forms/mfa-code-input'
+import './vote/vote-countdown'
+import './mail/mail-minimessage'
+import './mail/mail-recipient-lookup'
 
 document.querySelectorAll<HTMLElement>('[data-session-activity-scroll]').forEach(scrollContainer => {
     scrollContainer.scrollLeft = scrollContainer.scrollWidth
@@ -27,7 +27,7 @@ document.querySelectorAll<HTMLElement>('[data-session-activity-scroll]').forEach
 const playerSkinViewerContainer = document.querySelector<HTMLElement>('[data-player-skin-viewer]')
 
 if (playerSkinViewerContainer) {
-    void import('./player-skin-viewer')
+    void import('./profile/player-skin-viewer')
         .then(({ mountPlayerSkinViewer }) => {
             mountPlayerSkinViewer(playerSkinViewerContainer)
         })

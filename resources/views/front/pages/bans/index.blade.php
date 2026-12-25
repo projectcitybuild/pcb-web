@@ -26,5 +26,5 @@
 @endsection
 
 @push('end')
-    @vite('resources/js/front/bans.ts')
+    @vite('resources/js/front/bans/bans.ts')
 @endpush

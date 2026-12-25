@@ -1,4 +1,4 @@
-import { loadMailMiniMessage, renderMailMiniMessage } from '../lib/mail-minimessage'
+import { loadMailMiniMessage, renderMailMiniMessage } from '@/lib/mail-minimessage'
 
 /**
  * Formats player mail written with MiniMessage.
