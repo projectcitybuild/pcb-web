@@ -1,6 +1,5 @@
 <?php
 
-use App\Core\Domains\Environment\Environment;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -14,8 +13,8 @@ return new class extends Migration
     /**
      * Replaces the world name of homes and warps with a foreign key to minecraft_worlds.
      *
-     * Local databases hold seeded homes and warps, whose world names match no real world. Their names aren't looked up;
-     * a world is made for each instead.
+     * A name that matches no known world gets a new world with a random UUID. Its homes and warps don't work in-game
+     * until staff correct that UUID.
      */
     public function up(): void
     {
@@ -24,17 +23,8 @@ return new class extends Migration
             ->union(DB::table('minecraft_warps')->select('world'))
             ->pluck('world')
             ->mapWithKeys(fn (string $name): array => [
-                $name => Environment::isLocalDev() ? $this->makeLocalWorld($name) : $this->worldIdFor($name),
+                $name => $this->worldIdFor($name) ?? $this->makeWorld($name),
             ]);
-
-        $unknown = $worldIds->filter(fn (?int $id): bool => $id === null)->keys();
-
-        if ($unknown->isNotEmpty()) {
-            throw new RuntimeException(
-                'No world is known for: '.$unknown->implode(', ').'. For each of these, name its world '
-                    .'that in the admin panel, adding the world with its UUID if needed. Then run the migration again.',
-            );
-        }
 
         foreach (self::TABLES as $table) {
             Schema::table($table, function (Blueprint $blueprint) {
@@ -73,16 +63,14 @@ return new class extends Migration
         }
     }
 
-    private function makeLocalWorld(string $name): int
+    private function makeWorld(string $name): int
     {
-        DB::table('minecraft_worlds')->insertOrIgnore([
+        return DB::table('minecraft_worlds')->insertGetId([
             'name' => $name,
             'uuid' => Str::uuid()->toString(),
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-
-        return (int) DB::table('minecraft_worlds')->where('name', $name)->value('id');
     }
 
     /**
