@@ -78,7 +78,7 @@
     <h2 id="game-mode-heading" class="mt-1 text-lg font-bold text-white">Game modes</h2>
 
     @if ($totalSeconds > 0)
-        <div class="mt-5 grid grid-cols-[minmax(0,1fr)_minmax(0,12rem)_minmax(0,1fr)] grid-rows-[auto_auto_auto] items-center gap-x-3 gap-y-2">
+        <div class="mt-5 grid grid-cols-[minmax(max-content,1fr)_minmax(0,12rem)_minmax(max-content,1fr)] grid-rows-[auto_auto_auto] items-center gap-x-3 gap-y-2">
             <div class="col-start-2 row-start-2 aspect-square w-full">
                 <svg viewBox="0 0 100 100" class="profile-game-mode__radar size-full overflow-visible" role="img" aria-labelledby="game-mode-heading">
                     @foreach ([1, 0.75, 0.5, 0.25] as $ringScale)
