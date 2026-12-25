@@ -1,4 +1,4 @@
-import type { SidebarSection } from '@/admin/Navigation/Sidebar'
+import type { SidebarSection } from './types'
 
 export function filterSidebar(
   menu: SidebarSection[],

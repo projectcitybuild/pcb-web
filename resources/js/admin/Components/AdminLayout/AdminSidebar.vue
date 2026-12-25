@@ -8,13 +8,10 @@ import AdminNavLink from './AdminNavLink.vue'
 import SvgIcon from '../SvgIcon.vue'
 import { Icons } from '../SvgIcon.vue'
 import usePermissions from '@/admin/Composables/usePermissions'
-import { filterSidebar } from '@/admin/Areas/Manage/FilterSidebar'
-import { sidebarMenu as manageMenu } from '@/admin/Areas/Manage/Sidebar'
-import { sidebarMenu as reviewMenu } from '@/admin/Areas/Review/Sidebar'
-import { sidebarMenu as auditingMenu } from '@/admin/Areas/Audit/Sidebar'
-import { sidebarMenu as analyzeMenu } from '@/admin/Areas/Analyze/Sidebar'
+import { adminMenus } from '@/admin/Navigation/adminMenus'
+import { filterSidebar } from '@/admin/Navigation/filterSidebar'
 import useAdminNavigation, { adminAreas } from '@/admin/Navigation/useAdminNavigation'
-import type { SidebarChild } from '@/admin/Navigation/Sidebar'
+import type { SidebarChild } from '@/admin/Navigation/types'
 
 const props = defineProps<{
     open: boolean
@@ -27,37 +24,23 @@ const page = usePage()
 const { can } = usePermissions()
 
 const sidebar = ref<HTMLElement | null>(null)
-const visibleManageMenu = computed(() => filterSidebar(manageMenu, can))
-const visibleReviewMenu = computed(() => filterSidebar(reviewMenu, can).map(section => ({
-    ...section,
-    children: section.children.map(item => ({
-        ...item,
-        badge: countFor(item),
-    })),
-})))
 
 function countFor(item: SidebarChild): number {
     return item.countKey ? Number(page.props[item.countKey] ?? 0) : 0
 }
 
 const activeAreaMenu = computed(() => {
-    if (currentArea.value === 'manage') {
-        return visibleManageMenu.value
+    if (!currentArea.value) {
+        return []
     }
 
-    if (currentArea.value === 'review') {
-        return visibleReviewMenu.value
-    }
-
-    if (currentArea.value === 'audit') {
-        return auditingMenu
-    }
-
-    if (currentArea.value === 'analyze') {
-        return analyzeMenu
-    }
-
-    return []
+    return filterSidebar(adminMenus[currentArea.value], can).map(section => ({
+        ...section,
+        children: section.children.map(item => ({
+            ...item,
+            badge: countFor(item),
+        })),
+    }))
 })
 
 const currentAreaLabel = computed(() => adminAreas.find(area => area.id === currentArea.value)?.label ?? 'Administration')

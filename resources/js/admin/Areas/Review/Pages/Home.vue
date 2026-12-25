@@ -10,7 +10,7 @@ import RelativeTime from '@/admin/Components/RelativeTime.vue'
 import SvgIcon from '@/admin/Components/SvgIcon.vue'
 import usePermissions from '@/admin/Composables/usePermissions'
 import { Icons } from '@/admin/Components/SvgIcon.vue'
-import type { SidebarChild } from '@/admin/Navigation/Sidebar'
+import type { SidebarChild } from '@/admin/Navigation/types'
 import { sidebarMenu } from '../Sidebar'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['review/Home']>()

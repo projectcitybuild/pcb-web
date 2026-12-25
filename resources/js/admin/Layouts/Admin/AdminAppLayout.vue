@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AdminLayout from './AdminLayout.vue'
+import { adminMenus } from '@/admin/Navigation/adminMenus'
 import useAdminNavigation, { type AdminNavigationEntry } from '@/admin/Navigation/useAdminNavigation'
-import { sidebarMenu as manageNavigation } from '@/admin/Areas/Manage/Sidebar'
-import { sidebarMenu as reviewNavigation } from '@/admin/Areas/Review/Sidebar'
-import { sidebarMenu as auditingNavigation } from '@/admin/Areas/Audit/Sidebar'
-import { sidebarMenu as analyzeNavigation } from '@/admin/Areas/Analyze/Sidebar'
 import { usePage } from '@inertiajs/vue3'
 
 const page = usePage()
@@ -21,21 +18,7 @@ const areaBadges = computed(() => {
     return { review: pendingCount > 99 ? '99+' : pendingCount }
 })
 
-const navigation = computed<AdminNavigationEntry[]>(() => {
-    if (currentArea.value === 'manage') {
-        return manageNavigation
-    }
-    if (currentArea.value === 'review') {
-        return reviewNavigation
-    }
-    if (currentArea.value === 'audit') {
-        return auditingNavigation
-    }
-    if (currentArea.value === 'analyze') {
-        return analyzeNavigation
-    }
-    return []
-})
+const navigation = computed<AdminNavigationEntry[]>(() => currentArea.value ? adminMenus[currentArea.value] : [])
 </script>
 
 <template>
