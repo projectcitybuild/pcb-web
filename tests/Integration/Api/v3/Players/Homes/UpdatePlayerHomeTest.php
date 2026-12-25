@@ -2,12 +2,15 @@
 
 use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
+use App\Models\MinecraftWorld;
+
+const UPDATED_HOME_WORLD_UUID = '9e2f1b3a-4d77-4c9c-9d75-3b4c5d6e7f80';
 
 function updatedHomePayload(array $overrides = []): array
 {
     return [
         'name' => 'new_name',
-        'world' => 'new_world',
+        'world_uuid' => UPDATED_HOME_WORLD_UUID,
         'x' => 10,
         'y' => 11,
         'z' => 12,
@@ -51,7 +54,7 @@ describe('validation', function () {
             ->putJson("http://api.localhost/v3/players/{$player->uuid}/homes/{$home->id}", updatedHomePayload(['name' => 'spawn']))
             ->assertOk();
 
-        expect($home->refresh()->world)->toBe('new_world');
+        expect($home->refresh()->world->uuid)->toBe(UPDATED_HOME_WORLD_UUID);
     });
 
     it('requires a name and coordinates', function () {
@@ -63,7 +66,7 @@ describe('validation', function () {
             ->assertUnprocessable()
             ->assertJsonValidationErrors([
                 'name' => 'The name field is required.',
-                'world' => 'The world field is required.',
+                'world_uuid' => 'The world uuid field is required.',
             ]);
     });
 });
@@ -71,6 +74,7 @@ describe('validation', function () {
 it('updates a home', function () {
     $player = MinecraftPlayer::factory()->create();
     $home = MinecraftHome::factory()->for($player, 'player')->create(['name' => 'old_name']);
+    $world = MinecraftWorld::factory()->create(['uuid' => UPDATED_HOME_WORLD_UUID]);
 
     $this->withServerToken()
         ->putJson("http://api.localhost/v3/players/{$player->uuid}/homes/{$home->id}", updatedHomePayload())
@@ -79,7 +83,8 @@ it('updates a home', function () {
             'id' => $home->id,
             'name' => 'new_name',
             'player_id' => $player->id,
-            'world' => 'new_world',
+            'world_uuid' => UPDATED_HOME_WORLD_UUID,
+            'world_name' => $world->name,
             'x' => 10,
             'y' => 11,
             'z' => 12,
@@ -91,7 +96,7 @@ it('updates a home', function () {
         'id' => $home->id,
         'player_id' => $player->id,
         'name' => 'new_name',
-        'world' => 'new_world',
+        'world_id' => $world->id,
         'x' => 10,
         'y' => 11,
         'z' => 12,

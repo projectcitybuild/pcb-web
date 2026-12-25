@@ -3,6 +3,7 @@
 namespace App\Domains\MinecraftWorlds\Services;
 
 use App\Models\MinecraftWorld;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 /**
@@ -13,6 +14,20 @@ final class MinecraftWorldResolver
     public function idFor(?string $uuid): ?int
     {
         return $uuid === null ? null : $this->idsFor([$uuid])[strtolower($uuid)];
+    }
+
+    /**
+     * Swaps the world UUID that was submitted for a location with the id of that world.
+     *
+     * @param  array<string, mixed>  $attributes  Including world_uuid
+     * @return array<string, mixed>
+     */
+    public function withWorldId(array $attributes): array
+    {
+        return [
+            ...Arr::except($attributes, 'world_uuid'),
+            'world_id' => $this->idFor($attributes['world_uuid']),
+        ];
     }
 
     /**

@@ -1,12 +1,15 @@
 <?php
 
 use App\Models\MinecraftWarp;
+use App\Models\MinecraftWorld;
+
+const WARP_WORLD_UUID = '5b0c6f7e-2f55-4f7a-9a53-1f2a3b4c5d6e';
 
 function warpPayload(array $overrides = []): array
 {
     return [
         'name' => 'spawn',
-        'world' => 'world',
+        'world_uuid' => WARP_WORLD_UUID,
         'x' => 1,
         'y' => 64,
         'z' => 2,
@@ -67,9 +70,9 @@ describe('names', function () {
 
 describe('show', function () {
     it('shows a warp', function () {
-        $warp = MinecraftWarp::factory()->create([
+        $world = MinecraftWorld::factory()->create(['name' => 'survival']);
+        $warp = MinecraftWarp::factory()->for($world, 'world')->create([
             'name' => 'arena',
-            'world' => 'survival',
             'x' => 5,
             'y' => 70,
             'z' => -3,
@@ -81,7 +84,8 @@ describe('show', function () {
             ->assertOk()
             ->assertJsonPath('id', $warp->id)
             ->assertJsonPath('name', 'arena')
-            ->assertJsonPath('world', 'survival')
+            ->assertJsonPath('world_uuid', $world->uuid)
+            ->assertJsonPath('world_name', 'survival')
             ->assertJsonPath('x', 5)
             ->assertJsonPath('y', 70)
             ->assertJsonPath('z', -3)
@@ -104,15 +108,18 @@ describe('store', function () {
     });
 
     it('creates a warp', function () {
+        $world = MinecraftWorld::factory()->create(['uuid' => WARP_WORLD_UUID]);
+
         $this->withServerToken()
             ->postJson('http://api.localhost/v3/warps', warpPayload())
             ->assertCreated()
             ->assertJsonPath('name', 'spawn')
-            ->assertJsonPath('world', 'world');
+            ->assertJsonPath('world_uuid', WARP_WORLD_UUID)
+            ->assertJsonPath('world_name', $world->name);
 
         $this->assertDatabaseHas(MinecraftWarp::class, [
             'name' => 'spawn',
-            'world' => 'world',
+            'world_id' => $world->id,
             'x' => 1,
             'y' => 64,
             'z' => 2,
@@ -121,13 +128,23 @@ describe('store', function () {
         ]);
     });
 
+    it('adds an unknown world with a placeholder name', function () {
+        $this->withServerToken()
+            ->postJson('http://api.localhost/v3/warps', warpPayload(['world_uuid' => strtoupper(WARP_WORLD_UUID)]))
+            ->assertCreated()
+            ->assertJsonPath('world_name', 'Unnamed world '.WARP_WORLD_UUID);
+
+        expect(MinecraftWarp::sole()->world_id)
+            ->toBe(MinecraftWorld::where('uuid', WARP_WORLD_UUID)->sole()->id);
+    });
+
     it('requires a name and coordinates', function () {
         $this->withServerToken()
             ->postJson('http://api.localhost/v3/warps', [])
             ->assertUnprocessable()
             ->assertJsonValidationErrors([
                 'name' => 'The name field is required.',
-                'world' => 'The world field is required.',
+                'world_uuid' => 'The world uuid field is required.',
                 'x' => 'The x field is required.',
                 'pitch' => 'The pitch field is required.',
             ]);
@@ -171,11 +188,12 @@ describe('store', function () {
 describe('update', function () {
     it('updates a warp', function () {
         $warp = MinecraftWarp::factory()->create(['name' => 'spawn']);
+        $world = MinecraftWorld::factory()->create();
 
         $this->withServerToken()
             ->putJson("http://api.localhost/v3/warps/{$warp->id}", warpPayload([
                 'name' => 'new-spawn',
-                'world' => 'survival',
+                'world_uuid' => $world->uuid,
                 'x' => 100,
             ]))
             ->assertOk()
@@ -185,7 +203,7 @@ describe('update', function () {
         $this->assertDatabaseHas(MinecraftWarp::class, [
             'id' => $warp->id,
             'name' => 'new-spawn',
-            'world' => 'survival',
+            'world_id' => $world->id,
             'x' => 100,
         ]);
     });

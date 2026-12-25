@@ -916,6 +916,7 @@ export interface components {
             username: string;
             email: string;
             activated: boolean;
+            is_deleted: boolean;
             terms_accepted: number | boolean | null;
             /** Format: date-time */
             last_login_at: string | null;
@@ -1274,7 +1275,8 @@ export interface components {
             id: number;
             player_id: number;
             name: string;
-            world: string;
+            world_uuid: string;
+            world_name: string;
             x: number;
             y: number;
             z: number;
@@ -1416,7 +1418,8 @@ export interface components {
         MinecraftWarpData: {
             id: number;
             name: string;
-            world: string;
+            world_uuid: string;
+            world_name: string;
             x: number;
             y: number;
             z: number;
@@ -1435,7 +1438,8 @@ export interface components {
         /** MinecraftWarpStoreRequest */
         MinecraftWarpStoreRequest: {
             name: string;
-            world: string;
+            /** Format: uuid */
+            world_uuid: string;
             x: number;
             y: number;
             z: number;
@@ -1445,7 +1449,8 @@ export interface components {
         /** MinecraftWarpUpdateRequest */
         MinecraftWarpUpdateRequest: {
             name: string;
-            world: string;
+            /** Format: uuid */
+            world_uuid: string;
             x: number;
             y: number;
             z: number;
@@ -2720,7 +2725,8 @@ export interface operations {
             content: {
                 "application/json": {
                     name: string;
-                    world: string;
+                    /** Format: uuid */
+                    world_uuid: string;
                     x: number;
                     y: number;
                     z: number;
@@ -2785,7 +2791,8 @@ export interface operations {
             content: {
                 "application/json": {
                     name: string;
-                    world: string;
+                    /** Format: uuid */
+                    world_uuid: string;
                     x: number;
                     y: number;
                     z: number;

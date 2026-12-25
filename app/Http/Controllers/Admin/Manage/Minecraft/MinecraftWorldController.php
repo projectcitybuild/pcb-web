@@ -93,12 +93,12 @@ class MinecraftWorldController extends WebController
 
         $name = $world->name;
 
-        // Recorded activity refers to the world, so only its name can be removed.
+        // Homes, warps and recorded activity refer to the world, so only its name can be removed.
         if ($world->isReferenced()) {
             $world->update(['name' => MinecraftWorld::placeholderName($world->uuid)]);
 
             return to_route(RoutesWebAdmin::MANAGE_MINECRAFT_WORLDS_INDEX)
-                ->with(['success' => 'World '.$name.' has recorded activity, so only its name was removed.']);
+                ->with(['success' => 'World '.$name.' is in use, so only its name was removed.']);
         }
 
         $world->delete();

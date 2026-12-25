@@ -37,7 +37,9 @@ class HomeRequest extends ManageFormRequest
             ],
             'player_uuid' => ['required', new MinecraftUUIDRule],
             'player_alias' => ['required'],
-            ...$this->coordinateRules,
+            ...$this->worldUuidCoordinateRules,
+            // Staff choose an existing world. Only the Minecraft server adds unknown ones.
+            'world_uuid' => ['required', 'uuid', Rule::exists('minecraft_worlds', 'uuid')],
         ];
     }
 

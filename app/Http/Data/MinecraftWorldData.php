@@ -30,6 +30,20 @@ class MinecraftWorldData extends Data
         public ?CarbonInterface $updated_at,
     ) {}
 
+    /**
+     * Every world, for choosing one in a form.
+     *
+     * @return list<self>
+     */
+    public static function options(): array
+    {
+        return MinecraftWorld::query()
+            ->orderBy('name')
+            ->get()
+            ->map(fn (MinecraftWorld $world): self => self::fromModel($world))
+            ->all();
+    }
+
     public static function fromModel(MinecraftWorld $world): self
     {
         return new self(

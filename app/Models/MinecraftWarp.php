@@ -2,14 +2,20 @@
 
 namespace App\Models;
 
+use App\Core\Domains\Auditing\AuditAttributes;
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use App\Core\Utilities\Traits\HasStaticTable;
 use App\Http\Routes\RoutesWebAdmin;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
+/**
+ * @property int $world_id
+ * @property-read MinecraftWorld $world
+ */
 class MinecraftWarp extends Model implements AuditableContract, LinkableAuditModel
 {
     use Auditable;
@@ -19,7 +25,7 @@ class MinecraftWarp extends Model implements AuditableContract, LinkableAuditMod
     protected $table = 'minecraft_warps';
     protected $auditInclude = [
         'name',
-        'world',
+        'world_id',
         'x',
         'y',
         'z',
@@ -28,7 +34,7 @@ class MinecraftWarp extends Model implements AuditableContract, LinkableAuditMod
     ];
     protected $fillable = [
         'name',
-        'world',
+        'world_id',
         'x',
         'y',
         'z',
@@ -42,6 +48,15 @@ class MinecraftWarp extends Model implements AuditableContract, LinkableAuditMod
         'yaw' => 'decimal:1',
     ];
 
+    /** @return BelongsTo<MinecraftWorld, $this> */
+    public function world(): BelongsTo
+    {
+        return $this->belongsTo(
+            related: MinecraftWorld::class,
+            foreignKey: 'world_id',
+        );
+    }
+
     public function getActivitySubjectLink(): ?string
     {
         return route(RoutesWebAdmin::MANAGE_MINECRAFT_WARPS_EDIT, $this);
@@ -50,5 +65,12 @@ class MinecraftWarp extends Model implements AuditableContract, LinkableAuditMod
     public function getActivitySubjectName(): ?string
     {
         return $this->name;
+    }
+
+    public function auditAttributeConfig(): AuditAttributes
+    {
+        return AuditAttributes::build()
+            ->addRelationship('world_id', MinecraftWorld::class)
+            ->add('name', 'x', 'y', 'z', 'pitch', 'yaw');
     }
 }

@@ -56,7 +56,9 @@ class MinecraftWorld extends Model implements AuditableContract, LinkableAuditMo
 
     public function isReferenced(): bool
     {
-        return MinecraftPlayerWorldTime::query()->where('world_id', $this->id)->exists()
+        return MinecraftHome::query()->where('world_id', $this->id)->exists()
+            || MinecraftWarp::query()->where('world_id', $this->id)->exists()
+            || MinecraftPlayerWorldTime::query()->where('world_id', $this->id)->exists()
             || CommandExecution::query()->where('world_id', $this->id)->exists()
             || MinecraftPlayer::query()->where('last_location_world_id', $this->id)->exists()
             || MinecraftPlayerTeleport::query()

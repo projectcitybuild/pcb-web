@@ -3,16 +3,20 @@
 namespace App\Http\Controllers\Admin\Manage\Minecraft;
 
 use App\Core\Domains\MinecraftCoordinate\ValidatesCoordinates;
+use App\Domains\MinecraftWorlds\Services\MinecraftWorldResolver;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminWarpCreatePageData;
 use App\Http\Data\AdminWarpEditPageData;
 use App\Http\Data\MinecraftWarpData;
+use App\Http\Data\MinecraftWorldData;
 use App\Http\Requests\Admin\Manage\WarpRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftWarp;
+use App\Models\MinecraftWorld;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -30,7 +34,7 @@ class MinecraftWarpController extends WebController
         $sortableColumns = [
             'id' => 'id',
             'name' => 'name',
-            'world' => 'world',
+            'world_name' => 'world_name',
             'x' => 'x',
             'y' => 'y',
             'z' => 'z',
@@ -42,7 +46,10 @@ class MinecraftWarpController extends WebController
         $sortState = $this->adminListSortState($request, $sortableColumns);
 
         $warps = function () use ($sortableColumns, $sortState) {
-            $query = MinecraftWarp::query();
+            $query = MinecraftWarp::with('world');
+            $query->addSelect([
+                'world_name' => MinecraftWorld::select('name')->whereColumn('minecraft_worlds.id', 'minecraft_warps.world_id'),
+            ]);
             $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
 
             return $query->paginate(50);
@@ -62,14 +69,16 @@ class MinecraftWarpController extends WebController
     {
         $this->requires(WebManagePermission::WARPS_EDIT);
 
-        return $this->inertiaRender('Warps/WarpCreate');
+        return $this->inertiaRender('Warps/WarpCreate', new AdminWarpCreatePageData(
+            worlds: MinecraftWorldData::options(),
+        ));
     }
 
-    public function store(WarpRequest $request): RedirectResponse
+    public function store(WarpRequest $request, MinecraftWorldResolver $worlds): RedirectResponse
     {
         $validated = $request->validated();
 
-        MinecraftWarp::create($validated);
+        MinecraftWarp::create($worlds->withWorldId($validated));
 
         return to_route(RoutesWebAdmin::MANAGE_MINECRAFT_WARPS_INDEX)
             ->with(['success' => 'Warp created successfully.']);
@@ -81,14 +90,15 @@ class MinecraftWarpController extends WebController
 
         return $this->inertiaRender('Warps/WarpEdit', new AdminWarpEditPageData(
             warp: MinecraftWarpData::fromModel($warp),
+            worlds: MinecraftWorldData::options(),
         ));
     }
 
-    public function update(WarpRequest $request, MinecraftWarp $warp)
+    public function update(WarpRequest $request, MinecraftWarp $warp, MinecraftWorldResolver $worlds)
     {
         $validated = $request->validated();
 
-        $warp->update($validated);
+        $warp->update($worlds->withWorldId($validated));
 
         return to_route(RoutesWebAdmin::MANAGE_MINECRAFT_WARPS_INDEX)
             ->with(['success' => 'Warp updated successfully.']);

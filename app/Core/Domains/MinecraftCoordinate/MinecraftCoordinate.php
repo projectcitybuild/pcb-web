@@ -5,7 +5,7 @@ namespace App\Core\Domains\MinecraftCoordinate;
 class MinecraftCoordinate
 {
     public function __construct(
-        public readonly string $world,
+        public readonly string $worldUuid,
         public readonly int $x,
         public readonly int $y,
         public readonly int $z,
@@ -16,7 +16,7 @@ class MinecraftCoordinate
     public static function fromValidatedRequest(array $validated): MinecraftCoordinate
     {
         return new MinecraftCoordinate(
-            world: $validated['world'],
+            worldUuid: $validated['world_uuid'],
             x: $validated['x'],
             y: $validated['y'],
             z: $validated['z'],
@@ -28,7 +28,7 @@ class MinecraftCoordinate
     public function toArray(): array
     {
         return [
-            'world' => $this->world,
+            'world_uuid' => $this->worldUuid,
             'x' => $this->x,
             'y' => $this->y,
             'z' => $this->z,

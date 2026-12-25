@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\v3\Warps;
 
 use App\Core\Domains\MinecraftCoordinate\ValidatesCoordinates;
 use App\Core\Domains\Pagination\HasPaginatedApi;
+use App\Domains\MinecraftWorlds\Services\MinecraftWorldResolver;
 use App\Http\Controllers\ApiController;
 use App\Http\Data\MinecraftWarpData;
 use App\Models\MinecraftWarp;
@@ -43,7 +44,7 @@ final class MinecraftWarpController extends ApiController
         $pageSize = $this->pageSize($validated);
 
         return $this->paginatedData(
-            MinecraftWarp::orderBy('name', 'asc')->paginate($pageSize),
+            MinecraftWarp::with('world')->orderBy('name', 'asc')->paginate($pageSize),
             MinecraftWarpData::class,
         );
     }
@@ -53,7 +54,7 @@ final class MinecraftWarpController extends ApiController
      */
     public function bulk(Request $request)
     {
-        return MinecraftWarpData::collect(MinecraftWarp::orderBy('name', 'asc')->get())->toArray();
+        return MinecraftWarpData::collect(MinecraftWarp::with('world')->orderBy('name', 'asc')->get())->toArray();
     }
 
     public function show(Request $request, MinecraftWarp $warp)
@@ -62,29 +63,29 @@ final class MinecraftWarpController extends ApiController
     }
 
     #[OpenApiResponse(status: 201, type: MinecraftWarpData::class)]
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, MinecraftWorldResolver $worlds): JsonResponse
     {
         /** @schemaName MinecraftWarpStoreRequest */
         $validated = $request->validate([
             'name' => ['required', 'string', 'alpha_dash', Rule::unique(MinecraftWarp::tableName())],
-            ...$this->coordinateRules,
+            ...$this->worldUuidCoordinateRules,
         ]);
 
         return response()->json(
-            MinecraftWarpData::from(MinecraftWarp::create($validated))->toArray(),
+            MinecraftWarpData::from(MinecraftWarp::create($worlds->withWorldId($validated)))->toArray(),
             201,
         );
     }
 
-    public function update(Request $request, MinecraftWarp $warp)
+    public function update(Request $request, MinecraftWarp $warp, MinecraftWorldResolver $worlds)
     {
         /** @schemaName MinecraftWarpUpdateRequest */
         $validated = $request->validate([
             'name' => ['required', 'string', 'alpha_dash', Rule::unique(MinecraftWarp::tableName())->ignore($warp)],
-            ...$this->coordinateRules,
+            ...$this->worldUuidCoordinateRules,
         ]);
 
-        $warp->update($validated);
+        $warp->update($worlds->withWorldId($validated));
 
         return MinecraftWarpData::from($warp);
     }

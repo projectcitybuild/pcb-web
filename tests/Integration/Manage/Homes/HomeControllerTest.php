@@ -6,9 +6,16 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
+use App\Models\MinecraftWorld;
 use Tests\Support\StaffAccountFactory;
 
 uses(StaffAccountFactory::class);
+
+const ADMIN_HOME_WORLD_UUID = 'a1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d';
+
+beforeEach(function () {
+    $this->world = MinecraftWorld::factory()->create(['uuid' => ADMIN_HOME_WORLD_UUID]);
+});
 
 function adminHomePayload(array $overrides = []): array
 {
@@ -16,7 +23,7 @@ function adminHomePayload(array $overrides = []): array
         'name' => 'base',
         'player_uuid' => MinecraftUUID::random()->full(),
         'player_alias' => 'HomeOwner',
-        'world' => 'survival',
+        'world_uuid' => ADMIN_HOME_WORLD_UUID,
         'x' => 10,
         'y' => 64,
         'z' => -5,
@@ -94,7 +101,7 @@ describe('store', function () {
         $this->assertDatabaseHas(MinecraftHome::class, [
             'player_id' => $player->id,
             'name' => 'base',
-            'world' => 'survival',
+            'world_id' => $this->world->id,
             'x' => 10,
             'y' => 64,
             'z' => -5,
@@ -206,13 +213,14 @@ describe('update', function () {
         $originalOwner = MinecraftPlayer::factory()->create();
         $newOwner = MinecraftPlayer::factory()->create();
         $home = MinecraftHome::factory()->for($originalOwner, 'player')->create(['name' => 'base']);
+        $otherWorld = MinecraftWorld::factory()->create();
 
         $this->actingAs($editor)
             ->put(route(RoutesWebAdmin::MANAGE_HOMES_UPDATE, $home), adminHomePayload([
                 'name' => 'moved',
                 'player_uuid' => $newOwner->uuid,
                 'player_alias' => $newOwner->alias,
-                'world' => 'creative',
+                'world_uuid' => $otherWorld->uuid,
             ]))
             ->assertRedirectToRoute(RoutesWebAdmin::MANAGE_HOMES_INDEX->value)
             ->assertSessionHas('success', 'Home updated successfully.');
@@ -221,7 +229,7 @@ describe('update', function () {
             'id' => $home->id,
             'player_id' => $newOwner->id,
             'name' => 'moved',
-            'world' => 'creative',
+            'world_id' => $otherWorld->id,
         ]);
     });
 
@@ -233,11 +241,10 @@ describe('update', function () {
         $this->actingAs($editor)
             ->put(route(RoutesWebAdmin::MANAGE_HOMES_UPDATE, $home), adminHomePayload([
                 'player_uuid' => $owner->uuid,
-                'world' => 'creative',
             ]))
             ->assertSessionHasNoErrors();
 
-        expect($home->refresh()->world)->toBe('creative');
+        expect($home->refresh()->world_id)->toBe($this->world->id);
     });
 
     it('forbids staff without the homes edit permission', function () {

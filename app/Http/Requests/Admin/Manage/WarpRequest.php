@@ -23,7 +23,9 @@ class WarpRequest extends ManageFormRequest
     {
         return [
             'name' => ['required', 'string', 'alpha_dash', Rule::unique('minecraft_warps')->ignore($this->route('warp'))],
-            ...$this->coordinateRules,
+            ...$this->worldUuidCoordinateRules,
+            // Staff choose an existing world. Only the Minecraft server adds unknown ones.
+            'world_uuid' => ['required', 'uuid', Rule::exists('minecraft_worlds', 'uuid')],
         ];
     }
 }

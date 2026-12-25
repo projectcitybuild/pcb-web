@@ -3,15 +3,23 @@
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftWarp;
+use App\Models\MinecraftWorld;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\StaffAccountFactory;
 
 uses(StaffAccountFactory::class);
+
+const ADMIN_WARP_WORLD_UUID = 'b2c3d4e5-6f70-4b8c-9d0e-1f2a3b4c5d6e';
+
+beforeEach(function () {
+    $this->world = MinecraftWorld::factory()->create(['uuid' => ADMIN_WARP_WORLD_UUID]);
+});
 
 function adminWarpPayload(array $overrides = []): array
 {
     return [
         'name' => 'arena',
-        'world' => 'survival',
+        'world_uuid' => ADMIN_WARP_WORLD_UUID,
         'x' => 10,
         'y' => 64,
         'z' => -5,
@@ -22,6 +30,19 @@ function adminWarpPayload(array $overrides = []): array
 }
 
 describe('index', function () {
+    it('sorts warps by the name of their world', function () {
+        $staff = $this->createStaffAccountWithPermissions([WebManagePermission::WARPS_VIEW->value]);
+        MinecraftWarp::factory()->for(MinecraftWorld::factory()->create(['name' => 'b_world']), 'world')->create(['name' => 'second']);
+        MinecraftWarp::factory()->for(MinecraftWorld::factory()->create(['name' => 'a_world']), 'world')->create(['name' => 'first']);
+
+        $this->actingAs($staff)
+            ->get(route(RoutesWebAdmin::MANAGE_MINECRAFT_WARPS_INDEX, ['sort' => 'world_name', 'direction' => 'asc']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('warps.data.0.world_name', 'a_world')
+                ->where('warps.data.1.world_name', 'b_world')));
+    });
+
     it('forbids staff without the warps view permission', function () {
         $staff = $this->createStaffAccountWithPermissions([WebManagePermission::HOMES_VIEW->value]);
 
@@ -75,13 +96,24 @@ describe('store', function () {
 
         $this->assertDatabaseHas(MinecraftWarp::class, [
             'name' => 'arena',
-            'world' => 'survival',
+            'world_id' => $this->world->id,
             'x' => 10,
             'y' => 64,
             'z' => -5,
             'pitch' => 1.5,
             'yaw' => 90,
         ]);
+    });
+
+    it('rejects a world that is not known, without adding it', function () {
+        $editor = $this->createStaffAccountWithPermissions([WebManagePermission::WARPS_EDIT->value]);
+
+        $this->actingAs($editor)
+            ->post(route('manage.minecraft.warps.store'), adminWarpPayload(['world_uuid' => fake()->uuid()]))
+            ->assertSessionHasErrors('world_uuid');
+
+        expect(MinecraftWarp::count())->toBe(0)
+            ->and(MinecraftWorld::count())->toBe(1);
     });
 
     it('forbids staff without the warps edit permission', function () {
@@ -126,7 +158,6 @@ describe('update', function () {
         $this->actingAs($editor)
             ->put(route('manage.minecraft.warps.update', $warp), adminWarpPayload([
                 'name' => 'colosseum',
-                'world' => 'creative',
             ]))
             ->assertRedirectToRoute(RoutesWebAdmin::MANAGE_MINECRAFT_WARPS_INDEX->value)
             ->assertSessionHas('success', 'Warp updated successfully.');
@@ -134,7 +165,7 @@ describe('update', function () {
         $this->assertDatabaseHas(MinecraftWarp::class, [
             'id' => $warp->id,
             'name' => 'colosseum',
-            'world' => 'creative',
+            'world_id' => $this->world->id,
         ]);
     });
 
@@ -143,10 +174,10 @@ describe('update', function () {
         $warp = MinecraftWarp::factory()->create(['name' => 'arena']);
 
         $this->actingAs($editor)
-            ->put(route('manage.minecraft.warps.update', $warp), adminWarpPayload(['world' => 'creative']))
+            ->put(route('manage.minecraft.warps.update', $warp), adminWarpPayload())
             ->assertSessionHasNoErrors();
 
-        expect($warp->refresh()->world)->toBe('creative');
+        expect($warp->refresh()->world_id)->toBe($this->world->id);
     });
 
     it('forbids staff without the warps edit permission', function () {

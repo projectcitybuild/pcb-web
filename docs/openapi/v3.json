@@ -2086,8 +2086,9 @@
                                     "name": {
                                         "type": "string"
                                     },
-                                    "world": {
-                                        "type": "string"
+                                    "world_uuid": {
+                                        "type": "string",
+                                        "format": "uuid"
                                     },
                                     "x": {
                                         "type": "number"
@@ -2107,7 +2108,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "world",
+                                    "world_uuid",
                                     "x",
                                     "y",
                                     "z",
@@ -2216,8 +2217,9 @@
                                     "name": {
                                         "type": "string"
                                     },
-                                    "world": {
-                                        "type": "string"
+                                    "world_uuid": {
+                                        "type": "string",
+                                        "format": "uuid"
                                     },
                                     "x": {
                                         "type": "number"
@@ -2237,7 +2239,7 @@
                                 },
                                 "required": [
                                     "name",
-                                    "world",
+                                    "world_uuid",
                                     "x",
                                     "y",
                                     "z",
@@ -4724,6 +4726,9 @@
                     "activated": {
                         "type": "boolean"
                     },
+                    "is_deleted": {
+                        "type": "boolean"
+                    },
                     "terms_accepted": {
                         "type": [
                             "integer",
@@ -4843,6 +4848,7 @@
                     "username",
                     "email",
                     "activated",
+                    "is_deleted",
                     "terms_accepted",
                     "last_login_at",
                     "is_totp_enabled",
@@ -6106,7 +6112,10 @@
                     "name": {
                         "type": "string"
                     },
-                    "world": {
+                    "world_uuid": {
+                        "type": "string"
+                    },
+                    "world_name": {
                         "type": "string"
                     },
                     "x": {
@@ -6153,7 +6162,8 @@
                     "id",
                     "player_id",
                     "name",
-                    "world",
+                    "world_uuid",
+                    "world_name",
                     "x",
                     "y",
                     "z",
@@ -6727,7 +6737,10 @@
                     "name": {
                         "type": "string"
                     },
-                    "world": {
+                    "world_uuid": {
+                        "type": "string"
+                    },
+                    "world_name": {
                         "type": "string"
                     },
                     "x": {
@@ -6763,7 +6776,8 @@
                 "required": [
                     "id",
                     "name",
-                    "world",
+                    "world_uuid",
+                    "world_name",
                     "x",
                     "y",
                     "z",
@@ -6796,8 +6810,9 @@
                     "name": {
                         "type": "string"
                     },
-                    "world": {
-                        "type": "string"
+                    "world_uuid": {
+                        "type": "string",
+                        "format": "uuid"
                     },
                     "x": {
                         "type": "number"
@@ -6817,7 +6832,7 @@
                 },
                 "required": [
                     "name",
-                    "world",
+                    "world_uuid",
                     "x",
                     "y",
                     "z",
@@ -6832,8 +6847,9 @@
                     "name": {
                         "type": "string"
                     },
-                    "world": {
-                        "type": "string"
+                    "world_uuid": {
+                        "type": "string",
+                        "format": "uuid"
                     },
                     "x": {
                         "type": "number"
@@ -6853,7 +6869,7 @@
                 },
                 "required": [
                     "name",
-                    "world",
+                    "world_uuid",
                     "x",
                     "y",
                     "z",

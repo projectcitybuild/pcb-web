@@ -2,9 +2,11 @@
 
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
+use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerTeleport;
 use App\Models\MinecraftPlayerWorldTime;
+use App\Models\MinecraftWarp;
 use App\Models\MinecraftWorld;
 use Tests\Support\StaffAccountFactory;
 
@@ -200,7 +202,7 @@ describe('destroy', function () {
         $this->assertModelMissing($world);
     });
 
-    it('only removes the name of a world with recorded activity', function (Closure $record) {
+    it('only removes the name of a world that is in use', function (Closure $record) {
         $editor = $this->createStaffAccountWithPermissions([WebManagePermission::WORLDS_EDIT->value]);
         $world = MinecraftWorld::factory()->create(['name' => 'Old World']);
         $record($world);
@@ -208,10 +210,12 @@ describe('destroy', function () {
         $this->actingAs($editor)
             ->delete(route('manage.minecraft.worlds.destroy', $world))
             ->assertRedirectToRoute(RoutesWebAdmin::MANAGE_MINECRAFT_WORLDS_INDEX->value)
-            ->assertSessionHas('success', 'World Old World has recorded activity, so only its name was removed.');
+            ->assertSessionHas('success', 'World Old World is in use, so only its name was removed.');
 
         expect($world->refresh()->name)->toBe('Unnamed world '.$world->uuid);
     })->with([
+        'a home' => [fn (MinecraftWorld $world) => MinecraftHome::factory()->for(MinecraftPlayer::factory(), 'player')->for($world, 'world')->create()],
+        'a warp' => [fn (MinecraftWorld $world) => MinecraftWarp::factory()->for($world, 'world')->create()],
         'play time' => [fn (MinecraftWorld $world) => MinecraftPlayerWorldTime::factory()->for($world, 'world')->create()],
         'a last location' => [fn (MinecraftWorld $world) => MinecraftPlayer::factory()->create(['last_location_world_id' => $world->id])],
         'a teleport origin' => [fn (MinecraftWorld $world) => MinecraftPlayerTeleport::factory()->for($world, 'fromWorld')->create()],

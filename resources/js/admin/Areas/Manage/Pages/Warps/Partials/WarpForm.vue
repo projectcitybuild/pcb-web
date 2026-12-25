@@ -9,17 +9,19 @@ import FormErrorSummary from '../../../../../Components/Forms/FormErrorSummary.v
 import FormField from '../../../../../Components/Forms/FormField.vue'
 import FormSection from '../../../../../Components/Forms/FormSection.vue'
 import Input from '../../../../../Components/Input.vue'
+import Select from '../../../../../Components/Select.vue'
 import { useUnsavedChangesWarning } from '../../../../../Components/Forms/useUnsavedChangesWarning'
 
 interface Props {
     warp?: App.Http.Data.MinecraftWarpData,
+    worlds: App.Http.Data.MinecraftWorldData[],
     method: 'post' | 'put',
     url: string,
 }
 
 interface WarpFormData {
     name: string,
-    world: string,
+    world_uuid: string,
     x: number | string,
     y: number | string,
     z: number | string,
@@ -32,7 +34,7 @@ const props = defineProps<Props>()
 
 const form = useForm<WarpFormData>(() => props.method, () => props.url, {
     name: props.warp?.name ?? '',
-    world: props.warp?.world ?? '',
+    world_uuid: props.warp?.world_uuid ?? '',
     x: props.warp?.x ?? 0,
     y: props.warp?.y ?? 0,
     z: props.warp?.z ?? 0,
@@ -89,14 +91,17 @@ function updateOrientation(values: Partial<Record<Axis, number | string>>): void
                     <Input v-bind="field" v-model="form.name" @change="form.validate('name')" />
                 </FormField>
                 <FormField
-                    id="world"
-                    label="World name"
-                    description="Minecraft world names are case-sensitive."
-                    :error="form.errors.world ?? undefined"
+                    id="world_uuid"
+                    label="World"
+                    :error="form.errors.world_uuid ?? undefined"
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.world" @change="form.validate('world')" />
+                    <Select v-bind="field" v-model="form.world_uuid" placeholder="Select a world" @change="form.validate('world_uuid')">
+                        <option v-for="world in props.worlds" :key="world.uuid" :value="world.uuid">
+                            {{ world.name }}
+                        </option>
+                    </Select>
                 </FormField>
             </div>
         </FormSection>

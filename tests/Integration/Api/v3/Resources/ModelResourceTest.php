@@ -33,7 +33,7 @@ it('returns warp items with their existing fields and paginator envelope', funct
         ->assertOk()
         ->assertJsonStructure([
             'data' => [[
-                'id', 'name', 'world', 'x', 'y', 'z', 'pitch', 'yaw',
+                'id', 'name', 'world_uuid', 'world_name', 'x', 'y', 'z', 'pitch', 'yaw',
                 'created_at', 'updated_at',
             ]],
             'links',

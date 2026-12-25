@@ -932,8 +932,12 @@ declare namespace App {
                 banner_player?: App.Http.Data.MinecraftPlayerData | null;
                 unbanner_player?: App.Http.Data.MinecraftPlayerData | null;
             };
+            export type AdminHomeCreatePageData = {
+                worlds: App.Http.Data.MinecraftWorldData[];
+            };
             export type AdminHomeEditPageData = {
                 home: App.Http.Data.MinecraftHomeData;
+                worlds: App.Http.Data.MinecraftWorldData[];
             };
             export type AdminIPBanEditPageData = {
                 ban: App.Http.Data.AdminGameIPBanData;
@@ -1482,8 +1486,12 @@ declare namespace App {
             export type AdminWarningEditPageData = {
                 warning: App.Http.Data.AdminPlayerWarningData;
             };
+            export type AdminWarpCreatePageData = {
+                worlds: App.Http.Data.MinecraftWorldData[];
+            };
             export type AdminWarpEditPageData = {
                 warp: App.Http.Data.MinecraftWarpData;
+                worlds: App.Http.Data.MinecraftWorldData[];
             };
             export type AdminWorldEditPageData = {
                 world: App.Http.Data.MinecraftWorldData;
@@ -1585,7 +1593,8 @@ declare namespace App {
                 id: number;
                 player_id: number;
                 name: string;
-                world: string;
+                world_uuid: string;
+                world_name: string;
                 x: number;
                 y: number;
                 z: number;
@@ -1671,7 +1680,8 @@ declare namespace App {
             export type MinecraftWarpData = {
                 id: number;
                 name: string;
-                world: string;
+                world_uuid: string;
+                world_name: string;
                 x: number;
                 y: number;
                 z: number;

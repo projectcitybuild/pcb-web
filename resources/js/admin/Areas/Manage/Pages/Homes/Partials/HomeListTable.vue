@@ -22,7 +22,7 @@ const fields = [
     { key: 'id', label: 'ID' },
     { key: 'name', label: 'Name' },
     { key: 'player', label: 'Player', sortable: false },
-    { key: 'world', label: 'World' },
+    { key: 'world_name', label: 'World' },
     { key: 'x', label: 'x' },
     { key: 'y', label: 'y' },
     { key: 'z', label: 'z' },

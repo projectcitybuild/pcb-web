@@ -3,12 +3,13 @@
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
+use App\Models\MinecraftWorld;
 
 it('shows a home owned by the player', function () {
     $player = MinecraftPlayer::factory()->create();
-    $home = MinecraftHome::factory()->for($player, 'player')->create([
+    $world = MinecraftWorld::factory()->create(['name' => 'survival']);
+    $home = MinecraftHome::factory()->for($player, 'player')->for($world, 'world')->create([
         'name' => 'base',
-        'world' => 'survival',
         'x' => 10,
         'y' => 64,
         'z' => -5,
@@ -19,7 +20,8 @@ it('shows a home owned by the player', function () {
         ->assertJsonPath('id', $home->id)
         ->assertJsonPath('player_id', $player->id)
         ->assertJsonPath('name', 'base')
-        ->assertJsonPath('world', 'survival')
+        ->assertJsonPath('world_uuid', $world->uuid)
+        ->assertJsonPath('world_name', 'survival')
         ->assertJsonPath('x', 10)
         ->assertJsonPath('y', 64)
         ->assertJsonPath('z', -5);

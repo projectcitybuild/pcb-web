@@ -40,6 +40,11 @@ export const CommandExecutionOutcome = {
     "unknown": "unknown",
 } as const
 
+export const DeletionRiskLevel = {
+    "low": "low",
+    "high": "high",
+} as const
+
 export const EnvironmentLevel = {
     "production": "production",
     "staging": "staging",

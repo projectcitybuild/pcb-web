@@ -15,6 +15,17 @@ trait ValidatesCoordinates
         'pitch' => ['required', 'numeric'],
         'yaw' => ['required', 'numeric'],
     ];
+
+    /** For locations that refer to a world by its UUID, instead of by its name */
+    protected array $worldUuidCoordinateRules = [
+        'world_uuid' => ['required', 'uuid'],
+        'x' => ['required', 'numeric'],
+        'y' => ['required', 'numeric'],
+        'z' => ['required', 'numeric'],
+        'pitch' => ['required', 'numeric'],
+        'yaw' => ['required', 'numeric'],
+    ];
+
     protected array $optionalCoordinateRules = [
         'world' => ['string'],
         'x' => ['numeric'],

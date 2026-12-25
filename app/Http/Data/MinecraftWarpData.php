@@ -13,7 +13,8 @@ class MinecraftWarpData extends Data
     public function __construct(
         public int $id,
         public string $name,
-        public string $world,
+        public string $world_uuid,
+        public string $world_name,
         public float $x,
         public float $y,
         public float $z,
@@ -40,7 +41,8 @@ class MinecraftWarpData extends Data
         return new self(
             id: $warp->id,
             name: $warp->name,
-            world: $warp->world,
+            world_uuid: $warp->world->uuid,
+            world_name: $warp->world->name,
             x: $warp->x,
             y: $warp->y,
             z: $warp->z,

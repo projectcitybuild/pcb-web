@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\MinecraftConfig;
 use App\Models\MinecraftWarp;
+use App\Models\MinecraftWorld;
 use App\Models\Server;
 use App\Models\ServerToken;
 use Illuminate\Database\Seeder;
@@ -29,6 +30,7 @@ class DatabaseSeeder extends Seeder
         $this->call(RoleSeeder::class);
         $this->call(OAuthClientSeeder::class);
         $this->call(AccountSeeder::class);
+        $this->call(MinecraftWorldSeeder::class);
         $this->call(MinecraftPlayerSeeder::class);
         $this->call(CommandExecutionSeeder::class);
         $this->call(PlayerSessionSeeder::class);
@@ -46,6 +48,7 @@ class DatabaseSeeder extends Seeder
 
         MinecraftWarp::factory()
             ->count(50)
+            ->recycle(MinecraftWorld::get())
             ->create();
     }
 }

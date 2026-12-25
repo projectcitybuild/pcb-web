@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\MinecraftWarp;
+use App\Models\MinecraftWorld;
 
 class MinecraftWarpFactory extends Factory
 {
@@ -12,7 +13,7 @@ class MinecraftWarpFactory extends Factory
     {
         return [
             'name' => strtolower($this->faker->unique()->firstName),
-            'world' => $this->faker->randomElement(['creative', 'survival', 'monarch']),
+            'world_id' => MinecraftWorld::factory(),
             'x' => $this->faker->numberBetween(0, 20000),
             'y' => $this->faker->numberBetween(0, 20000),
             'z' => $this->faker->numberBetween(0, 20000),

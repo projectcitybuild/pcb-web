@@ -12,12 +12,15 @@ use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
+use App\Http\Data\AdminHomeCreatePageData;
 use App\Http\Data\AdminHomeEditPageData;
 use App\Http\Data\MinecraftHomeData;
+use App\Http\Data\MinecraftWorldData;
 use App\Http\Requests\Admin\Manage\HomeRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
+use App\Models\MinecraftWorld;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -40,7 +43,7 @@ class HomeController extends WebController
         $sortableColumns = [
             'id' => 'id',
             'name' => 'name',
-            'world' => 'world',
+            'world_name' => 'world_name',
             'x' => 'x',
             'y' => 'y',
             'z' => 'z',
@@ -52,7 +55,10 @@ class HomeController extends WebController
         $sortState = $this->adminListSortState($request, $sortableColumns);
 
         $homes = function () use ($sortableColumns, $sortState) {
-            $query = MinecraftHome::with('player');
+            $query = MinecraftHome::with('player', 'world');
+            $query->addSelect([
+                'world_name' => MinecraftWorld::select('name')->whereColumn('minecraft_worlds.id', 'minecraft_homes.world_id'),
+            ]);
             $this->applyAdminListSort($query, $sortableColumns, $sortState, 'created_at');
 
             return $query->paginate(50);
@@ -72,7 +78,9 @@ class HomeController extends WebController
     {
         $this->requires(WebManagePermission::HOMES_EDIT);
 
-        return $this->inertiaRender('Homes/HomeCreate');
+        return $this->inertiaRender('Homes/HomeCreate', new AdminHomeCreatePageData(
+            worlds: MinecraftWorldData::options(),
+        ));
     }
 
     public function store(HomeRequest $request): RedirectResponse
@@ -108,6 +116,7 @@ class HomeController extends WebController
 
         return $this->inertiaRender('Homes/HomeEdit', new AdminHomeEditPageData(
             home: MinecraftHomeData::fromModel($home),
+            worlds: MinecraftWorldData::options(),
         ));
     }
 

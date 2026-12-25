@@ -51,7 +51,8 @@ final class MinecraftPlayerHomeController extends ApiController
         $pageSize = $this->pageSize($validated);
 
         return $this->paginatedData(
-            MinecraftHome::orderBy('name', 'asc')
+            MinecraftHome::with('world')
+                ->orderBy('name', 'asc')
                 ->where('player_id', $player->id)
                 ->paginate($pageSize),
             MinecraftHomeData::class,
@@ -72,7 +73,7 @@ final class MinecraftPlayerHomeController extends ApiController
     {
         $validated = $request->validate([
             'name' => ['required', 'string'],
-            ...$this->coordinateRules,
+            ...$this->worldUuidCoordinateRules,
         ]);
 
         $player = MinecraftPlayer::whereUuid($minecraftUUID)->firstOrFail();
@@ -97,7 +98,7 @@ final class MinecraftPlayerHomeController extends ApiController
     ) {
         $validated = $request->validate([
             'name' => ['required', 'string'],
-            ...$this->coordinateRules,
+            ...$this->worldUuidCoordinateRules,
         ]);
 
         $player = MinecraftPlayer::whereUuid($minecraftUUID)->firstOrFail();

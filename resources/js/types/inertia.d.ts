@@ -86,12 +86,12 @@ declare global {
         'manage/Homes/HomeList': AdminListSort & {
             homes?: AdminPaginator<App.Http.Data.MinecraftHomeData>
         }
-        'manage/Homes/HomeCreate': {}
+        'manage/Homes/HomeCreate': App.Http.Data.AdminHomeCreatePageData
         'manage/Homes/HomeEdit': App.Http.Data.AdminHomeEditPageData
         'manage/Warps/WarpList': AdminListSort & {
             warps?: AdminPaginator<App.Http.Data.MinecraftWarpData>
         }
-        'manage/Warps/WarpCreate': {}
+        'manage/Warps/WarpCreate': App.Http.Data.AdminWarpCreatePageData
         'manage/Warps/WarpEdit': App.Http.Data.AdminWarpEditPageData
         'manage/Worlds/WorldList': AdminListSort & {
             worlds?: AdminPaginator<App.Http.Data.MinecraftWorldData>

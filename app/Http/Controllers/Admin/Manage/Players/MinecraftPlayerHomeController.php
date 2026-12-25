@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin\Manage\Players;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\WebController;
+use App\Http\Data\MinecraftHomeData;
+use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
 
 class MinecraftPlayerHomeController extends WebController
@@ -15,6 +17,9 @@ class MinecraftPlayerHomeController extends WebController
     {
         $this->requires(WebManagePermission::HOMES_VIEW);
 
-        return $player->homes()->paginate(50);
+        return $player->homes()
+            ->with('world')
+            ->paginate(50)
+            ->through(fn (MinecraftHome $home): MinecraftHomeData => MinecraftHomeData::fromModel($home));
     }
 }

@@ -7,6 +7,7 @@ use App\Models\MinecraftBuild;
 use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerIp;
+use App\Models\MinecraftWorld;
 use App\Models\PlayerOpElevation;
 use Illuminate\Database\Seeder;
 
@@ -39,10 +40,13 @@ class MinecraftPlayerSeeder extends Seeder
 
     private function createHomes($players)
     {
+        $worlds = MinecraftWorld::get();
+
         for ($i = 0; $i < 50; $i++) {
             $player = $players->random();
 
             MinecraftHome::factory(rand(1, 6))
+                ->recycle($worlds)
                 ->create(['player_id' => $player]);
         }
     }

@@ -12,6 +12,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
+/**
+ * @property int $world_id
+ * @property-read MinecraftWorld $world
+ */
 class MinecraftHome extends Model implements AuditableContract, LinkableAuditModel
 {
     use Auditable;
@@ -22,7 +26,7 @@ class MinecraftHome extends Model implements AuditableContract, LinkableAuditMod
     protected $auditInclude = [
         'player_id',
         'name',
-        'world',
+        'world_id',
         'x',
         'y',
         'z',
@@ -32,7 +36,7 @@ class MinecraftHome extends Model implements AuditableContract, LinkableAuditMod
     protected $fillable = [
         'player_id',
         'name',
-        'world',
+        'world_id',
         'x',
         'y',
         'z',
@@ -55,6 +59,15 @@ class MinecraftHome extends Model implements AuditableContract, LinkableAuditMod
         );
     }
 
+    /** @return BelongsTo<MinecraftWorld, $this> */
+    public function world(): BelongsTo
+    {
+        return $this->belongsTo(
+            related: MinecraftWorld::class,
+            foreignKey: 'world_id',
+        );
+    }
+
     public function getActivitySubjectLink(): ?string
     {
         return route(RoutesWebAdmin::MANAGE_HOMES_INDEX);
@@ -69,6 +82,7 @@ class MinecraftHome extends Model implements AuditableContract, LinkableAuditMod
     {
         return AuditAttributes::build()
             ->addRelationship('player_id', MinecraftPlayer::class)
-            ->add('name', 'world', 'x', 'y', 'z', 'pitch', 'yaw');
+            ->addRelationship('world_id', MinecraftWorld::class)
+            ->add('name', 'x', 'y', 'z', 'pitch', 'yaw');
     }
 }

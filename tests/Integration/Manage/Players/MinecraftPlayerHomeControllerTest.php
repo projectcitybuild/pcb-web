@@ -19,7 +19,8 @@ it('lists only the homes owned by the player', function () {
         ->assertOk()
         ->assertJsonPath('total', 1)
         ->assertJsonPath('data.0.id', $home->id)
-        ->assertJsonPath('data.0.name', 'base');
+        ->assertJsonPath('data.0.name', 'base')
+        ->assertJsonPath('data.0.world_name', $home->world->name);
 });
 
 it('forbids listing player homes without the home view permission', function () {

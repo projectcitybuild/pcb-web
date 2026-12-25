@@ -4,13 +4,16 @@ use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Models\Account;
 use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
+use App\Models\MinecraftWorld;
 use App\Models\Role;
+
+const HOME_WORLD_UUID = '7c1d8a9f-3e66-4a8b-8b64-2a3b4c5d6e7f';
 
 function homePayload(array $overrides = []): array
 {
     return [
         'name' => 'spawn',
-        'world' => 'world',
+        'world_uuid' => HOME_WORLD_UUID,
         'x' => 1,
         'y' => 2,
         'z' => 3,
@@ -55,7 +58,7 @@ describe('validation', function () {
             ->assertUnprocessable()
             ->assertJsonValidationErrors([
                 'name' => 'The name field is required.',
-                'world' => 'The world field is required.',
+                'world_uuid' => 'The world uuid field is required.',
                 'x' => 'The x field is required.',
                 'yaw' => 'The yaw field is required.',
             ]);
@@ -94,6 +97,7 @@ it('returns 404 when the player does not exist', function () {
 
 it('creates a home for a player', function () {
     $player = MinecraftPlayer::factory()->create();
+    $world = MinecraftWorld::factory()->create(['uuid' => HOME_WORLD_UUID]);
 
     $this->withServerToken()
         ->postJson("http://api.localhost/v3/players/{$player->uuid}/homes", homePayload())
@@ -101,7 +105,8 @@ it('creates a home for a player', function () {
         ->assertJsonFragment([
             'name' => 'spawn',
             'player_id' => $player->id,
-            'world' => 'world',
+            'world_uuid' => HOME_WORLD_UUID,
+            'world_name' => $world->name,
             'x' => 1,
             'y' => 2,
             'z' => 3,
@@ -112,13 +117,25 @@ it('creates a home for a player', function () {
     $this->assertDatabaseHas(MinecraftHome::class, [
         'player_id' => $player->id,
         'name' => 'spawn',
-        'world' => 'world',
+        'world_id' => $world->id,
         'x' => 1,
         'y' => 2,
         'z' => 3,
         'pitch' => 4,
         'yaw' => 5,
     ]);
+});
+
+it('adds an unknown world with a placeholder name', function () {
+    $player = MinecraftPlayer::factory()->create();
+
+    $this->withServerToken()
+        ->postJson("http://api.localhost/v3/players/{$player->uuid}/homes", homePayload())
+        ->assertCreated()
+        ->assertJsonPath('world_name', 'Unnamed world '.HOME_WORLD_UUID);
+
+    expect(MinecraftHome::sole()->world_id)
+        ->toBe(MinecraftWorld::where('uuid', HOME_WORLD_UUID)->sole()->id);
 });
 
 it('rejects a new home once a player without bonus roles has one home', function () {

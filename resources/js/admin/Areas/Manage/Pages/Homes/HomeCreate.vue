@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import ManageFormPage from '../../../../Components/ManageFormPage.vue'
 import HomeForm from './Partials/HomeForm.vue'
+
+const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Homes/HomeCreate']>()
 </script>
 
 <template>
     <ManageFormPage title="Create Home" description="Register a saved location for a Minecraft player.">
-        <HomeForm method="post" url="/manage/homes" />
+        <HomeForm :worlds="props.worlds" method="post" url="/manage/homes" />
     </ManageFormPage>
 </template>

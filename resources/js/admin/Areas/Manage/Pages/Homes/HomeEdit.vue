@@ -7,6 +7,6 @@ const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/H
 
 <template>
     <ManageFormPage title="Edit Home" description="Update this saved Minecraft player location.">
-        <HomeForm :home="props.home" method="put" :url="`/manage/homes/${props.home.id}`" />
+        <HomeForm :home="props.home" :worlds="props.worlds" method="put" :url="`/manage/homes/${props.home.id}`" />
     </ManageFormPage>
 </template>

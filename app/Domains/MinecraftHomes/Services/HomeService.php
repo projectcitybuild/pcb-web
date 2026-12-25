@@ -8,6 +8,7 @@ use App\Domains\Entitlements\Services\EntitlementService;
 use App\Domains\MinecraftHomes\Data\HomeCount;
 use App\Domains\MinecraftHomes\Exceptions\HomeAlreadyExistsException;
 use App\Domains\MinecraftHomes\Exceptions\HomeLimitReachedException;
+use App\Domains\MinecraftWorlds\Services\MinecraftWorldResolver;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Models\MinecraftHome;
@@ -20,6 +21,7 @@ class HomeService
 
     public function __construct(
         private readonly EntitlementService $entitlementService,
+        private readonly MinecraftWorldResolver $worlds,
     ) {}
 
     public function count(MinecraftPlayer $player): ?HomeCount
@@ -57,7 +59,7 @@ class HomeService
         return MinecraftHome::create([
             'name' => $name,
             'player_id' => $player->id,
-            ...$coordinate->toArray(),
+            ...$this->worlds->withWorldId($coordinate->toArray()),
         ]);
     }
 
@@ -81,7 +83,7 @@ class HomeService
         $home->update([
             'name' => $name,
             'player_id' => $player->id,
-            ...$coordinate->toArray(),
+            ...$this->worlds->withWorldId($coordinate->toArray()),
         ]);
 
         return $home;
