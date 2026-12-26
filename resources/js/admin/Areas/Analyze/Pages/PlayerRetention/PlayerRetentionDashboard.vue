@@ -4,6 +4,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { Routes } from '@/admin/Navigation/Routes'
 import Card from '@/admin/Components/Ui/Card.vue'
 import ErrorAlert from '@/admin/Components/Ui/ErrorAlert.vue'
+import FunnelChart from '@/admin/Components/Charts/FunnelChart.vue'
 import HeatmapTable from '@/admin/Components/Charts/HeatmapTable.vue'
 import PageHeader from '@/admin/Components/Page/PageHeader.vue'
 import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
@@ -63,6 +64,13 @@ const chartColumns = computed(() => props.timeline.map(({ start, newPlayers, ret
     timestamp: start,
     values: { newPlayers, returningPlayers },
 })))
+
+const funnelSteps = computed(() => [
+    { key: 'joined', label: 'Joined', description: 'Played for the first time', value: props.retentionFunnel.players },
+    { key: 'day1', label: 'Came back', description: 'Played again on a later day', value: props.retentionFunnel.day1 },
+    { key: 'day7', label: 'Stayed a week', description: 'Still played 7 or more days after joining', value: props.retentionFunnel.day7 },
+    { key: 'day30', label: 'Stayed a month', description: 'Still played 30 or more days after joining', value: props.retentionFunnel.day30 },
+])
 
 const retentionWindows = [
     { key: 'day1', label: 'Days 1–7' },
@@ -185,6 +193,20 @@ function applyFilters(): void {
                 <h2 id="recent-heading" class="text-lg font-semibold text-foreground">Recent players</h2>
                 <p class="mt-1 text-sm text-muted">These look back from today, so the date range does not apply here.</p>
             </div>
+
+            <Card class="space-y-4">
+                <div>
+                    <h3 class="text-base font-semibold text-foreground">How long do new players stay?</h3>
+                    <p class="mt-1 text-sm text-muted">
+                        Players who joined in the last {{ cohorts.length }} weeks, and how long they kept playing in their first 36 days.
+                        Weeks whose players have not all had 36 days yet are left out.
+                    </p>
+                </div>
+                <FunnelChart v-if="retentionFunnel.players > 0" label="How long new players stay" :steps="funnelSteps" />
+                <p v-else class="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted">
+                    Nobody who joined in these weeks has had 36 days yet.
+                </p>
+            </Card>
 
             <div class="grid items-start gap-4 xl:grid-cols-2">
                 <Card class="min-w-0 space-y-4">

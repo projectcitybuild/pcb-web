@@ -134,6 +134,31 @@ it('counts the new players of a week who came back in each window', function () 
     );
 });
 
+it('counts a new player in the funnel for as long as they kept playing', function () {
+    // The week of 1 June, for which every window has passed. Each player played last on a later step.
+    ($this->playerWithSessions)('2026-06-01 10:00:00', ['2026-06-01 10:00:00', '2026-06-01 18:00:00']);
+    ($this->playerWithSessions)('2026-06-01 10:00:00', ['2026-06-01 10:00:00', '2026-06-07 10:00:00']);
+    ($this->playerWithSessions)('2026-06-01 10:00:00', ['2026-06-01 10:00:00', '2026-06-30 10:00:00']);
+    ($this->playerWithSessions)('2026-06-01 10:00:00', ['2026-06-01 10:00:00', '2026-07-07 10:00:00']);
+    // Came back only after the last window, which players who joined later have not had the time to do.
+    ($this->playerWithSessions)('2026-06-01 10:00:00', ['2026-06-01 10:00:00', '2026-07-08 10:00:00']);
+
+    ($this->visitPage)()->assertInertia(fn (Assert $page) => $page
+        ->where('retentionFunnel', ['players' => 5, 'day1' => 3, 'day7' => 2, 'day30' => 1])
+    );
+});
+
+it('leaves a week out of the funnel until every window has passed', function (string $today, int $players) {
+    ($this->playerWithSessions)('2026-06-01 10:00:00', ['2026-06-01 10:00:00', '2026-06-02 10:00:00']);
+    $this->travelTo($today);
+
+    ($this->visitPage)()->assertInertia(fn (Assert $page) => $page->where('retentionFunnel.players', $players));
+})->with([
+    // Someone who joined on Sunday 7 June has until the end of 13 July.
+    'last day of the last window' => ['2026-07-13 23:59:59', 0],
+    'the day after' => ['2026-07-14 00:00:00', 1],
+]);
+
 it('does not report a window until it has passed for the whole week', function (string $today, ?int $returned) {
     ($this->playerWithSessions)('2026-06-01 10:00:00', ['2026-06-01 10:00:00', '2026-06-02 10:00:00']);
     $this->travelTo($today);

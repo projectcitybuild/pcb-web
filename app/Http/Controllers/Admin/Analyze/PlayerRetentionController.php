@@ -23,13 +23,16 @@ final class PlayerRetentionController extends WebController
 
         $range = $this->dayRange($request->validate($this->dayRangeRules($request)));
 
+        $newPlayers = $retention->recentNewPlayers();
+
         return $this->inertiaRender('PlayerRetention/PlayerRetentionDashboard', new AdminPlayerRetentionPageData(
             ...$retention->activity($range),
             filters: [
                 'from' => $range->firstDay->toDateString(),
                 'to' => $range->lastDay->toDateString(),
             ],
-            cohorts: $retention->cohorts(),
+            cohorts: $newPlayers['cohorts'],
+            retentionFunnel: $newPlayers['retentionFunnel'],
             lapsedRegulars: $retention->lapsedRegulars(),
         ));
     }

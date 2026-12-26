@@ -5,6 +5,7 @@ import { Routes } from '@/admin/Navigation/Routes'
 import Card from '@/admin/Components/Ui/Card.vue'
 import EmptyState from '@/admin/Components/Ui/EmptyState.vue'
 import ErrorAlert from '@/admin/Components/Ui/ErrorAlert.vue'
+import FunnelChart from '@/admin/Components/Charts/FunnelChart.vue'
 import PageHeader from '@/admin/Components/Page/PageHeader.vue'
 import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import AnalyticsFilterCard from '@/admin/Areas/Analyze/AnalyticsFilterCard.vue'
@@ -32,23 +33,12 @@ const stepLabels: Record<typeof props.steps[number]['step'], { label: string, de
 }
 
 const joined = computed(() => props.steps[0]?.reached ?? 0)
-const rows = computed(() => props.steps.map((step, index) => {
-    const before = props.steps[index - 1]?.reached ?? null
-
-    return {
-        ...step,
-        ...stepLabels[step.step],
-        share: share(step.reached, joined.value),
-        lost: before === null || before === 0 ? null : before - step.reached,
-        lostShare: before === null ? 0 : share(before - step.reached, before),
-        /** Took this step without one of the steps before it. */
-        skippedAhead: step.players - step.reached,
-    }
-}))
-
-function share(part: number, whole: number): number {
-    return whole === 0 ? 0 : Math.round((part / whole) * 100)
-}
+const funnelSteps = computed(() => props.steps.map(({ step, reached, players }) => ({
+    key: step,
+    ...stepLabels[step],
+    value: reached,
+    note: players > reached ? `${(players - reached).toLocaleString()} more did this without every step above.` : undefined,
+})))
 
 function applyFilters(): void {
     router.get(Routes.analyze.newPlayers, { ...filters }, {
@@ -90,7 +80,7 @@ function applyFilters(): void {
             <div>
                 <h2 class="text-base font-semibold text-foreground">From first join to first payment</h2>
                 <p class="mt-1 text-sm text-muted">
-                    Players who first joined in this range, and what they have done since. Each bar counts players who also took every step above it.
+                    Players who first joined in this range, and what they have done since. Each step counts players who also took every step above it.
                     Recent players have had less time, so compare ranges that ended a while ago.
                 </p>
             </div>
@@ -101,31 +91,7 @@ function applyFilters(): void {
                 description="Players who joined before sessions were recorded are left out. Try a longer date range."
                 :icon="Icons.users"
             />
-            <ol v-else class="space-y-5" aria-label="Steps of new players">
-                <li v-for="row in rows" :key="row.step">
-                    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                        <p class="text-sm">
-                            <span class="font-medium text-foreground">{{ row.label }}</span>
-                            <span class="ml-2 text-muted">{{ row.description }}</span>
-                        </p>
-                        <p class="text-sm tabular-nums text-foreground">
-                            <span class="font-semibold">{{ row.reached.toLocaleString() }}</span>
-                            <span class="ml-2 inline-block w-10 text-right text-muted">{{ row.share }}%</span>
-                        </p>
-                    </div>
-                    <div class="mt-1.5 h-6 rounded-sm bg-surface-muted" aria-hidden="true">
-                        <div class="h-full rounded-sm bg-accent" :style="{ width: `${(row.reached / joined) * 100}%` }" />
-                    </div>
-                    <p v-if="row.lost !== null || row.skippedAhead > 0" class="mt-1 text-xs text-muted">
-                        <template v-if="row.lost !== null">
-                            {{ row.lost.toLocaleString() }} stopped before this step ({{ row.lostShare }}%).
-                        </template>
-                        <template v-if="row.skippedAhead > 0">
-                            {{ row.skippedAhead.toLocaleString() }} more did this without every step above.
-                        </template>
-                    </p>
-                </li>
-            </ol>
+            <FunnelChart v-else label="Steps of new players" :steps="funnelSteps" />
         </Card>
     </div>
 </template>

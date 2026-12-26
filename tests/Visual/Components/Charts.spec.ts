@@ -1,6 +1,7 @@
 import { expect, forEachTheme, test } from '../support/test'
 import { componentHooks, frame } from '../support/visual'
 import ChartGallery from './stories/ChartGallery.vue'
+import FunnelChartStory from './stories/FunnelChartStory.vue'
 import HeatmapTableStory from './stories/HeatmapTableStory.vue'
 import StackedColumnGraphStory from './stories/StackedColumnGraphStory.vue'
 
@@ -26,6 +27,12 @@ forEachTheme((theme) => {
         await mount(StackedColumnGraphStory, { props: { empty: true }, hooksConfig: componentHooks })
 
         await expect(frame(page)).toHaveScreenshot(`column-graph-empty-${theme}.png`)
+    })
+
+    test('funnel with an unchanged, a tiny and an empty step', async ({ mount, page }) => {
+        await mount(FunnelChartStory, { hooksConfig: componentHooks })
+
+        await expect(frame(page)).toHaveScreenshot(`funnel-${theme}.png`)
     })
 
     test('heatmap with labels, and compact', async ({ mount, page }) => {

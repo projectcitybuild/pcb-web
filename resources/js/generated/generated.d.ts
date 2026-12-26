@@ -616,6 +616,12 @@ declare namespace App {
                             day7: number | null;
                             day30: number | null;
                         }[];
+                        retentionFunnel: {
+                            players: number;
+                            day1: number;
+                            day7: number;
+                            day30: number;
+                        };
                         lapsedRegulars: {
                             total: number;
                             players: {

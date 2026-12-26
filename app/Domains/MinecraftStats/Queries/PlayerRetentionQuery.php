@@ -75,9 +75,15 @@ final readonly class PlayerRetentionQuery
      * How many of the players who joined in each recent week came back, oldest week first. A count is null until the
      * whole window has passed for everybody who joined that week.
      *
-     * @return list<array{week: string, players: int, day1: int|null, day7: int|null, day30: int|null}>
+     * The windows do not contain each other, so the funnel counts who played in a window or later instead. It stops at
+     * the end of the last window, and leaves out unfinished weeks, so that everybody had the same time to come back.
+     *
+     * @return array{
+     *     cohorts: list<array{week: string, players: int, day1: int|null, day7: int|null, day30: int|null}>,
+     *     retentionFunnel: array{players: int, day1: int, day7: int, day30: int},
+     * }
      */
-    public function cohorts(): array
+    public function recentNewPlayers(): array
     {
         $today = CarbonImmutable::today('UTC');
         $firstWeek = $today->startOfWeek(CarbonImmutable::MONDAY)->subWeeks(self::COHORT_WEEKS - 1);
@@ -90,13 +96,15 @@ final readonly class PlayerRetentionQuery
             $playersByWeek[$week][$playerId] = $joinDay;
         }
 
+        $lastDay = max(self::RETENTION_WINDOWS) + self::RETENTION_WINDOW_DAYS - 1;
         $cohorts = [];
+        $funnelPlayers = [];
         for ($index = 0; $index < self::COHORT_WEEKS; $index++) {
             $week = $firstWeek->addWeeks($index);
             $players = $playersByWeek[$week->toDateString()] ?? [];
             $returned = array_map(
                 fn (int $startDay): ?int => $week->addDays(6 + $startDay + self::RETENTION_WINDOW_DAYS - 1)->lt($today)
-                    ? $this->countReturned($players, $daysPlayed, $startDay)
+                    ? $this->countReturned($players, $daysPlayed, $startDay, $startDay + self::RETENTION_WINDOW_DAYS - 1)
                     : null,
                 self::RETENTION_WINDOWS,
             );
@@ -105,9 +113,22 @@ final readonly class PlayerRetentionQuery
                 'players' => count($players),
                 ...$returned,
             ];
+
+            if ($week->addDays(6 + $lastDay)->lt($today)) {
+                $funnelPlayers += $players;
+            }
         }
 
-        return $cohorts;
+        return [
+            'cohorts' => $cohorts,
+            'retentionFunnel' => [
+                'players' => count($funnelPlayers),
+                ...array_map(
+                    fn (int $startDay): int => $this->countReturned($funnelPlayers, $daysPlayed, $startDay, $lastDay),
+                    self::RETENTION_WINDOWS,
+                ),
+            ],
+        ];
     }
 
     /**
@@ -244,17 +265,19 @@ final readonly class PlayerRetentionQuery
     }
 
     /**
+     * How many players played from `$startDay` to `$endDay` days after they joined, both included.
+     *
      * @param  array<int, string>  $joinDays
      * @param  array<int, array<string, true>>  $daysPlayed
      */
-    private function countReturned(array $joinDays, array $daysPlayed, int $startDay): int
+    private function countReturned(array $joinDays, array $daysPlayed, int $startDay, int $endDay): int
     {
         $returned = 0;
 
         foreach ($joinDays as $playerId => $joinDay) {
             $windowStart = CarbonImmutable::parse($joinDay, 'UTC')->addDays($startDay);
             $windowDays = [];
-            for ($index = 0; $index < self::RETENTION_WINDOW_DAYS; $index++) {
+            for ($index = 0; $index <= $endDay - $startDay; $index++) {
                 $windowDays[$windowStart->addDays($index)->toDateString()] = true;
             }
 
