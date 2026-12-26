@@ -7,6 +7,7 @@
         "generate:contracts": "php artisan scramble:export --api=v3 --path=docs/openapi/v3.json && php artisan typescript:transform && npm run generate:openapi-types",
         "generate:openapi-types": "openapi-typescript docs/openapi/v3.json -o resources/js/generated/openapi.d.ts && node scripts/generate-openapi-enums.mjs",
         "test:openapi-enums": "node --test scripts/generate-openapi-enums.test.mjs",
+        "test:unit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/Unit/**/*.test.ts\"",
         "test:visual": "playwright test -c playwright-ct.config.ts",
         "test:visual:update": "playwright test -c playwright-ct.config.ts --update-snapshots",
         "test:e2e": "playwright test -c playwright-e2e.config.ts"

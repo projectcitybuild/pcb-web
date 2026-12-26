@@ -12,6 +12,8 @@
         "lib": ["DOM", "ESNext"],
         "strict": true,
         "skipLibCheck": true,
+        "noEmit": true,
+        "allowImportingTsExtensions": true,
         "types": ["vite/client", "node"],
         "paths": {
             "@/*": ["./resources/js/*"]
@@ -21,6 +23,7 @@
         "resources/js/**/*.ts",
         "resources/js/**/*.vue",
         "resources/js/**/*.d.ts",
+        "tests/Unit/**/*.ts",
         "tests/Visual/**/*.ts",
         "tests/Visual/**/*.vue",
         "tests/E2E/**/*.ts",

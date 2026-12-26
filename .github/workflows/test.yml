@@ -58,6 +58,11 @@ jobs:
         with:
           command: npm run typecheck
 
+      - name: Run frontend unit tests
+        uses: $/.github/actions/run-in-devcontainer
+        with:
+          command: npm run test:unit
+
       - name: Prepare Laravel
         uses: $/.github/actions/run-in-devcontainer
         with:
