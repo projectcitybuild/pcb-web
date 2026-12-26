@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Analyze;
 
-use App\Domains\MinecraftStats\Queries\ServerAnalyticsQuery;
+use App\Domains\Analytics\Queries\ServerAnalyticsQuery;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebAnalyzePermission;
 use App\Http\Controllers\Admin\RendersAdminApp;

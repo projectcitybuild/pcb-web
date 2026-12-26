@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\MinecraftStats\Queries;
+namespace App\Domains\Analytics\Queries;
 
 use App\Core\Data\DayRange;
 use App\Models\MinecraftPlayerSession;

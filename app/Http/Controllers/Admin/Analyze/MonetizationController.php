@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Analyze;
 
-use App\Domains\MinecraftStats\Queries\MonetizationQuery;
+use App\Domains\Analytics\Queries\MonetizationQuery;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebAnalyzePermission;
 use App\Domains\Permissions\WebManagePermission;
