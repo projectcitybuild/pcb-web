@@ -538,8 +538,8 @@ declare namespace App {
                         steps: Array<{
                             step:
                                 | "joined"
-                                | "returned"
                                 | "linked_account"
+                                | "returned"
                                 | "applied_for_builder_rank"
                                 | "set_home";
                             reached: number;

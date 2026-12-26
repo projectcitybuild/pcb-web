@@ -25,8 +25,8 @@ watch(() => props.filters, (currentFilters) => {
 
 const stepLabels: Record<typeof props.steps[number]['step'], { label: string, description: string }> = {
     joined: { label: 'Joined', description: 'Played on the server for the first time' },
-    returned: { label: 'Came back', description: 'Played again on a later day' },
     linked_account: { label: 'Linked an account', description: 'Has a website account linked now' },
+    returned: { label: 'Came back', description: 'Played again on a later day' },
     applied_for_builder_rank: { label: 'Applied for builder rank', description: 'Has sent at least one application, whatever the outcome' },
     set_home: { label: 'Set a home', description: 'Has at least one home now' },
 }

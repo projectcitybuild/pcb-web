@@ -30,7 +30,7 @@ beforeEach(function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('NewPlayers/NewPlayerFunnel')
-            ->where('steps', fn ($steps): bool => collect($steps)->pluck('step')->all() === ['joined', 'returned', 'linked_account', 'applied_for_builder_rank', 'set_home']
+            ->where('steps', fn ($steps): bool => collect($steps)->pluck('step')->all() === ['joined', 'linked_account', 'returned', 'applied_for_builder_rank', 'set_home']
                 && collect($steps)->pluck('reached')->all() === $reached
                 && collect($steps)->pluck('players')->all() === $players)
         );
@@ -58,7 +58,7 @@ it('counts who took each step, and who also took every step before it', function
 
     ($this->playerJoining)('2026-07-03 10:00:00', '2026-07-03 20:00:00');
 
-    ($this->assertSteps)(reached: [3, 2, 1, 1, 1], players: [3, 2, 1, 1, 2]);
+    ($this->assertSteps)(reached: [3, 1, 1, 1, 1], players: [3, 1, 2, 1, 2]);
 });
 
 it('leaves out players who joined outside the range', function () {

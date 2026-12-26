@@ -10,7 +10,7 @@ final readonly class NewPlayerFunnelQuery
     /**
      * In the order that players are expected to take them.
      */
-    private const STEPS = ['joined', 'returned', 'linked_account', 'applied_for_builder_rank', 'set_home'];
+    private const STEPS = ['joined', 'linked_account', 'returned', 'applied_for_builder_rank', 'set_home'];
 
     public function __construct(
         private NewPlayersQuery $newPlayers,
