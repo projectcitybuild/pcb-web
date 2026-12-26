@@ -27,7 +27,8 @@ describe('index', function () {
         $mostVoted = MinecraftBuild::factory()->for($owner, 'player')->create(['votes' => 9]);
         $middle = MinecraftBuild::factory()->for($owner, 'player')->create(['votes' => 4]);
 
-        $this->getJson('http://api.localhost/v3/builds')
+        $this->withServerToken()
+            ->getJson('http://api.localhost/v3/builds')
             ->assertOk()
             ->assertJsonPath('total', 3)
             ->assertJsonPath('data.0.id', $mostVoted->id)
@@ -39,14 +40,16 @@ describe('index', function () {
         $owner = MinecraftPlayer::factory()->create();
         MinecraftBuild::factory()->for($owner, 'player')->count(27)->create();
 
-        $this->getJson('http://api.localhost/v3/builds?page_size=100')
+        $this->withServerToken()
+            ->getJson('http://api.localhost/v3/builds?page_size=100')
             ->assertOk()
             ->assertJsonPath('per_page', 25)
             ->assertJsonCount(25, 'data');
     });
 
     it('rejects a non-positive page size', function () {
-        $this->getJson('http://api.localhost/v3/builds?page_size=0')
+        $this->withServerToken()
+            ->getJson('http://api.localhost/v3/builds?page_size=0')
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['page_size' => 'The page size must be greater than 0.']);
     });
@@ -61,7 +64,8 @@ describe('show', function () {
             'votes' => 3,
         ]);
 
-        $this->getJson("http://api.localhost/v3/builds/{$build->id}")
+        $this->withServerToken()
+            ->getJson("http://api.localhost/v3/builds/{$build->id}")
             ->assertOk()
             ->assertJsonPath('id', $build->id)
             ->assertJsonPath('name', 'castle')
@@ -72,7 +76,8 @@ describe('show', function () {
     });
 
     it('returns 404 for an unknown build', function () {
-        $this->getJson('http://api.localhost/v3/builds/999999')
+        $this->withServerToken()
+            ->getJson('http://api.localhost/v3/builds/999999')
             ->assertNotFound();
     });
 });

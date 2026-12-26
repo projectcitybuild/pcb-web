@@ -28,6 +28,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Session\TokenMismatchException;
 use Illuminate\Validation\ValidationException;
 use League\OAuth2\Server\Exception\OAuthServerException;
@@ -81,6 +82,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'require-server-token' => RequireServerToken::class,
             'deleted-account.read-only' => PreventChangesToDeletedAccount::class,
         ]);
+        // A request without a valid token must not learn if a record exists, or use up the rate limit of a player
+        $middleware->prependToPriorityList(before: ThrottleRequests::class, prepend: RequireServerToken::class);
         // Spaces around the text of a cosmetic are part of it, such as the space before the name of the player
         $middleware->trimStrings(except: ['settings.before', 'settings.after', 'settings.prefix', 'settings.suffix']);
         // Stripe webhooks need to bypass Laravel's CSRF protection

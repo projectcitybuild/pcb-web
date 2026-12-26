@@ -88,9 +88,10 @@ Route::domain(config('app.api_url'))->group(function () {
                 });
         });
 
-        Route::prefix('server')
-            ->middleware('require-server-token')
-            ->group(function () {
+        // Everything else is for game servers. Keep new routes in this group, because reads also return private data,
+        // such as the locations of players.
+        Route::middleware('require-server-token')->group(function () {
+            Route::prefix('server')->group(function () {
                 Route::get('config', MinecraftConfigController::class);
                 Route::get('cosmetics', MinecraftCosmeticController::class);
                 Route::post('connection/authorize', MinecraftConnectionAuthController::class);
@@ -124,62 +125,47 @@ Route::domain(config('app.api_url'))->group(function () {
                 Route::post('audit/command/op', [MinecraftOpAuditController::class, 'store']);
             });
 
-        Route::prefix('bans/uuid')
-            ->middleware('require-server-token')
-            ->group(function () {
+            Route::prefix('bans/uuid')->group(function () {
                 Route::post('/', [PlayerBanController::class, 'store'])
                     ->middleware('limit-lock-wait');
                 Route::put('{banId}', [PlayerBanController::class, 'update']);
                 Route::delete('{banId}', [PlayerBanController::class, 'delete']);
             });
 
-        Route::prefix('builds')->group(function () {
-            Route::get('/', [MinecraftBuildController::class, 'index']);
-            Route::post('/', [MinecraftBuildController::class, 'store'])
-                ->middleware('require-server-token');
-            Route::get('names', [MinecraftBuildNameController::class, 'index']);
+            Route::prefix('builds')->group(function () {
+                Route::get('/', [MinecraftBuildController::class, 'index']);
+                Route::post('/', [MinecraftBuildController::class, 'store']);
+                Route::get('names', [MinecraftBuildNameController::class, 'index']);
 
-            Route::get('{build}', [MinecraftBuildController::class, 'show']);
-            Route::put('{build}', [MinecraftBuildController::class, 'update'])
-                ->middleware('require-server-token');
-            Route::delete('{build}', [MinecraftBuildController::class, 'destroy'])
-                ->middleware('require-server-token');
-            Route::patch('{build}/set', [MinecraftBuildController::class, 'patch'])
-                ->middleware('require-server-token');
+                Route::get('{build}', [MinecraftBuildController::class, 'show']);
+                Route::put('{build}', [MinecraftBuildController::class, 'update']);
+                Route::delete('{build}', [MinecraftBuildController::class, 'destroy']);
+                Route::patch('{build}/set', [MinecraftBuildController::class, 'patch']);
 
-            Route::post('{build}/vote', [MinecraftBuildVoteController::class, 'store'])
-                ->middleware('require-server-token');
-            Route::delete('{build}/vote', [MinecraftBuildVoteController::class, 'destroy'])
-                ->middleware('require-server-token');
-        });
+                Route::post('{build}/vote', [MinecraftBuildVoteController::class, 'store']);
+                Route::delete('{build}/vote', [MinecraftBuildVoteController::class, 'destroy']);
+            });
 
-        Route::prefix('warps')->group(function () {
-            Route::get('/', [MinecraftWarpController::class, 'index']);
-            Route::post('/', [MinecraftWarpController::class, 'store'])
-                ->middleware('require-server-token');
-            Route::get('names', [MinecraftWarpNameController::class, 'index']);
-            Route::get('all', [MinecraftWarpController::class, 'bulk']);
+            Route::prefix('warps')->group(function () {
+                Route::get('/', [MinecraftWarpController::class, 'index']);
+                Route::post('/', [MinecraftWarpController::class, 'store']);
+                Route::get('names', [MinecraftWarpNameController::class, 'index']);
+                Route::get('all', [MinecraftWarpController::class, 'bulk']);
 
-            Route::get('{warp}', [MinecraftWarpController::class, 'show']);
-            Route::put('{warp}', [MinecraftWarpController::class, 'update'])
-                ->middleware('require-server-token');
-            Route::delete('{warp}', [MinecraftWarpController::class, 'destroy'])
-                ->middleware('require-server-token');
-        });
+                Route::get('{warp}', [MinecraftWarpController::class, 'show']);
+                Route::put('{warp}', [MinecraftWarpController::class, 'update']);
+                Route::delete('{warp}', [MinecraftWarpController::class, 'destroy']);
+            });
 
-        Route::prefix('players/{minecraft_uuid}')->group(function () {
-            Route::get('/', [MinecraftPlayerController::class, 'show']);
-            Route::patch('/', [MinecraftPlayerController::class, 'update'])
-                ->middleware('require-server-token');
+            Route::prefix('players/{minecraft_uuid}')->group(function () {
+                Route::get('/', [MinecraftPlayerController::class, 'show']);
+                Route::patch('/', [MinecraftPlayerController::class, 'update']);
 
-            Route::get('bans', [MinecraftPlayerBanController::class, 'index']);
+                Route::get('bans', [MinecraftPlayerBanController::class, 'index']);
 
-            Route::put('loadout', [MinecraftPlayerLoadoutController::class, 'update'])
-                ->middleware('require-server-token');
+                Route::put('loadout', [MinecraftPlayerLoadoutController::class, 'update']);
 
-            Route::prefix('mail')
-                ->middleware('require-server-token')
-                ->group(function () {
+                Route::prefix('mail')->group(function () {
                     Route::get('/', [MinecraftPlayerMailController::class, 'index'])->name(RoutesApi::INDEX);
                     Route::post('/', [MinecraftPlayerMailController::class, 'store'])
                         ->middleware('throttle:player-mail-send')
@@ -200,21 +186,17 @@ Route::domain(config('app.api_url'))->group(function () {
                         ->name(RoutesApi::DESTROY);
                 });
 
-            Route::prefix('homes')->group(function () {
-                Route::get('/', [MinecraftPlayerHomeController::class, 'index']);
-                Route::post('/', [MinecraftPlayerHomeController::class, 'store'])
-                    ->middleware('require-server-token');
-                Route::get('names', [MinecraftPlayerHomeNameController::class, 'index']);
-                Route::get('limit', MinecraftPlayerHomeLimitController::class);
+                Route::prefix('homes')->group(function () {
+                    Route::get('/', [MinecraftPlayerHomeController::class, 'index']);
+                    Route::post('/', [MinecraftPlayerHomeController::class, 'store']);
+                    Route::get('names', [MinecraftPlayerHomeNameController::class, 'index']);
+                    Route::get('limit', MinecraftPlayerHomeLimitController::class);
 
-                Route::get('{home}', [MinecraftPlayerHomeController::class, 'show']);
-                Route::put('{home}', [MinecraftPlayerHomeController::class, 'update'])
-                    ->middleware('require-server-token');
-                Route::delete('{home}', [MinecraftPlayerHomeController::class, 'destroy'])
-                    ->middleware('require-server-token');
-            });
+                    Route::get('{home}', [MinecraftPlayerHomeController::class, 'show']);
+                    Route::put('{home}', [MinecraftPlayerHomeController::class, 'update']);
+                    Route::delete('{home}', [MinecraftPlayerHomeController::class, 'destroy']);
+                });
 
-            Route::middleware('require-server-token')->group(function () {
                 Route::get('teleports', [MinecraftPlayerTeleportController::class, 'index']);
                 Route::get('teleports/{teleportId}', [MinecraftPlayerTeleportController::class, 'show'])
                     ->whereUuid('teleportId');

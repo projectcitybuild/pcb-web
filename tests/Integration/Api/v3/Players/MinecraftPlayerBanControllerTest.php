@@ -16,7 +16,8 @@ it('lists every ban for the player', function () {
     ]);
     GamePlayerBan::factory()->bannedPlayer(MinecraftPlayer::factory())->create();
 
-    $this->getJson("http://api.localhost/v3/players/{$player->uuid}/bans")
+    $this->withServerToken()
+        ->getJson("http://api.localhost/v3/players/{$player->uuid}/bans")
         ->assertOk()
         ->assertJsonCount(2)
         ->assertJsonPath('0.id', $activeBan->id)
@@ -40,7 +41,8 @@ it('lists only active bans when requested', function () {
         'expires_at' => '2026-05-20 00:00:00',
     ]);
 
-    $this->getJson("http://api.localhost/v3/players/{$player->uuid}/bans?only_active=1")
+    $this->withServerToken()
+        ->getJson("http://api.localhost/v3/players/{$player->uuid}/bans?only_active=1")
         ->assertOk()
         ->assertJsonCount(1)
         ->assertJsonPath('0.id', $activeBan->id);
@@ -49,7 +51,8 @@ it('lists only active bans when requested', function () {
 it('returns an empty list for an unknown player', function () {
     $uuid = MinecraftUUID::random()->trimmed();
 
-    $this->getJson("http://api.localhost/v3/players/{$uuid}/bans")
+    $this->withServerToken()
+        ->getJson("http://api.localhost/v3/players/{$uuid}/bans")
         ->assertOk()
         ->assertExactJson([]);
 });
@@ -57,13 +60,15 @@ it('returns an empty list for an unknown player', function () {
 it('rejects a non-boolean only_active flag', function () {
     $player = MinecraftPlayer::factory()->create();
 
-    $this->getJson("http://api.localhost/v3/players/{$player->uuid}/bans?only_active=maybe")
+    $this->withServerToken()
+        ->getJson("http://api.localhost/v3/players/{$player->uuid}/bans?only_active=maybe")
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['only_active' => 'The only active field must be true or false.']);
 });
 
 it('rejects an invalid Minecraft UUID', function () {
-    $this->getJson('http://api.localhost/v3/players/invalid/bans')
+    $this->withServerToken()
+        ->getJson('http://api.localhost/v3/players/invalid/bans')
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['uuid' => 'Invalid Minecraft UUID format']);
 });

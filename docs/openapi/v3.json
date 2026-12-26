@@ -232,8 +232,7 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     }
-                },
-                "security": []
+                }
             },
             "post": {
                 "operationId": "minecraftBuild.store",
@@ -338,8 +337,7 @@
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     }
-                },
-                "security": []
+                }
             },
             "put": {
                 "operationId": "minecraftBuild.update",
@@ -573,8 +571,7 @@
                             }
                         }
                     }
-                },
-                "security": []
+                }
             }
         },
         "/v3/builds/{build}/vote": {
@@ -1347,8 +1344,7 @@
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     }
-                },
-                "security": []
+                }
             },
             "patch": {
                 "operationId": "minecraftPlayer.update",
@@ -1506,8 +1502,7 @@
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     }
-                },
-                "security": []
+                }
             }
         },
         "/v3/players/{minecraftUUID}/blocks": {
@@ -2078,8 +2073,7 @@
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     }
-                },
-                "security": []
+                }
             },
             "post": {
                 "operationId": "minecraftPlayerHome.store",
@@ -2200,8 +2194,7 @@
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     }
-                },
-                "security": []
+                }
             },
             "put": {
                 "operationId": "minecraftPlayerHome.update",
@@ -2387,8 +2380,7 @@
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     }
-                },
-                "security": []
+                }
             }
         },
         "/v3/players/{minecraftUUID}/homes/names": {
@@ -2437,8 +2429,7 @@
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     }
-                },
-                "security": []
+                }
             }
         },
         "/v3/server/stats/kills": {
@@ -3969,8 +3960,7 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     }
-                },
-                "security": []
+                }
             },
             "post": {
                 "operationId": "minecraftWarp.store",
@@ -4024,8 +4014,7 @@
                             }
                         }
                     }
-                },
-                "security": []
+                }
             }
         },
         "/v3/warps/{warp}": {
@@ -4059,8 +4048,7 @@
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     }
-                },
-                "security": []
+                }
             },
             "put": {
                 "operationId": "minecraftWarp.update",
@@ -4165,8 +4153,7 @@
                             }
                         }
                     }
-                },
-                "security": []
+                }
             }
         },
         "/v3/bans/uuid": {

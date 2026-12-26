@@ -24,7 +24,8 @@ describe('index', function () {
         $zoo = MinecraftWarp::factory()->create(['name' => 'zoo']);
         $arena = MinecraftWarp::factory()->create(['name' => 'arena']);
 
-        $this->getJson('http://api.localhost/v3/warps')
+        $this->withServerToken()
+            ->getJson('http://api.localhost/v3/warps')
             ->assertOk()
             ->assertJsonPath('total', 2)
             ->assertJsonPath('data.0.id', $arena->id)
@@ -34,7 +35,8 @@ describe('index', function () {
     it('paginates with the requested page size', function () {
         MinecraftWarp::factory()->count(3)->create();
 
-        $this->getJson('http://api.localhost/v3/warps?page_size=2')
+        $this->withServerToken()
+            ->getJson('http://api.localhost/v3/warps?page_size=2')
             ->assertOk()
             ->assertJsonPath('per_page', 2)
             ->assertJsonPath('last_page', 2)
@@ -47,7 +49,8 @@ describe('bulk', function () {
         $zoo = MinecraftWarp::factory()->create(['name' => 'zoo']);
         $arena = MinecraftWarp::factory()->create(['name' => 'arena']);
 
-        $this->getJson('http://api.localhost/v3/warps/all')
+        $this->withServerToken()
+            ->getJson('http://api.localhost/v3/warps/all')
             ->assertOk()
             ->assertJsonCount(2)
             ->assertJsonPath('0.id', $arena->id)
@@ -60,7 +63,8 @@ describe('names', function () {
     it('lists only the id and name of every warp', function () {
         $arena = MinecraftWarp::factory()->create(['name' => 'arena']);
 
-        $this->getJson('http://api.localhost/v3/warps/names')
+        $this->withServerToken()
+            ->getJson('http://api.localhost/v3/warps/names')
             ->assertOk()
             ->assertExactJson([
                 ['id' => $arena->id, 'name' => 'arena'],
@@ -80,7 +84,8 @@ describe('show', function () {
             'yaw' => 180,
         ]);
 
-        $this->getJson("http://api.localhost/v3/warps/{$warp->id}")
+        $this->withServerToken()
+            ->getJson("http://api.localhost/v3/warps/{$warp->id}")
             ->assertOk()
             ->assertJsonPath('id', $warp->id)
             ->assertJsonPath('name', 'arena')
@@ -94,7 +99,8 @@ describe('show', function () {
     });
 
     it('returns 404 for an unknown warp', function () {
-        $this->getJson('http://api.localhost/v3/warps/999999')
+        $this->withServerToken()
+            ->getJson('http://api.localhost/v3/warps/999999')
             ->assertNotFound();
     });
 });

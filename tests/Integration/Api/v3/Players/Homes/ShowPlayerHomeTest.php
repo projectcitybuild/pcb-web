@@ -15,7 +15,8 @@ it('shows a home owned by the player', function () {
         'z' => -5,
     ]);
 
-    $this->getJson("http://api.localhost/v3/players/{$player->uuid}/homes/{$home->id}")
+    $this->withServerToken()
+        ->getJson("http://api.localhost/v3/players/{$player->uuid}/homes/{$home->id}")
         ->assertOk()
         ->assertJsonPath('id', $home->id)
         ->assertJsonPath('player_id', $player->id)
@@ -31,7 +32,8 @@ it('returns 403 when accessing another players home', function () {
     $player = MinecraftPlayer::factory()->create();
     $home = MinecraftHome::factory()->for(MinecraftPlayer::factory(), 'player')->create();
 
-    $this->getJson("http://api.localhost/v3/players/{$player->uuid}/homes/{$home->id}")
+    $this->withServerToken()
+        ->getJson("http://api.localhost/v3/players/{$player->uuid}/homes/{$home->id}")
         ->assertForbidden();
 });
 
@@ -39,13 +41,15 @@ it('returns 404 when the player does not exist', function () {
     $home = MinecraftHome::factory()->for(MinecraftPlayer::factory(), 'player')->create();
     $uuid = MinecraftUUID::random()->trimmed();
 
-    $this->getJson("http://api.localhost/v3/players/{$uuid}/homes/{$home->id}")
+    $this->withServerToken()
+        ->getJson("http://api.localhost/v3/players/{$uuid}/homes/{$home->id}")
         ->assertNotFound();
 });
 
 it('returns 404 when the home does not exist', function () {
     $player = MinecraftPlayer::factory()->create();
 
-    $this->getJson("http://api.localhost/v3/players/{$player->uuid}/homes/999999")
+    $this->withServerToken()
+        ->getJson("http://api.localhost/v3/players/{$player->uuid}/homes/999999")
         ->assertNotFound();
 });

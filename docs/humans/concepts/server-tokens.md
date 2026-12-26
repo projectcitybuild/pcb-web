@@ -1,6 +1,6 @@
 # Server Tokens
 
-A server token is the credential that ties an API request to a Minecraft server. Game servers (and trusted first-party tools like PCBridge) use it to call the `/v3/server` endpoints. This includes fetching the events that the web app has for the server. Everything about a server's identity on the API side comes from its token.
+A server token is the credential that ties an API request to a Minecraft server. Game servers (and trusted first-party tools like PCBridge) use it to call the `/v3` endpoints. This includes fetching the events that the web app has for the server. Everything about a server's identity on the API side comes from its token.
 
 Tokens are not user accounts or Passport clients. They are plain bearer credentials stored in the `minecraft_server_tokens` table, one or more per server.
 
@@ -28,7 +28,9 @@ Requests from a game server must send the token as a bearer header:
 Authorization: Bearer <token>
 ```
 
-The `require-server-token` middleware (`RequireServerToken`) runs before each `/v3/server` route. It does three things:
+The `require-server-token` middleware (`RequireServerToken`) runs before every `/v3` route, reads included, because the responses contain private data such as the last location of a player. The only exception is `/v3/discord`, which has [its own authentication](../deployment/discord-integration.md). The middleware is on one route group in [routes/api.php](../../../routes/api.php), so a new route inside that group needs no extra setup.
+
+The middleware does three things:
 
 1. Reads the `Bearer` value from the header. A missing or malformed header returns `401`.
 2. Looks up the token. An unknown token returns `401`.

@@ -5,7 +5,8 @@ use App\Models\MinecraftPlayer;
 use Illuminate\Testing\Fluent\AssertableJson;
 
 it('rejects an invalid Minecraft UUID', function () {
-    $this->getJson('http://api.localhost/v3/players/invalid')
+    $this->withServerToken()
+        ->getJson('http://api.localhost/v3/players/invalid')
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['uuid' => 'Invalid Minecraft UUID format']);
 });
@@ -13,7 +14,8 @@ it('rejects an invalid Minecraft UUID', function () {
 it('returns 404 if player does not exist', function () {
     $uuid = MinecraftUUID::random();
 
-    $this->getJson("http://api.localhost/v3/players/$uuid")
+    $this->withServerToken()
+        ->getJson("http://api.localhost/v3/players/$uuid")
         ->assertNotFound();
 });
 
@@ -25,7 +27,8 @@ it('returns existing player', function () {
         'mob_kills' => 20,
         'player_kills' => 30,
     ]);
-    $this->getJson("http://api.localhost/v3/players/$player->uuid")
+    $this->withServerToken()
+        ->getJson("http://api.localhost/v3/players/$player->uuid")
         ->assertOk()
         ->assertJson(fn (AssertableJson $json) => $json
             ->where('id', $player->id)

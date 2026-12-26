@@ -11,7 +11,8 @@ it('returns build items with their existing fields and paginator envelope', func
         'name' => 'contract-build',
     ]);
 
-    $this->getJson('http://api.localhost/v3/builds?page_size=1')
+    $this->withServerToken()
+        ->getJson('http://api.localhost/v3/builds?page_size=1')
         ->assertOk()
         ->assertJsonStructure([
             'data' => [[
@@ -29,7 +30,8 @@ it('returns build items with their existing fields and paginator envelope', func
 it('returns warp items with their existing fields and paginator envelope', function () {
     $warp = MinecraftWarp::factory()->create(['name' => 'contract-warp']);
 
-    $this->getJson('http://api.localhost/v3/warps?page_size=1')
+    $this->withServerToken()
+        ->getJson('http://api.localhost/v3/warps?page_size=1')
         ->assertOk()
         ->assertJsonStructure([
             'data' => [[
@@ -50,7 +52,8 @@ it('returns a build with its loaded player fields', function () {
     $player = MinecraftPlayer::factory()->create();
     $build = MinecraftBuild::factory()->create(['player_id' => $player->id]);
 
-    $this->getJson("http://api.localhost/v3/builds/{$build->id}")
+    $this->withServerToken()
+        ->getJson("http://api.localhost/v3/builds/{$build->id}")
         ->assertOk()
         ->assertJsonPath('id', $build->id)
         ->assertJsonPath('player.id', $player->id)
