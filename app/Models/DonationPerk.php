@@ -6,7 +6,6 @@ use App\Core\Domains\Auditing\AuditAttributes;
 use App\Core\Domains\Auditing\Concerns\AppendsSystemAuditTag;
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use App\Core\Utilities\Traits\HasStaticTable;
-use App\Http\Routes\RoutesWebAdmin;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -69,12 +68,6 @@ final class DonationPerk extends Model implements AuditableContract, LinkableAud
     public function donationTier(): BelongsTo
     {
         return $this->belongsTo(DonationTier::class, 'donation_tier_id');
-    }
-
-    public function getActivitySubjectLink(): string
-    {
-        return route(RoutesWebAdmin::MANAGE_DONATIONS_SHOW, $this->donation_id)
-            .'#perk-'.$this->id;
     }
 
     public function getActivitySubjectName(): string

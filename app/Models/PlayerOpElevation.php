@@ -62,11 +62,6 @@ final class PlayerOpElevation extends Model implements AuditableContract, Linkab
             ->latestOfMany();
     }
 
-    public function getActivitySubjectLink(): ?string
-    {
-        return $this->player?->getActivitySubjectLink();
-    }
-
     public function getActivitySubjectName(): string
     {
         return $this->player

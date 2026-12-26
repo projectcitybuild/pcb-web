@@ -41,6 +41,10 @@ arch('domains depend on nothing in the HTTP layer except route names')
         PermissionsServiceProvider::class,
     ]);
 
+arch('models do not depend on the HTTP layer')
+    ->expect('App\Models')
+    ->not->toUse('App\Http');
+
 arch('review discussions do not depend on the domains that are discussed')
     ->expect('App\Domains\ReviewDiscussions')
     ->not->toUse([

@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Core\Domains\Auditing\AuditAttributes;
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use App\Core\Utilities\Traits\HasStaticTable;
-use App\Http\Routes\RoutesWebAdmin;
 use Database\Factories\ShopItemFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -61,11 +60,6 @@ final class ShopItem extends Model implements AuditableContract, LinkableAuditMo
             ->whereNotNull('publishedRevision')
             ->unique('id')
             ->values();
-    }
-
-    public function getActivitySubjectLink(): string
-    {
-        return route(RoutesWebAdmin::MANAGE_SHOP_ITEMS_EDIT, $this);
     }
 
     public function getActivitySubjectName(): string

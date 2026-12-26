@@ -17,6 +17,5 @@ it('falls back to the elevation ID when the player no longer exists', function (
     $elevation = PlayerOpElevation::factory()->create();
     $elevation->setRelation('player', null);
 
-    expect($elevation->getActivitySubjectName())->toBe("OP elevation #{$elevation->id}")
-        ->and($elevation->getActivitySubjectLink())->toBeNull();
+    expect($elevation->getActivitySubjectName())->toBe("OP elevation #{$elevation->id}");
 });

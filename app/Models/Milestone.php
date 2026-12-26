@@ -6,7 +6,6 @@ use App\Core\Domains\Auditing\AuditAttributes;
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use App\Core\Utilities\Traits\HasStaticTable;
 use App\Domains\Milestones\Data\MilestoneType;
-use App\Http\Routes\RoutesWebAdmin;
 use Database\Factories\MilestoneFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -47,11 +46,6 @@ final class Milestone extends Model implements AuditableContract, LinkableAuditM
     public function accountMilestones(): HasMany
     {
         return $this->hasMany(AccountMilestone::class);
-    }
-
-    public function getActivitySubjectLink(): string
-    {
-        return route(RoutesWebAdmin::MANAGE_MILESTONES_EDIT, $this);
     }
 
     public function getActivitySubjectName(): string

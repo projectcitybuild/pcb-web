@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Core\Domains\Auditing\AuditAttributes;
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
-use App\Http\Routes\RoutesWebAdmin;
 use Database\Factories\DiscordRoleMappingFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -38,11 +37,6 @@ final class DiscordRoleMapping extends Model implements AuditableContract, Linka
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
-    }
-
-    public function getActivitySubjectLink(): string
-    {
-        return route(RoutesWebAdmin::MANAGE_DISCORD_ROLE_MAPPINGS_INDEX);
     }
 
     public function getActivitySubjectName(): string

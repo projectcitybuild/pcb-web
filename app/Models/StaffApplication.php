@@ -7,7 +7,6 @@ use App\Domains\ReviewDiscussions\Concerns\HasReviewDiscussions;
 use App\Domains\ReviewQueue\PendingReviewCountsObserver;
 use App\Domains\StaffApplications\Data\StaffApplicationStatus;
 use App\Domains\StaffApplications\Data\StaffTeam;
-use App\Http\Routes\RoutesWebAdmin;
 use Database\Factories\StaffApplicationFactory;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
@@ -91,11 +90,6 @@ final class StaffApplication extends Model implements AuditableContract, Linkabl
     public function scopePending(Builder $query): Builder
     {
         return $query->where('status', StaffApplicationStatus::PENDING);
-    }
-
-    public function getActivitySubjectLink(): string
-    {
-        return route(RoutesWebAdmin::REVIEW_STAFF_APPLICATIONS_SHOW, $this);
     }
 
     public function getActivitySubjectName(): string

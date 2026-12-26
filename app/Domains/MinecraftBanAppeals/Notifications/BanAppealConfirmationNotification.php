@@ -11,6 +11,7 @@ use App\Core\Domains\Discord\Data\DiscordMessage;
 use App\Core\Domains\Discord\Data\DiscordPoll;
 use App\Core\Domains\Discord\Data\DiscordPollMedia;
 use App\Core\Utilities\Redact;
+use App\Domains\MinecraftBanAppeals\BanAppealSignedUrl;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\BanAppeal;
 use Illuminate\Bus\Queueable;
@@ -66,7 +67,7 @@ class BanAppealConfirmationNotification extends Notification implements ShouldQu
             ->greeting('Your ban appeal has been received')
             ->line('You will be sent another email when your appeal has been decided on.')
             ->line('You can check your appeal at any time:')
-            ->action('Check Appeal', $this->banAppeal->showLink());
+            ->action('Check Appeal', BanAppealSignedUrl::for($this->banAppeal));
     }
 
     public function toDiscord($notifiable)

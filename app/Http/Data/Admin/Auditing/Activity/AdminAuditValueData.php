@@ -39,7 +39,7 @@ class AdminAuditValueData extends Data
         if ($value instanceof LinkableAuditModel) {
             return new self(
                 text: $value->getActivitySubjectName() ?? ($value instanceof Model ? class_basename($value).' #'.$value->getKey() : 'Unknown'),
-                href: $value->getActivitySubjectLink(),
+                href: AuditSubjectUrl::for($value),
                 kind: 'link',
             );
         }

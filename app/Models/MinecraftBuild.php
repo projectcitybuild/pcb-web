@@ -59,11 +59,6 @@ class MinecraftBuild extends Model implements AuditableContract, LinkableAuditMo
         );
     }
 
-    public function getActivitySubjectLink(): ?string
-    {
-        return null;
-    }
-
     public function getActivitySubjectName(): ?string
     {
         return $this->name ? "Build: {$this->name}" : "Build #{$this->id}";

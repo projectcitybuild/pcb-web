@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Front\BanAppeal;
 
 use App\Domains\Captcha\Rules\CaptchaRule;
 use App\Domains\HoneyPot\Rules\HoneyPotRule;
+use App\Domains\MinecraftBanAppeals\BanAppealSignedUrl;
 use App\Domains\MinecraftBanAppeals\UseCases\CreateBanAppeal;
 use App\Http\Controllers\WebController;
 use App\Models\GamePlayerBan;
@@ -46,6 +47,6 @@ class BanAppealFormController extends WebController
             unbanReason: $validated->get('unban_reason'),
             account: $request->user(),
         );
-        return redirect($banAppeal->showLink());
+        return redirect(BanAppealSignedUrl::for($banAppeal));
     }
 }

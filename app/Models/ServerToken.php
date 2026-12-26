@@ -7,7 +7,6 @@ use App\Core\Domains\Auditing\AuditAttributes;
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use App\Core\Domains\Auditing\Redactors\MaskedValueRedactor;
 use App\Core\Utilities\Traits\HasStaticTable;
-use App\Http\Routes\RoutesWebAdmin;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -71,11 +70,6 @@ final class ServerToken extends Model implements AuditableContract, LinkableAudi
     public function server(): BelongsTo
     {
         return $this->belongsTo(Server::class, 'server_id');
-    }
-
-    public function getActivitySubjectLink(): string
-    {
-        return route(RoutesWebAdmin::MANAGE_SERVER_TOKENS_EDIT, $this);
     }
 
     public function getActivitySubjectName(): ?string

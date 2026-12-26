@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Core\Domains\Auditing\AuditAttributes;
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use App\Core\Utilities\Traits\HasStaticTable;
-use App\Http\Routes\RoutesWebAdmin;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -66,11 +65,6 @@ class MinecraftHome extends Model implements AuditableContract, LinkableAuditMod
             related: MinecraftWorld::class,
             foreignKey: 'world_id',
         );
-    }
-
-    public function getActivitySubjectLink(): ?string
-    {
-        return route(RoutesWebAdmin::MANAGE_HOMES_INDEX);
     }
 
     public function getActivitySubjectName(): ?string

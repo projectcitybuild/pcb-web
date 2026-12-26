@@ -6,7 +6,6 @@ use App\Core\Domains\Auditing\AuditAttributes;
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use App\Core\Utilities\Traits\HasStaticTable;
 use App\Domains\MinecraftBans\Data\UnbanType;
-use App\Http\Routes\RoutesWebAdmin;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -169,11 +168,6 @@ final class GamePlayerBan extends Model implements AuditableContract, LinkableAu
     public function hasNameChangedSinceBan(): bool
     {
         return $this->banned_alias_at_time !== $this->bannedPlayer->alias;
-    }
-
-    public function getActivitySubjectLink(): string
-    {
-        return route(RoutesWebAdmin::MANAGE_PLAYER_BANS_EDIT, $this);
     }
 
     public function getActivitySubjectName(): string

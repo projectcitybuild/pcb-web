@@ -7,7 +7,6 @@ use App\Core\Utilities\Traits\HasStaticTable;
 use App\Domains\MinecraftBuilderRankApplications\Data\ApplicationStatus;
 use App\Domains\ReviewDiscussions\Concerns\HasReviewDiscussions;
 use App\Domains\ReviewQueue\PendingReviewCountsObserver;
-use App\Http\Routes\RoutesWebAdmin;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -85,11 +84,6 @@ final class BuilderRankApplication extends Model implements AuditableContract, L
     public function scopePending(Builder $query): Builder
     {
         return $query->where('status', ApplicationStatus::PENDING);
-    }
-
-    public function getActivitySubjectLink(): string
-    {
-        return route(RoutesWebAdmin::REVIEW_BUILDER_RANKS_SHOW, $this);
     }
 
     public function getActivitySubjectName(): string

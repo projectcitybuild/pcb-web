@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Core\Domains\Auditing\AuditAttributes;
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use App\Core\Utilities\Traits\HasStaticTable;
-use App\Http\Routes\RoutesWebAdmin;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -46,11 +45,6 @@ final class Event extends Model implements AuditableContract, LinkableAuditModel
     public function trophies(): HasMany
     {
         return $this->hasMany(Trophy::class);
-    }
-
-    public function getActivitySubjectLink(): string
-    {
-        return route(RoutesWebAdmin::MANAGE_EVENTS_EDIT, $this);
     }
 
     public function getActivitySubjectName(): string

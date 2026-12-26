@@ -6,8 +6,6 @@ use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use App\Core\Utilities\Traits\HasStaticTable;
 use App\Domains\MinecraftBanAppeals\Data\BanAppealStatus;
 use App\Domains\ReviewQueue\PendingReviewCountsObserver;
-use App\Http\Routes\RoutesWebAdmin;
-use App\Http\Routes\RoutesWebFront;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,7 +13,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\URL;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
@@ -101,14 +98,6 @@ class BanAppeal extends Model implements AuditableContract, LinkableAuditModel
         return config('discord.webhook_ban_appeal_channel');
     }
 
-    /**
-     * A signed link, so the appellant can open it from their email without signing in.
-     */
-    public function showLink(): string
-    {
-        return URL::signedRoute(RoutesWebFront::FRONT_APPEAL_SHOW, ['banAppeal' => $this]);
-    }
-
     public function getDecisionTempbanDuration()
     {
         if ($this->status != BanAppealStatus::ACCEPTED_TEMPBAN) {
@@ -116,11 +105,6 @@ class BanAppeal extends Model implements AuditableContract, LinkableAuditModel
         }
 
         return $this->gamePlayerBan->expires_at->diffForHumans($this->decided_at, CarbonInterface::DIFF_ABSOLUTE);
-    }
-
-    public function getActivitySubjectLink(): ?string
-    {
-        return route(RoutesWebAdmin::REVIEW_BAN_APPEALS_SHOW, $this);
     }
 
     public function getActivitySubjectName(): ?string

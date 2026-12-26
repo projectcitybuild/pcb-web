@@ -10,11 +10,6 @@ class DummyLinkable implements LinkableAuditModel
         private int $fakeId
     ) {}
 
-    public function getActivitySubjectLink(): ?string
-    {
-        return 'link';
-    }
-
     public function getActivitySubjectName(): ?string
     {
         return 'name';

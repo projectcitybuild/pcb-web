@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use App\Core\Utilities\Traits\HasStaticTable;
-use App\Http\Routes\RoutesWebAdmin;
 use Database\Factories\MinecraftWorldFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -65,11 +64,6 @@ class MinecraftWorld extends Model implements AuditableContract, LinkableAuditMo
                 ->where('from_world_id', $this->id)
                 ->orWhere('to_world_id', $this->id)
                 ->exists();
-    }
-
-    public function getActivitySubjectLink(): ?string
-    {
-        return route(RoutesWebAdmin::MANAGE_MINECRAFT_WORLDS_EDIT, $this);
     }
 
     public function getActivitySubjectName(): ?string

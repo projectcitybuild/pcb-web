@@ -10,7 +10,6 @@ use App\Domains\MinecraftPlayers\AccountAvatarUuidObserver;
 use App\Domains\MinecraftPlayers\Data\MoveMode;
 use App\Domains\MinecraftPlayers\Data\TeleportMode;
 use App\Domains\MinecraftPlayers\Events\PlayerCreatedEvent;
-use App\Http\Routes\RoutesWebAdmin;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -256,11 +255,6 @@ final class MinecraftPlayer extends Model implements AuditableContract, Linkable
     {
         return AuditAttributes::build()
             ->addRelationship('account_id', Account::class);
-    }
-
-    public function getActivitySubjectLink(): string
-    {
-        return route(RoutesWebAdmin::MANAGE_PLAYERS_SHOW, $this);
     }
 
     public function getActivitySubjectName(): string

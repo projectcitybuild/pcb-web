@@ -7,7 +7,6 @@ use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use App\Core\Domains\Payment\Data\ProductKind;
 use App\Core\Utilities\MoneyFormatter;
 use App\Core\Utilities\Traits\HasStaticTable;
-use App\Http\Routes\RoutesWebAdmin;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -76,13 +75,6 @@ final class StripeProduct extends Model implements AuditableContract, LinkableAu
         }
 
         return MoneyFormatter::format($this->unit_amount, $this->currency);
-    }
-
-    public function getActivitySubjectLink(): ?string
-    {
-        return $this->kind === ProductKind::CURRENCY
-            ? route(RoutesWebAdmin::MANAGE_PRODUCTS_EDIT, $this)
-            : null;
     }
 
     public function getActivitySubjectName(): string

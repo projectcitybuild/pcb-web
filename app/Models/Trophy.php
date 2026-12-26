@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Core\Domains\Auditing\AuditAttributes;
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use App\Core\Utilities\Traits\HasStaticTable;
-use App\Http\Routes\RoutesWebAdmin;
 use Database\Factories\TrophyFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -59,11 +58,6 @@ final class Trophy extends Model implements AuditableContract, LinkableAuditMode
     public function eventTitle(): string
     {
         return $this->event->title ?? $this->event_name ?? 'Event';
-    }
-
-    public function getActivitySubjectLink(): string
-    {
-        return route(RoutesWebAdmin::MANAGE_TROPHIES_EDIT, $this);
     }
 
     public function getActivitySubjectName(): string

@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\MinecraftBanAppeals\BanAppealSignedUrl;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
@@ -52,7 +53,7 @@ it('shows the appeal through a signed link', function () {
 it('emails a link that opens the appeal without signing in', function () {
     $banAppeal = BanAppeal::factory()->for(Account::factory())->create(['unban_reason' => 'I was wrongly banned']);
 
-    $this->get($banAppeal->showLink())
+    $this->get(BanAppealSignedUrl::for($banAppeal))
         ->assertOk()
         ->assertSeeText('I was wrongly banned');
 });

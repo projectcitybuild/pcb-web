@@ -6,7 +6,6 @@ use App\Core\Domains\Auditing\AuditAttributes;
 use App\Core\Domains\Auditing\Contracts\LinkableAuditModel;
 use App\Core\Utilities\Traits\HasStaticTable;
 use App\Domains\Perks\Data\PerkStacking;
-use App\Http\Routes\RoutesWebAdmin;
 use Database\Factories\PerkFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -73,11 +72,6 @@ final class Perk extends Model implements AuditableContract, LinkableAuditModel
     public function shopItems(): HasMany
     {
         return $this->hasMany(ShopItemPerk::class);
-    }
-
-    public function getActivitySubjectLink(): string
-    {
-        return route(RoutesWebAdmin::MANAGE_PERKS_EDIT, $this);
     }
 
     public function getActivitySubjectName(): string

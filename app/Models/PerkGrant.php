@@ -79,11 +79,6 @@ final class PerkGrant extends Model implements AuditableContract, LinkableAuditM
         return $this->belongsTo(ShopPurchase::class, 'shop_purchase_id');
     }
 
-    public function getActivitySubjectLink(): ?string
-    {
-        return null;
-    }
-
     public function getActivitySubjectName(): string
     {
         return "Perk Grant {$this->id}";

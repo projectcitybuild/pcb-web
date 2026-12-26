@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Review\BanAppeals;
 
 use App\Core\Data\Exceptions\NotImplementedException;
+use App\Domains\MinecraftBanAppeals\BanAppealSignedUrl;
 use App\Domains\MinecraftBanAppeals\Data\BanAppealStatus;
 use App\Domains\MinecraftBanAppeals\Exceptions\AppealAlreadyDecidedException;
 use App\Domains\MinecraftBanAppeals\Exceptions\NoPlayerForActionException;
@@ -110,7 +111,7 @@ class BanAppealController
             ]);
         }
 
-        $banAppeal->notify(new BanAppealUpdatedNotification($banAppeal->showLink()));
+        $banAppeal->notify(new BanAppealUpdatedNotification(BanAppealSignedUrl::for($banAppeal)));
 
         return to_route(RoutesWebAdmin::REVIEW_BAN_APPEALS_SHOW, $banAppeal)
             ->with(['success' => 'Ban appeal updated and closed']);
