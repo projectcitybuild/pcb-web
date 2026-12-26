@@ -3,6 +3,17 @@ import type { SidebarSection } from '@/admin/Navigation/types'
 
 export const sidebarMenu: SidebarSection[] = [
     {
+        title: 'Players',
+        children: [
+            {
+                title: 'Retention',
+                route: Routes.analyze.playerRetention,
+                icon: 'users',
+                permission: 'web.analyze.view',
+            },
+        ],
+    },
+    {
         title: 'Minecraft',
         children: [
             {

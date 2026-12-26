@@ -6,6 +6,7 @@ declare global {
             commandOptions: string[]
             commands: AdminPaginator<App.Http.Data.Admin.Analyze.AdminCommandUsageRowData>
         }
+        'analyze/PlayerRetention/PlayerRetentionDashboard': App.Http.Data.Admin.Analyze.AdminPlayerRetentionPageData
         'analyze/Server/ServerDashboard': App.Http.Data.Admin.Analyze.AdminServerAnalyticsPageData
     }
 }

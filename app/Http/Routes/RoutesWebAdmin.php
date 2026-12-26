@@ -97,6 +97,7 @@ enum RoutesWebAdmin: string
     case AUDITING_OP_ELEVATIONS_SHOW = 'auditing.op-elevations.show';
     case ANALYZE_INDEX = 'analyze.index';
     case ANALYZE_COMMAND_USAGE = 'analyze.command-usage';
+    case ANALYZE_PLAYER_RETENTION = 'analyze.player-retention';
     case ANALYZE_SERVER = 'analyze.server';
     case MANAGE_ACCOUNTS_DISCORD_DESTROY = 'manage.accounts.discord.destroy';
     case MANAGE_ACCOUNTS_DISCORD_SYNC = 'manage.accounts.discord.sync';

@@ -530,6 +530,51 @@ declare namespace App {
                         failures: number;
                         lastUsedAt: string;
                     };
+                    export type AdminPlayerRetentionPageData = {
+                        filters: {
+                            from: string;
+                            to: string;
+                        };
+                        current: {
+                            dailyActive: number;
+                            weeklyActive: number;
+                            monthlyActive: number;
+                            newPlayers: number;
+                            returningPlayers: number;
+                            medianSessionSeconds: number | null;
+                        };
+                        previous: {
+                            dailyActive: number;
+                            weeklyActive: number;
+                            monthlyActive: number;
+                            newPlayers: number;
+                            returningPlayers: number;
+                            medianSessionSeconds: number | null;
+                        };
+                        interval: "day" | "week";
+                        timeline: {
+                            start: string;
+                            newPlayers: number;
+                            returningPlayers: number;
+                        }[];
+                        cohorts: {
+                            week: string;
+                            players: number;
+                            day1: number | null;
+                            day7: number | null;
+                            day30: number | null;
+                        }[];
+                        lapsedRegulars: {
+                            total: number;
+                            players: {
+                                id: number;
+                                name: string | null;
+                                uuid: string;
+                                daysPlayed: number;
+                                lastPlayedAt: string;
+                            }[];
+                        };
+                    };
                     export type AdminServerAnalyticsPageData = {
                         filters: {
                             from: string;
@@ -2180,6 +2225,7 @@ declare namespace App {
                 | "auditing.op-elevations.show"
                 | "analyze.index"
                 | "analyze.command-usage"
+                | "analyze.player-retention"
                 | "analyze.server"
                 | "manage.accounts.discord.destroy"
                 | "manage.accounts.discord.sync"
