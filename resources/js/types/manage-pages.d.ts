@@ -36,12 +36,12 @@ declare global {
         'manage/Events/EventCreate': {}
         'manage/Events/EventEdit': App.Http.Data.Admin.Manage.Events.AdminEventEditPageData
         'manage/Homes/HomeList': AdminListSort & {
-            homes?: AdminPaginator<App.Http.Data.Api.v3.Players.Homes.MinecraftHomeData>
+            homes?: AdminPaginator<App.Http.Data.Admin.Manage.Homes.AdminHomeData>
         }
         'manage/Homes/HomeCreate': App.Http.Data.Admin.Manage.Homes.AdminHomeCreatePageData
         'manage/Homes/HomeEdit': App.Http.Data.Admin.Manage.Homes.AdminHomeEditPageData
         'manage/Warps/WarpList': AdminListSort & {
-            warps?: AdminPaginator<App.Http.Data.Api.v3.Warps.MinecraftWarpData>
+            warps?: AdminPaginator<App.Http.Data.Admin.Manage.Minecraft.AdminWarpData>
         }
         'manage/Warps/WarpCreate': App.Http.Data.Admin.Manage.Minecraft.AdminWarpCreatePageData
         'manage/Warps/WarpEdit': App.Http.Data.Admin.Manage.Minecraft.AdminWarpEditPageData
@@ -121,7 +121,7 @@ declare global {
         }
         'manage/Permissions/PermissionList': App.Http.Data.Admin.Manage.Permissions.AdminPermissionListPageData
         'manage/Players/PlayerList': AdminListSort & {
-            players?: AdminPaginator<App.Http.Data.Api.v3.Players.MinecraftPlayerData>
+            players?: AdminPaginator<App.Http.Data.Admin.Manage.Players.AdminPlayerListData>
         }
         'manage/Players/PlayerCreate': {}
         'manage/Players/PlayerEdit': App.Http.Data.Admin.Manage.Players.AdminPlayerPageData

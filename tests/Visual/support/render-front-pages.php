@@ -20,7 +20,7 @@ use App\Domains\Leaderboards\Data\LeaderboardStat;
 use App\Domains\MinecraftPlayerMail\UseCases\CountUnreadAccountMail;
 use App\Domains\MinecraftPlayers\PlayerActivityCalendar;
 use App\Domains\MinecraftPlayers\PlayerProfileSummary;
-use App\Http\Data\Api\v3\Players\Social\SocialAccountData;
+use App\Http\Data\Front\Account\Settings\SocialEntryData;
 use App\Http\Middleware\MfaAuthenticated;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
@@ -455,14 +455,12 @@ $pages = [
     },
     'account-social' => function (Application $app) use ($origin) {
         signInToAccountPages($app);
-        $entry = fn (string $name, ?string $uuid): array => [
-            'id' => 1,
-            'data' => new SocialAccountData(
-                name: $name,
-                uuids: $uuid === null ? [] : [$uuid],
-                since: Carbon::parse('2026-01-13T12:00:00Z'),
-            ),
-        ];
+        $entry = fn (string $name, ?string $uuid): SocialEntryData => new SocialEntryData(
+            id: 1,
+            name: $name,
+            avatarUuid: $uuid,
+            since: Carbon::parse('2026-01-13T12:00:00Z'),
+        );
 
         return renderView($app, $origin, 'front.pages.account.settings.social', [
             'incomingRequests' => collect([$entry('NewFriend', playerUuid(1))]),

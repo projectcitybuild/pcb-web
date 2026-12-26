@@ -4,12 +4,10 @@ namespace App\Http\Data\Api\v3\Players;
 
 use App\Domains\MinecraftPlayers\Data\MoveMode;
 use App\Domains\MinecraftPlayers\Data\TeleportMode;
-use App\Http\Data\Admin\Manage\Accounts\AdminAccountData;
 use App\Models\MinecraftPlayer;
 use Carbon\CarbonInterface;
 use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
 
 class MinecraftPlayerData extends Data
@@ -32,7 +30,6 @@ class MinecraftPlayerData extends Data
         public ?float $last_location_pitch,
         public ?float $last_location_yaw,
         public int $sessions,
-        public Optional|int $votes_count,
         public int $play_time,
         public int $afk_time,
         public int $blocks_placed,
@@ -50,16 +47,10 @@ class MinecraftPlayerData extends Data
         public ?CarbonInterface $created_at,
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: 'Y-m-d\\TH:i:s.u\\Z', setTimeZone: 'UTC')]
         public ?CarbonInterface $updated_at,
-        public Optional|AdminAccountData|null $account,
     ) {}
 
-    /**
-     * @param  bool  $canViewEmail  Whether the viewer may see the linked account's full email address.
-     */
-    public static function fromModel(MinecraftPlayer $player, bool $canViewEmail = false): self
+    public static function fromModel(MinecraftPlayer $player): self
     {
-        $votesCount = $player->getAttribute('votes_count');
-
         return new self(
             id: $player->id,
             uuid: $player->uuid,
@@ -78,7 +69,6 @@ class MinecraftPlayerData extends Data
             last_location_pitch: $player->last_location_pitch,
             last_location_yaw: $player->last_location_yaw,
             sessions: $player->sessions,
-            votes_count: $votesCount === null ? Optional::create() : (int) $votesCount,
             play_time: $player->play_time,
             afk_time: $player->afk_time,
             blocks_placed: $player->blocks_placed,
@@ -92,11 +82,6 @@ class MinecraftPlayerData extends Data
             last_connected_at: $player->last_connected_at,
             created_at: $player->created_at,
             updated_at: $player->updated_at,
-            account: match (true) {
-                ! $player->relationLoaded('account') => Optional::create(),
-                $player->account === null => null,
-                default => AdminAccountData::fromModel($player->account, $canViewEmail),
-            },
         );
     }
 }

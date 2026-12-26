@@ -13,7 +13,7 @@ import Input from '@/admin/Components/Ui/Input.vue'
 import { useUnsavedChangesWarning } from '@/admin/Components/Forms/useUnsavedChangesWarning'
 
 interface Props {
-    player?: App.Http.Data.Api.v3.Players.MinecraftPlayerData,
+    player?: App.Http.Data.Admin.Manage.Players.AdminPlayerData,
     method: 'post' | 'put',
     url: string,
 }

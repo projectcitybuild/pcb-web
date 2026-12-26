@@ -6,7 +6,7 @@ import InfinitePagination from '@/admin/Components/Table/InfinitePagination.vue'
 import ErrorAlert from '@/admin/Components/Ui/ErrorAlert.vue'
 
 interface Props {
-    player: App.Http.Data.Api.v3.Players.MinecraftPlayerData
+    player: App.Http.Data.Admin.Manage.Players.AdminPlayerData
     activeTab: string
 }
 

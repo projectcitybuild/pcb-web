@@ -155,3 +155,23 @@ it('keeps domains free of circular dependencies', function () {
 
     expect(array_values($cycle))->toBe([]);
 });
+
+arch('only API code uses the data classes of the API')
+    ->expect('App\Http\Data\Api')
+    ->toOnlyBeUsedIn([
+        'App\Http\Controllers\Api',
+        'App\Http\Data\Api',
+        'App\Http\Requests\Api',
+        CreatePlayerStatsBatchJob::class,
+    ]);
+
+arch('API code does not use the data classes of the admin panel and the website')
+    ->expect([
+        'App\Http\Controllers\Api',
+        'App\Http\Data\Api',
+        'App\Http\Requests\Api',
+    ])
+    ->not->toUse([
+        'App\Http\Data\Admin',
+        'App\Http\Data\Front',
+    ]);

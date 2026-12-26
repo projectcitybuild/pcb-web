@@ -3,7 +3,7 @@
 namespace App\Http\Data\Admin\Manage\Bans;
 
 use App\Domains\MinecraftBans\Data\UnbanType;
-use App\Http\Data\Api\v3\Players\MinecraftPlayerData;
+use App\Http\Data\Admin\Manage\Players\AdminPlayerSummaryData;
 use App\Models\GameIPBan;
 use Carbon\CarbonInterface;
 use Spatie\LaravelData\Attributes\WithTransformer;
@@ -26,8 +26,8 @@ class AdminGameIPBanData extends Data
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: 'Y-m-d\\TH:i:s.u\\Z', setTimeZone: 'UTC')]
         public ?CarbonInterface $unbanned_at,
         public ?UnbanType $unban_type,
-        public Optional|MinecraftPlayerData|null $banner_player,
-        public Optional|MinecraftPlayerData|null $unbanner_player,
+        public Optional|AdminPlayerSummaryData|null $banner_player,
+        public Optional|AdminPlayerSummaryData|null $unbanner_player,
     ) {}
 
     public static function fromModel(GameIPBan $ban): self
@@ -47,7 +47,7 @@ class AdminGameIPBanData extends Data
         );
     }
 
-    private static function loadedPlayer(GameIPBan $ban, string $relation): Optional|MinecraftPlayerData|null
+    private static function loadedPlayer(GameIPBan $ban, string $relation): Optional|AdminPlayerSummaryData|null
     {
         if (! $ban->relationLoaded($relation)) {
             return Optional::create();
@@ -55,6 +55,6 @@ class AdminGameIPBanData extends Data
 
         $player = $ban->getRelation($relation);
 
-        return $player === null ? null : MinecraftPlayerData::fromModel($player);
+        return $player === null ? null : AdminPlayerSummaryData::fromModel($player);
     }
 }

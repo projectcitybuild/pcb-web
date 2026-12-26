@@ -6,7 +6,7 @@ use App\Core\Utilities\Redact;
 use App\Domains\MinecraftBanAppeals\Data\BanAppealStatus;
 use App\Http\Data\Admin\Manage\Accounts\AdminAccountData;
 use App\Http\Data\Admin\Manage\Bans\AdminGamePlayerBanData;
-use App\Http\Data\Api\v3\Players\MinecraftPlayerData;
+use App\Http\Data\Admin\Manage\Players\AdminPlayerSummaryData;
 use App\Models\Account;
 use App\Models\BanAppeal;
 use Carbon\CarbonInterface;
@@ -29,7 +29,7 @@ class AdminBanAppealData extends Data
         public ?string $decision_note,
         public Optional|AdminAccountData|null $account,
         public Optional|AdminGamePlayerBanData|null $game_player_ban,
-        public Optional|MinecraftPlayerData|null $decider_player,
+        public Optional|AdminPlayerSummaryData|null $decider_player,
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: 'Y-m-d\\TH:i:s.u\\Z', setTimeZone: 'UTC')]
         public ?CarbonInterface $created_at,
     ) {}
@@ -60,7 +60,7 @@ class AdminBanAppealData extends Data
                 ? ($banAppeal->gamePlayerBan === null ? null : AdminGamePlayerBanData::fromModel($banAppeal->gamePlayerBan))
                 : Optional::create(),
             decider_player: $banAppeal->relationLoaded('deciderPlayer')
-                ? ($banAppeal->deciderPlayer === null ? null : MinecraftPlayerData::fromModel($banAppeal->deciderPlayer))
+                ? ($banAppeal->deciderPlayer === null ? null : AdminPlayerSummaryData::fromModel($banAppeal->deciderPlayer))
                 : Optional::create(),
             created_at: $banAppeal->created_at,
         );

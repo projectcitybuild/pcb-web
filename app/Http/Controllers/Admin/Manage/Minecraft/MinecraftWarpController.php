@@ -10,9 +10,9 @@ use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\Admin\Manage\Minecraft\AdminWarpCreatePageData;
+use App\Http\Data\Admin\Manage\Minecraft\AdminWarpData;
 use App\Http\Data\Admin\Manage\Minecraft\AdminWarpEditPageData;
 use App\Http\Data\Admin\Manage\Minecraft\MinecraftWorldData;
-use App\Http\Data\Api\v3\Warps\MinecraftWarpData;
 use App\Http\Requests\Admin\Manage\WarpRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftWarp;
@@ -60,7 +60,7 @@ class MinecraftWarpController extends WebController
             component: 'Warps/WarpList',
             prop: 'warps',
             paginate: $warps,
-            toData: fn (MinecraftWarp $warp): MinecraftWarpData => MinecraftWarpData::fromModel($warp),
+            toData: fn (MinecraftWarp $warp): AdminWarpData => AdminWarpData::fromModel($warp),
             props: $sortState,
         );
     }
@@ -89,7 +89,7 @@ class MinecraftWarpController extends WebController
         $this->requires(WebManagePermission::WARPS_EDIT);
 
         return $this->inertiaRender('Warps/WarpEdit', new AdminWarpEditPageData(
-            warp: MinecraftWarpData::fromModel($warp),
+            warp: AdminWarpData::fromModel($warp),
             worlds: MinecraftWorldData::options(),
         ));
     }

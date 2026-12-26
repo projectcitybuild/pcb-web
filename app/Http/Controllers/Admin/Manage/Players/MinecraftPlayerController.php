@@ -10,8 +10,9 @@ use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
+use App\Http\Data\Admin\Manage\Players\AdminPlayerData;
+use App\Http\Data\Admin\Manage\Players\AdminPlayerListData;
 use App\Http\Data\Admin\Manage\Players\AdminPlayerPageData;
-use App\Http\Data\Api\v3\Players\MinecraftPlayerData;
 use App\Http\Filters\LikeFilter;
 use App\Http\Requests\Admin\Manage\PlayerRequest;
 use App\Http\Routes\RoutesWebAdmin;
@@ -57,14 +58,12 @@ class MinecraftPlayerController extends WebController
             return $query->paginate(50);
         };
 
-        $canViewEmail = $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL);
-
         return $this->adminList(
             $request,
             component: 'Players/PlayerList',
             prop: 'players',
             paginate: $players,
-            toData: fn (MinecraftPlayer $player): MinecraftPlayerData => MinecraftPlayerData::fromModel($player, $canViewEmail),
+            toData: fn (MinecraftPlayer $player): AdminPlayerListData => AdminPlayerListData::fromModel($player),
             props: $sortState,
         );
     }
@@ -76,7 +75,7 @@ class MinecraftPlayerController extends WebController
         $player->load(['account'])->loadCount('votes');
 
         return $this->inertiaRender('Players/PlayerShow', new AdminPlayerPageData(
-            player: MinecraftPlayerData::fromModel($player, $this->can(WebManagePermission::ACCOUNTS_VIEW_EMAIL)),
+            player: AdminPlayerData::fromModel($player),
         ));
     }
 
@@ -116,7 +115,7 @@ class MinecraftPlayerController extends WebController
         $this->requires(WebManagePermission::PLAYERS_EDIT);
 
         return $this->inertiaRender('Players/PlayerEdit', new AdminPlayerPageData(
-            player: MinecraftPlayerData::fromModel($player),
+            player: AdminPlayerData::fromModel($player),
         ));
     }
 

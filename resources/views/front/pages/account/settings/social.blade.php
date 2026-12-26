@@ -29,12 +29,12 @@
                 </h3>
                 <ul class="mt-3 {{ $listClass }}">
                     @foreach ($incomingRequests as $entry)
-                        <x-front::social-account-row :player="$entry['data']" caption="Sent">
-                            <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_REQUEST_ACCEPT, $entry['id']) }}">
+                        <x-front::social-account-row :entry="$entry" caption="Sent">
+                            <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_REQUEST_ACCEPT, $entry->id) }}">
                                 @csrf
                                 <x-front::form-button type="submit" size="small">Accept</x-front::form-button>
                             </form>
-                            <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_REQUEST_DECLINE, $entry['id']) }}">
+                            <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_REQUEST_DECLINE, $entry->id) }}">
                                 @csrf
                                 @method('DELETE')
                                 <x-front::form-button type="submit" variant="secondary" size="small">Decline</x-front::form-button>
@@ -57,8 +57,8 @@
             @else
                 <ul class="mt-3 {{ $listClass }}">
                     @foreach ($friends as $entry)
-                        <x-front::social-account-row :player="$entry['data']" caption="Friends since">
-                            <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_FRIEND_REMOVE, $entry['id']) }}">
+                        <x-front::social-account-row :entry="$entry" caption="Friends since">
+                            <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_FRIEND_REMOVE, $entry->id) }}">
                                 @csrf
                                 @method('DELETE')
                                 <x-front::form-button type="submit" variant="danger" size="small">Remove</x-front::form-button>
@@ -75,8 +75,8 @@
                 <p class="mt-1 text-sm text-gray-400">Requests expire after {{ \App\Models\AccountFriendRequest::EXPIRY_DAYS }} days.</p>
                 <ul class="mt-3 {{ $listClass }}">
                     @foreach ($outgoingRequests as $entry)
-                        <x-front::social-account-row :player="$entry['data']" caption="Sent">
-                            <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_REQUEST_CANCEL, $entry['id']) }}">
+                        <x-front::social-account-row :entry="$entry" caption="Sent">
+                            <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_REQUEST_CANCEL, $entry->id) }}">
                                 @csrf
                                 @method('DELETE')
                                 <x-front::form-button type="submit" variant="secondary" size="small">Cancel request</x-front::form-button>
@@ -95,8 +95,8 @@
             @else
                 <ul class="mt-3 {{ $listClass }}">
                     @foreach ($blocks as $entry)
-                        <x-front::social-account-row :player="$entry['data']" caption="Blocked">
-                            <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_UNBLOCK, $entry['id']) }}">
+                        <x-front::social-account-row :entry="$entry" caption="Blocked">
+                            <form method="POST" action="{{ route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_SOCIAL_UNBLOCK, $entry->id) }}">
                                 @csrf
                                 @method('DELETE')
                                 <x-front::form-button type="submit" variant="secondary" size="small">Unblock</x-front::form-button>

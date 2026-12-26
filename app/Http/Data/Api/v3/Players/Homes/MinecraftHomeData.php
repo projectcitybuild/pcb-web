@@ -2,12 +2,10 @@
 
 namespace App\Http\Data\Api\v3\Players\Homes;
 
-use App\Http\Data\Api\v3\Players\MinecraftPlayerData;
 use App\Models\MinecraftHome;
 use Carbon\CarbonInterface;
 use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
 
 class MinecraftHomeData extends Data
@@ -27,17 +25,10 @@ class MinecraftHomeData extends Data
         public ?CarbonInterface $created_at,
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: 'Y-m-d\\TH:i:s.u\\Z', setTimeZone: 'UTC')]
         public ?CarbonInterface $updated_at,
-        public Optional|MinecraftPlayerData|null $player,
     ) {}
 
     public static function fromModel(MinecraftHome $home): self
     {
-        $player = match (true) {
-            ! $home->relationLoaded('player') => Optional::create(),
-            $home->player === null => null,
-            default => MinecraftPlayerData::fromModel($home->player),
-        };
-
         return new self(
             id: $home->id,
             player_id: $home->player_id,
@@ -51,7 +42,6 @@ class MinecraftHomeData extends Data
             yaw: $home->yaw,
             created_at: $home->created_at,
             updated_at: $home->updated_at,
-            player: $player,
         );
     }
 }

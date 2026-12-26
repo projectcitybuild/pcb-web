@@ -1,13 +1,13 @@
 @props([
-    'player',
+    'entry',
     'caption',
 ])
 
 <li class="flex flex-col gap-3 bg-white/[0.02] p-4 sm:flex-row sm:items-center sm:justify-between">
     <div class="flex min-w-0 items-center gap-3">
-        @if (! empty($player->uuids))
+        @if ($entry->avatarUuid !== null)
             <img
-                src="https://minotar.net/helm/{{ $player->uuids[0] }}/80"
+                src="https://minotar.net/helm/{{ $entry->avatarUuid }}/80"
                 class="size-10 shrink-0 rounded-lg bg-gray-800 ring-1 ring-white/10"
                 style="image-rendering: pixelated"
                 alt=""
@@ -19,10 +19,10 @@
             </span>
         @endif
         <div class="min-w-0">
-            <p class="truncate font-semibold text-white">{{ $player->name }}</p>
+            <p class="truncate font-semibold text-white">{{ $entry->name }}</p>
             <p class="text-xs text-gray-400">
                 {{ $caption }}
-                <time datetime="{{ $player->since->toIso8601String() }}" title="{{ $player->since->format('j M Y, g:i A') }}">{{ $player->since->diffForHumans() }}</time>
+                <time datetime="{{ $entry->since->toIso8601String() }}" title="{{ $entry->since->format('j M Y, g:i A') }}">{{ $entry->since->diffForHumans() }}</time>
             </p>
         </div>
     </div>

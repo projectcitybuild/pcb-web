@@ -1128,7 +1128,7 @@ declare namespace App {
                                 | App.Http.Data.Admin.Manage.Accounts.AdminAccountMilestoneData[]
                                 | null;
                             minecraft_account:
-                                | App.Http.Data.Api.v3.Players.MinecraftPlayerData[]
+                                | App.Http.Data.Admin.Manage.Players.AdminPlayerSummaryData[]
                                 | null;
                             discord_account: App.Http.Data.Admin.Manage.Accounts.AdminDiscordAccountData | null;
                             donations:
@@ -1229,8 +1229,8 @@ declare namespace App {
                             updated_at: string | null;
                             unbanned_at: string | null;
                             unban_type: App.Domains.MinecraftBans.Data.UnbanType | null;
-                            banner_player?: App.Http.Data.Api.v3.Players.MinecraftPlayerData | null;
-                            unbanner_player?: App.Http.Data.Api.v3.Players.MinecraftPlayerData | null;
+                            banner_player?: App.Http.Data.Admin.Manage.Players.AdminPlayerSummaryData | null;
+                            unbanner_player?: App.Http.Data.Admin.Manage.Players.AdminPlayerSummaryData | null;
                         };
                         export type AdminGamePlayerBanData = {
                             id: number;
@@ -1245,9 +1245,9 @@ declare namespace App {
                             unbanned_at: string | null;
                             unbanner_player_id: number | null;
                             unban_type: App.Domains.MinecraftBans.Data.UnbanType | null;
-                            banned_player: App.Http.Data.Api.v3.Players.MinecraftPlayerData;
-                            banner_player?: App.Http.Data.Api.v3.Players.MinecraftPlayerData | null;
-                            unbanner_player?: App.Http.Data.Api.v3.Players.MinecraftPlayerData | null;
+                            banned_player: App.Http.Data.Admin.Manage.Players.AdminPlayerSummaryData;
+                            banner_player?: App.Http.Data.Admin.Manage.Players.AdminPlayerSummaryData | null;
+                            unbanner_player?: App.Http.Data.Admin.Manage.Players.AdminPlayerSummaryData | null;
                         };
                         export type AdminIPBanEditPageData = {
                             ban: App.Http.Data.Admin.Manage.Bans.AdminGameIPBanData;
@@ -1324,8 +1324,22 @@ declare namespace App {
                         export type AdminHomeCreatePageData = {
                             worlds: App.Http.Data.Admin.Manage.Minecraft.MinecraftWorldData[];
                         };
+                        export type AdminHomeData = {
+                            id: number;
+                            name: string;
+                            world_uuid: string;
+                            world_name: string;
+                            x: number;
+                            y: number;
+                            z: number;
+                            pitch: string;
+                            yaw: string;
+                            created_at: string | null;
+                            updated_at: string | null;
+                            player?: App.Http.Data.Admin.Manage.Players.AdminPlayerSummaryData | null;
+                        };
                         export type AdminHomeEditPageData = {
-                            home: App.Http.Data.Api.v3.Players.Homes.MinecraftHomeData;
+                            home: App.Http.Data.Admin.Manage.Homes.AdminHomeData;
                             worlds: App.Http.Data.Admin.Manage.Minecraft.MinecraftWorldData[];
                         };
                     }
@@ -1361,8 +1375,21 @@ declare namespace App {
                         export type AdminWarpCreatePageData = {
                             worlds: App.Http.Data.Admin.Manage.Minecraft.MinecraftWorldData[];
                         };
+                        export type AdminWarpData = {
+                            id: number;
+                            name: string;
+                            world_uuid: string;
+                            world_name: string;
+                            x: number;
+                            y: number;
+                            z: number;
+                            pitch: string;
+                            yaw: string;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
                         export type AdminWarpEditPageData = {
-                            warp: App.Http.Data.Api.v3.Warps.MinecraftWarpData;
+                            warp: App.Http.Data.Admin.Manage.Minecraft.AdminWarpData;
                             worlds: App.Http.Data.Admin.Manage.Minecraft.MinecraftWorldData[];
                         };
                         export type AdminWorldEditPageData = {
@@ -1449,8 +1476,50 @@ declare namespace App {
                         };
                     }
                     export namespace Players {
+                        export type AdminPlayerData = {
+                            id: number;
+                            uuid: string;
+                            alias: string | null;
+                            nickname: string | null;
+                            muted: boolean;
+                            connection_flagged: boolean;
+                            walk_speed: number;
+                            fly_speed: number;
+                            last_location_world_uuid: string | null;
+                            last_location_x: number | null;
+                            last_location_y: number | null;
+                            last_location_z: number | null;
+                            last_location_pitch: number | null;
+                            last_location_yaw: number | null;
+                            votes_count?: number;
+                            play_time: number;
+                            afk_time: number;
+                            blocks_placed: number;
+                            blocks_destroyed: number;
+                            blocks_travelled: number;
+                            account_id: number | null;
+                            account?: App.Http.Data.Admin.Manage.Accounts.AdminAccountOptionData | null;
+                            last_seen_at: string | null;
+                            last_connected_at: string | null;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
+                        export type AdminPlayerListData = {
+                            id: number;
+                            uuid: string;
+                            alias: string | null;
+                            account: App.Http.Data.Admin.Manage.Accounts.AdminAccountOptionData | null;
+                            last_seen_at: string | null;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
                         export type AdminPlayerPageData = {
-                            player: App.Http.Data.Api.v3.Players.MinecraftPlayerData;
+                            player: App.Http.Data.Admin.Manage.Players.AdminPlayerData;
+                        };
+                        export type AdminPlayerSummaryData = {
+                            id: number;
+                            uuid: string;
+                            alias: string | null;
                         };
                         export type MinecraftPlayerIpData = {
                             id: number;
@@ -1693,8 +1762,8 @@ declare namespace App {
                             acknowledged_at: string | null;
                             created_at: string | null;
                             updated_at: string | null;
-                            warned_player: App.Http.Data.Api.v3.Players.MinecraftPlayerData;
-                            warner_player: App.Http.Data.Api.v3.Players.MinecraftPlayerData;
+                            warned_player: App.Http.Data.Admin.Manage.Players.AdminPlayerSummaryData;
+                            warner_player: App.Http.Data.Admin.Manage.Players.AdminPlayerSummaryData;
                         };
                         export type AdminWarningEditPageData = {
                             warning: App.Http.Data.Admin.Manage.Warnings.AdminPlayerWarningData;
@@ -1754,7 +1823,7 @@ declare namespace App {
                             decision_note: string | null;
                             account?: App.Http.Data.Admin.Manage.Accounts.AdminAccountData | null;
                             game_player_ban?: App.Http.Data.Admin.Manage.Bans.AdminGamePlayerBanData | null;
-                            decider_player?: App.Http.Data.Api.v3.Players.MinecraftPlayerData | null;
+                            decider_player?: App.Http.Data.Admin.Manage.Players.AdminPlayerSummaryData | null;
                             created_at: string | null;
                         };
                         export type AdminBanAppealPageData = {
@@ -1980,7 +2049,6 @@ declare namespace App {
                             last_location_pitch: number | null;
                             last_location_yaw: number | null;
                             sessions: number;
-                            votes_count?: number;
                             play_time: number;
                             afk_time: number;
                             blocks_placed: number;
@@ -1994,7 +2062,6 @@ declare namespace App {
                             last_connected_at: string | null;
                             created_at: string | null;
                             updated_at: string | null;
-                            account?: App.Http.Data.Admin.Manage.Accounts.AdminAccountData | null;
                         };
                         export type MinecraftPlayerTeleportData = {
                             id: string;
@@ -2025,7 +2092,6 @@ declare namespace App {
                                 yaw: string;
                                 created_at: string | null;
                                 updated_at: string | null;
-                                player?: App.Http.Data.Api.v3.Players.MinecraftPlayerData | null;
                             };
                         }
                         export namespace Mail {
@@ -2220,6 +2286,18 @@ declare namespace App {
                         export type MinecraftWarpNameData = {
                             id: number;
                             name: string;
+                        };
+                    }
+                }
+            }
+            export namespace Front {
+                export namespace Account {
+                    export namespace Settings {
+                        export type SocialEntryData = {
+                            id: number;
+                            name: string;
+                            avatarUuid: string | null;
+                            since: string;
                         };
                     }
                 }

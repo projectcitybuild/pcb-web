@@ -14,7 +14,7 @@ import Input from '@/admin/Components/Ui/Input.vue'
 import Select from '@/admin/Components/Ui/Select.vue'
 
 interface Props {
-    home?: App.Http.Data.Api.v3.Players.Homes.MinecraftHomeData,
+    home?: App.Http.Data.Admin.Manage.Homes.AdminHomeData,
     worlds: App.Http.Data.Admin.Manage.Minecraft.MinecraftWorldData[],
     method: 'post' | 'put',
     url: string,

@@ -13,9 +13,9 @@ use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\Admin\Manage\Homes\AdminHomeCreatePageData;
+use App\Http\Data\Admin\Manage\Homes\AdminHomeData;
 use App\Http\Data\Admin\Manage\Homes\AdminHomeEditPageData;
 use App\Http\Data\Admin\Manage\Minecraft\MinecraftWorldData;
-use App\Http\Data\Api\v3\Players\Homes\MinecraftHomeData;
 use App\Http\Requests\Admin\Manage\HomeRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftHome;
@@ -69,7 +69,7 @@ class HomeController extends WebController
             component: 'Homes/HomeList',
             prop: 'homes',
             paginate: $homes,
-            toData: fn (MinecraftHome $home): MinecraftHomeData => MinecraftHomeData::fromModel($home),
+            toData: fn (MinecraftHome $home): AdminHomeData => AdminHomeData::fromModel($home),
             props: $sortState,
         );
     }
@@ -115,7 +115,7 @@ class HomeController extends WebController
         $home->load('player');
 
         return $this->inertiaRender('Homes/HomeEdit', new AdminHomeEditPageData(
-            home: MinecraftHomeData::fromModel($home),
+            home: AdminHomeData::fromModel($home),
             worlds: MinecraftWorldData::options(),
         ));
     }

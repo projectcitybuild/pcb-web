@@ -12,7 +12,7 @@ import { formatLocationCoordinates } from '@/admin/Utilities/LocationCoordinates
 import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
 
 interface Props extends SortableTableProps {
-    homes: App.Http.Data.Api.v3.Players.Homes.MinecraftHomeData[],
+    homes: App.Http.Data.Admin.Manage.Homes.AdminHomeData[],
 }
 const props = defineProps<Props>()
 

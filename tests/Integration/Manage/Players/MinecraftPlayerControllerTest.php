@@ -156,18 +156,19 @@ it('forbids updating a player without the player edit permission', function () {
     expect($player->fresh()->alias)->toBe('Original');
 });
 
-it('shows the linked account\'s full email only to staff allowed to view emails', function (array $extraPermissions, string $expectedEmail) {
-    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_VIEW->value, ...$extraPermissions]);
+it('does not send the email of the linked account to the player page', function () {
+    config(['inertia.ssr.enabled' => false]);
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_VIEW->value]);
     $player = MinecraftPlayer::factory()->for(Account::factory()->state(['email' => 'alice@example.com']))->create();
 
     $this->actingAs($manager)
         ->get(route(RoutesWebAdmin::MANAGE_PLAYERS_SHOW, $player))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('player.account.email', $expectedEmail));
-})->with([
-    'without the email permission' => [[], 'a****@example.com'],
-    'with the email permission' => [[WebManagePermission::ACCOUNTS_VIEW_EMAIL->value], 'alice@example.com'],
-]);
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('player.account.id', $player->account_id)
+            ->missing('player.account.email')
+        );
+});
 
 it('tells the Minecraft servers only when an edit changes the account of a player', function () {
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_EDIT->value]);

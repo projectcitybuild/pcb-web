@@ -3,7 +3,7 @@
 namespace App\Http\Data\Admin\Manage\Bans;
 
 use App\Domains\MinecraftBans\Data\UnbanType;
-use App\Http\Data\Api\v3\Players\MinecraftPlayerData;
+use App\Http\Data\Admin\Manage\Players\AdminPlayerSummaryData;
 use App\Models\GamePlayerBan;
 use Carbon\CarbonInterface;
 use Spatie\LaravelData\Attributes\WithTransformer;
@@ -30,9 +30,9 @@ class AdminGamePlayerBanData extends Data
         public ?CarbonInterface $unbanned_at,
         public ?int $unbanner_player_id,
         public ?UnbanType $unban_type,
-        public MinecraftPlayerData $banned_player,
-        public Optional|MinecraftPlayerData|null $banner_player,
-        public Optional|MinecraftPlayerData|null $unbanner_player,
+        public AdminPlayerSummaryData $banned_player,
+        public Optional|AdminPlayerSummaryData|null $banner_player,
+        public Optional|AdminPlayerSummaryData|null $unbanner_player,
     ) {}
 
     public static function fromModel(GamePlayerBan $ban): self
@@ -50,13 +50,13 @@ class AdminGamePlayerBanData extends Data
             unbanned_at: $ban->unbanned_at,
             unbanner_player_id: $ban->unbanner_player_id,
             unban_type: $ban->unban_type,
-            banned_player: MinecraftPlayerData::fromModel($ban->bannedPlayer),
+            banned_player: AdminPlayerSummaryData::fromModel($ban->bannedPlayer),
             banner_player: self::loadedPlayer($ban, 'bannerPlayer'),
             unbanner_player: self::loadedPlayer($ban, 'unbannerPlayer'),
         );
     }
 
-    private static function loadedPlayer(GamePlayerBan $ban, string $relation): Optional|MinecraftPlayerData|null
+    private static function loadedPlayer(GamePlayerBan $ban, string $relation): Optional|AdminPlayerSummaryData|null
     {
         if (! $ban->relationLoaded($relation)) {
             return Optional::create();
@@ -64,6 +64,6 @@ class AdminGamePlayerBanData extends Data
 
         $player = $ban->getRelation($relation);
 
-        return $player === null ? null : MinecraftPlayerData::fromModel($player);
+        return $player === null ? null : AdminPlayerSummaryData::fromModel($player);
     }
 }

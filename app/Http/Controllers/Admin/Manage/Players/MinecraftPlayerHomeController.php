@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin\Manage\Players;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\WebController;
-use App\Http\Data\Api\v3\Players\Homes\MinecraftHomeData;
+use App\Http\Data\Admin\Manage\Homes\AdminHomeData;
 use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
 
@@ -20,6 +20,6 @@ class MinecraftPlayerHomeController extends WebController
         return $player->homes()
             ->with('world')
             ->paginate(50)
-            ->through(fn (MinecraftHome $home): MinecraftHomeData => MinecraftHomeData::fromModel($home));
+            ->through(fn (MinecraftHome $home): AdminHomeData => AdminHomeData::fromModel($home));
     }
 }

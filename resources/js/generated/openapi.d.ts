@@ -954,147 +954,6 @@ export interface components {
             is_totp_enabled: boolean;
             terms_accepted: boolean;
         };
-        /** AdminAccountActivationData */
-        AdminAccountActivationData: {
-            id: number;
-            account_id: number;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-            /** Format: date-time */
-            expires_at: string;
-        };
-        /** AdminAccountBadgeData */
-        AdminAccountBadgeData: {
-            id: number;
-            display_name: string;
-            unicode_icon: string;
-            list_hidden: boolean;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-            accounts_count?: number | null;
-            pivot?: components["schemas"]["AdminAccountBadgePivotData"] | null;
-        };
-        /** AdminAccountBadgePivotData */
-        AdminAccountBadgePivotData: {
-            account_id: number;
-            badge_id: number;
-        };
-        /** AdminAccountData */
-        AdminAccountData: {
-            id: number;
-            username: string;
-            email: string;
-            activated: boolean;
-            is_deleted: boolean;
-            terms_accepted: number | boolean | null;
-            /** Format: date-time */
-            last_login_at: string | null;
-            is_totp_enabled: boolean;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-            roles: components["schemas"]["AdminAccountRoleData"][] | null;
-            badges: components["schemas"]["AdminAccountBadgeData"][] | null;
-            trophies: components["schemas"]["AdminTrophyData"][] | null;
-            milestones: components["schemas"]["AdminAccountMilestoneData"][] | null;
-            minecraft_account: components["schemas"]["MinecraftPlayerData"][] | null;
-            discord_account?: components["schemas"]["AdminDiscordAccountData"] | null;
-            donations: components["schemas"]["AdminDonationData"][] | null;
-            email_change_requests: components["schemas"]["AdminEmailChangeData"][] | null;
-            activations: components["schemas"]["AdminAccountActivationData"][] | null;
-        };
-        /** AdminAccountMilestoneData */
-        AdminAccountMilestoneData: {
-            id: number;
-            type_label: string;
-            requirement: string;
-            display_name: string;
-            unicode_icon: string;
-            /** Format: date-time */
-            reached_at: string;
-        };
-        /** AdminAccountOptionData */
-        AdminAccountOptionData: {
-            id: number;
-            username: string;
-        };
-        /** AdminAccountRoleData */
-        AdminAccountRoleData: {
-            id: number;
-            name: string;
-            alias: string | null;
-            is_default: boolean;
-            is_admin: boolean;
-            minecraft_name: string | null;
-            minecraft_display_name: string;
-            minecraft_hover_text: string;
-            display_priority: number | null;
-            role_type: string | null;
-            additional_homes: number | null;
-            pivot?: components["schemas"]["AdminAccountRolePivotData"] | null;
-        };
-        /** AdminAccountRolePivotData */
-        AdminAccountRolePivotData: {
-            account_id: number;
-            role_id: number;
-        };
-        /** AdminDiscordAccountData */
-        AdminDiscordAccountData: {
-            provider_user_id: string;
-            username: string | null;
-        };
-        /** AdminDonationData */
-        AdminDonationData: {
-            id: number;
-            account_id: number | null;
-            amount: number;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-            account?: components["schemas"]["AdminAccountData"] | null;
-            payment?: components["schemas"]["AdminPaymentData"] | null;
-        };
-        /** AdminEmailChangeData */
-        AdminEmailChangeData: {
-            id: number;
-            account_id: number;
-            email: string;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-            /** Format: date-time */
-            expires_at: string;
-        };
-        /** AdminPaymentData */
-        AdminPaymentData: {
-            payment_id: number;
-            paid_currency: string;
-            paid_unit_amount: number;
-            original_currency: string;
-            original_unit_amount: number;
-            unit_quantity: number;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-        };
-        /** AdminTrophyData */
-        AdminTrophyData: {
-            id: number;
-            account: components["schemas"]["AdminAccountOptionData"];
-            event_id: number | null;
-            event_name: string | null;
-            event_title: string;
-            placement: number | null;
-            awarded_on: string | null;
-        };
         /**
          * CommandActorType
          * @enum {string}
@@ -1394,7 +1253,6 @@ export interface components {
             created_at: string | null;
             /** Format: date-time */
             updated_at: string | null;
-            player?: components["schemas"]["MinecraftPlayerData"] | null;
         };
         /** MinecraftPlayer */
         MinecraftPlayer: {
@@ -1467,7 +1325,6 @@ export interface components {
             last_location_pitch: number | null;
             last_location_yaw: number | null;
             sessions: number;
-            votes_count?: number;
             play_time: number;
             afk_time: number;
             blocks_placed: number;
@@ -1485,7 +1342,6 @@ export interface components {
             created_at: string | null;
             /** Format: date-time */
             updated_at: string | null;
-            account?: components["schemas"]["AdminAccountData"] | null;
         };
         /** MinecraftPlayerStatsData */
         MinecraftPlayerStatsData: {

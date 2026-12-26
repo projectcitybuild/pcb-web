@@ -4,11 +4,10 @@ namespace App\Http\Data\Admin\Manage\Accounts;
 
 use App\Core\Utilities\Redact;
 use App\Http\Data\Admin\Manage\Donations\AdminDonationData;
+use App\Http\Data\Admin\Manage\Players\AdminPlayerSummaryData;
 use App\Http\Data\Admin\Manage\Trophies\AdminTrophyData;
-use App\Http\Data\Api\v3\Players\MinecraftPlayerData;
 use App\Models\Account;
 use App\Models\Donation;
-use App\Models\MinecraftPlayer;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\LaravelData\Attributes\WithTransformer;
@@ -23,7 +22,7 @@ class AdminAccountData extends Data
      * @param  array<AdminAccountBadgeData>|null  $badges
      * @param  array<AdminTrophyData>|null  $trophies
      * @param  array<AdminAccountMilestoneData>|null  $milestones
-     * @param  array<MinecraftPlayerData>|null  $minecraft_account
+     * @param  array<AdminPlayerSummaryData>|null  $minecraft_account
      * @param  AdminDiscordAccountData|null  $discord_account
      * @param  array<AdminDonationData>|null  $donations
      * @param  array<AdminEmailChangeData>|null  $email_change_requests
@@ -71,7 +70,7 @@ class AdminAccountData extends Data
             badges: self::loadedRelation($account, 'badges', AdminAccountBadgeData::fromModel(...)),
             trophies: self::loadedRelation($account, 'trophies', AdminTrophyData::fromModel(...)),
             milestones: self::loadedRelation($account, 'milestones', AdminAccountMilestoneData::fromModel(...)),
-            minecraft_account: self::loadedRelation($account, 'minecraftAccount', fn (MinecraftPlayer $player) => MinecraftPlayerData::fromModel($player, $canViewEmail)),
+            minecraft_account: self::loadedRelation($account, 'minecraftAccount', AdminPlayerSummaryData::fromModel(...)),
             discord_account: match (true) {
                 ! $account->relationLoaded('discordAccount') => Optional::create(),
                 $account->discordAccount === null => null,

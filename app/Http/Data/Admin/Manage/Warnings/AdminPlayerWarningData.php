@@ -2,7 +2,7 @@
 
 namespace App\Http\Data\Admin\Manage\Warnings;
 
-use App\Http\Data\Api\v3\Players\MinecraftPlayerData;
+use App\Http\Data\Admin\Manage\Players\AdminPlayerSummaryData;
 use App\Models\PlayerWarning;
 use Carbon\CarbonInterface;
 use Spatie\LaravelData\Attributes\WithTransformer;
@@ -25,8 +25,8 @@ class AdminPlayerWarningData extends Data
         public ?CarbonInterface $created_at,
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: 'Y-m-d\\TH:i:s.u\\Z', setTimeZone: 'UTC')]
         public ?CarbonInterface $updated_at,
-        public MinecraftPlayerData $warned_player,
-        public MinecraftPlayerData $warner_player,
+        public AdminPlayerSummaryData $warned_player,
+        public AdminPlayerSummaryData $warner_player,
     ) {}
 
     public static function fromModel(PlayerWarning $warning): self
@@ -42,8 +42,8 @@ class AdminPlayerWarningData extends Data
             acknowledged_at: $warning->acknowledged_at,
             created_at: $warning->created_at,
             updated_at: $warning->updated_at,
-            warned_player: MinecraftPlayerData::fromModel($warning->warnedPlayer),
-            warner_player: MinecraftPlayerData::fromModel($warning->warnerPlayer),
+            warned_player: AdminPlayerSummaryData::fromModel($warning->warnedPlayer),
+            warner_player: AdminPlayerSummaryData::fromModel($warning->warnerPlayer),
         );
     }
 }
