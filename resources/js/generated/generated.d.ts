@@ -1261,6 +1261,7 @@ declare namespace App {
                             id: number;
                             account_id: number | null;
                             amount: number;
+                            amount_aud: number;
                             created_at: string | null;
                             updated_at: string | null;
                             account?: App.Http.Data.Admin.Manage.Accounts.AdminAccountData | null;

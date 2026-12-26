@@ -8,6 +8,7 @@ import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import { computed } from 'vue'
 import DataTable from '@/admin/Components/Table/DataTable.vue'
 import type { SortableTableProps } from '@/admin/Composables/useTableSorting'
+import { formatCents } from '@/admin/Utilities/MoneyFormatter'
 import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 
 interface Props extends SortableTableProps {
@@ -37,13 +38,13 @@ const fields = [
     { key: 'paid_amount', label: 'Paid / Unit', sortable: false },
     { key: 'payment.unit_quantity', label: 'Unit Quantity', sortable: false },
     { key: 'total_paid_amount', label: 'Total Paid', sortable: false },
-    { key: 'amount', label: 'Legacy Amount' },
+    { key: 'amount', label: 'Recorded Amount' },
     { key: 'created_at', label: 'Date' },
 ]
 const rows = computed(
     () => props.donations.map((donation) => ({
         ...donation,
-        amount: new Intl.NumberFormat().format(donation.amount),
+        amount: `${formatCents(donation.amount)} USD`,
         total_paid_amount: donation.payment
             ? donation.payment.paid_unit_amount * donation.payment.unit_quantity
             : undefined,

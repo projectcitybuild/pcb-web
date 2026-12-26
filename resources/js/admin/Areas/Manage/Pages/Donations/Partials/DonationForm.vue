@@ -25,7 +25,7 @@ interface DonationFormData {
 const props = defineProps<Props>()
 
 const form = useForm<DonationFormData>(() => props.method, () => props.url, {
-    amount: props.donation?.amount ?? 1,
+    amount: props.donation?.amount_aud ?? 1,
     created_at: props.donation?.created_at
         ? new Date(props.donation.created_at)
         : new Date(),
@@ -61,7 +61,7 @@ function destroy(): void {
                     required
                     v-slot="field"
                 >
-                    <Input v-bind="field" v-model="form.amount" @change="form.validate('amount')" type="number" />
+                    <Input v-bind="field" v-model="form.amount" @change="form.validate('amount')" type="number" min="0.01" step="0.01" />
                 </FormField>
                 <FormField
                     id="created_at"

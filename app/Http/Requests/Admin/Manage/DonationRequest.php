@@ -18,7 +18,7 @@ class DonationRequest extends ManageFormRequest
     public function rules(): array
     {
         return [
-            'amount' => ['required', 'numeric', 'gt:0'],
+            'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0'],
             'account_id' => ['nullable', 'numeric', 'exists:accounts,id'],
             'created_at' => ['required', 'date'],
         ];

@@ -2,6 +2,7 @@
 
 namespace App\Http\Data\Admin\Manage\Donations;
 
+use App\Domains\Donations\Data\ManualDonationAmount;
 use App\Http\Data\Admin\Manage\Accounts\AdminAccountData;
 use App\Models\Donation;
 use Carbon\CarbonInterface;
@@ -12,10 +13,15 @@ use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
 
 class AdminDonationData extends Data
 {
+    /**
+     * @param  int  $amount  In US cents
+     * @param  float  $amount_aud  In Australian dollars, as staff enter it
+     */
     public function __construct(
         public int $id,
         public ?int $account_id,
-        public float $amount,
+        public int $amount,
+        public float $amount_aud,
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: 'Y-m-d\\TH:i:s.u\\Z', setTimeZone: 'UTC')]
         public ?CarbonInterface $created_at,
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: 'Y-m-d\\TH:i:s.u\\Z', setTimeZone: 'UTC')]
@@ -29,7 +35,8 @@ class AdminDonationData extends Data
         return new self(
             id: $donation->id,
             account_id: $donation->account_id,
-            amount: (float) $donation->amount,
+            amount: $donation->amount,
+            amount_aud: ManualDonationAmount::toAustralianDollars($donation->amount),
             created_at: $donation->created_at,
             updated_at: $donation->updated_at,
             account: match (true) {

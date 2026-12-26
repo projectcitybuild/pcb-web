@@ -14,6 +14,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | AUD to USD Rate
+    |--------------------------------------------------------------------------
+    |
+    | How many US dollars one Australian dollar is worth. Staff enter donations
+    | by hand in AUD, and this fixed rate gives a rough estimate in USD
+    |
+    */
+    'aud_to_usd_rate' => 0.65,
+
+    /*
+    |--------------------------------------------------------------------------
     | Stripe Price IDs
     |--------------------------------------------------------------------------
     |

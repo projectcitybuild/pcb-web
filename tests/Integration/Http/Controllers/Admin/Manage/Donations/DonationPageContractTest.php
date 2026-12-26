@@ -13,6 +13,8 @@ use Tests\Support\StaffAccountFactory;
 
 uses(StaffAccountFactory::class);
 
+beforeEach(fn () => config(['donations.aud_to_usd_rate' => 0.65]));
+
 it('serializes donation list and edit pages through the donation DTO', function () {
     config(['inertia.ssr.enabled' => false]);
 
@@ -33,7 +35,7 @@ it('serializes donation list and edit pages through the donation DTO', function 
     $donation = Donation::factory()->create([
         'account_id' => $account->id,
         'payment_id' => $payment->id,
-        'amount' => 50,
+        'amount' => 3250,
     ]);
 
     $this->actingAs($manager)
@@ -42,7 +44,8 @@ it('serializes donation list and edit pages through the donation DTO', function 
         ->assertInertia(fn (Assert $page) => $page
             ->component('Donations/DonationEdit')
             ->where('donation.id', $donation->id)
-            ->where('donation.amount', 50)
+            ->where('donation.amount', 3250)
+            ->where('donation.amount_aud', 50)
         );
 
     $version = $this->actingAs($manager)
@@ -108,7 +111,7 @@ it('creates a manual donation and clears the cached donation stats', function ()
         ->assertInertia(fn (Assert $page) => $page->component('Donations/DonationCreate'));
 
     $this->post(route('manage.donations.store'), [
-        'amount' => 1500,
+        'amount' => 19.99,
         'account_id' => null,
         'created_at' => '2026-02-03 04:05:06',
     ])
@@ -116,7 +119,7 @@ it('creates a manual donation and clears the cached donation stats', function ()
         ->assertSessionHas('success', 'Donation created successfully.');
 
     $this->assertDatabaseHas(Donation::tableName(), [
-        'amount' => 1500,
+        'amount' => 1299,
         'account_id' => null,
         'payment_id' => null,
         'created_at' => '2026-02-03 04:05:06',
@@ -130,14 +133,14 @@ it('creates a manual donation for an account', function () {
 
     $this->actingAs($manager)
         ->post(route('manage.donations.store'), [
-            'amount' => 1500,
+            'amount' => 20,
             'account_id' => $donor->id,
             'created_at' => '2026-02-03 04:05:06',
         ])
         ->assertSessionHasNoErrors()
         ->assertRedirect(route(RoutesWebAdmin::MANAGE_DONATIONS_INDEX));
 
-    $this->assertDatabaseHas(Donation::tableName(), ['amount' => 1500, 'account_id' => $donor->id]);
+    $this->assertDatabaseHas(Donation::tableName(), ['amount' => 1300, 'account_id' => $donor->id]);
 });
 
 it('validates a manual donation', function (array $payload, string $field, string $message) {
@@ -153,6 +156,7 @@ it('validates a manual donation', function (array $payload, string $field, strin
 })->with([
     'missing amount' => [['created_at' => '2026-02-03'], 'amount', 'The amount field is required.'],
     'zero amount' => [['amount' => 0, 'created_at' => '2026-02-03'], 'amount', 'The amount must be greater than 0.'],
+    'fraction of a cent' => [['amount' => 0.001, 'created_at' => '2026-02-03'], 'amount', 'The amount field must have 0-2 decimal places.'],
     'missing date' => [['amount' => 1500], 'created_at', 'The created at field is required.'],
     'unknown account' => [['amount' => 1500, 'account_id' => 999999, 'created_at' => '2026-02-03'], 'account_id', 'The selected account id is invalid.'],
 ]);
@@ -165,7 +169,7 @@ it('updates a donation and clears the cached donation stats', function () {
 
     $this->actingAs($manager)
         ->put(route('manage.donations.update', $donation), [
-            'amount' => 2000,
+            'amount' => 50,
             'account_id' => null,
             'created_at' => '2026-02-03 04:05:06',
         ])
@@ -174,7 +178,7 @@ it('updates a donation and clears the cached donation stats', function () {
 
     $this->assertDatabaseHas(Donation::tableName(), [
         'id' => $donation->id,
-        'amount' => 2000,
+        'amount' => 3250,
         'created_at' => '2026-02-03 04:05:06',
     ]);
     expect(Cache::has(GetAnnualDonationStats::CACHE_KEY))->toBeFalse();
@@ -249,3 +253,17 @@ it('hides donor emails from managers without email permission', function () {
         ->assertOk()
         ->assertDontSee('private-donor@example.test');
 });
+
+it('keeps the amount of a donation when only its date changes', function (int $usdCents) {
+    config(['inertia.ssr.enabled' => false]);
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::DONATIONS_EDIT->value]);
+    $donation = Donation::factory()->create(['amount' => $usdCents]);
+    $shownAmount = $this->actingAs($manager)
+        ->get(route(RoutesWebAdmin::MANAGE_DONATIONS_EDIT, $donation))
+        ->inertiaProps('donation.amount_aud');
+
+    $this->put(route('manage.donations.update', $donation), ['amount' => $shownAmount, 'created_at' => '2026-02-03 04:05:06'])
+        ->assertSessionHasNoErrors();
+
+    expect($donation->refresh()->amount)->toBe($usdCents);
+})->with([1, 500, 1234, 9999]);

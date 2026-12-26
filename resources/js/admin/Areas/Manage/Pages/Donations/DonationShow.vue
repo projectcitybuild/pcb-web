@@ -6,6 +6,7 @@ import SvgIcon from '@/admin/Components/Ui/SvgIcon.vue'
 import { Icons } from '@/admin/Components/Ui/SvgIcon.vue'
 import PageHeader from '@/admin/Components/Page/PageHeader.vue'
 import LinkButton from '@/admin/Components/Ui/LinkButton.vue'
+import { formatCents } from '@/admin/Utilities/MoneyFormatter'
 import DateTime from '@/admin/Components/Ui/DateTime.vue'
 
 defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Donations/DonationShow']>()
@@ -37,7 +38,7 @@ defineProps<AdminSharedPageProps & AdminInertiaPageProps['manage/Donations/Donat
                 </div>
                 <div>
                     <dt class="text-xs font-medium text-muted">Recorded amount</dt>
-                    <dd class="mt-1 text-sm text-foreground">{{ donation.amount }}</dd>
+                    <dd class="mt-1 text-sm text-foreground">{{ formatCents(donation.amount) }} USD</dd>
                 </div>
                 <div>
                     <dt class="text-xs font-medium text-muted">Paid amount</dt>

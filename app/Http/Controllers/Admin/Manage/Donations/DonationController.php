@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Manage\Donations;
 
+use App\Domains\Donations\Data\ManualDonationAmount;
 use App\Domains\Donations\UseCases\GetAnnualDonationStats;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
@@ -74,7 +75,10 @@ class DonationController extends WebController
     {
         $validated = $request->validated();
 
-        Donation::create($validated);
+        Donation::create([
+            ...$validated,
+            'amount' => ManualDonationAmount::toUsdCents((float) $validated['amount']),
+        ]);
 
         Cache::forget(GetAnnualDonationStats::CACHE_KEY);
 
@@ -95,7 +99,10 @@ class DonationController extends WebController
     {
         $validated = $request->validated();
 
-        $donation->update($validated);
+        $donation->update([
+            ...$validated,
+            'amount' => ManualDonationAmount::toUsdCents((float) $validated['amount']),
+        ]);
 
         Cache::forget(GetAnnualDonationStats::CACHE_KEY);
 
