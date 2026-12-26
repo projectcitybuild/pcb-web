@@ -51,24 +51,22 @@ final readonly class MonetizationQuery
      */
     public function get(DayRange $range): array
     {
-        $previousRange = new DayRange(
-            $range->firstDay->subDays($range->days()),
-            $range->lastDay->subDays($range->days()),
-        );
-        // The regulars of the previous period can have played before the period itself.
-        $playedFrom = $previousRange->startsAt()->min($this->regularPeriodStart($previousRange));
-
-        $daysPlayed = $this->daysPlayed->between($playedFrom, $range->endsAt());
+        $previousRange = $range->previous();
+        $daysPlayed = $this->daysPlayedForSummary($range);
         $accountIds = MinecraftPlayer::query()->whereNotNull('account_id')->toBase()->pluck('account_id', 'id')->all();
-        $payments = $this->payments($previousRange->startsAt(), $range->endsAt());
-        $paymentsInRange = $this->within($payments, $range);
+        $paymentsInRange = $this->payments($range);
         $firstPaidDays = $this->firstPaidDays($range->endsAt());
         $regulars = $this->playersByFrequency($range, $daysPlayed)[PlayerRetentionQuery::REGULAR_MIN_DAYS_PLAYED];
         $intervalDays = $range->days() <= self::MAX_DAYS_BY_DAY ? 1 : 7;
 
         return [
             'current' => $this->summary($range, $paymentsInRange, $daysPlayed, $accountIds),
-            'previous' => $this->summary($previousRange, $this->within($payments, $previousRange), $daysPlayed, $accountIds),
+            'previous' => $this->summary(
+                $previousRange,
+                $this->payments($previousRange),
+                $this->daysPlayedForSummary($previousRange),
+                $accountIds,
+            ),
             'interval' => $intervalDays === 1 ? 'day' : 'week',
             'timeline' => $this->timeline($range, $intervalDays, $paymentsInRange, $firstPaidDays),
             'regulars' => $this->regulars($regulars, $accountIds, $this->amountByPayer($paymentsInRange), $firstPaidDays),
@@ -79,13 +77,25 @@ final readonly class MonetizationQuery
     }
 
     /**
+     * The regulars of a range can have played before the range itself.
+     *
+     * @return array<int, array<string, true>>
+     */
+    private function daysPlayedForSummary(DayRange $range): array
+    {
+        return $this->daysPlayed->between($range->startsAt()->min($this->regularPeriodStart($range)), $range->endsAt());
+    }
+
+    /**
      * Includes the payments that were reversed. Staff can also add a donation by hand, which has no payment.
      *
      * @return Collection<int, PaymentRow>
      */
-    private function payments(CarbonImmutable $from, CarbonImmutable $until): Collection
+    private function payments(DayRange $range): Collection
     {
-        $payments = Payment::query()->where('created_at', '>=', $from)->where('created_at', '<', $until);
+        $payments = Payment::query()
+            ->where('created_at', '>=', $range->startsAt())
+            ->where('created_at', '<', $range->endsAt());
         $currencyPaymentIds = $payments->clone()->whereForCurrency()->pluck('id')->flip();
 
         return $payments->get()
@@ -100,8 +110,8 @@ final readonly class MonetizationQuery
             ])
             ->concat(Donation::query()
                 ->whereNull('payment_id')
-                ->where('created_at', '>=', $from)
-                ->where('created_at', '<', $until)
+                ->where('created_at', '>=', $range->startsAt())
+                ->where('created_at', '<', $range->endsAt())
                 ->get()
                 ->toBase()
                 ->map(fn (Donation $donation): array => [
@@ -112,17 +122,6 @@ final readonly class MonetizationQuery
                     'kept' => $donation->amount,
                     'isReversed' => false,
                 ]));
-    }
-
-    /**
-     * @param  Collection<int, PaymentRow>  $payments
-     * @return Collection<int, PaymentRow>
-     */
-    private function within(Collection $payments, DayRange $range): Collection
-    {
-        return $payments
-            ->whereBetween('day', [$range->firstDay->toDateString(), $range->lastDay->toDateString()])
-            ->values();
     }
 
     /**

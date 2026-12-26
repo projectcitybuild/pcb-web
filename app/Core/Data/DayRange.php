@@ -12,6 +12,7 @@ final readonly class DayRange
     public function __construct(
         public CarbonImmutable $firstDay,
         public CarbonImmutable $lastDay,
+        private ?CarbonImmutable $cutOffAt = null,
     ) {}
 
     /**
@@ -38,9 +39,22 @@ final readonly class DayRange
      */
     public function endsAt(): CarbonImmutable
     {
-        return $this->lastDay->addDay()->startOfDay()
+        return $this->cutOffAt ?? $this->lastDay->addDay()->startOfDay()
             ->min(CarbonImmutable::now('UTC')->addSecond())
             ->max($this->startsAt());
+    }
+
+    /**
+     * The same number of days directly before this range. If this range stops now, the last day of the previous one
+     * stops at the same time of day.
+     */
+    public function previous(): self
+    {
+        return new self(
+            $this->firstDay->subDays($this->days()),
+            $this->lastDay->subDays($this->days()),
+            $this->endsAt()->subDays($this->days()),
+        );
     }
 
     public function days(): int

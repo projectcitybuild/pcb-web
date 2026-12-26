@@ -57,20 +57,18 @@ final readonly class PlayerRetentionQuery
      */
     public function activity(DayRange $range): array
     {
-        $previousRange = new DayRange(
-            $range->firstDay->subDays($range->days()),
-            $range->lastDay->subDays($range->days()),
-        );
-        // The monthly players of the previous period can start before the period itself.
-        $from = $previousRange->startsAt()->min($previousRange->lastDay->subDays(29)->startOfDay());
-
-        $daysPlayed = $this->daysPlayed->between($from, $range->endsAt());
-        $joinDays = $this->joinDays($previousRange->startsAt(), $range->endsAt());
+        $previousRange = $range->previous();
+        $daysPlayed = $this->daysPlayedForSummary($range);
+        $joinDays = $this->joinDays($range->startsAt(), $range->endsAt());
         $intervalDays = $range->days() <= self::MAX_DAYS_BY_DAY ? 1 : 7;
 
         return [
             'current' => $this->summary($range, $daysPlayed, $joinDays),
-            'previous' => $this->summary($previousRange, $daysPlayed, $joinDays),
+            'previous' => $this->summary(
+                $previousRange,
+                $this->daysPlayedForSummary($previousRange),
+                $this->joinDays($previousRange->startsAt(), $previousRange->endsAt()),
+            ),
             'interval' => $intervalDays === 1 ? 'day' : 'week',
             'timeline' => $this->timeline($range, $intervalDays, $daysPlayed, $joinDays),
         ];
@@ -179,6 +177,19 @@ final readonly class PlayerRetentionQuery
                 'lastPlayedAt' => CarbonImmutable::parse($row->last_played_at, 'UTC')->toIso8601String(),
             ])->values()->all(),
         ];
+    }
+
+    /**
+     * The monthly players of a range can start before the range itself.
+     *
+     * @return array<int, array<string, true>>
+     */
+    private function daysPlayedForSummary(DayRange $range): array
+    {
+        return $this->daysPlayed->between(
+            $range->startsAt()->min($range->lastDay->subDays(29)->startOfDay()),
+            $range->endsAt(),
+        );
     }
 
     /**

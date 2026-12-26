@@ -99,6 +99,25 @@ it('compares how many active players paid with the days before the range', funct
     );
 });
 
+it('compares today with the same part of the day before', function () {
+    [$early, $late] = Account::factory()->count(2)->create();
+    ($this->playerOn)(['2026-07-30'], $early);
+    ($this->pay)($early, '2026-07-30 11:00:00', 500);
+    ($this->pay)($late, '2026-07-30 13:00:00', 700);
+    $this->travelTo('2026-07-31 09:00:00');
+    ($this->visitPage)('2026-07-31')->assertInertia(fn (Assert $page) => $page
+        ->where('previous.amountKept', 0)
+        ->where('previous.players', 0)
+    );
+
+    $this->travelTo('2026-07-31 12:00:00');
+    ($this->visitPage)('2026-07-31')->assertInertia(fn (Assert $page) => $page
+        ->where('previous.amountKept', 500)
+        ->where('previous.payers', 1)
+        ->where('previous.players', 1)
+    );
+});
+
 it('separates donations from currency by how often players play', function () {
     $pack = StripeProduct::factory()->currencyPack()->create();
     $currency = ['stripe_product' => $pack->product_id, 'stripe_price' => $pack->price_id];

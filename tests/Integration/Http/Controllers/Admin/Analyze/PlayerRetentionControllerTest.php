@@ -110,6 +110,23 @@ it('compares the range with the days before it', function () {
     );
 });
 
+it('compares today with the same part of the day before', function () {
+    ($this->playerWithSessions)('2025-01-01 00:00:00', ['2026-07-14 11:00:00'], seconds: 300);
+    ($this->playerWithSessions)('2025-01-01 00:00:00', ['2026-07-14 13:00:00'], seconds: 900);
+    ($this->playerWithSessions)('2026-07-14 13:00:00', ['2026-07-14 13:00:00'], seconds: 900);
+
+    ($this->visitPage)(['from' => '2026-07-15', 'to' => '2026-07-15'])->assertInertia(fn (Assert $page) => $page
+        ->where('previous', [
+            'dailyActive' => 1,
+            'weeklyActive' => 1,
+            'monthlyActive' => 1,
+            'newPlayers' => 0,
+            'returningPlayers' => 1,
+            'medianSessionSeconds' => 300,
+        ])
+    );
+});
+
 it('uses weeks for long ranges', function () {
     ($this->playerWithSessions)('2025-01-01 00:00:00', ['2026-07-13 10:00:00', '2026-07-14 10:00:00']);
 
