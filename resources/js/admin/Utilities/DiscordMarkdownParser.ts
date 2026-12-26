@@ -20,14 +20,9 @@ export type DiscordMarkdownNode =
     | { type: 'text', value: string }
     | { type: 'element', tag: DiscordMarkdownTag, children: DiscordMarkdownNode[], className?: string, href?: string }
 
-interface InlineContext {
-    previous?: string,
-    next?: string,
-}
-
 interface InlineRule {
     pattern: RegExp,
-    build: (match: RegExpExecArray, context: InlineContext) => DiscordMarkdownNode | null,
+    build: (match: RegExpExecArray, previous: string | undefined) => DiscordMarkdownNode | null,
 }
 
 const SPOILER_CLASS = 'cursor-pointer rounded bg-surface-muted text-transparent select-none hover:text-foreground'
@@ -105,14 +100,16 @@ const INLINE_RULES: InlineRule[] = [
     { pattern: /^https?:\/\/[^\s<>]*[^\s<>.,!?;:)]/, build: (match) => element('a', [text(match[0])], { href: match[0], className: LINK_CLASS }) },
     { pattern: /^\|\|([\s\S]+?)\|\|/, build: (match) => element('span', parseInline(match[1]), { className: SPOILER_CLASS }) },
     { pattern: /^\*\*\*([\s\S]+?)\*\*\*/, build: (match) => element('em', [element('strong', parseInline(match[1]))]) },
-    { pattern: /^\*\*([\s\S]+?)\*\*/, build: (match) => element('strong', parseInline(match[1])) },
-    { pattern: /^__([\s\S]+?)__/, build: (match) => element('u', parseInline(match[1])) },
+    // In bold and italics, an escaped marker is part of the text, and the inner marker of a run such as *** closes first.
+    // The first lookahead leaves "***a** b*" to the italics rule, because its bold part closes before its italic part.
+    { pattern: /^\*\*(?!\*[^*]+\*\*(?!\*))((?:\\[\s\S]|[^\\])+?)\*\*(?!\*)/, build: (match) => element('strong', parseInline(match[1])) },
+    { pattern: /^__((?:\\[\s\S]|[^\\])+?)__(?!_)/, build: (match) => element('u', parseInline(match[1])) },
     { pattern: /^~~([\s\S]+?)~~/, build: (match) => element('s', parseInline(match[1])) },
-    { pattern: /^\*(?=\S)([\s\S]*?\S)\*/, build: (match) => element('em', parseInline(match[1])) },
+    { pattern: /^\*(?=\S)((?:\*\*|\\[\s\S]|\s+(?:\*\*|\\[\s\S]|[^\s*\\])|[^\s*\\])+?)\*(?!\*)/, build: (match) => element('em', parseInline(match[1])) },
     {
         // Underscores inside words (e.g. snake_case_name) are not emphasis.
-        pattern: /^_(?=\S)([\s\S]*?\S)_/,
-        build: (match, { previous, next }) => (isWordChar(previous) || isWordChar(next) ? null : element('em', parseInline(match[1]))),
+        pattern: /^_(?=\S)((?:__|\\[\s\S]|[^\\_])+?)_(?!\w)/,
+        build: (match, previous) => (isWordChar(previous) ? null : element('em', parseInline(match[1]))),
     },
     { pattern: /^<@[!&]?(\d+)>/, build: (match) => element('span', [text(`@${match[1]}`)], { className: MENTION_CLASS }) },
     { pattern: /^<#(\d+)>/, build: (match) => element('span', [text(`#${match[1]}`)], { className: MENTION_CLASS }) },
@@ -137,7 +134,7 @@ function parseInline(input: string): DiscordMarkdownNode[] {
                 continue
             }
 
-            const node = rule.build(match, { previous, next: input[index + match[0].length] })
+            const node = rule.build(match, previous)
 
             if (node === null) {
                 continue

@@ -62,12 +62,24 @@ testEach('formats the text between markers', [
     ['**a\nb**', '<p><strong>a\nb</strong></p>'],
 ])
 
+testEach('formats bold and italics inside each other', [
+    ['*a **b** c*', '<p><em>a <strong>b</strong> c</em></p>'],
+    ['***a** b*', '<p><em><strong>a</strong> b</em></p>'],
+    ['*a **b***', '<p><em>a <strong>b</strong></em></p>'],
+    ['***a* b**', '<p><strong><em>a</em> b</strong></p>'],
+    ['**a *b***', '<p><strong>a <em>b</em></strong></p>'],
+    ['_a __b__ c_', '<p><em>a <u>b</u> c</em></p>'],
+    ['__a _b___', '<p><u>a <em>b</em></u></p>'],
+])
+
 testUnchanged('shows markers without a partner', ['**a', '*a', '__a', '_a', '~~a', '||a', '`a', '```a', '[a](https:', '**a __b ~~c'])
 
-testUnchanged('does not format words and sums that contain markers', ['snake_case_name', '2 * 3 * 4'])
+testUnchanged('does not format words and sums that contain markers', ['snake_case_name', '_private_name', 'Steve_Smith_', '2 * 3 * 4'])
 
 testEach('shows escaped markers', [
     ['\\*a\\* \\`b\\` \\|\\|c\\|\\|', '<p>*a* `b` ||c||</p>'],
+    ['*a\\*b* **c\\** d** _e\\_f_', '<p><em>a*b</em> <strong>c** d</strong> <em>e_f</em></p>'],
+    ['*a\\* _b\\_', '<p>*a* _b_</p>'],
     ['\\# a', '<p># a</p>'],
     ['¯\\_(ツ)_/¯', '<p>¯_(ツ)_/¯</p>'],
 ])
