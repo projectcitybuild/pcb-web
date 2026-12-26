@@ -9,6 +9,7 @@ declare global {
         'analyze/NewPlayers/NewPlayerFunnel': App.Http.Data.Admin.Analyze.AdminNewPlayerFunnelPageData
         'analyze/PlayerRetention/PlayerRetentionDashboard': App.Http.Data.Admin.Analyze.AdminPlayerRetentionPageData
         'analyze/Server/ServerDashboard': App.Http.Data.Admin.Analyze.AdminServerAnalyticsPageData
+        'analyze/WorldsAndWarps/WorldsAndWarpsDashboard': App.Http.Data.Admin.Analyze.AdminPlacePopularityPageData
     }
 }
 

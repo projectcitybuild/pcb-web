@@ -100,6 +100,7 @@ enum RoutesWebAdmin: string
     case ANALYZE_NEW_PLAYERS = 'analyze.new-players';
     case ANALYZE_PLAYER_RETENTION = 'analyze.player-retention';
     case ANALYZE_SERVER = 'analyze.server';
+    case ANALYZE_WORLDS_AND_WARPS = 'analyze.worlds-and-warps';
     case MANAGE_ACCOUNTS_DISCORD_DESTROY = 'manage.accounts.discord.destroy';
     case MANAGE_ACCOUNTS_DISCORD_SYNC = 'manage.accounts.discord.sync';
     case MANAGE_ACCOUNTS_EDIT = 'manage.accounts.edit';

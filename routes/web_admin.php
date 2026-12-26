@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\Analyze\CommandUsageController;
 use App\Http\Controllers\Admin\Analyze\NewPlayerFunnelController;
+use App\Http\Controllers\Admin\Analyze\PlacePopularityController;
 use App\Http\Controllers\Admin\Analyze\PlayerRetentionController;
 use App\Http\Controllers\Admin\Analyze\ServerAnalyticsController;
 use App\Http\Controllers\Admin\Auditing\ActivityController;
@@ -481,4 +482,7 @@ Route::prefix('analyze')
 
         Route::get('server', [ServerAnalyticsController::class, 'index'])
             ->name(RoutesWebAdmin::ANALYZE_SERVER);
+
+        Route::get('worlds-and-warps', [PlacePopularityController::class, 'index'])
+            ->name(RoutesWebAdmin::ANALYZE_WORLDS_AND_WARPS);
     });

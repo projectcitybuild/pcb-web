@@ -547,6 +547,41 @@ declare namespace App {
                             players: number;
                         }>;
                     };
+                    export type AdminPlacePopularityPageData = {
+                        filters: {
+                            from: string;
+                            to: string;
+                        };
+                        worlds: {
+                            totalPlayers: number;
+                            worlds: {
+                                uuid: string;
+                                name: string | null;
+                                players: number;
+                            }[];
+                        };
+                        routes: {
+                            from: {
+                                uuid: string;
+                                name: string | null;
+                            };
+                            to: {
+                                uuid: string;
+                                name: string | null;
+                            };
+                            teleports: number;
+                            players: number;
+                        }[];
+                        warps: {
+                            popular: {
+                                name: string;
+                                uses: number;
+                                players: number;
+                            }[];
+                            unused: string[];
+                            unknownUses: number;
+                        };
+                    };
                     export type AdminPlayerRetentionPageData = {
                         filters: {
                             from: string;
@@ -2246,6 +2281,7 @@ declare namespace App {
                 | "analyze.new-players"
                 | "analyze.player-retention"
                 | "analyze.server"
+                | "analyze.worlds-and-warps"
                 | "manage.accounts.discord.destroy"
                 | "manage.accounts.discord.sync"
                 | "manage.accounts.edit"

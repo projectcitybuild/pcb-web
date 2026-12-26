@@ -34,6 +34,12 @@ export const sidebarMenu: SidebarSection[] = [
                 icon: 'servers',
                 permission: 'web.analyze.view',
             },
+            {
+                title: 'Worlds & Warps',
+                route: Routes.analyze.worldsAndWarps,
+                icon: 'warp',
+                permission: 'web.analyze.view',
+            },
         ],
     },
 ]

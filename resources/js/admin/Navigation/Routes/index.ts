@@ -244,5 +244,6 @@ export const Routes = {
         newPlayers: analyze('new-players'),
         playerRetention: analyze('player-retention'),
         server: analyze('server'),
+        worldsAndWarps: analyze('worlds-and-warps'),
     },
 } as const
