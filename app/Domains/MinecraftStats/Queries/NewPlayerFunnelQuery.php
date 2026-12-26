@@ -10,7 +10,7 @@ final readonly class NewPlayerFunnelQuery
     /**
      * In the order that players are expected to take them.
      */
-    private const STEPS = ['joined', 'returned', 'linked_account', 'set_home', 'voted', 'paid'];
+    private const STEPS = ['joined', 'returned', 'linked_account', 'applied_for_builder_rank', 'set_home'];
 
     public function __construct(
         private NewPlayersQuery $newPlayers,
@@ -36,13 +36,11 @@ final readonly class NewPlayerFunnelQuery
                     AND DATE(minecraft_player_sessions.starts_at) > DATE(new_players.joined_at)
                 ) AS returned,
                 account_id IS NOT NULL AS linked_account,
-                EXISTS (SELECT 1 FROM minecraft_homes WHERE minecraft_homes.player_id = new_players.player_id) AS set_home,
-                EXISTS (SELECT 1 FROM minecraft_votes WHERE minecraft_votes.player_id = new_players.player_id) AS voted,
                 EXISTS (
-                    SELECT 1 FROM payments
-                    WHERE payments.account_id = new_players.account_id
-                    AND payments.reversed_at IS NULL
-                ) AS paid
+                    SELECT 1 FROM minecraft_builder_rank_applications
+                    WHERE minecraft_builder_rank_applications.account_id = new_players.account_id
+                ) AS applied_for_builder_rank,
+                EXISTS (SELECT 1 FROM minecraft_homes WHERE minecraft_homes.player_id = new_players.player_id) AS set_home
                 SQL)
             ->get();
 

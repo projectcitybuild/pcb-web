@@ -27,9 +27,8 @@ const stepLabels: Record<typeof props.steps[number]['step'], { label: string, de
     joined: { label: 'Joined', description: 'Played on the server for the first time' },
     returned: { label: 'Came back', description: 'Played again on a later day' },
     linked_account: { label: 'Linked an account', description: 'Has a website account linked now' },
+    applied_for_builder_rank: { label: 'Applied for builder rank', description: 'Has sent at least one application, whatever the outcome' },
     set_home: { label: 'Set a home', description: 'Has at least one home now' },
-    voted: { label: 'Voted', description: 'Voted for the server at least once' },
-    paid: { label: 'Paid', description: 'Donated or bought currency, and was not refunded' },
 }
 
 const joined = computed(() => props.steps[0]?.reached ?? 0)
@@ -78,7 +77,7 @@ function applyFilters(): void {
 
         <Card class="space-y-4 transition-opacity" :class="isLoading ? 'opacity-60' : ''" :aria-busy="isLoading">
             <div>
-                <h2 class="text-base font-semibold text-foreground">From first join to first payment</h2>
+                <h2 class="text-base font-semibold text-foreground">From first join to first home</h2>
                 <p class="mt-1 text-sm text-muted">
                     Players who first joined in this range, and what they have done since. Each step counts players who also took every step above it.
                     Recent players have had less time, so compare ranges that ended a while ago.

@@ -13,7 +13,7 @@ final class AdminNewPlayerFunnelPageData extends Data
      */
     public function __construct(
         public array $filters,
-        #[LiteralTypeScriptType("Array<{ step: 'joined' | 'returned' | 'linked_account' | 'set_home' | 'voted' | 'paid', reached: number, players: number }>")]
+        #[LiteralTypeScriptType("Array<{ step: 'joined' | 'returned' | 'linked_account' | 'applied_for_builder_rank' | 'set_home', reached: number, players: number }>")]
         public array $steps,
     ) {}
 }

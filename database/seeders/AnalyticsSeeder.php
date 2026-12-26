@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Domains\Donations\UseCases\GetAnnualDonationStats;
 use App\Models\Account;
+use App\Models\BuilderRankApplication;
 use App\Models\CommandExecution;
 use App\Models\Donation;
 use App\Models\MinecraftHome;
@@ -108,6 +109,7 @@ class AnalyticsSeeder extends Seeder
 
         $returned = count($sessions) > 1;
         $isLinked = $this->chance($returned ? 60 : 8);
+        $hasApplied = $isLinked && $this->chance($returned ? 55 : 5);
         $hasHome = $this->chance($isLinked ? 70 : ($returned ? 25 : 3));
         $hasVoted = $this->chance($hasHome ? 55 : 5);
         $hasPaid = $isLinked && $this->chance($hasVoted ? 30 : 4);
@@ -135,6 +137,16 @@ class AnalyticsSeeder extends Seeder
             $sessions,
         ));
 
+        if ($hasApplied) {
+            $application = BuilderRankApplication::factory();
+            ($this->chance(75) ? $application->approved() : $application->denied())->create([
+                'account_id' => $player->account_id,
+                'minecraft_alias' => $player->alias,
+                'closed_at' => $lastSeenAt,
+                'created_at' => $lastSeenAt,
+                'updated_at' => $lastSeenAt,
+            ]);
+        }
         if ($hasHome) {
             MinecraftHome::factory()->create([
                 'player_id' => $player->id,
