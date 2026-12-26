@@ -9,6 +9,7 @@ use App\Domains\Donations\Components\DonationBarComponent;
 use App\Domains\Donations\Components\DonationCardComponent;
 use App\Domains\Donations\Listeners\DonationListener;
 use App\Models\DonationPerk;
+use App\Models\Payment;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -31,6 +32,7 @@ final class DonationServiceProvider extends ServiceProvider
         );
 
         DonationPerk::observe(DonationPerkObserver::class);
+        Payment::observe(DonationPaymentObserver::class);
 
         $this->scheduleTasks(function (TaskSchedule $schedule): void {
             $schedule->command('donor-perks:expire', 'Expire donor perks')

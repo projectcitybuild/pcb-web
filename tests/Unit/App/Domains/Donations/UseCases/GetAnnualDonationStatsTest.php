@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Domains\Payment\UseCases\RecordRefund;
 use App\Domains\Donations\UseCases\GetAnnualDonationStats;
 use App\Models\Donation;
 use App\Models\Payment;
@@ -38,6 +39,35 @@ it('ignores donations from previous years and donations without a payment', func
     expect($stats->amountRaisedThisYear)->toBe(5)
         ->and($stats->donationCountThisYear)->toBe(1);
 });
+
+it('takes off the refunded share of a payment in another currency', function () {
+    $donation = ($this->donationPaying)(1000, 2, '2026-02-01 00:00:00');
+    // The customer paid 30 AUD for 20 USD, and got half back.
+    $donation->payment->update(['paid_currency' => 'aud', 'paid_unit_amount' => 1500, 'refunded_amount' => 1500]);
+
+    $stats = app(GetAnnualDonationStats::class)->get();
+
+    expect($stats->amountRaisedThisYear)->toBe(10)
+        ->and($stats->remainingAmountToReachGoal)->toBe(990)
+        ->and($stats->donationCountThisYear)->toBe(1);
+});
+
+it('stops counting a donation once its money is returned', function (Closure $returnMoney) {
+    ($this->donationPaying)(500, 1, '2026-02-01 00:00:00');
+    $returned = ($this->donationPaying)(9900, 1, '2026-02-02 00:00:00');
+    $getAnnualDonationStats = app(GetAnnualDonationStats::class);
+    $before = $getAnnualDonationStats->get();
+
+    $returnMoney(app(RecordRefund::class), $returned->payment);
+    $after = $getAnnualDonationStats->get();
+
+    expect($before->amountRaisedThisYear)->toBe(104)
+        ->and($after->amountRaisedThisYear)->toBe(5)
+        ->and($after->donationCountThisYear)->toBe(1);
+})->with([
+    'refund' => [fn (RecordRefund $recordRefund, Payment $payment) => $recordRefund->refunded($payment, $payment->paid_unit_amount, isFullRefund: true)],
+    'dispute' => [fn (RecordRefund $recordRefund, Payment $payment) => $recordRefund->disputed($payment)],
+]);
 
 it('reports nothing remaining once the goal is exceeded', function () {
     ($this->donationPaying)(60000, 2, '2026-02-01 00:00:00');
