@@ -530,6 +530,23 @@ declare namespace App {
                         failures: number;
                         lastUsedAt: string;
                     };
+                    export type AdminNewPlayerFunnelPageData = {
+                        filters: {
+                            from: string;
+                            to: string;
+                        };
+                        steps: Array<{
+                            step:
+                                | "joined"
+                                | "returned"
+                                | "linked_account"
+                                | "set_home"
+                                | "voted"
+                                | "paid";
+                            reached: number;
+                            players: number;
+                        }>;
+                    };
                     export type AdminPlayerRetentionPageData = {
                         filters: {
                             from: string;
@@ -2225,6 +2242,7 @@ declare namespace App {
                 | "auditing.op-elevations.show"
                 | "analyze.index"
                 | "analyze.command-usage"
+                | "analyze.new-players"
                 | "analyze.player-retention"
                 | "analyze.server"
                 | "manage.accounts.discord.destroy"

@@ -241,6 +241,7 @@ export const Routes = {
     analyze: {
         overview: analyze(),
         commandUsage: analyze('command-usage'),
+        newPlayers: analyze('new-players'),
         playerRetention: analyze('player-retention'),
         server: analyze('server'),
     },

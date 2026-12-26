@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\Analyze\CommandUsageController;
+use App\Http\Controllers\Admin\Analyze\NewPlayerFunnelController;
 use App\Http\Controllers\Admin\Analyze\PlayerRetentionController;
 use App\Http\Controllers\Admin\Analyze\ServerAnalyticsController;
 use App\Http\Controllers\Admin\Auditing\ActivityController;
@@ -471,6 +472,9 @@ Route::prefix('analyze')
 
         Route::get('command-usage', [CommandUsageController::class, 'index'])
             ->name(RoutesWebAdmin::ANALYZE_COMMAND_USAGE);
+
+        Route::get('new-players', [NewPlayerFunnelController::class, 'index'])
+            ->name(RoutesWebAdmin::ANALYZE_NEW_PLAYERS);
 
         Route::get('player-retention', [PlayerRetentionController::class, 'index'])
             ->name(RoutesWebAdmin::ANALYZE_PLAYER_RETENTION);

@@ -11,6 +11,12 @@ export const sidebarMenu: SidebarSection[] = [
                 icon: 'users',
                 permission: 'web.analyze.view',
             },
+            {
+                title: 'New Players',
+                route: Routes.analyze.newPlayers,
+                icon: 'sparkles',
+                permission: 'web.analyze.view',
+            },
         ],
     },
     {
