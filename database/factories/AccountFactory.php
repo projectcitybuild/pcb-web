@@ -28,7 +28,8 @@ class AccountFactory extends Factory
     {
         return [
             'email' => $this->faker->email,
-            'username' => $this->faker->userName,
+            // At most 20 characters and without punctuation at the end, as DiscourseUsernameRule requires
+            'username' => rtrim(substr($this->faker->userName(), 0, 20), '._-'),
             'password' => 'abcdef123456', // Hashing is expensive
             'activated' => true,
             'last_login_ip' => $this->faker->ipv4,
