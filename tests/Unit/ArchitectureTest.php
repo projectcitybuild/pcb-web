@@ -11,6 +11,7 @@ use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\PermissionsServiceProvider;
 use App\Http\Data\Admin\AdminSharedPagePropsData;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\Finder\SplFileInfo;
 
@@ -119,4 +120,38 @@ it('gives no page prop the name of a shared prop, which would replace the shared
     foreach ($pageClasses as $pageClass) {
         expect(array_intersect($propertyNames($pageClass), $sharedNames))->toBe([], $pageClass);
     }
+});
+
+it('keeps domains free of circular dependencies', function () {
+    $dependencies = [];
+    foreach (File::allFiles(app_path('Domains')) as $file) {
+        $domain = Str::before($file->getRelativePathname(), '/');
+        // Matches imports (Pint splits grouped ones), and also names that are written in full
+        preg_match_all('/App\\\\Domains\\\\(\w+)/', $file->getContents(), $matches);
+        foreach (array_diff($matches[1], [$domain]) as $dependency) {
+            $dependencies[$domain][$dependency] ??= "{$domain} uses {$dependency} in {$file->getRelativePathname()}";
+        }
+    }
+    expect($dependencies)->not->toBeEmpty();
+
+    // A domain that uses no other remaining domain is not part of a cycle
+    do {
+        $count = count($dependencies);
+        $dependencies = array_filter(array_map(
+            fn (array $uses): array => array_intersect_key($uses, $dependencies),
+            $dependencies,
+        ));
+    } while (count($dependencies) < $count);
+
+    // Every remaining domain uses another one, so following them leads into a cycle
+    $path = [];
+    $domain = array_key_first($dependencies);
+    while ($domain !== null && ! array_key_exists($domain, $path)) {
+        $next = array_key_first($dependencies[$domain]);
+        $path[$domain] = $dependencies[$domain][$next];
+        $domain = $next;
+    }
+    $cycle = $domain === null ? [] : array_slice($path, array_search($domain, array_keys($path), strict: true));
+
+    expect(array_values($cycle))->toBe([]);
 });
