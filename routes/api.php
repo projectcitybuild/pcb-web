@@ -99,17 +99,21 @@ Route::domain(config('app.api_url'))->group(function () {
                 Route::post('players/online', MinecraftOnlinePlayersController::class);
                 Route::post('players/state', MinecraftPlayerStateController::class);
                 Route::post('events/poll', MinecraftServerEventController::class);
-                Route::post('stats', [MinecraftStatsController::class, 'store']);
-                Route::post('stats/kills', [MinecraftPlayerKillController::class, 'store']);
-                Route::post('stats/world-times', [MinecraftPlayerWorldTimeController::class, 'store']);
                 Route::post('players/nickname-changes', [MinecraftPlayerNicknameChangeController::class, 'store']);
                 Route::post('teleports', [MinecraftPlayerTeleportIngestController::class, 'store']);
-                Route::post('votes', [MinecraftVoteController::class, 'store']);
                 Route::post('pim/op/grant', [MinecraftOpElevationController::class, 'grant']);
                 Route::post('pim/op/revoke', [MinecraftOpElevationController::class, 'revoke']);
-                Route::post('audit/command-executions', [MinecraftCommandExecutionAuditController::class, 'store']);
-                Route::post('audit/item-content', [MinecraftItemContentAuditController::class, 'store']);
-                Route::post('alerts', [MinecraftSecurityAlertController::class, 'store']);
+
+                // Only events that the server sends again until they succeed, because these fail early on a locked row
+                Route::middleware('limit-lock-wait')->group(function () {
+                    Route::post('stats', [MinecraftStatsController::class, 'store']);
+                    Route::post('stats/kills', [MinecraftPlayerKillController::class, 'store']);
+                    Route::post('stats/world-times', [MinecraftPlayerWorldTimeController::class, 'store']);
+                    Route::post('votes', [MinecraftVoteController::class, 'store']);
+                    Route::post('audit/command-executions', [MinecraftCommandExecutionAuditController::class, 'store']);
+                    Route::post('audit/item-content', [MinecraftItemContentAuditController::class, 'store']);
+                    Route::post('alerts', [MinecraftSecurityAlertController::class, 'store']);
+                });
 
                 Route::post('register', [MinecraftRegisterController::class, 'store'])
                     ->middleware('throttle:3,1');
@@ -123,7 +127,8 @@ Route::domain(config('app.api_url'))->group(function () {
         Route::prefix('bans/uuid')
             ->middleware('require-server-token')
             ->group(function () {
-                Route::post('/', [PlayerBanController::class, 'store']);
+                Route::post('/', [PlayerBanController::class, 'store'])
+                    ->middleware('limit-lock-wait');
                 Route::put('{banId}', [PlayerBanController::class, 'update']);
                 Route::delete('{banId}', [PlayerBanController::class, 'delete']);
             });

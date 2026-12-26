@@ -25,6 +25,13 @@ class EventIdempotency
     public const int MAX_RECOVERY_ATTEMPTS = 10;
 
     /**
+     * How many times a transaction runs when it loses a race for a row. Laravel retries only the outermost transaction,
+     * so code that wraps this class in its own transaction must pass this to it. The LimitLockWait middleware
+     * depends on this number, because every attempt can wait for a lock.
+     */
+    public const int TRANSACTION_ATTEMPTS = 3;
+
+    /**
      * Reserve an event before dispatching asynchronous work.
      *
      * @param  array<string, mixed>  $payload
@@ -72,7 +79,7 @@ class EventIdempotency
             }
 
             return $this->storedOutcome($receipt);
-        });
+        }, attempts: self::TRANSACTION_ATTEMPTS);
     }
 
     /**
@@ -164,7 +171,7 @@ class EventIdempotency
             ]);
 
             return $result;
-        });
+        }, attempts: self::TRANSACTION_ATTEMPTS);
     }
 
     /**
@@ -203,7 +210,7 @@ class EventIdempotency
             ]);
 
             return $result;
-        });
+        }, attempts: self::TRANSACTION_ATTEMPTS);
     }
 
     /**

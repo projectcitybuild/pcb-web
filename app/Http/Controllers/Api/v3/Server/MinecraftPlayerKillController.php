@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v3\Server;
 
+use App\Core\Domains\Idempotency\EventIdempotency;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Domains\MinecraftUUID\Rules\MinecraftUUIDRule;
 use App\Domains\MinecraftServerEvents\Services\ServerEventIdempotency;
@@ -82,7 +83,7 @@ class MinecraftPlayerKillController
                 );
                 $replayed = $replayed || $response->headers->has('X-Server-Event-Replayed');
             }
-        });
+        }, attempts: EventIdempotency::TRANSACTION_ATTEMPTS);
 
         // The body stays empty, so the header is the only way a server can tell a retry was already recorded.
         return $replayed

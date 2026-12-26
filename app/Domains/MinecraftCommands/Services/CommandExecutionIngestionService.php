@@ -3,6 +3,7 @@
 namespace App\Domains\MinecraftCommands\Services;
 
 use App\Core\Data\Exceptions\InvalidInputException;
+use App\Core\Domains\Idempotency\EventIdempotency;
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\MinecraftCommands\Data\CommandExecutionEventData;
 use App\Domains\MinecraftServerEvents\Services\ServerEventIdempotency;
@@ -147,6 +148,6 @@ class CommandExecutionIngestionService
                 'rejected' => $rejected,
                 'errors' => $errors,
             ];
-        });
+        }, attempts: EventIdempotency::TRANSACTION_ATTEMPTS);
     }
 }

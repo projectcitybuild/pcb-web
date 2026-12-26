@@ -8,6 +8,7 @@ use App\Domains\ReviewDiscussions\Exceptions\ThreadLocationMismatchException;
 use App\Http\Middleware\ActiveMfaSession;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\LimitLockWait;
 use App\Http\Middleware\MfaAuthenticated;
 use App\Http\Middleware\NotActivated;
 use App\Http\Middleware\PreventChangesToDeletedAccount;
@@ -72,6 +73,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'activated' => RequireActivation::class,
             'auth' => Authenticate::class,
             'guest' => RedirectIfAuthenticated::class,
+            'limit-lock-wait' => LimitLockWait::class,
             'mfa' => MfaAuthenticated::class,
             'not-activated' => NotActivated::class,
             'password.confirm' => RequirePassword::class,
