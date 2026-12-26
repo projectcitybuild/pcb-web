@@ -50,8 +50,9 @@ class MinecraftPlayerFactory extends Factory
             'connection_flagged' => false,
             'last_connected_at' => $this->faker->dateTimeBetween('-120days', '-1hours'),
             'last_seen_at' => $this->faker->dateTimeBetween('-120days', '-1hours'),
-            'created_at' => $this->faker->dateTime(),
-            'updated_at' => $this->faker->dateTime(),
+            // Based on now(), because Faker ignores a time that is set by a test
+            'created_at' => now()->subDays($this->faker->numberBetween(121, 1800)),
+            'updated_at' => now(),
         ];
     }
 
