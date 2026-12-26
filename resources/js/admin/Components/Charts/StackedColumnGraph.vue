@@ -27,10 +27,13 @@ const props = withDefaults(defineProps<{
     label: string
     /** Whether each column starts at a moment or at a calendar day, which reads the same in every timezone. */
     unit?: 'moment' | 'day'
+    /** An ISO 4217 code when the values are money, in whole units such as dollars. */
+    currency?: string
     emptyTitle?: string
     emptyDescription?: string
 }>(), {
     unit: 'moment',
+    currency: undefined,
     emptyTitle: 'Nothing to show',
     emptyDescription: '',
 })
@@ -82,7 +85,7 @@ const columnTotals = computed(() => props.columns.map(column => props.series
 const hasData = computed(() => columnTotals.value.some(total => total > 0))
 
 /**
- * Round a step up to 1, 2 or 5 times a power of ten, never below 1, since the graph plots counts.
+ * Round a step up to 1, 2 or 5 times a power of ten, never below 1, since the graph plots counts and whole units of money.
  */
 function niceStep(rawStep: number): number {
     if (rawStep <= 1) {
@@ -104,7 +107,14 @@ const axis = computed(() => {
     return { step, tickCount, maximum: step * tickCount }
 })
 
-const numberFormatter = computed(() => new Intl.NumberFormat(undefined, axis.value.maximum >= 10_000 ? { notation: 'compact' } : {}))
+const currencyOptions = computed<Intl.NumberFormatOptions>(() => props.currency
+    ? { style: 'currency', currency: props.currency, currencyDisplay: 'narrowSymbol', trailingZeroDisplay: 'stripIfInteger' }
+    : {})
+const valueFormatter = computed(() => new Intl.NumberFormat(undefined, currencyOptions.value))
+const numberFormatter = computed(() => new Intl.NumberFormat(undefined, {
+    ...currencyOptions.value,
+    ...(axis.value.maximum >= 10_000 ? { notation: 'compact' } : {}),
+}))
 
 const gridLines = computed(() => Array.from({ length: axis.value.tickCount + 1 }, (_, index) => ({
     y: plot.value.top + plotHeight.value * (index / axis.value.tickCount),
@@ -212,7 +222,7 @@ const activeColumn = computed(() => {
 })
 
 const activeAnnouncement = computed(() => activeColumn.value
-    ? `${activeColumn.value.timestamp}: ${activeColumn.value.rows.map(row => `${row.value} ${row.label.toLowerCase()}`).join(', ')}`
+    ? `${activeColumn.value.timestamp}: ${activeColumn.value.rows.map(row => `${valueFormatter.value.format(row.value)} ${row.label.toLowerCase()}`).join(', ')}`
     : '')
 
 function activateFromPointer(event: PointerEvent): void {
@@ -353,7 +363,7 @@ const tableRows = computed(() => props.columns
                     <ul class="mt-1.5 space-y-1">
                         <li v-for="row in activeColumn.rows" :key="row.key" class="flex items-center gap-2">
                             <span class="h-0.5 w-3 rounded-full" :class="row.keyClass" />
-                            <span class="font-semibold tabular-nums text-foreground">{{ row.value.toLocaleString() }}</span>
+                            <span class="font-semibold tabular-nums text-foreground">{{ valueFormatter.format(row.value) }}</span>
                             <span class="text-muted">{{ row.label }}</span>
                         </li>
                     </ul>
@@ -377,9 +387,9 @@ const tableRows = computed(() => props.columns
                     <tr v-for="row in tableRows" :key="row.column.timestamp">
                         <th scope="row" class="px-3 py-2 text-left font-normal text-foreground">{{ columnLabel(row.column.timestamp) }}</th>
                         <td v-for="item in series" :key="item.key" class="px-3 py-2 text-right tabular-nums">
-                            {{ (row.column.values[item.key] ?? 0).toLocaleString() }}
+                            {{ valueFormatter.format(row.column.values[item.key] ?? 0) }}
                         </td>
-                        <td v-if="series.length > 1" class="px-3 py-2 text-right font-medium tabular-nums">{{ row.total.toLocaleString() }}</td>
+                        <td v-if="series.length > 1" class="px-3 py-2 text-right font-medium tabular-nums">{{ valueFormatter.format(row.total) }}</td>
                     </tr>
                 </tbody>
             </table>

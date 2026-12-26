@@ -530,6 +530,61 @@ declare namespace App {
                         failures: number;
                         lastUsedAt: string;
                     };
+                    export type AdminMonetizationPageData = {
+                        filters: {
+                            from: string;
+                            to: string;
+                        };
+                        current: {
+                            amountKept: number;
+                            amountReturned: number;
+                            payers: number;
+                            amountPerPayer: number | null;
+                            players: number;
+                            payingPlayers: number;
+                            regulars: number;
+                            payingRegulars: number;
+                        };
+                        previous: {
+                            amountKept: number;
+                            amountReturned: number;
+                            payers: number;
+                            amountPerPayer: number | null;
+                            players: number;
+                            payingPlayers: number;
+                            regulars: number;
+                            payingRegulars: number;
+                        };
+                        interval: "day" | "week";
+                        timeline: {
+                            start: string;
+                            donations: number;
+                            currency: number;
+                            newPayers: number;
+                            returningPayers: number;
+                        }[];
+                        regulars: {
+                            paidInRange: number;
+                            paidBefore: number;
+                            neverPaid: number;
+                            notLinked: number;
+                        };
+                        playFrequency: {
+                            minDays: number;
+                            maxDays: number | null;
+                            players: number;
+                            donated: number;
+                            boughtCurrency: number;
+                            paid: number;
+                            everPaid: number;
+                        }[];
+                        amounts: {
+                            from: number;
+                            to: number | null;
+                            payers: number;
+                        }[];
+                        anonymousPayments: number;
+                    };
                     export type AdminNewPlayerFunnelPageData = {
                         filters: {
                             from: string;
@@ -2282,6 +2337,7 @@ declare namespace App {
                 | "auditing.op-elevations.show"
                 | "analyze.index"
                 | "analyze.command-usage"
+                | "analyze.monetization"
                 | "analyze.new-players"
                 | "analyze.player-retention"
                 | "analyze.server"

@@ -7,13 +7,19 @@ use App\Models\GamePlayerBan;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerSession;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Whether players come back. All days are UTC calendar days.
  */
 final readonly class PlayerRetentionQuery
 {
+    /**
+     * A regular played on at least this many days of the period.
+     */
+    public const REGULAR_MIN_DAYS_PLAYED = 5;
+
+    public const REGULAR_PERIOD_DAYS = 30;
+
     /**
      * Ranges longer than these many days use wider columns, so that the graph stays readable.
      */
@@ -32,12 +38,11 @@ final readonly class PlayerRetentionQuery
     private const RETENTION_WINDOW_DAYS = 7;
 
     private const LAPSED_AFTER_DAYS = 14;
-    private const REGULAR_PERIOD_DAYS = 30;
-    private const REGULAR_MIN_DAYS_PLAYED = 5;
     private const LAPSED_REGULARS_LIMIT = 20;
 
     public function __construct(
         private NewPlayersQuery $newPlayers,
+        private DaysPlayedQuery $daysPlayed,
     ) {}
 
     /**
@@ -59,7 +64,7 @@ final readonly class PlayerRetentionQuery
         // The monthly players of the previous period can start before the period itself.
         $from = $previousRange->startsAt()->min($previousRange->lastDay->subDays(29)->startOfDay());
 
-        $daysPlayed = $this->daysPlayed($from, $range->endsAt());
+        $daysPlayed = $this->daysPlayed->between($from, $range->endsAt());
         $joinDays = $this->joinDays($previousRange->startsAt(), $range->endsAt());
         $intervalDays = $range->days() <= self::MAX_DAYS_BY_DAY ? 1 : 7;
 
@@ -89,7 +94,7 @@ final readonly class PlayerRetentionQuery
         $firstWeek = $today->startOfWeek(CarbonImmutable::MONDAY)->subWeeks(self::COHORT_WEEKS - 1);
         $now = CarbonImmutable::now('UTC')->addSecond();
 
-        $daysPlayed = $this->daysPlayed($firstWeek, $now);
+        $daysPlayed = $this->daysPlayed->between($firstWeek, $now);
         $playersByWeek = [];
         foreach ($this->joinDays($firstWeek, $now) as $playerId => $joinDay) {
             $week = CarbonImmutable::parse($joinDay, 'UTC')->startOfWeek(CarbonImmutable::MONDAY)->toDateString();
@@ -287,45 +292,6 @@ final readonly class PlayerRetentionQuery
         }
 
         return $returned;
-    }
-
-    /**
-     * The days on which each player was online. A session past midnight counts for both days, and an open session
-     * counts until its server last reported the player.
-     *
-     * @return array<int, array<string, true>> Days as `Y-m-d`, keyed by player
-     */
-    private function daysPlayed(CarbonImmutable $from, CarbonImmutable $until): array
-    {
-        $fromTime = $from->toDateTimeString();
-        $sessions = MinecraftPlayerSession::query()
-            ->where('starts_at', '<', $until->toDateTimeString())
-            ->where(fn (Builder $query) => $query
-                ->where('ends_at', '>=', $fromTime)
-                ->orWhere(fn (Builder $query) => $query->whereNull('ends_at')->where('last_seen_at', '>=', $fromTime)))
-            ->selectRaw(
-                'player_id, DATE(GREATEST(starts_at, ?)) AS first_day, '
-                    .'DATE(LEAST(COALESCE(ends_at, last_seen_at), ?)) AS last_day',
-                [$fromTime, $until->subSecond()->toDateTimeString()],
-            )
-            ->distinct()
-            ->toBase()
-            ->cursor();
-
-        $daysPlayed = [];
-        foreach ($sessions as $session) {
-            $daysPlayed[$session->player_id][$session->first_day] = true;
-
-            if ($session->last_day > $session->first_day) {
-                $day = CarbonImmutable::parse($session->first_day, 'UTC')->addDay();
-                while ($day->toDateString() <= $session->last_day) {
-                    $daysPlayed[$session->player_id][$day->toDateString()] = true;
-                    $day = $day->addDay();
-                }
-            }
-        }
-
-        return $daysPlayed;
     }
 
     /**

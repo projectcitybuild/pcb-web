@@ -4,7 +4,6 @@ namespace App\Domains\Donations\UseCases;
 
 use App\Domains\Donations\Data\AnnualDonations;
 use App\Models\Donation;
-use App\Models\Payment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 use Money\Money;
@@ -29,7 +28,7 @@ class GetAnnualDonationStats
         $amountThisYear = 0;
 
         foreach ($donations as $donation) {
-            $amountThisYear += $this->amountKept($donation->payment);
+            $amountThisYear += $donation->payment->amountKept();
         }
 
         $targetAmount = config('donations.target_funding') * 100;
@@ -42,24 +41,6 @@ class GetAnnualDonationStats
             amountRaisedThisYear: (int) $moneyThisYear->getAmount(),
             donationCountThisYear: $donations->count(),
         );
-    }
-
-    /**
-     * The amount without what was refunded. Refunds are in the currency that the customer paid, which can differ from
-     * the currency of the original amount, so the same share is taken off.
-     */
-    private function amountKept(Payment $payment): int
-    {
-        $originalAmount = $payment->original_unit_amount * $payment->unit_quantity;
-        $paidAmount = $payment->paid_unit_amount * $payment->unit_quantity;
-
-        if ($paidAmount <= 0) {
-            return $originalAmount;
-        }
-
-        $refundedShare = min(1, $payment->refunded_amount / $paidAmount);
-
-        return (int) round($originalAmount * (1 - $refundedShare));
     }
 
     private function money(?int $dollars): Money

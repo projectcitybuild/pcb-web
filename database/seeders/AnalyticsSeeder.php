@@ -17,6 +17,7 @@ use App\Models\MinecraftWarp;
 use App\Models\MinecraftWorld;
 use App\Models\Payment;
 use App\Models\Server;
+use App\Models\StripeProduct;
 use Carbon\CarbonImmutable;
 use Database\Seeders\Concerns\MakesPlayerSessions;
 use Illuminate\Database\Eloquent\Collection;
@@ -57,6 +58,7 @@ class AnalyticsSeeder extends Seeder
         }
 
         $this->createNewPlayers($serverId, $worlds);
+        $this->createPaymentsOfRegulars();
         $this->createVisits($serverId, $worlds, $warpNames->all());
         $this->createWorldTimes($worlds);
 
@@ -170,7 +172,23 @@ class AnalyticsSeeder extends Seeder
     private function createDonation(int $accountId, string $paidAt): void
     {
         $amount = random_int(1, 6) * 500;
-        $payment = Payment::factory()->create([
+        $payment = $this->createPayment($accountId, $amount, $paidAt);
+
+        Donation::factory()->create([
+            'account_id' => $accountId,
+            'payment_id' => $payment->id,
+            'amount' => $amount,
+            'created_at' => $paidAt,
+            'updated_at' => $paidAt,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    private function createPayment(int $accountId, int $amount, string $paidAt, array $attributes = []): Payment
+    {
+        return Payment::factory()->create([
             'account_id' => $accountId,
             'paid_currency' => 'usd',
             'paid_unit_amount' => $amount,
@@ -181,15 +199,50 @@ class AnalyticsSeeder extends Seeder
             'refunded_amount' => $this->chance(15) ? intdiv($amount, 2) : 0,
             'created_at' => $paidAt,
             'updated_at' => $paidAt,
+            ...$attributes,
         ]);
+    }
 
-        Donation::factory()->create([
-            'account_id' => $accountId,
-            'payment_id' => $payment->id,
-            'amount' => $amount,
-            'created_at' => $paidAt,
-            'updated_at' => $paidAt,
-        ]);
+    /**
+     * Some players with an account pay: monthly, once, or for in-game currency. The more they play, the more likely.
+     */
+    private function createPaymentsOfRegulars(): void
+    {
+        $packs = StripeProduct::query()->whereForCurrency()->whereNotNull('unit_amount')->get();
+        $players = MinecraftPlayerSession::query()
+            ->join('minecraft_players', 'minecraft_players.id', '=', 'minecraft_player_sessions.player_id')
+            ->whereNotNull('minecraft_players.account_id')
+            ->groupBy('minecraft_players.id', 'minecraft_players.account_id')
+            ->selectRaw('minecraft_players.account_id, COUNT(*) AS session_count, MIN(starts_at) AS first_at, MAX(starts_at) AS last_at')
+            ->toBase()
+            ->get();
+
+        foreach ($players as $player) {
+            $playsOften = $player->session_count >= 20;
+            $firstAt = CarbonImmutable::parse($player->first_at);
+            $lastAt = CarbonImmutable::parse($player->last_at);
+            $anyMoment = fn (): string => $firstAt
+                ->addSeconds(random_int(0, (int) $firstAt->diffInSeconds($lastAt)))
+                ->toDateTimeString();
+
+            if ($this->chance($playsOften ? 15 : 1)) {
+                for ($paidAt = CarbonImmutable::parse($anyMoment()); $paidAt->lte($lastAt); $paidAt = $paidAt->addMonth()) {
+                    $this->createDonation((int) $player->account_id, $paidAt->toDateTimeString());
+                }
+            } elseif ($this->chance($playsOften ? 15 : 4)) {
+                $this->createDonation((int) $player->account_id, $anyMoment());
+            }
+
+            if ($packs->isNotEmpty() && $this->chance($playsOften ? 25 : 4)) {
+                for ($index = random_int(1, 3); $index > 0; $index--) {
+                    $pack = $packs->random();
+                    $this->createPayment((int) $player->account_id, (int) $pack->unit_amount, $anyMoment(), [
+                        'stripe_product' => $pack->product_id,
+                        'stripe_price' => $pack->price_id,
+                    ]);
+                }
+            }
+        }
     }
 
     /**

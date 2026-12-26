@@ -83,6 +83,27 @@ final class Payment extends Model
         return $this->stripeProduct()?->kind === ProductKind::CURRENCY;
     }
 
+    /**
+     * The original amount without what was refunded. Refunds are in the currency that the customer paid, which can
+     * differ from the currency of the original amount, so the same share is taken off.
+     */
+    public function amountKept(): int
+    {
+        if ($this->reversed_at !== null) {
+            return 0;
+        }
+
+        $paidAmount = $this->paid_unit_amount * $this->unit_quantity;
+        $refundedShare = $paidAmount <= 0 ? 0 : min(1, $this->refunded_amount / $paidAmount);
+
+        return (int) round($this->originalAmount() * (1 - $refundedShare));
+    }
+
+    public function originalAmount(): int
+    {
+        return $this->original_unit_amount * $this->unit_quantity;
+    }
+
     public function formattedTotalPaidAmount(): string
     {
         return $this->formatAmount($this->paid_unit_amount * $this->unit_quantity);

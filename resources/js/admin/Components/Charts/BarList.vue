@@ -63,7 +63,8 @@ function shareLabel(value: number): string {
                 </span>
                 <span class="mt-1.5 block h-2" aria-hidden="true">
                     <span
-                        class="block h-full min-w-0.5 rounded-r-sm bg-accent"
+                        class="block h-full rounded-r-sm bg-accent"
+                        :class="item.value > 0 ? 'min-w-0.5' : ''"
                         :style="{ width: `${(item.value / largestValue) * 100}%` }"
                     />
                 </span>

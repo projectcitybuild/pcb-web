@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\Analyze\CommandUsageController;
+use App\Http\Controllers\Admin\Analyze\MonetizationController;
 use App\Http\Controllers\Admin\Analyze\NewPlayerFunnelController;
 use App\Http\Controllers\Admin\Analyze\PlacePopularityController;
 use App\Http\Controllers\Admin\Analyze\PlayerRetentionController;
@@ -473,6 +474,9 @@ Route::prefix('analyze')
 
         Route::get('command-usage', [CommandUsageController::class, 'index'])
             ->name(RoutesWebAdmin::ANALYZE_COMMAND_USAGE);
+
+        Route::get('monetization', [MonetizationController::class, 'index'])
+            ->name(RoutesWebAdmin::ANALYZE_MONETIZATION);
 
         Route::get('new-players', [NewPlayerFunnelController::class, 'index'])
             ->name(RoutesWebAdmin::ANALYZE_NEW_PLAYERS);

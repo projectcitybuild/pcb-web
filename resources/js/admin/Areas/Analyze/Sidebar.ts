@@ -17,6 +17,12 @@ export const sidebarMenu: SidebarSection[] = [
                 icon: 'sparkles',
                 permission: 'web.analyze.view',
             },
+            {
+                title: 'Monetization',
+                route: Routes.analyze.monetization,
+                icon: 'cash',
+                permission: 'web.manage.donations.view',
+            },
         ],
     },
     {

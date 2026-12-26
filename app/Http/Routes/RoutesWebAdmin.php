@@ -97,6 +97,7 @@ enum RoutesWebAdmin: string
     case AUDITING_OP_ELEVATIONS_SHOW = 'auditing.op-elevations.show';
     case ANALYZE_INDEX = 'analyze.index';
     case ANALYZE_COMMAND_USAGE = 'analyze.command-usage';
+    case ANALYZE_MONETIZATION = 'analyze.monetization';
     case ANALYZE_NEW_PLAYERS = 'analyze.new-players';
     case ANALYZE_PLAYER_RETENTION = 'analyze.player-retention';
     case ANALYZE_SERVER = 'analyze.server';
