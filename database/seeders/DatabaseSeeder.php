@@ -50,5 +50,8 @@ class DatabaseSeeder extends Seeder
             ->count(50)
             ->recycle(MinecraftWorld::get())
             ->create();
+
+        // Needs the warps and the sessions
+        $this->call(AnalyticsSeeder::class);
     }
 }
