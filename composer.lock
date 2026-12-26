@@ -68,8 +68,7 @@
                 "issues": "https://github.com/admin9-labs/laravel-oidc-server/issues",
                 "source": "https://github.com/admin9-labs/laravel-oidc-server"
             },
-            "time": "2026-12-15T14:15:49+00:00",
-            "published-time": "2026-12-15T14:21:04+00:00"
+            "time": "2026-12-15T14:15:49+00:00"
         },
         {
             "name": "altek/eventually",
@@ -1602,16 +1601,16 @@
         },
         {
             "name": "guzzlehttp/promises",
-            "version": "3.2.0",
+            "version": "3.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/promises.git",
-                "reference": "a201cc78db93065f891278f86eaeaa1c97c5a158"
+                "reference": "fbbdca5f4c31a35fa8e065b39fcffb08cbb583af"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/promises/zipball/a201cc78db93065f891278f86eaeaa1c97c5a158",
-                "reference": "a201cc78db93065f891278f86eaeaa1c97c5a158",
+                "url": "https://api.github.com/repos/guzzle/promises/zipball/fbbdca5f4c31a35fa8e065b39fcffb08cbb583af",
+                "reference": "fbbdca5f4c31a35fa8e065b39fcffb08cbb583af",
                 "shasum": ""
             },
             "require": {
@@ -1666,7 +1665,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/promises/issues",
-                "source": "https://github.com/guzzle/promises/tree/3.2.0"
+                "source": "https://github.com/guzzle/promises/tree/3.2.1"
             },
             "funding": [
                 {
@@ -1682,20 +1681,20 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-21T03:48:02+00:00"
+            "time": "2026-12-25T19:48:26+00:00"
         },
         {
             "name": "guzzlehttp/psr7",
-            "version": "3.7.0",
+            "version": "3.8.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/psr7.git",
-                "reference": "97cc897a292daba6e5d89d864d9012edb8d2d2f4"
+                "reference": "82a3b59c8ce7768139eb23cc8cf12749466f7252"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/psr7/zipball/97cc897a292daba6e5d89d864d9012edb8d2d2f4",
-                "reference": "97cc897a292daba6e5d89d864d9012edb8d2d2f4",
+                "url": "https://api.github.com/repos/guzzle/psr7/zipball/82a3b59c8ce7768139eb23cc8cf12749466f7252",
+                "reference": "82a3b59c8ce7768139eb23cc8cf12749466f7252",
                 "shasum": ""
             },
             "require": {
@@ -1787,7 +1786,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/psr7/issues",
-                "source": "https://github.com/guzzle/psr7/tree/3.7.0"
+                "source": "https://github.com/guzzle/psr7/tree/3.8.0"
             },
             "funding": [
                 {
@@ -1803,7 +1802,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-17T02:59:12+00:00"
+            "time": "2026-12-25T19:44:44+00:00"
         },
         {
             "name": "guzzlehttp/uri-template",
@@ -2158,16 +2157,16 @@
         },
         {
             "name": "laravel/framework",
-            "version": "v13.48.0",
+            "version": "v13.49.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/framework.git",
-                "reference": "f0d2a18ff7f856fc4b7a3a902af1829aa1b5c29f"
+                "reference": "c784622ee7ca60c909fe97bd02acbd26bc1df6ac"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/framework/zipball/f0d2a18ff7f856fc4b7a3a902af1829aa1b5c29f",
-                "reference": "f0d2a18ff7f856fc4b7a3a902af1829aa1b5c29f",
+                "url": "https://api.github.com/repos/laravel/framework/zipball/c784622ee7ca60c909fe97bd02acbd26bc1df6ac",
+                "reference": "c784622ee7ca60c909fe97bd02acbd26bc1df6ac",
                 "shasum": ""
             },
             "require": {
@@ -2387,7 +2386,7 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-12-16T15:02:24+00:00"
+            "time": "2026-12-22T15:23:42+00:00"
         },
         {
             "name": "laravel/passport",
@@ -2728,16 +2727,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.10.15",
+            "version": "2.11.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "6834fd5fd833f721fdfe2786b91a06516a47acd9"
+                "reference": "e2a3df68b1ab87afda1929016432f63f9c429809"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/6834fd5fd833f721fdfe2786b91a06516a47acd9",
-                "reference": "6834fd5fd833f721fdfe2786b91a06516a47acd9",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/e2a3df68b1ab87afda1929016432f63f9c429809",
+                "reference": "e2a3df68b1ab87afda1929016432f63f9c429809",
                 "shasum": ""
             },
             "require": {
@@ -2774,7 +2773,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "2.11-dev"
+                    "dev-main": "2.12-dev"
                 }
             },
             "autoload": {
@@ -2827,7 +2826,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-18T04:09:16+00:00"
+            "time": "2026-12-25T14:33:09+00:00"
         },
         {
             "name": "league/config",
@@ -3810,16 +3809,16 @@
         },
         {
             "name": "nesbot/carbon",
-            "version": "3.16.0",
+            "version": "3.16.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/CarbonPHP/carbon.git",
-                "reference": "17cc63d03fd9ccef4e72e5c6f9bfe884f3d3467c"
+                "reference": "c4507bf22f272f3d632e77322a5e17a86f1de766"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/17cc63d03fd9ccef4e72e5c6f9bfe884f3d3467c",
-                "reference": "17cc63d03fd9ccef4e72e5c6f9bfe884f3d3467c",
+                "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/c4507bf22f272f3d632e77322a5e17a86f1de766",
+                "reference": "c4507bf22f272f3d632e77322a5e17a86f1de766",
                 "shasum": ""
             },
             "require": {
@@ -3908,7 +3907,7 @@
                     "type": "opencollective"
                 }
             ],
-            "time": "2026-12-17T21:43:21+00:00"
+            "time": "2026-12-21T21:25:25+00:00"
         },
         {
             "name": "nette/schema",
@@ -6088,8 +6087,7 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-12-09T14:25:12+00:00",
-            "published-time": "2026-12-09T16:50:54+00:00"
+            "time": "2026-12-09T14:25:12+00:00"
         },
         {
             "name": "sentry/sentry-laravel",
@@ -6181,8 +6179,7 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-12-17T16:09:17+00:00",
-            "published-time": "2026-12-17T16:15:00+00:00"
+            "time": "2026-12-17T16:09:17+00:00"
         },
         {
             "name": "spatie/crawler",
@@ -6485,26 +6482,25 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-12-16T10:29:20+00:00",
-            "published-time": "2026-12-16T10:30:47+00:00"
+            "time": "2026-12-16T10:29:20+00:00"
         },
         {
             "name": "spatie/laravel-data",
-            "version": "4.23.1",
+            "version": "4.24.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-data.git",
-                "reference": "23d0748b9712767ca4af795fa8a25dbc8c2492e0"
+                "reference": "7ed64823e05ed194149519327ca403e5e3578443"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-data/zipball/23d0748b9712767ca4af795fa8a25dbc8c2492e0",
-                "reference": "23d0748b9712767ca4af795fa8a25dbc8c2492e0",
+                "url": "https://api.github.com/repos/spatie/laravel-data/zipball/7ed64823e05ed194149519327ca403e5e3578443",
+                "reference": "7ed64823e05ed194149519327ca403e5e3578443",
                 "shasum": ""
             },
             "require": {
-                "illuminate/contracts": "^10.0|^11.0|^12.0|^13.0",
-                "php": "^8.1",
+                "illuminate/contracts": "^10.48.29|^11.44.1|^12.1.1|^13.0",
+                "php": "^8.2",
                 "phpdocumentor/reflection-common": "^2.2",
                 "phpdocumentor/reflection-docblock": "^5.3 || ^6.0",
                 "phpdocumentor/type-resolver": "^1.7 || ^2.0",
@@ -6518,12 +6514,13 @@
                 "livewire/livewire": "^3.0|^4.0",
                 "mockery/mockery": "^1.6",
                 "nesbot/carbon": "^2.63|^3.0",
-                "orchestra/testbench": "^8.37.0|^9.16|^10.9|^11.0",
-                "pestphp/pest": "^2.36|^3.8|^4.3",
-                "pestphp/pest-plugin-laravel": "^2.4|^3.0|^4.0",
-                "pestphp/pest-plugin-livewire": "^2.1|^3.0|^4.0",
+                "orchestra/testbench": "^8.37.0|^9.16|^10.9|^11.3",
+                "pestphp/pest": "^2.36|^3.8|^4.3|^5.3.5",
+                "pestphp/pest-plugin-laravel": "^2.4|^3.0|^4.0|^5.0.1",
+                "pestphp/pest-plugin-livewire": "^2.1|^3.0|^4.0|^5.0",
                 "phpbench/phpbench": "^1.2",
                 "phpstan/extension-installer": "^1.1",
+                "phpstan/phpstan": "^2.4",
                 "spatie/invade": "^1.0",
                 "spatie/laravel-typescript-transformer": "^2.5",
                 "spatie/pest-plugin-snapshots": "^2.1",
@@ -6562,7 +6559,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/laravel-data/issues",
-                "source": "https://github.com/spatie/laravel-data/tree/4.23.1"
+                "source": "https://github.com/spatie/laravel-data/tree/4.24.0"
             },
             "funding": [
                 {
@@ -6570,7 +6567,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-26T09:29:36+00:00"
+            "time": "2026-12-18T11:14:26+00:00"
         },
         {
             "name": "spatie/laravel-package-tools",
@@ -6780,8 +6777,7 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-12-17T09:38:49+00:00",
-            "published-time": "2026-12-17T09:42:02+00:00"
+            "time": "2026-12-17T09:38:49+00:00"
         },
         {
             "name": "spatie/laravel-typescript-transformer",
@@ -6863,16 +6859,16 @@
         },
         {
             "name": "spatie/php-structure-discoverer",
-            "version": "2.4.4",
+            "version": "2.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/php-structure-discoverer.git",
-                "reference": "fa2b7dae8e8a22c0306154c4b052420e054f7e2b"
+                "reference": "82ce4b3811e1733dfc979ca495066e8018ab7940"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/php-structure-discoverer/zipball/fa2b7dae8e8a22c0306154c4b052420e054f7e2b",
-                "reference": "fa2b7dae8e8a22c0306154c4b052420e054f7e2b",
+                "url": "https://api.github.com/repos/spatie/php-structure-discoverer/zipball/82ce4b3811e1733dfc979ca495066e8018ab7940",
+                "reference": "82ce4b3811e1733dfc979ca495066e8018ab7940",
                 "shasum": ""
             },
             "require": {
@@ -6886,8 +6882,8 @@
                 "illuminate/console": "^11.0|^12.0|^13.0",
                 "nunomaduro/collision": "^7.0|^8.8.3",
                 "orchestra/testbench": "^9.5|^10.8|^11.0",
-                "pestphp/pest": "^3.8|^4.0",
-                "pestphp/pest-plugin-laravel": "^3.2|^4.0",
+                "pestphp/pest": "^3.8|^4.0|^5.3.5",
+                "pestphp/pest-plugin-laravel": "^3.2|^4.0|^5.0.1",
                 "phpstan/extension-installer": "^1.4.3",
                 "phpstan/phpstan-deprecation-rules": "^1.2.1",
                 "phpstan/phpstan-phpunit": "^1.4.2",
@@ -6930,7 +6926,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/php-structure-discoverer/issues",
-                "source": "https://github.com/spatie/php-structure-discoverer/tree/2.4.4"
+                "source": "https://github.com/spatie/php-structure-discoverer/tree/2.5.0"
             },
             "funding": [
                 {
@@ -6938,7 +6934,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-06-15T07:14:32+00:00"
+            "time": "2026-12-18T12:21:09+00:00"
         },
         {
             "name": "spatie/robots-txt",
@@ -8069,8 +8065,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-16T07:35:04+00:00",
-            "published-time": "2026-12-16T08:38:23+00:00"
+            "time": "2026-12-16T07:35:04+00:00"
         },
         {
             "name": "symfony/http-client-contracts",
@@ -11594,8 +11589,7 @@
                 "issues": "https://github.com/laravel/pint/issues",
                 "source": "https://github.com/laravel/pint"
             },
-            "time": "2026-12-15T22:50:58+00:00",
-            "published-time": "2026-12-15T22:54:23+00:00"
+            "time": "2026-12-15T22:50:58+00:00"
         },
         {
             "name": "laravel/roster",
@@ -14462,5 +14456,5 @@
         "ext-json": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }
