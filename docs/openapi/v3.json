@@ -1090,16 +1090,6 @@
                     }
                 },
                 "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "202": {
                         "description": "",
                         "content": {
@@ -1109,7 +1099,7 @@
                                     "properties": {
                                         "status": {
                                             "type": "string",
-                                            "const": "processing"
+                                            "const": "accepted"
                                         }
                                     },
                                     "required": [
@@ -3381,34 +3371,8 @@
                     }
                 },
                 "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
-                    "202": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "status": {
-                                            "type": "string",
-                                            "const": "processing"
-                                        }
-                                    },
-                                    "required": [
-                                        "status"
-                                    ]
-                                }
-                            }
-                        }
+                    "204": {
+                        "description": "No content"
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
@@ -3597,13 +3561,48 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "string"
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "ingested"
+                                        },
+                                        "alert_id": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "alert_id"
+                                    ]
                                 }
                             }
                         }
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    },
+                    "202": {
+                        "description": "The alert is accepted, or a retry arrived before the alert was processed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "accepted",
+                                                "processing"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status"
+                                    ]
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -3676,28 +3675,21 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "anyOf": [
-                                        {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            },
-                                            "minItems": 0,
-                                            "maxItems": 0
-                                        },
-                                        {
-                                            "type": "null"
-                                        },
-                                        {
-                                            "type": "string"
-                                        }
-                                    ]
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "minItems": 0,
+                                    "maxItems": 0
                                 }
                             }
                         }
                     },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
                     "202": {
-                        "description": "",
+                        "description": "A retry arrived before the stats were processed.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3714,9 +3706,6 @@
                                 }
                             }
                         }
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -3799,25 +3788,14 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
-                    "202": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "status": {
-                                            "type": "string",
-                                            "const": "processing"
+                                        "id": {
+                                            "type": "integer"
                                         }
                                     },
                                     "required": [
-                                        "status"
+                                        "id"
                                     ]
                                 }
                             }
@@ -3825,6 +3803,24 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    },
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ]
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -4288,25 +4284,6 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/PlayerBanEventResultData"
-                                }
-                            }
-                        }
-                    },
-                    "202": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "status": {
-                                            "type": "string",
-                                            "const": "processing"
-                                        }
-                                    },
-                                    "required": [
-                                        "status"
-                                    ]
                                 }
                             }
                         }

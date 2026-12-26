@@ -189,6 +189,11 @@ export const MinecraftPlayerKillStoreRequestEvent_type = {
     "minecraftPlayerKill": "minecraft.player_kill",
 } as const
 
+export const MinecraftSecurityAlertStoreResponse202Status = {
+    "accepted": "accepted",
+    "processing": "processing",
+} as const
+
 export const MinecraftVoteStoreRequestEvent_type = {
     "minecraftVote": "minecraft.vote",
 } as const

@@ -2361,14 +2361,6 @@ export interface operations {
             };
         };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string;
-                };
-            };
             202: {
                 headers: {
                     [name: string]: unknown;
@@ -2376,7 +2368,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @constant */
-                        status: "processing";
+                        status: "accepted";
                     };
                 };
             };
@@ -3503,24 +3495,12 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": string;
-                };
-            };
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @constant */
-                        status: "processing";
-                    };
-                };
+                content?: never;
             };
             422: components["responses"]["ValidationException"];
         };
@@ -3634,7 +3614,23 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": string;
+                    "application/json": {
+                        /** @constant */
+                        status: "ingested";
+                        alert_id: number;
+                    };
+                };
+            };
+            /** @description The alert is accepted, or a retry arrived before the alert was processed. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "accepted" | "processing";
+                    };
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -3685,9 +3681,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": string[] | null | string;
+                    "application/json": string[];
                 };
             };
+            /** @description A retry arrived before the stats were processed. */
             202: {
                 headers: {
                     [name: string]: unknown;
@@ -3735,17 +3732,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": string;
+                    "application/json": {
+                        id: number;
+                    };
                 };
             };
-            202: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        /** @constant */
-                        status: "processing";
+                        id: number;
                     };
                 };
             };
@@ -3985,17 +3983,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlayerBanEventResultData"];
-                };
-            };
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @constant */
-                        status: "processing";
-                    };
                 };
             };
             422: components["responses"]["ValidationException"];

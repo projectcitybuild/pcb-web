@@ -7,6 +7,7 @@ use App\Domains\MinecraftServerEvents\Services\ServerEventIdempotency;
 use App\Domains\MinecraftStats\UseCases\CreatePlayerStatsBatchJob;
 use App\Http\Middleware\RequireServerToken;
 use App\Http\Requests\Api\v3\Server\StoreMinecraftStatsRequest;
+use Dedoc\Scramble\Attributes\Response as OpenApiResponse;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Validator;
 
@@ -16,6 +17,14 @@ class MinecraftStatsController
         private readonly ServerEventIdempotency $idempotency,
     ) {}
 
+    /**
+     * @response array{}
+     */
+    #[OpenApiResponse(
+        status: 202,
+        description: 'A retry arrived before the stats were processed.',
+        type: "array{status: 'processing'}",
+    )]
     public function store(StoreMinecraftStatsRequest $request, CreatePlayerStatsBatchJob $createPlayerStatsBatchJob)
     {
         $players = $request->validated('players');

@@ -6,9 +6,13 @@ use App\Domains\MinecraftServerEvents\Services\ServerEventIdempotency;
 use App\Domains\MinecraftStats\Services\PlayerStatsService;
 use App\Http\Middleware\RequireServerToken;
 use App\Http\Requests\Api\v3\Server\StoreMinecraftPlayerWorldTimesRequest;
+use Illuminate\Http\JsonResponse;
 
 class MinecraftPlayerWorldTimeController
 {
+    /**
+     * @response JsonResponse<null, 204>
+     */
     public function store(
         StoreMinecraftPlayerWorldTimesRequest $request,
         ServerEventIdempotency $idempotency,

@@ -7,6 +7,7 @@ use App\Domains\SecurityAlerts\Jobs\ProcessSecurityAlertJob;
 use App\Domains\SecurityAlerts\Services\SecurityAlertService;
 use App\Http\Middleware\RequireServerToken;
 use App\Http\Requests\Api\v3\Server\StoreSecurityAlertRequest;
+use Dedoc\Scramble\Attributes\Response as OpenApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Bus;
@@ -17,6 +18,14 @@ final class MinecraftSecurityAlertController
         private readonly ServerEventIdempotency $idempotency,
     ) {}
 
+    /**
+     * @response array{status: 'ingested', alert_id: int}
+     */
+    #[OpenApiResponse(
+        status: 202,
+        description: 'The alert is accepted, or a retry arrived before the alert was processed.',
+        type: "array{status: 'accepted'|'processing'}",
+    )]
     public function store(StoreSecurityAlertRequest $request): JsonResponse
     {
         $eventId = $request->validated('event_id');

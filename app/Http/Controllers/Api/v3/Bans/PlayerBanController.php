@@ -15,6 +15,7 @@ use App\Http\Controllers\ApiController;
 use App\Http\Data\Api\v3\Bans\PlayerBanEventResultData;
 use App\Http\Middleware\RequireServerToken;
 use Dedoc\Scramble\Attributes\BodyParameter;
+use Dedoc\Scramble\Attributes\IgnoreResponse;
 use Dedoc\Scramble\Attributes\Response as OpenApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -43,6 +44,7 @@ final class PlayerBanController extends ApiController
     #[BodyParameter('payload.unban_type', description: 'Only used by ban.create events.', type: UnbanType::class.'|null')]
     #[BodyParameter('payload.state_version', description: 'Required for ban.unban events.', type: 'non-negative-int', format: 'int64')]
     #[OpenApiResponse(status: 200, description: 'The result of a versioned event. A ban.create event without a state_version returns the ban itself.', type: PlayerBanEventResultData::class)]
+    #[IgnoreResponse(202)]
     public function store(Request $request)
     {
         $event = $request->validate([

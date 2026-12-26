@@ -18,6 +18,9 @@ final class MinecraftItemContentAuditController
         private readonly ItemContentAuditRecorder $auditRecorder,
     ) {}
 
+    /**
+     * @response JsonResponse<array{status: 'accepted'}, 202>
+     */
     public function store(StoreItemContentAuditRequest $request): JsonResponse
     {
         $eventId = $request->validated('event_id');
