@@ -91,11 +91,14 @@ function outcomeVariant(outcome: string | null): 'success' | 'danger' | 'warning
             :total="props.commands.total"
             count-label="command executions"
         >
-            <p v-if="props.commands.data.length === 0" class="p-6 text-center text-sm text-muted">
+            <p v-if="props.hasExpiredCommands" class="p-6 text-center text-sm text-muted">
+                Commands are deleted after one year, so commands from this elevation can be missing.
+            </p>
+            <p v-else-if="props.commands.data.length === 0" class="p-6 text-center text-sm text-muted">
                 No command executions recorded.
             </p>
 
-            <Timeline v-else aria-label="Command executions" class="p-4 sm:p-6">
+            <Timeline v-if="props.commands.data.length > 0" aria-label="Command executions" class="p-4 sm:p-6">
                 <TimelineItem
                     v-for="item in props.commands.data"
                     :key="item.id"

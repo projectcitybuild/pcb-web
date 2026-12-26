@@ -71,6 +71,7 @@ it('renders grantor details and a paginated command history', function () {
             ->where('elevation.grantor', $admin->username)
             ->where('elevation.startedAt', '2026-12-21T09:00:00+00:00')
             ->where('elevation.endedAt', '2026-12-21T10:00:00+00:00')
+            ->where('hasExpiredCommands', false)
             ->where('commands.total', 55)
             ->has('commands.data', 50)
             ->where('commands.data.0.commandInput', 'say 0')
@@ -79,6 +80,21 @@ it('renders grantor details and a paginated command history', function () {
             ->where('commands.data.0.outcome', 'success')
         );
 });
+
+it('tells apart an elevation without commands from one whose commands were deleted', function (string $startedAt, bool $hasExpiredCommands) {
+    $this->travelTo('2026-12-21 10:00:00');
+    $elevation = PlayerOpElevation::factory()->create(['started_at' => $startedAt]);
+
+    $this->actingAs($this->adminAccount())
+        ->get(route(RoutesWebAdmin::AUDITING_OP_ELEVATIONS_SHOW, $elevation))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('commands.total', 0)
+            ->where('hasExpiredCommands', $hasExpiredCommands)
+        );
+})->with([
+    'started on the first day that is kept' => ['2025-12-21 00:00:00', false],
+    'started just before' => ['2025-12-20 23:59:59', true],
+]);
 
 it('forbids non-administrators from viewing elevation command histories', function () {
     $elevation = PlayerOpElevation::factory()->create();

@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Where players go. Only recent teleports of a player are kept, so numbers of teleports can be too low for players who
- * teleport a lot. Warps are counted from commands instead, which are all kept.
+ * teleport a lot. Warps are counted from commands instead, which are all kept for a year.
  */
 final class PlacePopularityQuery
 {

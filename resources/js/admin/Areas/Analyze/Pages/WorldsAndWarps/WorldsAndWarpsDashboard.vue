@@ -138,6 +138,7 @@ function applyFilters(): void {
                         <template v-if="warps.unknownUses > 0">
                             Another {{ warps.unknownUses.toLocaleString() }} used a name without a warp: mistyped, renamed or deleted.
                         </template>
+                        Commands are kept for one year.
                     </p>
                 </div>
 

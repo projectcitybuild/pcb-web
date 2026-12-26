@@ -8,7 +8,7 @@ use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 final class AdminCommandUsageDashboardData extends Data
 {
     /**
-     * @param  array{current: array{executions: int, commands: int}, previous: array{executions: int, commands: int}}  $summary
+     * @param  array{current: array{executions: int, commands: int}, previous: array{executions: int, commands: int}|null}  $summary
      * @param  list<array{start: string, executions: int}>  $timeline  Hours start at a moment, days and weeks at a UTC calendar day
      * @param  list<array{actorType: string, executions: int}>  $actorTypes
      */

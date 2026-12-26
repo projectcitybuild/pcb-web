@@ -78,6 +78,19 @@ it('summarizes the last 30 days and compares them with the 30 days before', func
         );
 });
 
+it('compares only with a period whose commands are all still kept', function (string $from, ?array $previous) {
+    recordCommandUsage('warp', ['created_at' => '2025-07-15 00:00:00']);
+
+    $this->actingAs($this->adminAccount())
+        ->get(route(RoutesWebAdmin::ANALYZE_COMMAND_USAGE, ['from' => $from, 'to' => '2026-07-15']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('dashboard.summary.previous', $previous)
+        );
+})->with([
+    'starts on the first day that is kept' => ['2026-01-14', ['executions' => 1, 'commands' => 1]],
+    'starts a day too early' => ['2026-01-13', null],
+]);
+
 it('compares an unfinished day with the same part of the day before', function () {
     recordCommandUsage('warp', ['created_at' => '2026-07-14 11:00:00']);
     recordCommandUsage('warp', ['created_at' => '2026-07-14 18:00:00']);

@@ -500,7 +500,7 @@ declare namespace App {
                             previous: {
                                 executions: number;
                                 commands: number;
-                            };
+                            } | null;
                         };
                         interval: "hour" | "day" | "week";
                         timeline: {
@@ -1034,6 +1034,7 @@ declare namespace App {
                         export type AdminOpElevationPageData = {
                             elevation: App.Http.Data.Admin.Auditing.OpElevations.AdminPlayerOpElevationData;
                             commands: AdminPaginator<App.Http.Data.Admin.Auditing.CommandExecutions.AdminCommandExecutionData>;
+                            hasExpiredCommands: boolean;
                         };
                         export type AdminPlayerOpElevationData = {
                             id: number;

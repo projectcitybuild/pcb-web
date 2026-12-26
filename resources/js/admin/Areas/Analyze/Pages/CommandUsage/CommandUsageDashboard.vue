@@ -73,8 +73,8 @@ watch(() => props.filters, (currentFilters) => {
 
 const current = computed(() => props.dashboard.summary.current)
 const previous = computed(() => props.dashboard.summary.previous)
-const commandsComparison = computed(() => percentChange(current.value.commands, previous.value.commands))
-const executionsComparison = computed(() => percentChange(current.value.executions, previous.value.executions))
+const commandsComparison = computed(() => percentChange(current.value.commands, previous.value?.commands ?? null))
+const executionsComparison = computed(() => percentChange(current.value.executions, previous.value?.executions ?? null))
 
 const rangeDays = computed(() => dayCount(props.filters.from, props.filters.to))
 const comparisonLabel = computed(() => rangeDays.value === 1 ? 'vs the day before' : `vs previous ${rangeDays.value} days`)
@@ -161,7 +161,7 @@ function paginationLabel(label: string): string {
 
         <PageHeader
             title="Command Usage"
-            description="Which commands are used, and how often."
+            description="Which commands are used, and how often. Commands are kept for one year."
         />
 
         <ErrorAlert v-if="hasErrors" :errors="errors" />

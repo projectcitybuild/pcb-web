@@ -39,16 +39,20 @@ final readonly class CommandUsageFilters
     }
 
     /**
-     * The same number of days directly before the range.
+     * The same number of days directly before the range. Null if some of its commands are too old to be kept, because
+     * its totals would be too low to compare with.
      *
-     * @return Builder<CommandExecution>
+     * @return Builder<CommandExecution>|null
      */
-    public function previousPeriod(): Builder
+    public function previousPeriod(): ?Builder
     {
-        return $this->executionsBetween(
-            $this->range->startsAt()->subDays($this->range->days()),
-            $this->range->endsAt()->subDays($this->range->days()),
-        );
+        $startsAt = $this->range->startsAt()->subDays($this->range->days());
+
+        if ($startsAt->lt(CommandExecution::keptSince())) {
+            return null;
+        }
+
+        return $this->executionsBetween($startsAt, $this->range->endsAt()->subDays($this->range->days()));
     }
 
     /**

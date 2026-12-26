@@ -87,6 +87,8 @@ Commands come in batches of up to 500 events. Each event is processed by `Comman
 
 If an event includes an `elevation_id`, the service checks that the elevation belongs to the player UUID in the event. If it doesn't, that event is rejected with a 422 and an error at its index. The response is 200 when everything is accepted and 422 when anything is rejected.
 
+Commands are deleted after one year, including those from an OP elevation. The elevation itself is kept. `CommandExecution` is a prunable model, so the scheduled `model:prune` command does this.
+
 ### OP audits and elevation
 
 Operator (OP) access is handled as a time-limited elevation, not a permanent grant. [OpElevationService](../../../app/Domains/MinecraftPim/Services/OpElevationService.php) creates a `PlayerOpElevation` that lasts three hours. A player can have only one active elevation at a time, and a second request raises `AlreadyElevatedException`. Grants and revocations send Discord messages.

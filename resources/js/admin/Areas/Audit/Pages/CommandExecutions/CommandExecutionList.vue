@@ -104,7 +104,7 @@ function readableValue(value: string): string {
     <div class="space-y-6">
         <PageHeader
             title="Command Usage"
-            description="Review commands executed by players and server operators."
+            description="Review commands executed by players and server operators in the last year."
         />
 
         <ListPage

@@ -70,6 +70,7 @@ class PlayerOpElevationController extends WebController
         return $this->inertiaRender('OpElevations/OpElevationShow', new AdminOpElevationPageData(
             elevation: AdminPlayerOpElevationData::fromModel($elevation),
             commands: $commands->toArray(),
+            hasExpiredCommands: $elevation->started_at->lt(CommandExecution::keptSince()),
         ));
     }
 }

@@ -14,5 +14,7 @@ final class AdminOpElevationPageData extends Data
         public AdminPlayerOpElevationData $elevation,
         #[LiteralTypeScriptType('AdminPaginator<App.Http.Data.Admin.Auditing.CommandExecutions.AdminCommandExecutionData>')]
         public array $commands,
+        /** Whether the elevation started before the commands that are still kept, so its list can be incomplete. */
+        public bool $hasExpiredCommands,
     ) {}
 }

@@ -21,7 +21,7 @@ class CommandUsageQuery
 
     /**
      * @return array{
-     *     summary: array{current: array{executions: int, commands: int}, previous: array{executions: int, commands: int}},
+     *     summary: array{current: array{executions: int, commands: int}, previous: array{executions: int, commands: int}|null},
      *     interval: 'hour'|'day'|'week',
      *     timeline: list<array{start: string, executions: int}>,
      *     actorTypes: list<array{actorType: string, executions: int}>,
@@ -29,10 +29,12 @@ class CommandUsageQuery
      */
     public function forFilters(CommandUsageFilters $filters): array
     {
+        $previousPeriod = $filters->previousPeriod();
+
         return [
             'summary' => [
                 'current' => $this->summary($filters->currentPeriod()),
-                'previous' => $this->summary($filters->previousPeriod()),
+                'previous' => $previousPeriod === null ? null : $this->summary($previousPeriod),
             ],
             ...$this->timeline($filters),
             'actorTypes' => $this->actorTypes($filters),
