@@ -10,7 +10,7 @@ final readonly class NewPlayerFunnelQuery
     /**
      * In the order that players are expected to take them.
      */
-    private const STEPS = ['joined', 'linked_account', 'returned', 'applied_for_builder_rank', 'set_home'];
+    private const STEPS = ['joined', 'linked_account', 'returned', 'applied_for_builder_rank'];
 
     public function __construct(
         private NewPlayersQuery $newPlayers,
@@ -39,8 +39,7 @@ final readonly class NewPlayerFunnelQuery
                 EXISTS (
                     SELECT 1 FROM minecraft_builder_rank_applications
                     WHERE minecraft_builder_rank_applications.account_id = new_players.account_id
-                ) AS applied_for_builder_rank,
-                EXISTS (SELECT 1 FROM minecraft_homes WHERE minecraft_homes.player_id = new_players.player_id) AS set_home
+                ) AS applied_for_builder_rank
                 SQL)
             ->get();
 

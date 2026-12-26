@@ -540,8 +540,7 @@ declare namespace App {
                                 | "joined"
                                 | "linked_account"
                                 | "returned"
-                                | "applied_for_builder_rank"
-                                | "set_home";
+                                | "applied_for_builder_rank";
                             reached: number;
                             players: number;
                         }>;
