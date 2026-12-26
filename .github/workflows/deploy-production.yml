@@ -7,20 +7,131 @@ on:
         description: Existing image tag to promote; leave empty to build and deploy main directly
         required: false
         type: string
+      ignore-checks:
+        description: 'Emergency only: deploy even if the tests of this commit failed or have not finished'
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: deploy-production
   cancel-in-progress: false
 
 jobs:
+  verify:
+    name: Check that the commit passed its tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The later jobs all use this commit, so a push to main during the deploy doesn't change what is released.
+      - name: Resolve the commit to deploy
+        id: source
+        env:
+          IMAGE_TAG: ${{ inputs.image-tag }}
+        run: |
+          if ! commit=$(git rev-parse --verify --quiet --end-of-options "${IMAGE_TAG:-HEAD}^{commit}"); then
+            echo "::error::The image-tag input is not a commit of this repository."
+            exit 1
+          fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      # The OpenAPI workflow only runs for a push that changes one of its paths. A commit without a run has the same
+      # API as the last pushed commit before it that has one, so that run decides. A push starts both workflows at the
+      # same time, so the OpenAPI run is looked up after the tests finished, when it can no longer be missing.
+      - name: Require successful test and OpenAPI runs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT: ${{ steps.source.outputs.commit }}
+          IGNORE_CHECKS: ${{ inputs.ignore-checks }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY/actions"
+          repo_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          deadline=$((SECONDS + 1800))
+          failures=0
+
+          find_tests_run() {
+            gh api "$api/workflows/test.yml/runs?branch=main&event=push&head_sha=$COMMIT&per_page=1" \
+              --jq '.workflow_runs[].id'
+          }
+
+          find_openapi_run() {
+            local runs run_id sha
+            runs=$(gh api --paginate "$api/workflows/test-openapi.yml/runs?branch=main&event=push&per_page=100" \
+              --jq '.workflow_runs[] | "\(.id) \(.head_sha)"') || return
+            while read -r run_id sha; do
+              if git merge-base --is-ancestor "$sha" "$COMMIT" 2> /dev/null; then
+                echo "$run_id"
+                return
+              fi
+            done <<< "$runs"
+          }
+
+          check() {
+            local name=$1 find_run=$2 workflow=$3 result="no run found" url run_id run status conclusion
+            url="$repo_url/actions/workflows/$workflow"
+            run_id=$("$find_run") || { run_id=""; result="could not list the runs"; }
+
+            while [ -n "$run_id" ]; do
+              # After a failed request, try again as if the run is still in progress.
+              run=$(gh api "$api/runs/$run_id" --jq '"\(.status) \(.conclusion) \(.html_url)"') \
+                || run="unreadable null $repo_url/actions/runs/$run_id"
+              read -r status conclusion url <<< "$run"
+              if [ "$status" = completed ]; then
+                result=$conclusion
+                break
+              fi
+              result="still $status"
+              if [ "$IGNORE_CHECKS" = true ] || [ "$SECONDS" -ge "$deadline" ]; then
+                break
+              fi
+              echo "$name: $result, waiting for $url"
+              sleep 30
+            done
+
+            echo "- $name: **$result** ($url)" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$result" = success ]; then
+              echo "$name: $result, $url"
+              return
+            fi
+            failures=$((failures + 1))
+            if [ "$IGNORE_CHECKS" = true ]; then
+              echo "::warning title=$name ignored::$result: $url"
+            else
+              echo "::error title=$name did not pass::$result: $url"
+            fi
+          }
+
+          echo "### Checks of \`$COMMIT\`" >> "$GITHUB_STEP_SUMMARY"
+          check "Unit Tests" find_tests_run test.yml
+          check "OpenAPI" find_openapi_run test-openapi.yml
+          echo >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$IGNORE_CHECKS" = true ]; then
+            echo "$GITHUB_ACTOR deployed with \`ignore-checks\`: $failures of the 2 checks above were overridden." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$failures" -gt 0 ]; then
+            echo "Nothing was built or released." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
   build:
+    needs: verify
     uses: $/.github/workflows/__build.yml
     permissions:
       contents: read
       packages: write
     with:
-      branch: main
-      image-tag: ${{ inputs.image-tag }}
+      commit: ${{ needs.verify.outputs.commit }}
       build-images: ${{ inputs.image-tag == '' }}
 
   tag:

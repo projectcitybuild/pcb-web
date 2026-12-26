@@ -3,11 +3,9 @@ name: Build
 on:
   workflow_call:
     inputs:
-      branch:
+      commit:
+        description: Full SHA of the commit to build, or whose existing images to use
         required: true
-        type: string
-      image-tag:
-        required: false
         type: string
       build-images:
         required: true
@@ -24,39 +22,22 @@ on:
         value: ${{ jobs.build.outputs.nginx-image }}
 
 jobs:
-  facts:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    outputs:
-      image-tag: ${{ steps.source.outputs.image-tag }}
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          ref: ${{ inputs.image-tag || inputs.branch }}
-          persist-credentials: false
-
-      - name: Determine source revision
-        id: source
-        run: echo "image-tag=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
   build:
     runs-on: ubuntu-latest
-    needs: facts
     permissions:
       contents: read
       packages: write
     env:
       IMAGE_REPO: ghcr.io/projectcitybuild/pcb-web
-      IMAGE_TAG: ${{ needs.facts.outputs.image-tag }}
+      IMAGE_TAG: ${{ inputs.commit }}
     outputs:
-      image-tag: ${{ needs.facts.outputs.image-tag }}
+      image-tag: ${{ inputs.commit }}
       fpm-image: ${{ steps.fpm-digest.outputs.fpm-image }}
       nginx-image: ${{ steps.nginx-digest.outputs.nginx-image }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ needs.facts.outputs.image-tag }}
+          ref: ${{ inputs.commit }}
           persist-credentials: false
 
       - name: Set up Docker Buildx

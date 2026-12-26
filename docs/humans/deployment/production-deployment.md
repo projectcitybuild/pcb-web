@@ -12,13 +12,25 @@ CI builds the same two images without the source mounts. It pushes them to `ghcr
 
 Production isn't deployed from this repository. The [pcb-infra](https://github.com/projectcitybuild/pcb-infra) repo owns the deployment, and this repo only hands it the images to run.
 
-`deploy-production.yml` is triggered manually and does three things:
+`deploy-production.yml` is triggered manually and does four things:
 
-1. Builds the images from `main`, or reuses an existing tag if you pass `image-tag`. Builds are pinned by digest, so pcb-infra always deploys exact images.
-2. Creates a version tag and a GitHub Release, with release notes generated from the commits since the last tag.
-3. Dispatches `deploy-web.yml` in pcb-infra with the two image digests and the source commit SHA, then waits for that run. If the deployment fails, this job fails too.
+1. Resolves the commit to deploy (the newest commit of `main`, or the one you pass as `image-tag`) and checks that it passed its tests. The later steps all use this commit, even if `main` moves in the meantime.
+2. Builds the images from that commit, or reuses the existing images if you passed `image-tag`. Builds are pinned by digest, so pcb-infra always deploys exact images.
+3. Creates a version tag and a GitHub Release, with release notes generated from the commits since the last tag.
+4. Dispatches `deploy-web.yml` in pcb-infra with the two image digests and the source commit SHA, then waits for that run. If the deployment fails, this job fails too.
 
 Passing `image-tag` is the way to promote an image that's already been built, for example to redeploy a known-good build without rebuilding it.
+
+### Required checks
+
+A deploy only continues if both of these runs succeeded:
+
+- **Unit Tests** (`test.yml`): the run for the push of this exact commit to `main`. If you push several commits at once, GitHub only runs the tests for the last one, so only that commit can be deployed.
+- **OpenAPI** (`test-openapi.yml`): the latest run for a push to `main` at or before this commit. This workflow only runs when a push changes a file that can affect the API, so a commit without its own run has the same API as the commit of that latest run.
+
+If a run is still in progress, the deploy waits for up to 30 minutes. If a run failed, was cancelled or doesn't exist, the deploy stops before anything is built, tagged or released. The run summary shows the result of each check and links to its run. When a failure has nothing to do with the commit, re-run the failed jobs and deploy again.
+
+In an emergency, tick `ignore-checks` to deploy anyway. The deploy then doesn't wait for the checks. The run summary records who used it and the state of each check at that moment.
 
 ### Setup
 

@@ -41,8 +41,11 @@ on:
       - .github/actions/**
       - .github/workflows/test-openapi.yml
 
+# A new push cancels the outdated run of a pull request. Each push to main has its own group and always finishes,
+# because a production deploy needs the result of its commit. In a shared group, GitHub cancels a run that still
+# waits when a newer one arrives, even without cancel-in-progress.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 permissions: {}
