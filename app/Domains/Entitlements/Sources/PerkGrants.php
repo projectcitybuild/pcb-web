@@ -16,11 +16,6 @@ use Illuminate\Support\Collection;
 final class PerkGrants
 {
     /**
-     * A timed grant keeps applying for this long after it expires, in case a renewal payment is slightly delayed.
-     */
-    public const int GRACE_HOURS = 12;
-
-    /**
      * @return list<ActivePerk>
      */
     public function for(Account $account): array
@@ -32,7 +27,7 @@ final class PerkGrants
             ->whereNull('revoked_at')
             ->where(fn (Builder $query) => $query
                 ->whereNull('expires_at')
-                ->orWhere('expires_at', '>', $now->copy()->subHours(self::GRACE_HOURS)))
+                ->orWhere('expires_at', '>', $now->copy()->subHours(PerkGrant::GRACE_HOURS)))
             ->orderBy('id')
             ->get()
             ->groupBy('perk_id')
@@ -60,7 +55,7 @@ final class PerkGrants
             // A renewal overlaps the grant before it during the grace period, which must not count twice
             quantity: $perk->stacking === PerkStacking::STACK ? $startedGrants->sum('quantity') : 1,
             // A future grant starts when the current one ends, so the perk continues until the last one
-            endsAt: $isPermanent ? null : $grants->max('expires_at')->copy()->addHours(self::GRACE_HOURS),
+            endsAt: $isPermanent ? null : $grants->max('expires_at')->copy()->addHours(PerkGrant::GRACE_HOURS),
         );
     }
 }

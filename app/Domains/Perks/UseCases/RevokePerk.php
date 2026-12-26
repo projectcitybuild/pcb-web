@@ -2,8 +2,8 @@
 
 namespace App\Domains\Perks\UseCases;
 
-use App\Domains\Entitlements\Events\EntitlementsChanged;
 use App\Domains\Perks\Data\PerkStacking;
+use App\Domains\Perks\Events\AccountPerksChanged;
 use App\Models\Account;
 use App\Models\PerkGrant;
 use Illuminate\Support\Carbon;
@@ -38,7 +38,7 @@ final class RevokePerk
                 $this->moveLaterGrantsForward($grant, $now);
             }
 
-            EntitlementsChanged::dispatch($grant->account_id);
+            AccountPerksChanged::dispatch($grant->account_id);
         });
     }
 

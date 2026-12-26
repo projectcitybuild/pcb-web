@@ -31,6 +31,11 @@ final class PerkGrant extends Model implements AuditableContract, LinkableAuditM
     use HasFactory;
     use HasStaticTable;
 
+    /**
+     * A timed grant keeps applying for this long after it expires, in case a renewal payment is slightly delayed.
+     */
+    public const int GRACE_HOURS = 12;
+
     protected $table = 'perk_grants';
     protected $auditInclude = [
         'account_id',

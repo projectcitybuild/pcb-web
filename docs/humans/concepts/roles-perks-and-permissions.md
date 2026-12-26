@@ -115,7 +115,7 @@ The game servers and Discord hold their own copy, so they need to know when some
 EntitlementsChanged::dispatch($account->id);
 ```
 
-This makes Discord and the Minecraft servers fetch the account's entitlements again. It waits for the current transaction to commit. `GrantPerk` and `RevokePerk` dispatch it for you. **If you write code that changes an account's roles, dispatch it yourself.**
+This makes Discord and the Minecraft servers fetch the account's entitlements again. It waits for the current transaction to commit. A change to a perk or a grant does this for you: `GrantPerk`, `RevokePerk` and `SavePerk` raise `AccountPerksChanged`, and `EntitlementsServiceProvider` listens for it. **If you write code that changes an account's roles, dispatch it yourself.**
 
 ## Donation Tiers
 

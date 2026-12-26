@@ -2,9 +2,9 @@
 
 namespace App\Domains\Perks\UseCases;
 
-use App\Domains\Entitlements\Events\EntitlementsChanged;
 use App\Domains\Perks\Data\PerkGrantSource;
 use App\Domains\Perks\Data\PerkStacking;
+use App\Domains\Perks\Events\AccountPerksChanged;
 use App\Models\Account;
 use App\Models\Perk;
 use App\Models\PerkGrant;
@@ -59,7 +59,7 @@ final class GrantPerk
                 'expires_at' => $months === null ? null : $startsAt->copy()->addMonths($months),
             ]);
 
-            EntitlementsChanged::dispatch($account->id);
+            AccountPerksChanged::dispatch($account->id);
 
             return $grant;
         });
