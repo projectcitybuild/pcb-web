@@ -16,7 +16,7 @@ use App\Domains\Permissions\WebReviewPermission;
 use App\Http\Controllers\Admin\RendersAdminLists;
 use App\Http\Data\Admin\Review\BanAppeals\AdminBanAppealData;
 use App\Http\Data\Admin\Review\BanAppeals\AdminBanAppealPageData;
-use App\Http\Requests\BanAppealUpdateRequest;
+use App\Http\Requests\Admin\Review\BanAppealUpdateRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\BanAppeal;
 use Illuminate\Database\Eloquent\Builder;
