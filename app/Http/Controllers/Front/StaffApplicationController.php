@@ -7,7 +7,7 @@ use App\Domains\Permissions\WebReviewPermission;
 use App\Domains\StaffApplications\Exceptions\StaffApplicationAlreadyInProgressException;
 use App\Domains\StaffApplications\UseCases\CreateStaffApplication;
 use App\Http\Controllers\WebController;
-use App\Http\Requests\StaffApplicationRequest;
+use App\Http\Requests\Front\StaffApplicationRequest;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 use App\Models\StaffApplication;

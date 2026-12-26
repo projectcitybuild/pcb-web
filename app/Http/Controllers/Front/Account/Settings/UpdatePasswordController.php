@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Front\Account\Settings;
 
 use App\Http\Controllers\WebController;
-use App\Http\Requests\AccountChangePasswordRequest;
+use App\Http\Requests\Front\Account\AccountChangePasswordRequest;
 use Illuminate\Http\Request;
 
 final class UpdatePasswordController extends WebController

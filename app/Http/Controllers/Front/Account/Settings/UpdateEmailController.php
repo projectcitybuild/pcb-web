@@ -6,7 +6,7 @@ use App\Domains\AccountDeletion\Services\EmailHasher;
 use App\Domains\EmailChange\UseCases\SendEmailChangeEmail;
 use App\Domains\EmailChange\UseCases\UpdateAccountEmail;
 use App\Http\Controllers\WebController;
-use App\Http\Requests\AccountChangeEmailRequest;
+use App\Http\Requests\Front\Account\AccountChangeEmailRequest;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 use App\Models\EmailChange;

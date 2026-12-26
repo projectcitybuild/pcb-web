@@ -9,7 +9,7 @@ use App\Domains\MinecraftBuilderRankApplications\UseCases\CreateBuildRankApplica
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Http\Controllers\WebController;
-use App\Http\Requests\BuilderRankApplicationRequest;
+use App\Http\Requests\Front\BuilderRankApplicationRequest;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\BuilderRankApplication;
 use Illuminate\Http\Request;

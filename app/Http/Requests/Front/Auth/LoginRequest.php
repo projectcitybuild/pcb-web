@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Front\Auth;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-final class SendPasswordEmailRequest extends FormRequest
+final class LoginRequest extends FormRequest
 {
     /**
      * Get the validation rules that apply to the request.
@@ -12,7 +12,8 @@ final class SendPasswordEmailRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => 'required|email',
+            'email' => 'required',
+            'password' => 'required',
         ];
     }
 

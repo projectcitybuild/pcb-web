@@ -4,7 +4,7 @@
     use App\Domains\StaffApplications\Data\PcbService;
     use App\Domains\StaffApplications\Data\StaffApplicationFormOptions;
     use App\Domains\StaffApplications\Data\StaffTeam;
-    use App\Http\Requests\StaffApplicationRequest;
+    use App\Http\Requests\Front\StaffApplicationRequest;
 @endphp
 
 @section('title', 'Staff Application')

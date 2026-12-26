@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Front\Auth;
 
 use App\Core\Rules\DiscourseUsernameRule;
 use App\Domains\AccountDeletion\Rules\NotAwaitingDeletion;

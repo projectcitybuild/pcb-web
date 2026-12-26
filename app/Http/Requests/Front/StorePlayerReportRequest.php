@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Front;
 
 use App\Domains\Captcha\Rules\CaptchaRule;
 use App\Domains\HoneyPot\Rules\HoneyPotRule;

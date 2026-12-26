@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Front\Account\Settings;
 
 use App\Http\Controllers\WebController;
-use App\Http\Requests\AccountChangeUsernameRequest;
+use App\Http\Requests\Front\Account\AccountChangeUsernameRequest;
 use Illuminate\Http\Request;
 
 final class UpdateUsernameController extends WebController

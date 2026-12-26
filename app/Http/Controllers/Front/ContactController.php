@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Front;
 use App\Core\Data\NotificationChannel;
 use App\Domains\Contact\Notifications\ContactNotification;
 use App\Http\Controllers\WebController;
-use App\Http\Requests\ContactRequest;
+use App\Http\Requests\Front\ContactRequest;
 use App\Http\Routes\RoutesWebFront;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;

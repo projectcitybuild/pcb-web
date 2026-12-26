@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Front\Account;
 
 use App\Core\Rules\DiscourseUsernameRule;
 use Illuminate\Foundation\Http\FormRequest;

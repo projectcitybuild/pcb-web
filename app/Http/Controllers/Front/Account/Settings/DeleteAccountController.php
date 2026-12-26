@@ -7,7 +7,7 @@ use App\Domains\AccountDeletion\Services\AccountBilling;
 use App\Domains\AccountDeletion\UseCases\RequestAccountDeletion;
 use App\Domains\Login\UseCases\LogoutAccount;
 use App\Http\Controllers\WebController;
-use App\Http\Requests\AccountDeleteRequest;
+use App\Http\Requests\Front\Account\AccountDeleteRequest;
 use App\Http\Routes\RoutesWebFront;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;

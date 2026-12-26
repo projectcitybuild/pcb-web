@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Front\Auth;
 
 use App\Domains\Registration\UseCases\CreateUnactivatedAccount;
 use App\Http\Controllers\WebController;
-use App\Http\Requests\RegisterRequest;
+use App\Http\Requests\Front\Auth\RegisterRequest;
 use App\Http\Routes\RoutesWebFront;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

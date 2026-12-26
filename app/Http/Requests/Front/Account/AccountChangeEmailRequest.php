@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Front\Account;
 
 use App\Domains\AccountDeletion\Rules\NotAwaitingDeletion;
 use App\Models\Account;

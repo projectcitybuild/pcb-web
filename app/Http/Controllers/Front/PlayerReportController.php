@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Front;
 
 use App\Domains\MinecraftPlayerReports\UseCases\SubmitPlayerReport;
 use App\Http\Controllers\WebController;
-use App\Http\Requests\StorePlayerReportRequest;
+use App\Http\Requests\Front\StorePlayerReportRequest;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 use Illuminate\Http\RedirectResponse;
