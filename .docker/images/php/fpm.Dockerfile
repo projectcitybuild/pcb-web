@@ -47,6 +47,12 @@ RUN composer dump-autoload --no-dev --optimize --no-interaction \
     && chown -R www-data:www-data storage bootstrap/cache \
     && ln -s ../storage/app/public public/storage
 
+# Not in dev-fpm, where cached configuration would hide changes to .env and config/.
+# Setting an entrypoint resets the command of the base image, so repeat it.
+COPY --chmod=755 .docker/images/php/production-entrypoint.sh /usr/local/bin/production-entrypoint
+ENTRYPOINT ["production-entrypoint"]
+CMD ["php-fpm"]
+
 FROM nginx:1.31-alpine3.24 AS nginx
 
 RUN apk upgrade --no-cache

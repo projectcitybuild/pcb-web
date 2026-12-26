@@ -32,6 +32,15 @@ If a run is still in progress, the deploy waits for up to 30 minutes. If a run f
 
 In an emergency, tick `ignore-checks` to deploy anyway. The deploy then doesn't wait for the checks. The run summary records who used it and the state of each check at that moment.
 
+### Cached configuration
+
+The production PHP-FPM image also runs the queue workers and the scheduler. Each of these containers caches its configuration, routes and events when it starts, then runs its command. This has two effects:
+
+- If the configuration is invalid, the container doesn't start, so the deploy fails and the previous release stays live. The container log shows the reason.
+- A change to an environment variable only takes effect when the containers are recreated. Variables that you pass to `docker exec -e` don't change the configuration.
+
+The development containers don't cache anything, so changes to `.env` and `config/` work immediately there.
+
 ### Setup
 
 The dispatch step authenticates as a GitHub App, so the app has to exist before the first production deploy.
