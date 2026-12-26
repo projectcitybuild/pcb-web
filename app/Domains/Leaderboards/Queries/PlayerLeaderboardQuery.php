@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Domains\MinecraftStats\Queries;
+namespace App\Domains\Leaderboards\Queries;
 
-use App\Domains\MinecraftStats\Data\LeaderboardStat;
-use App\Domains\MinecraftStats\SharedRanking;
+use App\Domains\Leaderboards\Data\LeaderboardStat;
+use App\Domains\Leaderboards\SharedRanking;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerSession;
 use Carbon\CarbonInterface;

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\MinecraftCommands\Services;
+namespace App\Domains\Analytics\Services;
 
 use App\Models\CommandExecution;
 use Carbon\CarbonInterface;

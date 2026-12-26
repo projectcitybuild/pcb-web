@@ -15,11 +15,11 @@
 
 use App\Domains\Donations\Data\AnnualDonations;
 use App\Domains\Donations\UseCases\GetAnnualDonationStats;
+use App\Domains\Leaderboards\Data\LeaderboardPeriod;
+use App\Domains\Leaderboards\Data\LeaderboardStat;
 use App\Domains\MinecraftPlayerMail\UseCases\CountUnreadAccountMail;
-use App\Domains\MinecraftStats\Data\LeaderboardPeriod;
-use App\Domains\MinecraftStats\Data\LeaderboardStat;
-use App\Domains\MinecraftStats\PlayerActivityCalendar;
-use App\Domains\MinecraftStats\PlayerProfileSummary;
+use App\Domains\MinecraftPlayers\PlayerActivityCalendar;
+use App\Domains\MinecraftPlayers\PlayerProfileSummary;
 use App\Http\Data\Api\v3\Players\Social\SocialAccountData;
 use App\Http\Middleware\MfaAuthenticated;
 use App\Http\Routes\RoutesWebFront;

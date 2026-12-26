@@ -1,6 +1,6 @@
 <?php
 
-use App\Domains\MinecraftCommands\Services\CommandExecutionAnalyticsService;
+use App\Domains\Analytics\Services\CommandExecutionAnalyticsService;
 use App\Models\CommandExecution;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerOpElevation;

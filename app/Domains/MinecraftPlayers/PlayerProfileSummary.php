@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\MinecraftStats;
+namespace App\Domains\MinecraftPlayers;
 
 use App\Models\MinecraftPlayer;
 use Carbon\CarbonInterface;

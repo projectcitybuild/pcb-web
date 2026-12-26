@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Front;
 
-use App\Domains\MinecraftStats\Data\LeaderboardPeriod;
-use App\Domains\MinecraftStats\Data\LeaderboardStat;
-use App\Domains\MinecraftStats\Queries\PlayerLeaderboardQuery;
+use App\Domains\Leaderboards\Data\LeaderboardPeriod;
+use App\Domains\Leaderboards\Data\LeaderboardStat;
+use App\Domains\Leaderboards\Queries\PlayerLeaderboardQuery;
 use App\Http\Controllers\WebController;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\View\View;

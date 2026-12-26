@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Admin\Analyze;
 
+use App\Domains\Analytics\Data\CommandUsageFilters;
+use App\Domains\Analytics\Queries\CommandUsageQuery;
 use App\Domains\MinecraftCommands\Data\CommandActorType;
 use App\Domains\MinecraftCommands\Data\CommandExecutionOutcome;
-use App\Domains\MinecraftCommands\Data\CommandUsageFilters;
-use App\Domains\MinecraftCommands\Services\CommandUsageDashboard;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebAnalyzePermission;
 use App\Http\Controllers\Admin\RendersAdminApp;
@@ -27,7 +27,7 @@ final class CommandUsageController extends WebController
 
     private const COMMANDS_PER_PAGE = 25;
 
-    public function index(Request $request, CommandUsageDashboard $dashboard): Response
+    public function index(Request $request, CommandUsageQuery $commandUsage): Response
     {
         $this->requires(WebAnalyzePermission::VIEW);
 
@@ -47,10 +47,10 @@ final class CommandUsageController extends WebController
             ...$sortState,
             'filters' => AdminCommandUsageFiltersData::fromFilters($filters),
             'dashboard' => fn (): AdminCommandUsageDashboardData => AdminCommandUsageDashboardData::from(
-                $dashboard->forFilters($filters),
+                $commandUsage->forFilters($filters),
             ),
-            'commandOptions' => fn (): array => $dashboard->commandOptions(),
-            'commands' => fn (): array => $dashboard
+            'commandOptions' => fn (): array => $commandUsage->commandOptions(),
+            'commands' => fn (): array => $commandUsage
                 ->commands(
                     filters: $filters,
                     sortColumn: $sortableColumns[$sortState['sort'] ?? 'executions'],

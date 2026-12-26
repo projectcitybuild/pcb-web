@@ -113,6 +113,16 @@ declare namespace App {
                     | "purchase_refund";
             }
         }
+        export namespace Leaderboards {
+            export namespace Data {
+                export type LeaderboardPeriod = "all" | "year" | "30d" | "7d";
+                export type LeaderboardStat =
+                    | "playtime"
+                    | "blocks_placed"
+                    | "blocks_destroyed"
+                    | "blocks_travelled";
+            }
+        }
         export namespace Milestones {
             export namespace Data {
                 export type MilestoneType =
@@ -354,16 +364,6 @@ declare namespace App {
             export namespace Data {
                 export type MoveMode = "walk" | "fly";
                 export type TeleportMode = "off" | "request" | "auto";
-            }
-        }
-        export namespace MinecraftStats {
-            export namespace Data {
-                export type LeaderboardPeriod = "all" | "year" | "30d" | "7d";
-                export type LeaderboardStat =
-                    | "playtime"
-                    | "blocks_placed"
-                    | "blocks_destroyed"
-                    | "blocks_travelled";
             }
         }
         export namespace Perks {

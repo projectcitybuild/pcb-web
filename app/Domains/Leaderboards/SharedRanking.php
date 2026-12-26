@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\MinecraftStats;
+namespace App\Domains\Leaderboards;
 
 use Illuminate\Support\Collection;
 

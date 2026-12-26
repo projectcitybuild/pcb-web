@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Domains\MinecraftCommands\Services;
+namespace App\Domains\Analytics\Queries;
 
+use App\Domains\Analytics\Data\CommandUsageFilters;
 use App\Domains\MinecraftCommands\Data\CommandExecutionOutcome;
-use App\Domains\MinecraftCommands\Data\CommandUsageFilters;
 use App\Models\CommandExecution;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class CommandUsageDashboard
+class CommandUsageQuery
 {
     private const COMMAND_OPTION_LIMIT = 500;
 

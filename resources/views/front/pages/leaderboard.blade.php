@@ -1,7 +1,7 @@
 @extends('front.layouts.root-layout')
 
-@use('App\Domains\MinecraftStats\Data\LeaderboardPeriod')
-@use('App\Domains\MinecraftStats\Data\LeaderboardStat')
+@use('App\Domains\Leaderboards\Data\LeaderboardPeriod')
+@use('App\Domains\Leaderboards\Data\LeaderboardStat')
 @use('App\Http\Routes\RoutesWebFront')
 
 @section('title', $stat->label().' Leaderboard')

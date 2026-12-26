@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\MinecraftStats;
+namespace App\Domains\MinecraftPlayers;
 
 use Carbon\Carbon;
 use Illuminate\Support\Collection;

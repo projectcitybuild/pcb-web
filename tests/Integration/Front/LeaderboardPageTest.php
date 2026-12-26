@@ -2,8 +2,8 @@
 
 namespace Tests\Integration\Front;
 
-use App\Domains\MinecraftStats\Data\LeaderboardPeriod;
-use App\Domains\MinecraftStats\Data\LeaderboardStat;
+use App\Domains\Leaderboards\Data\LeaderboardPeriod;
+use App\Domains\Leaderboards\Data\LeaderboardStat;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerSession;

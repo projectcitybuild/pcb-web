@@ -2,7 +2,7 @@
 
 namespace App\Http\Data\Admin\Analyze;
 
-use App\Domains\MinecraftCommands\Data\CommandUsageFilters;
+use App\Domains\Analytics\Data\CommandUsageFilters;
 use Spatie\LaravelData\Data;
 
 /**

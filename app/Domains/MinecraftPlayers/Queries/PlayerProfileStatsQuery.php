@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\MinecraftStats\Queries;
+namespace App\Domains\MinecraftPlayers\Queries;
 
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerSession;

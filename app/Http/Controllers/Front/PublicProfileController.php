@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Front;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\MinecraftStats\PlayerActivityCalendar;
-use App\Domains\MinecraftStats\PlayerProfileSummary;
-use App\Domains\MinecraftStats\Queries\PlayerProfileStatsQuery;
+use App\Domains\MinecraftPlayers\PlayerActivityCalendar;
+use App\Domains\MinecraftPlayers\PlayerProfileSummary;
+use App\Domains\MinecraftPlayers\Queries\PlayerProfileStatsQuery;
 use App\Models\MinecraftPlayer;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Relations\Relation;

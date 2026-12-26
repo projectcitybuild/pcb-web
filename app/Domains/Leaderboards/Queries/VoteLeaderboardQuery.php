@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domains\MinecraftStats\Queries;
+namespace App\Domains\Leaderboards\Queries;
 
-use App\Domains\MinecraftStats\SharedRanking;
+use App\Domains\Leaderboards\SharedRanking;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftVote;
 use Carbon\CarbonInterface;

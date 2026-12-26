@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\MinecraftStats\Data;
+namespace App\Domains\Leaderboards\Data;
 
 use Carbon\CarbonInterface;
 

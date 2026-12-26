@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Front;
 
-use App\Domains\MinecraftStats\Queries\VoteLeaderboardQuery;
+use App\Domains\Leaderboards\Queries\VoteLeaderboardQuery;
 use App\Http\Controllers\WebController;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;

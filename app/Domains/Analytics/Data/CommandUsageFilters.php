@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Domains\MinecraftCommands\Data;
+namespace App\Domains\Analytics\Data;
 
 use App\Core\Data\DayRange;
 use App\Core\Utilities\LikePattern;
+use App\Domains\MinecraftCommands\Data\CommandActorType;
 use App\Models\CommandExecution;
 use App\Models\MinecraftPlayer;
 use Carbon\CarbonImmutable;
