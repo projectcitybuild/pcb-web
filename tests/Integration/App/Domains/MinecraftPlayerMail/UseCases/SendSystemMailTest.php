@@ -2,8 +2,8 @@
 
 namespace Tests\Integration\App\Domains\MinecraftPlayerMail\UseCases;
 
-use App\Domains\MinecraftEventBus\Events\PlayerMailReceived;
 use App\Domains\MinecraftPlayerMail\Data\MailCategory;
+use App\Domains\MinecraftPlayerMail\Events\PlayerMailReceived;
 use App\Domains\MinecraftPlayerMail\UseCases\SendSystemMail;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerMailRecipient;

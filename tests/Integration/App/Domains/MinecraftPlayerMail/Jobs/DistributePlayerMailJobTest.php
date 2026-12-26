@@ -1,8 +1,8 @@
 <?php
 
-use App\Domains\MinecraftEventBus\Events\PlayerMailReceived;
 use App\Domains\MinecraftPlayerMail\Data\MailCategory;
 use App\Domains\MinecraftPlayerMail\Data\PlayerMailBroadcastStatus;
+use App\Domains\MinecraftPlayerMail\Events\PlayerMailReceived;
 use App\Domains\MinecraftPlayerMail\Jobs\DistributePlayerMailJob;
 use App\Domains\MinecraftPlayers\Events\PlayerCreatedEvent;
 use App\Models\MinecraftPlayer;

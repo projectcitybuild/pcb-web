@@ -1,10 +1,10 @@
 <?php
 
 use App\Domains\Cosmetics\Data\CosmeticSlot;
+use App\Domains\Cosmetics\Events\CosmeticsUpdated;
 use App\Domains\Cosmetics\Exceptions\InvalidCosmeticException;
 use App\Domains\Cosmetics\UseCases\PublishCosmetic;
 use App\Domains\Cosmetics\UseCases\SaveCosmeticDraft;
-use App\Domains\MinecraftEventBus\Events\CosmeticsUpdated;
 use App\Models\Account;
 use App\Models\Cosmetic;
 use Illuminate\Support\Facades\Event;

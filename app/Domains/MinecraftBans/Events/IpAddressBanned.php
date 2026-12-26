@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\MinecraftEventBus\Events;
+namespace App\Domains\MinecraftBans\Events;
 
 use App\Models\GameIPBan;
 use Illuminate\Foundation\Events\Dispatchable;

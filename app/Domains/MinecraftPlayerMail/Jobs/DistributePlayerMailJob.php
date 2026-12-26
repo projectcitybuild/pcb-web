@@ -3,8 +3,8 @@
 namespace App\Domains\MinecraftPlayerMail\Jobs;
 
 use App\Core\Data\JobQueue;
-use App\Domains\MinecraftEventBus\Events\PlayerMailReceived;
 use App\Domains\MinecraftPlayerMail\Data\PlayerMailBroadcastStatus;
+use App\Domains\MinecraftPlayerMail\Events\PlayerMailReceived;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerMailBroadcast;
 use Illuminate\Contracts\Queue\ShouldBeUnique;

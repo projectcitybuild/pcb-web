@@ -5,9 +5,9 @@ namespace App\Domains\MinecraftBans\Services;
 use App\Domains\MinecraftBans\Data\CreateIPBan;
 use App\Domains\MinecraftBans\Data\DeleteIPBan;
 use App\Domains\MinecraftBans\Data\UpdateIPBan;
+use App\Domains\MinecraftBans\Events\IpAddressBanned;
 use App\Domains\MinecraftBans\Exceptions\AlreadyBannedException;
 use App\Domains\MinecraftBans\Exceptions\BanNotFoundException;
-use App\Domains\MinecraftEventBus\Events\IpAddressBanned;
 use App\Models\GameIPBan;
 use App\Models\MinecraftPlayer;
 

@@ -1,6 +1,6 @@
 <?php
 
-use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
+use App\Domains\MinecraftPlayers\Events\MinecraftPlayerUpdated;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;

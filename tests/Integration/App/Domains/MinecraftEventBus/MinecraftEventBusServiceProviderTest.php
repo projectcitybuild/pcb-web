@@ -1,13 +1,13 @@
 <?php
 
+use App\Domains\Cosmetics\Events\CosmeticsUpdated;
+use App\Domains\MinecraftBans\Events\IpAddressBanned;
+use App\Domains\MinecraftBans\Events\MinecraftUuidBanned;
 use App\Domains\MinecraftEventBus\Data\ServerEventType;
-use App\Domains\MinecraftEventBus\Events\CosmeticsUpdated;
-use App\Domains\MinecraftEventBus\Events\IpAddressBanned;
 use App\Domains\MinecraftEventBus\Events\MinecraftConfigUpdated;
-use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
-use App\Domains\MinecraftEventBus\Events\MinecraftUuidBanned;
-use App\Domains\MinecraftEventBus\Events\PlayerMailReceived;
 use App\Domains\MinecraftPlayerMail\Data\MailCategory;
+use App\Domains\MinecraftPlayerMail\Events\PlayerMailReceived;
+use App\Domains\MinecraftPlayers\Events\MinecraftPlayerUpdated;
 use App\Models\GameIPBan;
 use App\Models\GamePlayerBan;
 use App\Models\MinecraftConfig;

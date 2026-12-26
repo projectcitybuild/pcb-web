@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\MinecraftEventBus\Events;
+namespace App\Domains\MinecraftPlayers\Events;
 
 use App\Models\MinecraftPlayer;
 use Illuminate\Foundation\Events\Dispatchable;

@@ -2,7 +2,7 @@
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Domains\MinecraftBans\Data\UnbanType;
-use App\Domains\MinecraftEventBus\Events\MinecraftUuidBanned;
+use App\Domains\MinecraftBans\Events\MinecraftUuidBanned;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Http\Routes\RoutesWebFront;

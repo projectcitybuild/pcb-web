@@ -1,6 +1,6 @@
 <?php
 
-use App\Domains\MinecraftEventBus\Events\CosmeticsUpdated;
+use App\Domains\Cosmetics\Events\CosmeticsUpdated;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Cosmetic;

@@ -1,7 +1,7 @@
 <?php
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
+use App\Domains\MinecraftPlayers\Events\MinecraftPlayerUpdated;
 use App\Domains\MinecraftRegistration\Notifications\MinecraftRegistrationCompleteNotification;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;

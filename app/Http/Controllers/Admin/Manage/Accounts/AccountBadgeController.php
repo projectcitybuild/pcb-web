@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Manage\Accounts;
 
-use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
+use App\Domains\MinecraftPlayers\Events\MinecraftPlayerUpdated;
 use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\Admin\RendersAdminApp;

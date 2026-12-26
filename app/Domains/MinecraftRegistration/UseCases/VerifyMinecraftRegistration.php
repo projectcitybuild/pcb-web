@@ -4,7 +4,7 @@ namespace App\Domains\MinecraftRegistration\UseCases;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Core\Utilities\SecureTokenGenerator;
-use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
+use App\Domains\MinecraftPlayers\Events\MinecraftPlayerUpdated;
 use App\Domains\MinecraftRegistration\Data\MinecraftRegistrationExpiredException;
 use App\Domains\MinecraftRegistration\Notifications\MinecraftRegistrationCompleteNotification;
 use App\Models\Account;

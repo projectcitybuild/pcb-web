@@ -4,7 +4,7 @@ namespace App\Domains\Entitlements\Listeners;
 
 use App\Core\Domains\Discord\DiscordRoleSyncDispatcher;
 use App\Domains\Entitlements\Events\EntitlementsChanged;
-use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
+use App\Domains\MinecraftPlayers\Events\MinecraftPlayerUpdated;
 use App\Models\MinecraftPlayer;
 
 /**

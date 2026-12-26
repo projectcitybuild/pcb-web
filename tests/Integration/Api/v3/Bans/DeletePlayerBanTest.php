@@ -3,7 +3,7 @@
 namespace Tests\Integration\Api\v3\Bans\DeletePlayerBanTest;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\MinecraftEventBus\Events\MinecraftUuidBanned;
+use App\Domains\MinecraftBans\Events\MinecraftUuidBanned;
 use App\Models\GamePlayerBan;
 use App\Models\MinecraftPlayer;
 use App\Models\ServerToken;

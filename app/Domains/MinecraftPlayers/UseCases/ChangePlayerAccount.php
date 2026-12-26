@@ -2,7 +2,7 @@
 
 namespace App\Domains\MinecraftPlayers\UseCases;
 
-use App\Domains\MinecraftEventBus\Events\MinecraftPlayerUpdated;
+use App\Domains\MinecraftPlayers\Events\MinecraftPlayerUpdated;
 use App\Models\MinecraftPlayer;
 
 /**

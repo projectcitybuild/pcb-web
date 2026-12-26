@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\MinecraftEventBus\Events;
+namespace App\Domains\MinecraftPlayerMail\Events;
 
 use App\Domains\MinecraftPlayerMail\Data\MailCategory;
 use Illuminate\Foundation\Events\Dispatchable;

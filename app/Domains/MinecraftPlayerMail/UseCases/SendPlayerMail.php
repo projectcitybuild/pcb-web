@@ -3,10 +3,10 @@
 namespace App\Domains\MinecraftPlayerMail\UseCases;
 
 use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
-use App\Domains\MinecraftEventBus\Events\PlayerMailReceived;
 use App\Domains\MinecraftItemContentModeration\Data\ItemContentType;
 use App\Domains\MinecraftItemContentModeration\Services\ItemContentAuditRecorder;
 use App\Domains\MinecraftPlayerMail\Data\MailCategory;
+use App\Domains\MinecraftPlayerMail\Events\PlayerMailReceived;
 use App\Domains\MinecraftPlayerMail\Exceptions\MailToSelfException;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerMailRecipient;

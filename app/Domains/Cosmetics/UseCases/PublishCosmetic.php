@@ -3,8 +3,8 @@
 namespace App\Domains\Cosmetics\UseCases;
 
 use App\Domains\Cosmetics\Data\CosmeticSlot;
+use App\Domains\Cosmetics\Events\CosmeticsUpdated;
 use App\Domains\Cosmetics\Exceptions\InvalidCosmeticException;
-use App\Domains\MinecraftEventBus\Events\CosmeticsUpdated;
 use App\Models\Cosmetic;
 use App\Models\CosmeticRevision;
 use Illuminate\Support\Facades\DB;

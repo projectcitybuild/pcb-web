@@ -23,7 +23,7 @@ Suppose an admin bans a player:
 4. If the player is online there, PCBridge fetches their current data. The response contains the ban, so PCBridge kicks them.
 5. PCBridge calls the endpoint again with the ID of the event in `acknowledged_ids`, and the web app deletes the event.
 
-The code that creates the ban knows nothing about servers. It only dispatches the Laravel event. Everything after that lives in `app/Domains/MinecraftEventBus`.
+The code that creates the ban knows nothing about servers. It only dispatches the Laravel event, which lives in the domain that makes the change, here `app/Domains/MinecraftBans/Events`. Everything after that lives in `app/Domains/MinecraftEventBus`.
 
 ## The events
 
@@ -57,7 +57,7 @@ If PCBridge can't handle an event, it doesn't acknowledge it, and receives it ag
 If the server only needs to know that something changed:
 
 1. Add a case to `ServerEventType`.
-2. Dispatch a Laravel event from the code that makes the change, and listen for it in `MinecraftEventBusServiceProvider`. Call `ServerEventQueue::publishChange()` there.
+2. Dispatch a Laravel event from the code that makes the change, and put its class in the same domain. Listen for it in `MinecraftEventBusServiceProvider`. Call `ServerEventQueue::publishChange()` there.
 3. Run `npm run generate:contracts`.
 4. In PCBridge, update the API specification, then implement and bind a `ServerEventHandler`.
 

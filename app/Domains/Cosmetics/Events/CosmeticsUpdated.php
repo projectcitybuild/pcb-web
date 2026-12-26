@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\MinecraftEventBus\Events;
+namespace App\Domains\Cosmetics\Events;
 
 use Illuminate\Foundation\Events\Dispatchable;
 
