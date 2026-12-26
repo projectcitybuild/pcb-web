@@ -5,6 +5,7 @@ import { format as formatWithPattern, formatDistance } from 'date-fns'
  *
  * - An exact moment:        formatDateTime → "19 Dec 2026, 10:34 PM"
  * - A calendar day:         formatDate     → "19 Dec 2026"
+ * - A time of the week:     formatWeekdayTime → "Mon 10:34 PM"
  * - Time from now:          formatRelative → "3 days ago", "in 2 hours"
  * - A length of time:       distance / formatDuration → "4 days"
  *
@@ -37,6 +38,13 @@ export const formatDate = (value: DateInput): string | null => {
     const date = toDate(value)
 
     return date ? formatWithPattern(date, DATE_PATTERN) : null
+}
+
+/** A moment that repeats every week, e.g. "Mon 10:34 PM". */
+export const formatWeekdayTime = (value: DateInput): string | null => {
+    const date = toDate(value)
+
+    return date ? formatWithPattern(date, 'EEE h:mm a') : null
 }
 
 export const formatRelative = (value: DateInput): string | null => {

@@ -5,11 +5,12 @@ import { Routes } from '@/admin/Navigation/Routes'
 import BarList from '@/admin/Components/Charts/BarList.vue'
 import Card from '@/admin/Components/Ui/Card.vue'
 import ErrorAlert from '@/admin/Components/Ui/ErrorAlert.vue'
+import HeatmapTable from '@/admin/Components/Charts/HeatmapTable.vue'
 import PageHeader from '@/admin/Components/Page/PageHeader.vue'
 import ProportionBar from '@/admin/Components/Charts/ProportionBar.vue'
 import StackedColumnGraph from '@/admin/Components/Charts/StackedColumnGraph.vue'
 import usePermissions from '@/admin/Composables/usePermissions'
-import { formatPlayTime } from '@/admin/Utilities/DateFormatter'
+import { formatPlayTime, formatWeekdayTime } from '@/admin/Utilities/DateFormatter'
 import AnalyticsFilterCard from '@/admin/Areas/Analyze/AnalyticsFilterCard.vue'
 
 const props = defineProps<AdminSharedPageProps & AdminInertiaPageProps['analyze/Server/ServerDashboard']>()
@@ -33,6 +34,28 @@ const chartColumns = computed(() => props.timeline.map(bucket => ({
     timestamp: bucket.start,
     values: { players: bucket.players },
 })))
+
+const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const hourColumns = Array.from({ length: 24 }, (_, hour) => ({ key: String(hour), label: String(hour).padStart(2, '0') }))
+const hasBusyHours = computed(() => props.busyHours.some(hours => hours.some(players => players !== null && players > 0)))
+const busyHourRows = computed(() => props.busyHours.map((hours, day) => ({
+    key: weekdays[day],
+    label: weekdays[day],
+    cells: hours.map((players, hour) => {
+        const label = players === null ? 'Not in this range' : `${players.toLocaleString()} players on average`
+
+        return { value: players, label, title: `${weekdays[day]} ${hourColumns[hour].label}:00 UTC (${localTime(day, hour)} for you): ${label}` }
+    }),
+})))
+
+/** An hour of the week in the reader's timezone, with the offset that it has now. */
+function localTime(day: number, hour: number): string {
+    const moment = new Date()
+    moment.setUTCDate(moment.getUTCDate() - (moment.getUTCDay() + 6) % 7 + day)
+    moment.setUTCHours(hour, 0, 0, 0)
+
+    return formatWeekdayTime(moment) ?? ''
+}
 
 const hasUnnamedWorlds = computed(() => props.worldPlayTime.worlds.some(world => world.name === null))
 const worldBars = computed(() => {
@@ -103,6 +126,23 @@ function applyFilters(): void {
                 :label="`Most players online at once per ${interval}`"
                 empty-title="Nobody was online in this range"
                 empty-description="Try a longer date range."
+            />
+        </Card>
+
+        <Card v-if="hasBusyHours" class="space-y-4 transition-opacity" :class="isLoading ? 'opacity-60' : ''" :aria-busy="isLoading">
+            <div>
+                <h2 class="text-base font-semibold text-foreground">Busy hours</h2>
+                <p class="mt-1 text-sm text-muted">
+                    The average number of players online in each hour of the week, in UTC. Stronger colors are busier.
+                    Hover over an hour for its numbers and your local time.
+                </p>
+            </div>
+            <HeatmapTable
+                label="Average players online per hour of the week, in UTC"
+                row-heading="Day"
+                :columns="hourColumns"
+                :rows="busyHourRows"
+                compact
             />
         </Card>
 

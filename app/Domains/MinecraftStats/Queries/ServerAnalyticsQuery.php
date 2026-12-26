@@ -22,7 +22,13 @@ final class ServerAnalyticsQuery
     /**
      * How many players were online at the same time, worked out from when their sessions started and ended.
      *
-     * @return array{interval: 'hour'|'day'|'week', peak: int, average: float, timeline: list<array{start: string, players: int}>}
+     * @return array{
+     *     interval: 'hour'|'day'|'week',
+     *     peak: int,
+     *     average: float,
+     *     timeline: list<array{start: string, players: int}>,
+     *     busyHours: list<list<float|null>>,
+     * }
      */
     public function playersOnline(DayRange $range): array
     {
@@ -49,6 +55,7 @@ final class ServerAnalyticsQuery
                     'players' => $players,
                 ];
             }, array_keys($peaks), $peaks),
+            'busyHours' => $this->busyHours($range, $changes, $rangeSeconds),
         ];
     }
 
@@ -143,6 +150,43 @@ final class ServerAnalyticsQuery
         ksort($changes);
 
         return [$changes, $onlineSeconds];
+    }
+
+    /**
+     * The average number of players online in each hour of the week, per weekday from Monday and then per UTC hour.
+     * It is null for an hour that is not in the range.
+     *
+     * @param  array<int, int>  $changes
+     * @return list<list<float|null>>
+     */
+    private function busyHours(DayRange $range, array $changes, int $rangeSeconds): array
+    {
+        $firstHourOfWeek = ($range->firstDay->dayOfWeekIso - 1) * 24;
+        $hourOfWeek = fn (int $second): int => ($firstHourOfWeek + intdiv($second, 60 * 60)) % (7 * 24);
+
+        $elapsedSeconds = array_fill(0, 7 * 24, 0);
+        for ($second = 0; $second < $rangeSeconds; $second += 60 * 60) {
+            $elapsedSeconds[$hourOfWeek($second)] += min(60 * 60, $rangeSeconds - $second);
+        }
+
+        $onlineSeconds = array_fill(0, 7 * 24, 0);
+        $online = 0;
+        $second = 0;
+        foreach ($changes as $changeSecond => $change) {
+            while ($second < $changeSecond) {
+                $nextHour = (intdiv($second, 60 * 60) + 1) * 60 * 60;
+                $until = min($changeSecond, $nextHour);
+                $onlineSeconds[$hourOfWeek($second)] += $online * ($until - $second);
+                $second = $until;
+            }
+            $online += $change;
+        }
+
+        return array_chunk(array_map(
+            fn (int $online, int $elapsed): ?float => $elapsed === 0 ? null : round($online / $elapsed, 1),
+            $onlineSeconds,
+            $elapsedSeconds,
+        ), 24);
     }
 
     /**

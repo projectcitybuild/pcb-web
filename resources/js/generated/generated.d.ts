@@ -604,6 +604,7 @@ declare namespace App {
                             start: string;
                             players: number;
                         }[];
+                        busyHours: (number | null)[][];
                         worldPlayTime: {
                             totalSeconds: number;
                             otherSeconds: number;

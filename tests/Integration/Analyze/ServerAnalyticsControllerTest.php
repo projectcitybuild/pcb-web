@@ -93,6 +93,38 @@ it('counts an open session until the player was last seen', function () {
         );
 });
 
+it('averages the players online over each hour of the week', function () {
+    // The range has two Mondays, so every value of a Monday is an average of two hours.
+    recordPlayerSession('2026-07-05 23:00:00', '2026-07-06 00:30:00');
+    recordPlayerSession('2026-07-13 00:00:00', '2026-07-13 01:00:00');
+    recordPlayerSession('2026-07-13 00:00:00', '2026-07-13 01:00:00');
+    // A Sunday evening into the last Monday
+    recordPlayerSession('2026-07-12 23:30:00', '2026-07-13 00:30:00');
+
+    $this->actingAs($this->adminAccount())
+        ->get(route(RoutesWebAdmin::ANALYZE_SERVER, ['from' => '2026-07-06', 'to' => '2026-07-13']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('busyHours', 7)
+            ->has('busyHours.0', 24)
+            ->where('busyHours.0.0', 1.5)
+            ->where('busyHours.0.1', 0)
+            ->where('busyHours.6.23', 0.5)
+        );
+});
+
+it('does not report busy hours that are not in the range or have not happened yet', function () {
+    // Today is Wednesday, and it is noon.
+    recordPlayerSession('2026-07-15 11:00:00', '2026-07-15 12:00:00');
+
+    $this->actingAs($this->adminAccount())
+        ->get(route(RoutesWebAdmin::ANALYZE_SERVER, ['from' => '2026-07-15', 'to' => '2026-07-15']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('busyHours.2.11', 1)
+            ->where('busyHours.2.13', null)
+            ->where('busyHours.1.11', null)
+        );
+});
+
 it('uses longer intervals for longer ranges', function (array $query, string $interval, int $count) {
     recordPlayerSession('2026-07-14 01:00:00', '2026-07-14 02:00:00');
 
