@@ -125,11 +125,12 @@ jobs:
         with:
           command: php artisan migrate
 
+      # Xdebug also collects coverage, but doubles the time that the tests take.
       - name: Run tests
         uses: $/.github/actions/run-in-devcontainer
         with:
           command: |
-            XDEBUG_MODE=coverage php artisan test --parallel \
+            XDEBUG_MODE=off PCOV_ENABLED=1 php artisan test --parallel \
               --log-junit junit.xml \
               --coverage-clover=coverage.xml
 

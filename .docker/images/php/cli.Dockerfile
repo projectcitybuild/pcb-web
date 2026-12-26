@@ -39,6 +39,13 @@ RUN mkdir -p /usr/src/php/ext/redis; \
     curl -fsSL --ipv4 https://github.com/phpredis/phpredis/archive/6.4.0RC1.tar.gz | tar xvz -C "/usr/src/php/ext/redis" --strip 1; \
     docker-php-ext-install redis
 
+# Install PCOV, which collects code coverage in much less time than Xdebug. PHPUnit prefers it when it is enabled, so
+# it stays disabled unless PCOV_ENABLED=1 is set. The latest release (1.0.12) does not compile with PHP 8.6.
+RUN mkdir -p /usr/src/php/ext/pcov && \
+    curl -fsSL --ipv4 https://github.com/krakjoe/pcov/archive/3795c08561d69ca7f55f693492de59a65a6a182d.tar.gz | tar xvz -C "/usr/src/php/ext/pcov" --strip 1 && \
+    docker-php-ext-install pcov && \
+    echo 'pcov.enabled=${PCOV_ENABLED:-0}' >> /usr/local/etc/php/conf.d/docker-php-ext-pcov.ini
+
 RUN apk add --no-cache nodejs npm
 
 # Prevent container from exiting early
