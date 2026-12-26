@@ -3,10 +3,8 @@
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-uses(
-    TestCase::class,
-    RefreshDatabase::class,
-)->in('Integration', 'Unit');
+uses(TestCase::class)->in('Integration', 'Unit');
+uses(RefreshDatabase::class)->in('Integration');
 
 /*
 |--------------------------------------------------------------------------

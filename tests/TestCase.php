@@ -18,13 +18,17 @@ abstract class TestCase extends BaseTestCase
     private static ?array $passportTestKeys = null;
 
     use CreatesApplication;
-    use RefreshDatabase;
     use TemporaryConfig;
     use TestResponseMacros;
 
     protected function setUp(): void
     {
         parent::setUp();
+
+        if (! in_array(RefreshDatabase::class, class_uses_recursive($this), strict: true)) {
+            // Rows that such a test stores would stay in the database and break other tests
+            config(['database.default' => 'not available in unit tests']);
+        }
 
         $this->configurePassportTestKeys();
 

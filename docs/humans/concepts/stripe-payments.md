@@ -190,7 +190,7 @@ Subscription checkouts don't pass a quantity, so each invoice's line quantity is
 
 ## Testing
 
-`tests/Unit/Core/Domains/Payment/Listeners/StripeEventListenerTest.php` calls the listener directly with the JSON fixtures in `storage/testing/stripe/`. It checks that the right `Payment` row is written and that `PaymentCreated` is dispatched.
+`tests/Integration/Core/Domains/Payment/Listeners/StripeEventListenerTest.php` calls the listener directly with the JSON fixtures in `storage/testing/stripe/`. It checks that the right `Payment` row is written and that `PaymentCreated` is dispatched.
 
 `tests/Integration/Domains/Donations/DonationWebhookFulfilmentTest.php` posts signed events to `/stripe/webhook`, with Stripe's API faked, and checks the donation is fulfilled exactly once.
 
