@@ -96,8 +96,9 @@ const INLINE_RULES: InlineRule[] = [
     // Escaped punctuation such as \* renders as the literal character.
     { pattern: /^\\([!-\/:-@\[-`{-~])/, build: (match) => text(match[1]) },
     { pattern: /^(`+)(?!`)([\s\S]*?[^`])\1(?!`)/, build: (match) => element('code', [text(match[2])], { className: INLINE_CODE_CLASS }) },
-    { pattern: /^\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/, build: (match) => element('a', parseInline(match[1]), { href: match[2], className: LINK_CLASS }) },
-    { pattern: /^https?:\/\/[^\s<>]*[^\s<>.,!?;:)]/, build: (match) => element('a', [text(match[0])], { href: match[0], className: LINK_CLASS }) },
+    // Brackets that open and close inside a URL belong to it, e.g. https://en.wikipedia.org/wiki/Creeper_(Minecraft).
+    { pattern: /^\[([^\]\n]+)\]\((https?:\/\/(?:\([^\s()]*\)|[^\s)])+)\)/, build: (match) => element('a', parseInline(match[1]), { href: match[2], className: LINK_CLASS }) },
+    { pattern: /^https?:\/\/(?:\([^\s<>()]*\)|\((?![^\s<>()]*\))|[^\s<>(])*(?:\([^\s<>()]*\)|[^\s<>.,!?;:()])/, build: (match) => element('a', [text(match[0])], { href: match[0], className: LINK_CLASS }) },
     { pattern: /^\|\|([\s\S]+?)\|\|/, build: (match) => element('span', parseInline(match[1]), { className: SPOILER_CLASS }) },
     { pattern: /^\*\*\*([\s\S]+?)\*\*\*/, build: (match) => element('em', [element('strong', parseInline(match[1]))]) },
     // In bold and italics, an escaped marker is part of the text, and the inner marker of a run such as *** closes first.

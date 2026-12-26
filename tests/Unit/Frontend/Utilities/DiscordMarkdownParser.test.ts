@@ -35,6 +35,9 @@ testEach('links web addresses', [
     ['[the **rules**](https://example.com/rules)', '<p><a href="https://example.com/rules">the <strong>rules</strong></a></p>'],
     ['See http://example.com/a, or (https://example.com/b).', '<p>See <a href="http://example.com/a">http://example.com/a</a>, or (<a href="https://example.com/b">https://example.com/b</a>).</p>'],
     ['https://example.com/snake_case_name?a=**b**', '<p><a href="https://example.com/snake_case_name?a=**b**">https://example.com/snake_case_name?a=**b**</a></p>'],
+    ['(https://example.com/Foo_(bar))', '<p>(<a href="https://example.com/Foo_(bar)">https://example.com/Foo_(bar)</a>)</p>'],
+    ['([foo](https://example.com/Foo_(bar)))', '<p>(<a href="https://example.com/Foo_(bar)">foo</a>)</p>'],
+    ['https://example.com/a(b [c](https://example.com/a(b)', '<p><a href="https://example.com/a(b">https://example.com/a(b</a> <a href="https://example.com/a(b">c</a></p>'],
     ['**https://example.com/a**', '<p><strong><a href="https://example.com/a">https://example.com/a</a></strong></p>'],
 ])
 
