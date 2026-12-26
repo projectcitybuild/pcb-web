@@ -6,6 +6,7 @@ use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 use App\Models\Audit;
 use App\Models\Badge;
+use App\Models\BanAppeal;
 use App\Models\DiscordRoleMapping;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerOpElevation;
@@ -311,6 +312,11 @@ it('links an audit to its subject in the management area', function (Closure $cr
         fn () => Badge::factory()->create(['display_name' => 'Veteran']),
         fn () => 'Badge Veteran',
         fn (Badge $badge) => route(RoutesWebAdmin::MANAGE_BADGES_EDIT, $badge),
+    ],
+    'ban appeal' => [
+        fn () => BanAppeal::factory()->create(),
+        fn (BanAppeal $banAppeal) => "Ban Appeal {$banAppeal->id}",
+        fn (BanAppeal $banAppeal) => route(RoutesWebAdmin::REVIEW_BAN_APPEALS_SHOW, $banAppeal),
     ],
     'discord role mapping' => [
         fn () => DiscordRoleMapping::factory()->for(Role::factory()->create(['name' => 'architect']))->create(),

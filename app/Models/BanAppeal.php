@@ -120,7 +120,7 @@ class BanAppeal extends Model implements AuditableContract, LinkableAuditModel
 
     public function getActivitySubjectLink(): ?string
     {
-        return route(RoutesWebAdmin::REVIEW_BAN_APPEALS_SHOW, ['banAppeal' => $this]);
+        return route(RoutesWebAdmin::REVIEW_BAN_APPEALS_SHOW, $this);
     }
 
     public function getActivitySubjectName(): ?string
