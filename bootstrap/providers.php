@@ -2,6 +2,7 @@
 
 use App\AppServiceProvider;
 use App\Core\Domains\Discord\DiscordServiceProvider;
+use App\Core\Domains\Idempotency\IdempotencyServiceProvider;
 use App\Core\Domains\MinecraftUUID\MinecraftUUIDServiceProvider;
 use App\Core\Domains\Payment\PaymentServiceProvider;
 use App\Core\Support\Cashier\CashierServiceProvider;
@@ -38,6 +39,7 @@ use App\Providers\TypeScriptTransformerServiceProvider;
 return [
     AppServiceProvider::class,
     DiscordServiceProvider::class,
+    IdempotencyServiceProvider::class,
     MinecraftUUIDServiceProvider::class,
     PaymentServiceProvider::class,
     CashierServiceProvider::class,

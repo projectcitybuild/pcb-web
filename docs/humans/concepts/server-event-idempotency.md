@@ -84,6 +84,17 @@ Async jobs can fail or be lost after `reserve()` has committed. Such a receipt i
 
 For each one, recovery claims the receipt by bumping its `updated_at` with a compare-and-swap (the update only succeeds if `updated_at` still matches what was read). That stops two recovery runs from re-dispatching the same event. The claimed work is then re-dispatched from `processing_payload`. Up to 100 receipts are picked up per run.
 
+## Removing old receipts
+
+`PruneEventReceiptsJob` runs daily and deletes completed receipts after 90 days (`EventIdempotency::RETENTION_DAYS`). Receipts without a stored response are kept however old they are, because recovery and investigation need them.
+
+A repeat that arrives after its receipt is deleted is treated as a new event. The period is therefore much longer than senders take to retry:
+
+- **Stripe** retries for up to 3 days, and an event can be resent by hand for up to 30 days.
+- **PCBridge** retries about every 15 minutes until an event is delivered. It never gives up, and `/outbox retry` sends a failed event again whatever its age.
+
+So a very old PCBridge event can still arrive after its receipt is gone. That only matters if the event was applied but PCBridge never got the response. Most events are also protected by their own data, such as a unique `event_id` on votes, kills and security alerts. `minecraft.player_stats` and `minecraft.player_world_time` are not, so they would be added to the totals twice.
+
 ## Things to watch for
 
 - **A retry must send the same content.** Keys are sorted before hashing, so key order doesn't matter, but any changed value or added or removed field produces a `409`. Servers should keep the payload fixed for a given `event_id`.

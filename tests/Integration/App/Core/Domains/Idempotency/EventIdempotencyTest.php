@@ -493,3 +493,58 @@ describe('recoverStaleReservations', function () {
         expect($processed)->toBe(['evt_1']);
     });
 });
+
+describe('pruneCompleted', function () {
+    it('replays a completed event until its retention period has passed', function () {
+        $this->travelTo('2026-01-01 12:00:00');
+        $runs = 0;
+        executeTestEvent($runs);
+
+        $this->travelTo(now()->addDays(EventIdempotency::RETENTION_DAYS)->subSecond());
+        app(EventIdempotency::class)->pruneCompleted();
+        expect(executeTestEvent($runs)->replayed)->toBeTrue();
+
+        $this->travel(1)->seconds();
+        app(EventIdempotency::class)->pruneCompleted();
+        $this->assertDatabaseCount('event_receipts', 0);
+    });
+
+    it('keeps an event that was never processed, however old it is', function () {
+        $this->travelTo('2026-01-01 12:00:00');
+        reserveTestEvent(eventId: 'evt_unprocessed');
+        reserveTestEvent(eventId: 'evt_processed');
+        $runs = 0;
+        executeReservedTestEvent($runs, eventId: 'evt_processed');
+        $this->travel(5)->years();
+
+        app(EventIdempotency::class)->pruneCompleted();
+
+        expect(DB::table('event_receipts')->pluck('event_id')->all())->toBe(['evt_unprocessed']);
+    });
+
+    it('deletes more receipts than fit in one batch, for every event type', function () {
+        $this->travelTo('2026-01-01 12:00:00');
+        $receipt = [
+            'provider' => 'test',
+            'scope' => 'scope_a',
+            'payload_hash' => str_repeat('a', 64),
+            'response_body' => '{}',
+            'response_status' => 200,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
+        DB::table('event_receipts')->insert([
+            ...array_map(fn (int $number): array => [
+                ...$receipt,
+                'event_type' => 'thing.happened',
+                'event_id' => "evt_{$number}",
+            ], range(1, 1001)),
+            [...$receipt, 'event_type' => 'thing.changed', 'event_id' => 'evt_1'],
+        ]);
+        $this->travel(1)->years();
+
+        app(EventIdempotency::class)->pruneCompleted();
+
+        $this->assertDatabaseCount('event_receipts', 0);
+    });
+});

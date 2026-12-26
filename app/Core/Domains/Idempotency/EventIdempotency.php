@@ -32,6 +32,15 @@ class EventIdempotency
     public const int TRANSACTION_ATTEMPTS = 3;
 
     /**
+     * How long a completed receipt is kept. A repeat that arrives later is treated as a new event, so this must be much
+     * longer than senders take to retry. Stripe can resend an event for 30 days. PCBridge retries about every 15 minutes
+     * but keeps undelivered events forever, so a server that was offline for longer than this could still repeat one.
+     */
+    public const int RETENTION_DAYS = 90;
+
+    private const int PRUNE_BATCH_SIZE = 1000;
+
+    /**
      * Reserve an event before dispatching asynchronous work.
      *
      * @param  array<string, mixed>  $payload
@@ -128,6 +137,29 @@ class EventIdempotency
         }
 
         return $recovered;
+    }
+
+    /**
+     * Deletes completed receipts once their retention period has passed. Receipts without a response are always kept,
+     * because recovery and investigation need them.
+     */
+    public function pruneCompleted(): void
+    {
+        $cutoff = now()->subDays(self::RETENTION_DAYS);
+
+        // The index on updated_at starts with the event type, so each type is pruned separately to use it.
+        foreach (DB::table(self::TABLE)->distinct()->pluck('event_type') as $eventType) {
+            do {
+                $deleted = DB::table(self::TABLE)
+                    ->where('event_type', $eventType)
+                    ->where('updated_at', '<=', $cutoff)
+                    ->whereNotNull('response_body')
+                    ->whereNotNull('response_status')
+                    ->orderBy('updated_at')
+                    ->limit(self::PRUNE_BATCH_SIZE)
+                    ->delete();
+            } while ($deleted === self::PRUNE_BATCH_SIZE);
+        }
     }
 
     /**
