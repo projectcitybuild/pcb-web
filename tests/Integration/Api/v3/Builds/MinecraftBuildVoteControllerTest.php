@@ -4,6 +4,22 @@ use App\Core\Domains\MinecraftUUID\Data\MinecraftUUID;
 use App\Models\MinecraftBuild;
 use App\Models\MinecraftBuildVote;
 use App\Models\MinecraftPlayer;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Counts a vote from another request, right after the next request loads the build.
+ */
+function countVoteOnceBuildIsLoaded(): void
+{
+    $counted = false;
+
+    MinecraftBuild::retrieved(function (MinecraftBuild $build) use (&$counted): void {
+        if (! $counted) {
+            $counted = true;
+            DB::table('minecraft_builds')->where('id', $build->id)->increment('votes');
+        }
+    });
+}
 
 describe('store', function () {
     it('rejects voting without a server token', function () {
@@ -46,6 +62,21 @@ describe('store', function () {
             'player_id' => $voter->id,
             'build_id' => $build->id,
         ]);
+    });
+
+    it('keeps a vote that another player casts at the same time', function () {
+        $build = MinecraftBuild::factory()->for(MinecraftPlayer::factory(), 'player')->create(['votes' => 2]);
+        $voter = MinecraftPlayer::factory()->create();
+        countVoteOnceBuildIsLoaded();
+
+        $this->withServerToken()
+            ->postJson("http://api.localhost/v3/builds/{$build->id}/vote", [
+                'player_uuid' => $voter->uuid,
+            ])
+            ->assertCreated()
+            ->assertJsonPath('votes', 4);
+
+        expect($build->refresh()->votes)->toBe(4);
     });
 
     it('creates the voting player when the uuid is unknown', function () {
@@ -133,6 +164,22 @@ describe('destroy', function () {
         expect($build->refresh()->votes)->toBe(1);
         $this->assertModelMissing($vote);
         $this->assertModelExists($otherVote);
+    });
+
+    it('keeps a vote that another player casts at the same time', function () {
+        $build = MinecraftBuild::factory()->for(MinecraftPlayer::factory(), 'player')->create(['votes' => 2]);
+        $voter = MinecraftPlayer::factory()->create();
+        MinecraftBuildVote::create(['player_id' => $voter->id, 'build_id' => $build->id]);
+        countVoteOnceBuildIsLoaded();
+
+        $this->withServerToken()
+            ->deleteJson("http://api.localhost/v3/builds/{$build->id}/vote", [
+                'player_uuid' => $voter->uuid,
+            ])
+            ->assertOk()
+            ->assertJsonPath('votes', 2);
+
+        expect($build->refresh()->votes)->toBe(2);
     });
 
     it('rejects removing a vote that was never cast', function () {

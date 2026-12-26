@@ -9,6 +9,7 @@ use App\Http\Data\Api\v3\Builds\MinecraftBuildData;
 use App\Models\MinecraftBuild;
 use App\Models\MinecraftBuildVote;
 use App\Models\MinecraftPlayer;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -33,27 +34,25 @@ final class MinecraftBuildVoteController extends ApiController
             ]);
         }
 
-        $alreadyVoted = MinecraftBuildVote::where('player_id', $player->id)
-            ->where('build_id', $build->id)
-            ->exists();
+        try {
+            // The total is changed first, so that simultaneous votes for a build wait for each other. In the other order,
+            // they deadlock.
+            DB::transaction(function () use ($player, $build) {
+                $build->increment('votes');
 
-        if ($alreadyVoted) {
+                MinecraftBuildVote::create([
+                    'player_id' => $player->id,
+                    'build_id' => $build->id,
+                ]);
+            });
+        } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages([
                 'error' => 'You have already voted for this build',
             ]);
         }
 
-        DB::transaction(function () use ($player, $build) {
-            $build->votes = $build->votes + 1;
-            $build->save();
-
-            MinecraftBuildVote::create([
-                'player_id' => $player->id,
-                'build_id' => $build->id,
-            ]);
-        });
-
-        return MinecraftBuildData::fromModel($build);
+        // Refreshed because the total can include votes that were cast after the build was loaded.
+        return MinecraftBuildData::fromModel($build->refresh());
     }
 
     public function destroy(Request $request, MinecraftBuild $build)
@@ -65,24 +64,21 @@ final class MinecraftBuildVoteController extends ApiController
         $player = MinecraftPlayer::whereUuid(MinecraftUUID::tryParse($input['player_uuid']))
             ->first();
 
-        // An unknown player cannot have voted.
-        $vote = $player === null ? null : MinecraftBuildVote::where('player_id', $player->id)
-            ->where('build_id', $build->id)
-            ->first();
+        DB::transaction(function () use ($player, $build) {
+            $build->decrement('votes');
 
-        if ($vote === null) {
-            throw ValidationException::withMessages([
-                'error' => 'You have not voted for this build',
-            ]);
-        }
+            // An unknown player cannot have voted.
+            $deleted = $player === null ? 0 : MinecraftBuildVote::where('player_id', $player->id)
+                ->where('build_id', $build->id)
+                ->delete();
 
-        DB::transaction(function () use ($vote, $build) {
-            $build->votes = $build->votes - 1;
-            $build->save();
-
-            $vote->delete();
+            if ($deleted === 0) {
+                throw ValidationException::withMessages([
+                    'error' => 'You have not voted for this build',
+                ]);
+            }
         });
 
-        return MinecraftBuildData::fromModel($build);
+        return MinecraftBuildData::fromModel($build->refresh());
     }
 }
