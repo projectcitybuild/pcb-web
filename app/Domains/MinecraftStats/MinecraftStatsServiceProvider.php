@@ -19,8 +19,9 @@ final class MinecraftStatsServiceProvider extends ServiceProvider
                 ->everyMinute()
                 ->withoutOverlapping();
 
+            // The later runs only do something if the earlier ones failed, or were skipped during maintenance.
             $schedule->command(SnapshotMinecraftPlayerStats::class, 'Snapshot player stats')
-                ->dailyAt('00:00')
+                ->cron('0,10,20,30,40,50 0 * * *')
                 ->timezone('UTC');
         });
     }

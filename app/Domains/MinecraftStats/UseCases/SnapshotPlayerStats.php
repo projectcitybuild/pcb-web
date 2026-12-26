@@ -31,10 +31,11 @@ final class SnapshotPlayerStats
         'adventure_time',
         'spectator_time',
     ];
+    private const TRANSACTION_ATTEMPTS = 3;
 
     /**
-     * Totals are only known as they are now, so this has to run right after the day ends. A snapshot that exists is
-     * never replaced, so that running this again later does not move the progress of today into that day.
+     * Totals are only known as they are now, so this has to run right after the day ends. A day that already has
+     * snapshots is left alone, so that running this again later does not move the progress of today into that day.
      *
      * @return int The number of snapshots added
      */
@@ -61,6 +62,11 @@ final class SnapshotPlayerStats
      */
     private function snapshot(Builder $totals, string $table, array $keys, array $columns, CarbonImmutable $day): int
     {
+        // One statement adds all snapshots of a day, so a day with any snapshot is complete.
+        if (DB::table($table)->where('date', $day->toDateString())->exists()) {
+            return 0;
+        }
+
         $latestDates = DB::table($table)
             ->select($keys)
             ->selectRaw('MAX(date) AS date')
@@ -80,7 +86,11 @@ final class SnapshotPlayerStats
             ->select(array_map(fn (string $column): string => "totals.{$column}", [...$keys, ...$columns]))
             ->selectRaw('? AS date', [$day->toDateString()]);
 
-        return DB::table($table)->insertOrIgnoreUsing([...$keys, ...$columns, 'date'], $changedTotals);
+        // Reading the totals can lose a race with server events that update them. Only a transaction is retried.
+        return DB::transaction(
+            fn (): int => DB::table($table)->insertOrIgnoreUsing([...$keys, ...$columns, 'date'], $changedTotals),
+            attempts: self::TRANSACTION_ATTEMPTS,
+        );
     }
 
     /**
