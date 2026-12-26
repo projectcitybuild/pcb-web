@@ -36,6 +36,9 @@ export const mountPlayerSkinViewer = (container: HTMLElement): void => {
         return
     }
 
+    // skinview3d is made for an older version of three, and its dispose() needs the old name of this property
+    Object.defineProperty(viewer.fxaaPass, 'fsQuad', { get: () => Reflect.get(viewer.fxaaPass, '_fsQuad') })
+
     viewer.controls.enableRotate = true
     viewer.controls.enablePan = false
     viewer.controls.enableZoom = false
