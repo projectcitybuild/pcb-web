@@ -98,4 +98,4 @@ The defaults in `.env.example` meet these for local development.
 | PKCE, activation and 2FA checks | `app/Http/Middleware/OidcAuthorizationAccess.php` |
 | Redis and HTTPS checks | `app/Http/Middleware/OidcSharedState.php` |
 | Fresh login page | `app/Http/Controllers/Front/Auth/OidcReauthenticationController.php` |
-| Tests | `tests/Integration/Oidc` |
+| Tests | `tests/Integration/Core/Support/Passport` |
