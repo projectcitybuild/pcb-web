@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Core\Utilities\Traits\HasStaticTable;
 use App\Domains\MinecraftCommands\Data\CommandActorType;
 use App\Domains\MinecraftCommands\Data\CommandExecutionOutcome;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasVersion4Uuids as HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -68,15 +67,5 @@ final class CommandExecution extends Model
             related: MinecraftWorld::class,
             foreignKey: 'world_id',
         );
-    }
-
-    public function scopeDuringElevation(Builder $query): Builder
-    {
-        return $query->whereNotNull('elevation_id');
-    }
-
-    public function scopeOutsideElevation(Builder $query): Builder
-    {
-        return $query->whereNull('elevation_id');
     }
 }
