@@ -7,6 +7,7 @@ use App\Models\Account;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftRegistration;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
@@ -163,6 +164,24 @@ describe('valid request', function () {
             'account_id' => $existing->id,
         ]);
     });
+
+    it('replaces the password only when the email address was not verified before', function (bool $wasActivated, bool $passwordStillWorks) {
+        Notification::fake();
+        Event::fake([MinecraftPlayerUpdated::class]);
+        $registration = MinecraftRegistration::factory()->create();
+        $existing = Account::factory()->passwordHashed('chosen-at-sign-up')->create([
+            'email' => $registration->email,
+            'activated' => $wasActivated,
+        ]);
+
+        completeRegistration($registration)->assertOk();
+
+        expect($existing->refresh()->activated)->toBeTrue()
+            ->and(Hash::check('chosen-at-sign-up', $existing->password))->toBe($passwordStillWorks);
+    })->with([
+        'not verified' => [false, false],
+        'verified' => [true, true],
+    ]);
 
     it('links the player to an account whose email address has different capitals', function () {
         Notification::fake();

@@ -49,6 +49,9 @@ class VerifyMinecraftRegistration
                 ]);
 
             if (! $account->activated) {
+                // Anybody can sign up on the website with an email address that is not theirs, so a password that was
+                // chosen before the address was verified must not work. The welcome email links to set a new one.
+                $account->updatePassword($this->tokenGenerator->make());
                 $account->activated = true;
                 $account->save();
             }
