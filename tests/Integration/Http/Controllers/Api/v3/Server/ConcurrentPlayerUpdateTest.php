@@ -48,7 +48,7 @@ it('records an event once when its player changes at the same time', function (s
     changePlayerDuringNextTransaction($player);
 
     $this->withServerToken($serverToken)
-        ->postJson("http://api.localhost/v3/server/{$path}", $body($player, $victim))
+        ->postJson("http://api.localhost/v3/server/ingest/{$path}", $body($player, $victim))
         ->assertStatus($status);
 
     expect($player->refresh()->nickname)->toBe('changed-concurrently');
@@ -56,7 +56,7 @@ it('records an event once when its player changes at the same time', function (s
     $this->assertDatabaseCount('event_receipts', 1);
 })->with([
     'command execution' => [
-        'audit/command-executions',
+        'command-executions',
         fn (MinecraftPlayer $player): array => ['events' => [[
             'id' => CONFLICT_EVENT_ID,
             'player_uuid' => $player->uuid,
@@ -72,7 +72,7 @@ it('records an event once when its player changes at the same time', function (s
         200,
     ],
     'player kill' => [
-        'stats/kills',
+        'kills',
         fn (MinecraftPlayer $player, MinecraftPlayer $victim): array => [
             'event_id' => CONFLICT_EVENT_ID,
             'event_type' => 'minecraft.player_kill',

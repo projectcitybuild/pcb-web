@@ -35,11 +35,11 @@ const REGISTRATION_CODE = /^\W*([A-Z0-9]{6})\W*$/m
 test('a player registers in-game, then sets a password and sees their linked account', async ({ page, baseURL, gameServer }) => {
     const player = newPlayer()
 
-    expect(await callServerApi(baseURL!, gameServer, 'POST', '/v3/server/register', player)).toBe(200)
+    expect(await callServerApi(baseURL!, gameServer, 'POST', '/v3/registrations', player)).toBe(200)
     const code = await waitForMail(player.email, REGISTRATION_CODE)
     expect(accountState(player.email)).toMatchObject({ exists: false })
 
-    expect(await callServerApi(baseURL!, gameServer, 'PUT', '/v3/server/register', { uuid: player.uuid, code })).toBe(200)
+    expect(await callServerApi(baseURL!, gameServer, 'POST', '/v3/registrations/verify', { uuid: player.uuid, code })).toBe(200)
     expect(accountState(player.email)).toMatchObject({ exists: true, activated: true })
     await waitForMail(player.email, /account has been created|Welcome to Project City Build/)
 
@@ -59,11 +59,11 @@ test('a player registers in-game, then sets a password and sees their linked acc
 
 test('a wrong code creates no account', async ({ baseURL, gameServer }) => {
     const player = newPlayer()
-    expect(await callServerApi(baseURL!, gameServer, 'POST', '/v3/server/register', player)).toBe(200)
+    expect(await callServerApi(baseURL!, gameServer, 'POST', '/v3/registrations', player)).toBe(200)
     const code = await waitForMail(player.email, REGISTRATION_CODE)
 
     const wrongCode = code === 'AAAAAA' ? 'BBBBBB' : 'AAAAAA'
-    expect(await callServerApi(baseURL!, gameServer, 'PUT', '/v3/server/register', { uuid: player.uuid, code: wrongCode })).toBe(404)
+    expect(await callServerApi(baseURL!, gameServer, 'POST', '/v3/registrations/verify', { uuid: player.uuid, code: wrongCode })).toBe(404)
 
     expect(accountState(player.email)).toMatchObject({ exists: false })
 })

@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\v3\Players\Homes\MinecraftPlayerHomeController;
 use App\Http\Controllers\Api\v3\Players\Homes\MinecraftPlayerHomeLimitController;
 use App\Http\Controllers\Api\v3\Players\Homes\MinecraftPlayerHomeNameController;
 use App\Http\Controllers\Api\v3\Players\Mail\MinecraftPlayerMailController;
+use App\Http\Controllers\Api\v3\Players\MinecraftOpElevationController;
 use App\Http\Controllers\Api\v3\Players\MinecraftPlayerBanController;
 use App\Http\Controllers\Api\v3\Players\MinecraftPlayerController;
 use App\Http\Controllers\Api\v3\Players\MinecraftPlayerLoadoutController;
@@ -19,6 +20,9 @@ Route::prefix('players/{minecraft_uuid}')->group(function () {
     Route::patch('/', [MinecraftPlayerController::class, 'update']);
 
     Route::get('bans', [MinecraftPlayerBanController::class, 'index']);
+
+    Route::post('op-elevation', [MinecraftOpElevationController::class, 'store']);
+    Route::delete('op-elevation', [MinecraftOpElevationController::class, 'destroy']);
 
     Route::put('loadout', [MinecraftPlayerLoadoutController::class, 'update']);
 

@@ -15,7 +15,7 @@ use Illuminate\Testing\TestResponse;
 function completeRegistration(MinecraftRegistration $registration, ?string $code = null): TestResponse
 {
     return test()->withServerToken()
-        ->putJson('http://api.localhost/v3/server/register', [
+        ->postJson('http://api.localhost/v3/registrations/verify', [
             'uuid' => $registration->minecraft_uuid->trimmed(),
             'code' => $code ?? $registration->code,
         ]);
@@ -24,7 +24,7 @@ function completeRegistration(MinecraftRegistration $registration, ?string $code
 it('rejects requests without a server token', function () {
     $registration = MinecraftRegistration::factory()->create();
 
-    $this->putJson('http://api.localhost/v3/server/register', [
+    $this->postJson('http://api.localhost/v3/registrations/verify', [
         'uuid' => $registration->minecraft_uuid->trimmed(),
         'code' => $registration->code,
     ])
@@ -37,7 +37,7 @@ it('rejects requests without a server token', function () {
 describe('validation errors', function () {
     it('requires a uuid and code', function () {
         $this->withServerToken()
-            ->putJson('http://api.localhost/v3/server/register', [])
+            ->postJson('http://api.localhost/v3/registrations/verify', [])
             ->assertUnprocessable()
             ->assertJsonValidationErrors([
                 'uuid' => 'The uuid field is required.',
@@ -47,7 +47,7 @@ describe('validation errors', function () {
 
     it('rejects an invalid minecraft uuid', function () {
         $this->withServerToken()
-            ->putJson('http://api.localhost/v3/server/register', [
+            ->postJson('http://api.localhost/v3/registrations/verify', [
                 'uuid' => 'invalid_uuid',
                 'code' => '123456',
             ])
@@ -59,7 +59,7 @@ describe('validation errors', function () {
 describe('validity check', function () {
     it('returns not found when no registration matches the uuid', function () {
         $this->withServerToken()
-            ->putJson('http://api.localhost/v3/server/register', [
+            ->postJson('http://api.localhost/v3/registrations/verify', [
                 'uuid' => '069a79f444e94726a5befca90e38aaf5',
                 'code' => '123456',
             ])
@@ -249,7 +249,7 @@ describe('valid request', function () {
         ]);
 
         $this->withServerToken()
-            ->putJson('http://api.localhost/v3/server/register', [
+            ->postJson('http://api.localhost/v3/registrations/verify', [
                 'uuid' => '069a79f4-44e9-4726-a5be-fca90e38aaf5',
                 'code' => $registration->code,
             ])

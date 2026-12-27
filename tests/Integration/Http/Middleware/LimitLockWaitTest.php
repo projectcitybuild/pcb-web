@@ -11,8 +11,8 @@ it('gives up on a locked row before the Minecraft server stops waiting', functio
     $longestWait = DB::scalar('SELECT @@SESSION.innodb_lock_wait_timeout') * EventIdempotency::TRANSACTION_ATTEMPTS;
     expect($longestWait)->toBeLessThan(MINECRAFT_SERVER_REQUEST_TIMEOUT_SECONDS);
 })->with([
-    'server event' => ['POST', 'server/stats/world-times'],
-    'ban event' => ['POST', 'bans/uuid'],
+    'server event' => ['POST', 'server/ingest/world-times'],
+    'ban event' => ['POST', 'server/ingest/bans'],
 ]);
 
 it('keeps the normal lock wait for requests that are not sent again after a failure', function (string $method, string $url) {

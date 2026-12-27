@@ -34,7 +34,7 @@ final class MinecraftRegisterController extends ApiController
         return response()->json([]);
     }
 
-    public function update(
+    public function verify(
         Request $request,
         VerifyMinecraftRegistration $verifyMinecraftRegistration,
     ): JsonResponse {

@@ -420,56 +420,6 @@
                     }
                 }
             },
-            "delete": {
-                "operationId": "minecraftBuild.destroy",
-                "tags": [
-                    "MinecraftBuild"
-                ],
-                "parameters": [
-                    {
-                        "name": "build",
-                        "in": "path",
-                        "required": true,
-                        "description": "The build ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "player_uuid",
-                        "in": "query",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    },
-                                    "minItems": 0,
-                                    "maxItems": 0
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    }
-                }
-            }
-        },
-        "/v3/builds/{build}/set": {
             "patch": {
                 "operationId": "minecraftBuild.patch",
                 "tags": [
@@ -526,6 +476,54 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/MinecraftBuildData"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "minecraftBuild.destroy",
+                "tags": [
+                    "MinecraftBuild"
+                ],
+                "parameters": [
+                    {
+                        "name": "build",
+                        "in": "path",
+                        "required": true,
+                        "description": "The build ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "player_uuid",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "minItems": 0,
+                                    "maxItems": 0
                                 }
                             }
                         }
@@ -675,7 +673,7 @@
                 }
             }
         },
-        "/v3/server/audit/command-executions": {
+        "/v3/server/ingest/command-executions": {
             "post": {
                 "operationId": "minecraftCommandExecutionAudit.store",
                 "tags": [
@@ -1073,7 +1071,7 @@
                 }
             }
         },
-        "/v3/server/audit/item-content": {
+        "/v3/server/ingest/item-content": {
             "post": {
                 "operationId": "minecraftItemContentAudit.store",
                 "tags": [
@@ -1165,7 +1163,7 @@
                 }
             }
         },
-        "/v3/server/audit/command/op": {
+        "/v3/server/ingest/op-commands": {
             "post": {
                 "operationId": "minecraftOpAudit.store",
                 "tags": [
@@ -1217,11 +1215,22 @@
                 }
             }
         },
-        "/v3/server/pim/op/grant": {
+        "/v3/players/{uuid}/op-elevation": {
             "post": {
-                "operationId": "minecraftOpElevation.grant",
+                "operationId": "minecraftOpElevation.store",
                 "tags": [
                     "MinecraftOpElevation"
+                ],
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "description": "The uuid ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
                 ],
                 "requestBody": {
                     "required": true,
@@ -1230,15 +1239,11 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
-                                    "uuid": {
-                                        "type": "string"
-                                    },
                                     "reason": {
                                         "type": "string"
                                     }
                                 },
                                 "required": [
-                                    "uuid",
                                     "reason"
                                 ]
                             }
@@ -1258,34 +1263,28 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     }
                 }
-            }
-        },
-        "/v3/server/pim/op/revoke": {
-            "post": {
-                "operationId": "minecraftOpElevation.revoke",
+            },
+            "delete": {
+                "operationId": "minecraftOpElevation.destroy",
                 "tags": [
                     "MinecraftOpElevation"
                 ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "uuid": {
-                                        "type": "string"
-                                    }
-                                },
-                                "required": [
-                                    "uuid"
-                                ]
-                            }
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "description": "The uuid ID",
+                        "schema": {
+                            "type": "string"
                         }
                     }
-                },
+                ],
                 "responses": {
                     "200": {
                         "description": "`PlayerOpElevation`",
@@ -1297,8 +1296,8 @@
                             }
                         }
                     },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     }
                 }
             }
@@ -2422,7 +2421,7 @@
                 }
             }
         },
-        "/v3/server/stats/kills": {
+        "/v3/server/ingest/kills": {
             "post": {
                 "operationId": "minecraftPlayerKill.store",
                 "tags": [
@@ -2934,7 +2933,7 @@
                 }
             }
         },
-        "/v3/server/players/nickname-changes": {
+        "/v3/server/ingest/nickname-changes": {
             "post": {
                 "operationId": "minecraftPlayerNicknameChange.store",
                 "tags": [
@@ -3221,7 +3220,7 @@
                 }
             }
         },
-        "/v3/server/teleports": {
+        "/v3/server/ingest/teleports": {
             "post": {
                 "operationId": "minecraftPlayerTeleportIngest.store",
                 "tags": [
@@ -3354,7 +3353,7 @@
                 }
             }
         },
-        "/v3/server/stats/world-times": {
+        "/v3/server/ingest/world-times": {
             "post": {
                 "operationId": "minecraftPlayerWorldTime.store",
                 "tags": [
@@ -3380,7 +3379,7 @@
                 }
             }
         },
-        "/v3/server/register": {
+        "/v3/registrations": {
             "post": {
                 "operationId": "minecraftRegister.store",
                 "tags": [
@@ -3452,9 +3451,11 @@
                         "$ref": "#/components/responses/ValidationException"
                     }
                 }
-            },
-            "put": {
-                "operationId": "minecraftRegister.update",
+            }
+        },
+        "/v3/registrations/verify": {
+            "post": {
+                "operationId": "minecraftRegister.verify",
                 "tags": [
                     "MinecraftRegister"
                 ],
@@ -3539,7 +3540,7 @@
                 }
             }
         },
-        "/v3/server/alerts": {
+        "/v3/server/ingest/security-alerts": {
             "post": {
                 "operationId": "minecraftSecurityAlert.store",
                 "tags": [
@@ -3653,7 +3654,7 @@
                 }
             }
         },
-        "/v3/server/stats": {
+        "/v3/server/ingest/player-stats": {
             "post": {
                 "operationId": "minecraftStats.store",
                 "tags": [
@@ -3710,7 +3711,7 @@
                 }
             }
         },
-        "/v3/server/votes": {
+        "/v3/server/ingest/votes": {
             "post": {
                 "operationId": "minecraftVote.store",
                 "tags": [
@@ -4152,7 +4153,7 @@
                 }
             }
         },
-        "/v3/bans/uuid": {
+        "/v3/server/ingest/bans": {
             "post": {
                 "operationId": "playerBan.store",
                 "tags": [

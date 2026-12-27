@@ -27,7 +27,7 @@ describe('authentication and validation', function () {
         $attacker = MinecraftPlayer::factory()->create();
         $victim = MinecraftPlayer::factory()->create();
 
-        $this->postJson('http://api.localhost/v3/server/stats/kills', minecraftPlayerKillEnvelope($attacker, $victim))
+        $this->postJson('http://api.localhost/v3/server/ingest/kills', minecraftPlayerKillEnvelope($attacker, $victim))
             ->assertUnauthorized();
 
         $this->assertDatabaseCount(MinecraftPlayerKill::class, 0);
@@ -38,7 +38,7 @@ describe('authentication and validation', function () {
         $victim = MinecraftPlayer::factory()->create();
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats/kills', [
+            ->postJson('http://api.localhost/v3/server/ingest/kills', [
                 'kills' => [[
                     'event_id' => '3f0c1c55-7d0f-4c3e-9a0b-2f6c1f7a9e21',
                     'attacker_uuid' => $attacker->uuid,
@@ -57,7 +57,7 @@ describe('authentication and validation', function () {
 
         $this->withServerToken()
             ->postJson(
-                'http://api.localhost/v3/server/stats/kills',
+                'http://api.localhost/v3/server/ingest/kills',
                 minecraftPlayerKillEnvelope($attacker, $victim, $payloadOverrides),
             )
             ->assertInvalid([$invalidField]);
@@ -75,7 +75,7 @@ describe('authentication and validation', function () {
         $player = MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5']);
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats/kills', minecraftPlayerKillEnvelope($player, $player, [
+            ->postJson('http://api.localhost/v3/server/ingest/kills', minecraftPlayerKillEnvelope($player, $player, [
                 'victim_uuid' => '069a79f4-44e9-4726-a5be-fca90e38aaf5',
             ]))
             ->assertInvalid(['kills.0.victim_uuid' => 'The victim must be different from the attacker.']);
@@ -89,7 +89,7 @@ describe('authentication and validation', function () {
         $serverToken = ServerToken::factory()->create();
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/kills', minecraftPlayerKillEnvelope($attacker, $victim))
+            ->postJson('http://api.localhost/v3/server/ingest/kills', minecraftPlayerKillEnvelope($attacker, $victim))
             ->assertInvalid(['kills' => 'One or more player UUIDs do not exist.']);
 
         $this->assertDatabaseCount(MinecraftPlayerKill::class, 0);
@@ -97,7 +97,7 @@ describe('authentication and validation', function () {
 
         $victim->save();
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/kills', minecraftPlayerKillEnvelope($attacker, $victim))
+            ->postJson('http://api.localhost/v3/server/ingest/kills', minecraftPlayerKillEnvelope($attacker, $victim))
             ->assertNoContent();
 
         $this->assertDatabaseHas(MinecraftPlayerKill::class, ['victim_player_id' => $victim->id]);
@@ -111,7 +111,7 @@ describe('recording', function () {
         $serverToken = ServerToken::factory()->create();
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/kills', minecraftPlayerKillEnvelope($attacker, $victim, [
+            ->postJson('http://api.localhost/v3/server/ingest/kills', minecraftPlayerKillEnvelope($attacker, $victim, [
                 'killed_at' => '2026-12-02T18:30:00+02:00',
             ]))
             ->assertNoContent();
@@ -138,7 +138,7 @@ describe('recording', function () {
         unset($envelope['payload']['weapon']);
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats/kills', $envelope)
+            ->postJson('http://api.localhost/v3/server/ingest/kills', $envelope)
             ->assertNoContent();
 
         $this->assertDatabaseHas(MinecraftPlayerKill::class, ['player_id' => $attacker->id, 'weapon' => null]);
@@ -151,12 +151,12 @@ describe('idempotency', function () {
         $victim = MinecraftPlayer::factory()->create();
         $serverToken = ServerToken::factory()->create();
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/kills', minecraftPlayerKillEnvelope($attacker, $victim))
+            ->postJson('http://api.localhost/v3/server/ingest/kills', minecraftPlayerKillEnvelope($attacker, $victim))
             ->assertNoContent()
             ->assertHeaderMissing('X-Server-Event-Replayed');
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/kills', minecraftPlayerKillEnvelope($attacker, $victim))
+            ->postJson('http://api.localhost/v3/server/ingest/kills', minecraftPlayerKillEnvelope($attacker, $victim))
             ->assertNoContent()
             ->assertHeader('X-Server-Event-Replayed', 'true');
 
@@ -170,12 +170,12 @@ describe('idempotency', function () {
         $serverToken = ServerToken::factory()->create();
         $envelope = minecraftPlayerKillEnvelope($attacker, $victim);
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/kills', $envelope)
+            ->postJson('http://api.localhost/v3/server/ingest/kills', $envelope)
             ->assertNoContent();
         $victim->update(['uuid' => '069a79f444e94726a5befca90e38aaf5']);
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/kills', $envelope)
+            ->postJson('http://api.localhost/v3/server/ingest/kills', $envelope)
             ->assertNoContent();
 
         $this->assertDatabaseCount(MinecraftPlayerKill::class, 1);
@@ -186,11 +186,11 @@ describe('idempotency', function () {
         $victim = MinecraftPlayer::factory()->create();
         $serverToken = ServerToken::factory()->create();
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/kills', minecraftPlayerKillEnvelope($attacker, $victim))
+            ->postJson('http://api.localhost/v3/server/ingest/kills', minecraftPlayerKillEnvelope($attacker, $victim))
             ->assertNoContent();
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/kills', minecraftPlayerKillEnvelope($attacker, $victim, ['weapon' => 'minecraft:bow']))
+            ->postJson('http://api.localhost/v3/server/ingest/kills', minecraftPlayerKillEnvelope($attacker, $victim, ['weapon' => 'minecraft:bow']))
             ->assertConflict();
 
         $this->assertDatabaseCount(MinecraftPlayerKill::class, 1);
@@ -202,12 +202,12 @@ describe('idempotency', function () {
         $victim = MinecraftPlayer::factory()->create();
         $serverToken = ServerToken::factory()->create();
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/kills', minecraftPlayerKillEnvelope($attacker, $victim))
+            ->postJson('http://api.localhost/v3/server/ingest/kills', minecraftPlayerKillEnvelope($attacker, $victim))
             ->assertNoContent();
         DB::table('event_receipts')->update(['response_body' => null, 'response_status' => null]);
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/kills', minecraftPlayerKillEnvelope($attacker, $victim))
+            ->postJson('http://api.localhost/v3/server/ingest/kills', minecraftPlayerKillEnvelope($attacker, $victim))
             ->assertServiceUnavailable();
 
         $this->assertDatabaseCount(MinecraftPlayerKill::class, 1);
@@ -219,11 +219,11 @@ describe('idempotency', function () {
         $firstServerToken = ServerToken::factory()->create();
         $secondServerToken = ServerToken::factory()->create();
         $this->withServerToken($firstServerToken)
-            ->postJson('http://api.localhost/v3/server/stats/kills', minecraftPlayerKillEnvelope($attacker, $victim))
+            ->postJson('http://api.localhost/v3/server/ingest/kills', minecraftPlayerKillEnvelope($attacker, $victim))
             ->assertNoContent();
 
         $this->withServerToken($secondServerToken)
-            ->postJson('http://api.localhost/v3/server/stats/kills', minecraftPlayerKillEnvelope($attacker, $victim))
+            ->postJson('http://api.localhost/v3/server/ingest/kills', minecraftPlayerKillEnvelope($attacker, $victim))
             ->assertNoContent();
 
         $this->assertDatabaseCount(MinecraftPlayerKill::class, 1);

@@ -8,7 +8,7 @@ describe('nickname change ingestion', function () {
     it('requires a server token', function () {
         $player = MinecraftPlayer::factory()->create(['nickname' => 'OldName']);
 
-        $this->postJson('http://api.localhost/v3/server/players/nickname-changes', [
+        $this->postJson('http://api.localhost/v3/server/ingest/nickname-changes', [
             'uuid' => $player->uuid,
             'new_nickname' => 'CityBuilder',
         ])->assertUnauthorized();
@@ -23,7 +23,7 @@ describe('nickname change ingestion', function () {
             $player = MinecraftPlayer::factory()->create(['nickname' => 'OldName']);
 
             $this->withServerToken()
-                ->postJson('http://api.localhost/v3/server/players/nickname-changes', [
+                ->postJson('http://api.localhost/v3/server/ingest/nickname-changes', [
                     'uuid' => $player->uuid,
                     'new_nickname' => 'CityBuilder',
                 ])
@@ -43,7 +43,7 @@ describe('nickname change ingestion', function () {
         $player = MinecraftPlayer::factory()->create(['nickname' => 'CityBuilder']);
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/players/nickname-changes', [
+            ->postJson('http://api.localhost/v3/server/ingest/nickname-changes', [
                 'uuid' => $player->uuid,
             ])
             ->assertNoContent();
@@ -56,7 +56,7 @@ describe('nickname change ingestion', function () {
         $player = MinecraftPlayer::factory()->create(['nickname' => 'OldName']);
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/players/nickname-changes', [
+            ->postJson('http://api.localhost/v3/server/ingest/nickname-changes', [
                 'uuid' => $player->uuid,
                 'new_nickname' => 'CityBuilder',
                 ...$payload,
@@ -72,7 +72,7 @@ describe('nickname change ingestion', function () {
 
     it('returns 404 for an unknown player without recording a change', function () {
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/players/nickname-changes', [
+            ->postJson('http://api.localhost/v3/server/ingest/nickname-changes', [
                 'uuid' => (string) Str::uuid(),
                 'new_nickname' => 'CityBuilder',
             ])

@@ -25,7 +25,7 @@ function minecraftVoteEnvelope(array $payloadOverrides = [], string $eventId = '
 }
 
 it('returns 401 without a server token and records no vote', function () {
-    $this->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope())
+    $this->postJson('http://api.localhost/v3/server/ingest/votes', minecraftVoteEnvelope())
         ->assertUnauthorized();
 
     $this->assertDatabaseCount(MinecraftVote::class, 0);
@@ -34,7 +34,7 @@ it('returns 401 without a server token and records no vote', function () {
 
 it('returns 422 when the event envelope is missing', function () {
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope()['payload'])
+        ->postJson('http://api.localhost/v3/server/ingest/votes', minecraftVoteEnvelope()['payload'])
         ->assertInvalid(['event_id', 'event_type', 'payload']);
 
     $this->assertDatabaseCount(MinecraftVote::class, 0);
@@ -44,7 +44,7 @@ it('returns 422 when the envelope names a different event type', function () {
     $envelope = [...minecraftVoteEnvelope(), 'event_type' => 'minecraft.player_kill'];
 
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/votes', $envelope)
+        ->postJson('http://api.localhost/v3/server/ingest/votes', $envelope)
         ->assertInvalid(['event_type']);
 
     $this->assertDatabaseCount(MinecraftVote::class, 0);
@@ -52,7 +52,7 @@ it('returns 422 when the envelope names a different event type', function () {
 
 it('returns 422 when required vote fields are missing', function () {
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/votes', [
+        ->postJson('http://api.localhost/v3/server/ingest/votes', [
             ...minecraftVoteEnvelope(),
             'payload' => ['unexpected' => 'value'],
         ])
@@ -64,7 +64,7 @@ it('returns 422 when required vote fields are missing', function () {
 
 it('returns 422 for a non-integer timestamp without recording a vote or receipt', function () {
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope(['timestamp' => 'not-a-timestamp']))
+        ->postJson('http://api.localhost/v3/server/ingest/votes', minecraftVoteEnvelope(['timestamp' => 'not-a-timestamp']))
         ->assertInvalid(['timestamp']);
 
     $this->assertDatabaseCount(MinecraftVote::class, 0);
@@ -77,7 +77,7 @@ it('stores the vote, updates the player alias and records the response receipt',
         $player = MinecraftPlayer::factory()->create(['alias' => 'PreviousName']);
 
         $response = $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope([
+            ->postJson('http://api.localhost/v3/server/ingest/votes', minecraftVoteEnvelope([
                 'player_uuid' => $player->uuid,
                 'username' => 'PlayerOne',
                 'additional_data' => 'dm90ZS1tZXRhZGF0YQ==',
@@ -114,7 +114,7 @@ it('creates an unknown player without an alias when the username is omitted', fu
     Queue::fake([FetchPlayerAliasJob::class]);
 
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope([
+        ->postJson('http://api.localhost/v3/server/ingest/votes', minecraftVoteEnvelope([
             'player_uuid' => '069a79f4-44e9-4726-a5be-fca90e38aaf5',
         ]))
         ->assertCreated();
@@ -129,11 +129,11 @@ it('replays the original response for a retried event without recording another 
     Queue::fake([FetchPlayerAliasJob::class]);
     $serverToken = ServerToken::factory()->create();
     $first = $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope())
+        ->postJson('http://api.localhost/v3/server/ingest/votes', minecraftVoteEnvelope())
         ->assertCreated();
 
     $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope())
+        ->postJson('http://api.localhost/v3/server/ingest/votes', minecraftVoteEnvelope())
         ->assertCreated()
         ->assertExactJson(['id' => $first->json('id')])
         ->assertHeader('X-Server-Event-Replayed', 'true');
@@ -147,11 +147,11 @@ it('returns 409 for a retried event ID with a different payload and keeps the or
     Queue::fake([FetchPlayerAliasJob::class]);
     $serverToken = ServerToken::factory()->create();
     $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope())
+        ->postJson('http://api.localhost/v3/server/ingest/votes', minecraftVoteEnvelope())
         ->assertCreated();
 
     $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope(['service_name' => 'DifferentVoteSite']))
+        ->postJson('http://api.localhost/v3/server/ingest/votes', minecraftVoteEnvelope(['service_name' => 'DifferentVoteSite']))
         ->assertConflict()
         ->assertJsonPath('message', 'The event ID was already used with a different payload.');
 
@@ -163,12 +163,12 @@ it('returns 503 without recording another vote while the original result is not 
     Queue::fake([FetchPlayerAliasJob::class]);
     $serverToken = ServerToken::factory()->create();
     $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope())
+        ->postJson('http://api.localhost/v3/server/ingest/votes', minecraftVoteEnvelope())
         ->assertCreated();
     DB::table('event_receipts')->update(['response_body' => null, 'response_status' => null]);
 
     $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope())
+        ->postJson('http://api.localhost/v3/server/ingest/votes', minecraftVoteEnvelope())
         ->assertServiceUnavailable()
         ->assertJsonPath('message', 'The original event result is not available yet.');
 
@@ -180,11 +180,11 @@ it('returns the existing vote when another server sends the same event ID', func
     $firstServerToken = ServerToken::factory()->create();
     $secondServerToken = ServerToken::factory()->create();
     $first = $this->withServerToken($firstServerToken)
-        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope())
+        ->postJson('http://api.localhost/v3/server/ingest/votes', minecraftVoteEnvelope())
         ->assertCreated();
 
     $this->withServerToken($secondServerToken)
-        ->postJson('http://api.localhost/v3/server/votes', minecraftVoteEnvelope())
+        ->postJson('http://api.localhost/v3/server/ingest/votes', minecraftVoteEnvelope())
         ->assertOk()
         ->assertExactJson(['id' => $first->json('id')])
         ->assertHeaderMissing('X-Server-Event-Replayed');

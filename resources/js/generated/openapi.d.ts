@@ -49,22 +49,6 @@ export interface paths {
         delete: operations["minecraftBuild.destroy"];
         options?: never;
         head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v3/builds/{build}/set": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
         patch: operations["minecraftBuild.patch"];
         trace?: never;
     };
@@ -100,7 +84,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v3/server/audit/command-executions": {
+    "/v3/server/ingest/command-executions": {
         parameters: {
             query?: never;
             header?: never;
@@ -197,7 +181,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v3/server/audit/item-content": {
+    "/v3/server/ingest/item-content": {
         parameters: {
             query?: never;
             header?: never;
@@ -229,7 +213,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v3/server/audit/command/op": {
+    "/v3/server/ingest/op-commands": {
         parameters: {
             query?: never;
             header?: never;
@@ -245,7 +229,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v3/server/pim/op/grant": {
+    "/v3/players/{uuid}/op-elevation": {
         parameters: {
             query?: never;
             header?: never;
@@ -254,24 +238,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["minecraftOpElevation.grant"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v3/server/pim/op/revoke": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["minecraftOpElevation.revoke"];
-        delete?: never;
+        post: operations["minecraftOpElevation.store"];
+        delete: operations["minecraftOpElevation.destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -495,7 +463,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v3/server/stats/kills": {
+    "/v3/server/ingest/kills": {
         parameters: {
             query?: never;
             header?: never;
@@ -607,7 +575,7 @@ export interface paths {
         patch: operations["v3.players.mail.unread"];
         trace?: never;
     };
-    "/v3/server/players/nickname-changes": {
+    "/v3/server/ingest/nickname-changes": {
         parameters: {
             query?: never;
             header?: never;
@@ -675,7 +643,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v3/server/teleports": {
+    "/v3/server/ingest/teleports": {
         parameters: {
             query?: never;
             header?: never;
@@ -691,7 +659,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v3/server/stats/world-times": {
+    "/v3/server/ingest/world-times": {
         parameters: {
             query?: never;
             header?: never;
@@ -707,7 +675,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v3/server/register": {
+    "/v3/registrations": {
         parameters: {
             query?: never;
             header?: never;
@@ -715,7 +683,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["minecraftRegister.update"];
+        put?: never;
         post: operations["minecraftRegister.store"];
         delete?: never;
         options?: never;
@@ -723,7 +691,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v3/server/alerts": {
+    "/v3/registrations/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["minecraftRegister.verify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v3/server/ingest/security-alerts": {
         parameters: {
             query?: never;
             header?: never;
@@ -759,7 +743,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v3/server/stats": {
+    "/v3/server/ingest/player-stats": {
         parameters: {
             query?: never;
             header?: never;
@@ -775,7 +759,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v3/server/votes": {
+    "/v3/server/ingest/votes": {
         parameters: {
             query?: never;
             header?: never;
@@ -855,7 +839,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v3/bans/uuid": {
+    "/v3/server/ingest/bans": {
         parameters: {
             query?: never;
             header?: never;
@@ -2285,17 +2269,19 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
-    "minecraftOpElevation.grant": {
+    "minecraftOpElevation.store": {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description The uuid ID */
+                uuid: string;
+            };
             cookie?: never;
         };
         requestBody: {
             content: {
                 "application/json": {
-                    uuid: string;
                     reason: string;
                 };
             };
@@ -2310,23 +2296,21 @@ export interface operations {
                     "application/json": components["schemas"]["PlayerOpElevation"];
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
         };
     };
-    "minecraftOpElevation.revoke": {
+    "minecraftOpElevation.destroy": {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description The uuid ID */
+                uuid: string;
+            };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": {
-                    uuid: string;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description `PlayerOpElevation` */
             200: {
@@ -2337,7 +2321,7 @@ export interface operations {
                     "application/json": components["schemas"]["PlayerOpElevation"];
                 };
             };
-            422: components["responses"]["ValidationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "minecraftPlayer.show": {
@@ -3361,7 +3345,48 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
-    "minecraftRegister.update": {
+    "minecraftRegister.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                    alias: string;
+                    uuid: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "minecraftRegister.verify": {
         parameters: {
             query?: never;
             header?: never;
@@ -3394,47 +3419,6 @@ export interface operations {
                     "application/json": {
                         message: string;
                     };
-                };
-            };
-            422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
-        };
-    };
-    "minecraftRegister.store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** Format: email */
-                    email: string;
-                    alias: string;
-                    uuid: string;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string[];
                 };
             };
             422: components["responses"]["ValidationException"];

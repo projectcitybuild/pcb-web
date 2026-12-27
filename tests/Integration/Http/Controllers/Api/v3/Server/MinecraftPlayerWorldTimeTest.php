@@ -52,7 +52,7 @@ describe('authentication and validation', function () {
     it('returns 401 without a server token', function () {
         $player = MinecraftPlayer::factory()->create();
 
-        $this->postJson('http://api.localhost/v3/server/stats/world-times', minecraftWorldTimeEnvelope([
+        $this->postJson('http://api.localhost/v3/server/ingest/world-times', minecraftWorldTimeEnvelope([
             minecraftWorldTimeIncrement($player),
         ]))->assertUnauthorized();
 
@@ -63,7 +63,7 @@ describe('authentication and validation', function () {
         $player = MinecraftPlayer::factory()->create();
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats/world-times', [
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', [
                 'increments' => [minecraftWorldTimeIncrement($player)],
             ])
             ->assertInvalid(['event_id', 'event_type', 'payload']);
@@ -75,7 +75,7 @@ describe('authentication and validation', function () {
         $player = MinecraftPlayer::factory()->create();
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats/world-times', minecraftWorldTimeEnvelope([
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', minecraftWorldTimeEnvelope([
                 [...minecraftWorldTimeIncrement($player), ...$overrides],
             ]))
             ->assertInvalid([$invalidField]);
@@ -94,7 +94,7 @@ describe('authentication and validation', function () {
         $player = MinecraftPlayer::factory()->create();
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats/world-times', minecraftWorldTimeEnvelope([
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', minecraftWorldTimeEnvelope([
                 minecraftWorldTimeIncrement($player, durationSeconds: 2_592_000),
             ]))
             ->assertNoContent();
@@ -106,7 +106,7 @@ describe('authentication and validation', function () {
         $player = MinecraftPlayer::factory()->create();
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats/world-times', minecraftWorldTimeEnvelope([
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', minecraftWorldTimeEnvelope([
                 minecraftWorldTimeIncrement($player, durationSeconds: 10),
                 [...minecraftWorldTimeIncrement($player, 'creative', 20), 'world_uuid' => 'invalid'],
             ]))
@@ -125,7 +125,7 @@ describe('authentication and validation', function () {
         ]);
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/world-times', $envelope)
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', $envelope)
             ->assertInvalid(['increments' => 'One or more player UUIDs do not exist.']);
 
         $this->assertDatabaseCount(MinecraftPlayerWorldTime::class, 0);
@@ -133,7 +133,7 @@ describe('authentication and validation', function () {
 
         $unknownPlayer->save();
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/world-times', $envelope)
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', $envelope)
             ->assertNoContent();
 
         expect(survivalTimeFor($knownPlayer))->toBe(5);
@@ -154,7 +154,7 @@ describe('recording', function () {
         ]);
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats/world-times', minecraftWorldTimeEnvelope([
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', minecraftWorldTimeEnvelope([
                 minecraftWorldTimeIncrement($player, 'survival', 5),
                 minecraftWorldTimeIncrement($player, 'creative', 6),
                 minecraftWorldTimeIncrement($player, 'adventure', 7),
@@ -170,7 +170,7 @@ describe('recording', function () {
         $player = MinecraftPlayer::factory()->create();
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats/world-times', minecraftWorldTimeEnvelope([
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', minecraftWorldTimeEnvelope([
                 minecraftWorldTimeIncrement($player, 'creative', 9),
             ]))
             ->assertNoContent();
@@ -193,7 +193,7 @@ describe('recording', function () {
         $player = MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5']);
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats/world-times', minecraftWorldTimeEnvelope([
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', minecraftWorldTimeEnvelope([
                 minecraftWorldTimeIncrement($player, durationSeconds: 5),
                 [
                     'player_uuid' => '069a79f4-44e9-4726-a5be-fca90e38aaf5',
@@ -224,7 +224,7 @@ describe('recording', function () {
         });
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats/world-times', minecraftWorldTimeEnvelope([
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', minecraftWorldTimeEnvelope([
                 minecraftWorldTimeIncrement($player, 'survival', 5),
                 minecraftWorldTimeIncrement($player, 'creative', 6),
                 minecraftWorldTimeIncrement($player, 'survival', 7),
@@ -250,7 +250,7 @@ describe('recording', function () {
         });
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats/world-times', minecraftWorldTimeEnvelope([
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', minecraftWorldTimeEnvelope([
                 minecraftWorldTimeIncrement($player),
             ]))
             ->assertNoContent();
@@ -266,12 +266,12 @@ describe('idempotency', function () {
         $serverToken = ServerToken::factory()->create();
         $envelope = minecraftWorldTimeEnvelope([minecraftWorldTimeIncrement($player)]);
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/world-times', $envelope)
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', $envelope)
             ->assertNoContent()
             ->assertHeaderMissing('X-Server-Event-Replayed');
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/world-times', $envelope)
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', $envelope)
             ->assertNoContent()
             ->assertHeader('X-Server-Event-Replayed', 'true');
 
@@ -284,12 +284,12 @@ describe('idempotency', function () {
         $serverToken = ServerToken::factory()->create();
         $envelope = minecraftWorldTimeEnvelope([minecraftWorldTimeIncrement($player)]);
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/world-times', $envelope)
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', $envelope)
             ->assertNoContent();
         $player->update(['uuid' => '069a79f444e94726a5befca90e38aaf5']);
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/world-times', $envelope)
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', $envelope)
             ->assertNoContent()
             ->assertHeader('X-Server-Event-Replayed', 'true');
 
@@ -300,13 +300,13 @@ describe('idempotency', function () {
         $player = MinecraftPlayer::factory()->create();
         $serverToken = ServerToken::factory()->create();
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/world-times', minecraftWorldTimeEnvelope([
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', minecraftWorldTimeEnvelope([
                 minecraftWorldTimeIncrement($player, durationSeconds: 5),
             ]))
             ->assertNoContent();
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/world-times', minecraftWorldTimeEnvelope([
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', minecraftWorldTimeEnvelope([
                 minecraftWorldTimeIncrement($player, durationSeconds: 6),
             ]))
             ->assertConflict();
@@ -319,12 +319,12 @@ describe('idempotency', function () {
         $serverToken = ServerToken::factory()->create();
         $envelope = minecraftWorldTimeEnvelope([minecraftWorldTimeIncrement($player)]);
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/world-times', $envelope)
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', $envelope)
             ->assertNoContent();
         DB::table('event_receipts')->update(['response_body' => null, 'response_status' => null]);
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats/world-times', $envelope)
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', $envelope)
             ->assertServiceUnavailable();
 
         expect(survivalTimeFor($player))->toBe(5);
@@ -335,10 +335,10 @@ describe('idempotency', function () {
         $envelope = minecraftWorldTimeEnvelope([minecraftWorldTimeIncrement($player)]);
 
         $this->withServerToken(ServerToken::factory()->create())
-            ->postJson('http://api.localhost/v3/server/stats/world-times', $envelope)
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', $envelope)
             ->assertNoContent();
         $this->withServerToken(ServerToken::factory()->create())
-            ->postJson('http://api.localhost/v3/server/stats/world-times', $envelope)
+            ->postJson('http://api.localhost/v3/server/ingest/world-times', $envelope)
             ->assertNoContent()
             ->assertHeaderMissing('X-Server-Event-Replayed');
 

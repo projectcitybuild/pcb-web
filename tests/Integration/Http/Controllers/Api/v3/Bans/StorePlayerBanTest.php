@@ -18,7 +18,7 @@ use Tests\Support\ApiBanRequests;
 
 uses(ApiBanRequests::class);
 
-const BAN_ENDPOINT = 'http://api.localhost/v3/bans/uuid';
+const BAN_ENDPOINT = 'http://api.localhost/v3/server/ingest/bans';
 
 /**
  * @return object{state_version: int, is_banned: int}|null

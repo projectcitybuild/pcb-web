@@ -12,7 +12,7 @@ trait ApiBanRequests
 {
     protected function postBan(array $data): TestResponse
     {
-        return $this->withServerToken()->postJson('http://api.localhost/v3/bans/uuid', [
+        return $this->withServerToken()->postJson('http://api.localhost/v3/server/ingest/bans', [
             'event_id' => Str::uuid()->toString(),
             'event_type' => 'ban.create',
             'payload' => $data,
@@ -21,7 +21,7 @@ trait ApiBanRequests
 
     protected function postBanState(ServerToken $serverToken, string $eventType, array $payload): TestResponse
     {
-        return $this->withServerToken($serverToken)->postJson('http://api.localhost/v3/bans/uuid', [
+        return $this->withServerToken($serverToken)->postJson('http://api.localhost/v3/server/ingest/bans', [
             'event_id' => Str::uuid()->toString(),
             'event_type' => $eventType,
             'payload' => $payload,

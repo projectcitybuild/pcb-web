@@ -17,8 +17,7 @@ it('rejects requests without a server token', function () {
     Notification::fake();
     $player = MinecraftPlayer::factory()->create();
 
-    $this->postJson('http://api.localhost/v3/server/pim/op/grant', [
-        'uuid' => $player->uuid,
+    $this->postJson('http://api.localhost/v3/players/'.$player->uuid.'/op-elevation', [
         'reason' => 'Fixing a broken warp',
     ])->assertUnauthorized();
 
@@ -30,8 +29,7 @@ it('rejects an invalid Minecraft UUID with 422', function () {
     Notification::fake();
 
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
-            'uuid' => 'invalid',
+        ->postJson('http://api.localhost/v3/players/invalid/op-elevation', [
             'reason' => 'Fixing a broken warp',
         ])
         ->assertInvalid(['uuid']);
@@ -45,9 +43,7 @@ it('rejects a missing reason with 422', function () {
     $player = MinecraftPlayer::factory()->create();
 
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
-            'uuid' => $player->uuid,
-        ])
+        ->postJson('http://api.localhost/v3/players/'.$player->uuid.'/op-elevation')
         ->assertInvalid(['reason']);
 
     $this->assertDatabaseCount(PlayerOpElevation::tableName(), 0);
@@ -60,8 +56,7 @@ it('creates a three hour elevation and notifies Discord', function () {
     $player = MinecraftPlayer::factory()->create(['alias' => 'Builder']);
 
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
-            'uuid' => $player->uuid,
+        ->postJson('http://api.localhost/v3/players/'.$player->uuid.'/op-elevation', [
             'reason' => 'Fixing a broken warp',
         ])
         ->assertCreated()
@@ -88,8 +83,7 @@ it('accepts a dashed Minecraft UUID for a player stored with a trimmed UUID', fu
     $player = MinecraftPlayer::factory()->create();
 
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
-            'uuid' => (new MinecraftUUID($player->uuid))->full(),
+        ->postJson('http://api.localhost/v3/players/'.(new MinecraftUUID($player->uuid))->full().'/op-elevation', [
             'reason' => 'Fixing a broken warp',
         ])
         ->assertCreated();
@@ -103,8 +97,7 @@ it('grants a new elevation when the previous one has ended', function () {
     PlayerOpElevation::factory()->for($player, 'player')->ended()->create();
 
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
-            'uuid' => $player->uuid,
+        ->postJson('http://api.localhost/v3/players/'.$player->uuid.'/op-elevation', [
             'reason' => 'Fixing a broken warp',
         ])
         ->assertCreated();
@@ -123,8 +116,7 @@ it('rejects a grant with 409 and the remaining time while an elevation is active
     ]);
 
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
-            'uuid' => $player->uuid,
+        ->postJson('http://api.localhost/v3/players/'.$player->uuid.'/op-elevation', [
             'reason' => 'Fixing a broken warp',
         ])
         ->assertConflict()
@@ -147,8 +139,7 @@ it('treats an elevation ending exactly now as inactive', function () {
     ]);
 
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
-            'uuid' => $player->uuid,
+        ->postJson('http://api.localhost/v3/players/'.$player->uuid.'/op-elevation', [
             'reason' => 'Fixing a broken warp',
         ])
         ->assertCreated();
@@ -160,8 +151,7 @@ it('does not consider another player\'s active elevation', function () {
     PlayerOpElevation::factory()->active()->create();
 
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
-            'uuid' => $player->uuid,
+        ->postJson('http://api.localhost/v3/players/'.$player->uuid.'/op-elevation', [
             'reason' => 'Fixing a broken warp',
         ])
         ->assertCreated();
@@ -171,8 +161,7 @@ it('rejects an unknown player with 404 without recording an elevation', function
     Notification::fake();
 
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
-            'uuid' => MinecraftUUID::random()->trimmed(),
+        ->postJson('http://api.localhost/v3/players/'.MinecraftUUID::random()->trimmed().'/op-elevation', [
             'reason' => 'Fixing a broken warp',
         ])
         ->assertNotFound()
@@ -188,8 +177,7 @@ it('refuses the grant without recording an elevation when the Discord channel is
     $player = MinecraftPlayer::factory()->create();
 
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
-            'uuid' => $player->uuid,
+        ->postJson('http://api.localhost/v3/players/'.$player->uuid.'/op-elevation', [
             'reason' => 'Fixing a broken warp',
         ])
         ->assertInternalServerError();
@@ -209,8 +197,7 @@ it('locks the player row while checking for an active elevation so simultaneous 
     });
 
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/pim/op/grant', [
-            'uuid' => $player->uuid,
+        ->postJson('http://api.localhost/v3/players/'.$player->uuid.'/op-elevation', [
             'reason' => 'Fixing a broken warp',
         ])
         ->assertCreated();

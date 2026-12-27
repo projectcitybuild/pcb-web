@@ -72,14 +72,14 @@ Staff can browse the trail under `/audit` (see [routes/web/admin.php](../../../r
 
 ## Server Endpoint Auditing
 
-The game servers send events to `/api/v3/server/...`. All of these routes sit behind `RequireServerToken`, which checks the Bearer token and the optional per-token IP allow-list. A bad token returns 401. A disallowed IP returns 403. The middleware sets the server ID that the rest of the request uses. The body never supplies it.
+The game servers send events to `/v3/server/ingest/...`. All of these routes sit behind `RequireServerToken`, which checks the Bearer token and the optional per-token IP allow-list. A bad token returns 401. A disallowed IP returns 403. The middleware sets the server ID that the rest of the request uses. The body never supplies it.
 
 | Endpoint | Purpose | Idempotent? |
 |---|---|---|
-| `audit/command-executions` | Batches of commands run on the server | Yes, per event `id` |
-| `audit/item-content` | Sign, book, and item text for scanning | Yes, reserved receipt |
-| `audit/command/op` | `/op` usage | No receipt; see gotchas |
-| `alerts` | Alerts raised by the server's own checks | Yes, reserved receipt |
+| `command-executions` | Batches of commands run on the server | Yes, per event `id` |
+| `item-content` | Sign, book, and item text for scanning | Yes, reserved receipt |
+| `op-commands` | `/op` usage | No receipt; see gotchas |
+| `security-alerts` | Alerts raised by the server's own checks | Yes, reserved receipt |
 
 ### Command executions
 
@@ -197,7 +197,7 @@ If a server-submitted alert was reserved but never processed, the `server-events
 
 ## Gotchas
 
-- **The op audit endpoint is not idempotent.** `audit/command/op` writes a row and sends a Discord message on every call. Retries can duplicate both. Changing that requires a receipt, which is a behavior change.
+- **The op audit endpoint is not idempotent.** `op-commands` writes a row and sends a Discord message on every call. Retries can duplicate both. Changing that requires a receipt, which is a behavior change.
 - **Two retry systems exist on the content path.** The outbox retries. `ScanItemContentAuditJob` has `tries=1`. Keep it that way.
 - **Config defaults and code fallbacks differ.** The retention code falls back to 14 and 180 days if a key is missing. [config/item_content_moderation.php](../../../config/item_content_moderation.php) sets 60 and 360. Set the config key explicitly in any environment where it matters.
 - **Console audits are off by default.** Only `SystemCauseResolver::runAs()` turns them on, and only while it runs.

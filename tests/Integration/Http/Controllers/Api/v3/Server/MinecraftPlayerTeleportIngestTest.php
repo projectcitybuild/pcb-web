@@ -39,7 +39,7 @@ function teleportEvent(array $overrides = []): array
 it('returns 401 without a server token', function () {
     MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5']);
 
-    $this->postJson('http://api.localhost/v3/server/teleports', ['teleports' => [teleportEvent()]])
+    $this->postJson('http://api.localhost/v3/server/ingest/teleports', ['teleports' => [teleportEvent()]])
         ->assertUnauthorized();
 
     $this->assertDatabaseCount(MinecraftPlayerTeleport::class, 0);
@@ -51,7 +51,7 @@ it('records both locations and the UTC time against the server of the token', fu
     $from = MinecraftWorld::factory()->create(['uuid' => '123e4567-e89b-12d3-a456-426614174000']);
 
     $this->withServerToken($token)
-        ->postJson('http://api.localhost/v3/server/teleports', ['teleports' => [teleportEvent()]])
+        ->postJson('http://api.localhost/v3/server/ingest/teleports', ['teleports' => [teleportEvent()]])
         ->assertNoContent();
 
     $to = MinecraftWorld::query()->where('uuid', '7b1f3c9e-2a4d-4e8f-9c0b-1d2e3f4a5b6c')->sole();
@@ -83,11 +83,11 @@ it('ignores a teleport that is sent again and records the new ones in the batch'
     MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5']);
     $token = ServerToken::factory()->create();
     $this->withServerToken($token)
-        ->postJson('http://api.localhost/v3/server/teleports', ['teleports' => [teleportEvent()]])
+        ->postJson('http://api.localhost/v3/server/ingest/teleports', ['teleports' => [teleportEvent()]])
         ->assertNoContent();
 
     $this->withServerToken($token)
-        ->postJson('http://api.localhost/v3/server/teleports', ['teleports' => [
+        ->postJson('http://api.localhost/v3/server/ingest/teleports', ['teleports' => [
             teleportEvent(),
             teleportEvent(['id' => '1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e']),
         ]])
@@ -100,7 +100,7 @@ it('returns 422 and records nothing when any teleport in the batch is invalid', 
     MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5']);
 
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/teleports', ['teleports' => [
+        ->postJson('http://api.localhost/v3/server/ingest/teleports', ['teleports' => [
             teleportEvent(),
             teleportEvent(['id' => '1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e', ...$overrides]),
         ]])

@@ -12,8 +12,8 @@ Route::prefix('builds')->group(function () {
 
     Route::get('{build}', [MinecraftBuildController::class, 'show']);
     Route::put('{build}', [MinecraftBuildController::class, 'update']);
+    Route::patch('{build}', [MinecraftBuildController::class, 'patch']);
     Route::delete('{build}', [MinecraftBuildController::class, 'destroy']);
-    Route::patch('{build}/set', [MinecraftBuildController::class, 'patch']);
 
     Route::post('{build}/vote', [MinecraftBuildVoteController::class, 'store']);
     Route::delete('{build}/vote', [MinecraftBuildVoteController::class, 'destroy']);

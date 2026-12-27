@@ -22,7 +22,7 @@ afterEach(function () {
 it('rejects requests without a server token', function () {
     Notification::fake();
 
-    $this->postJson('http://api.localhost/v3/server/register', $this->validBody)
+    $this->postJson('http://api.localhost/v3/registrations', $this->validBody)
         ->assertUnauthorized();
 
     $this->assertDatabaseCount(MinecraftRegistration::tableName(), 0);
@@ -32,7 +32,7 @@ it('rejects requests without a server token', function () {
 describe('validation errors', function () {
     it('requires an email, alias and uuid', function () {
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/register', [])
+            ->postJson('http://api.localhost/v3/registrations', [])
             ->assertUnprocessable()
             ->assertJsonValidationErrors([
                 'email' => 'The email field is required.',
@@ -45,7 +45,7 @@ describe('validation errors', function () {
 
     it('rejects an invalid minecraft uuid', function () {
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/register', [
+            ->postJson('http://api.localhost/v3/registrations', [
                 ...$this->validBody,
                 'uuid' => 'invalid_uuid',
             ])
@@ -55,7 +55,7 @@ describe('validation errors', function () {
 
     it('rejects an invalid email address', function () {
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/register', [
+            ->postJson('http://api.localhost/v3/registrations', [
                 ...$this->validBody,
                 'email' => 'invalid email',
             ])
@@ -67,7 +67,7 @@ describe('validation errors', function () {
         Notification::fake();
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/register', [
+            ->postJson('http://api.localhost/v3/registrations', [
                 ...$this->validBody,
                 'email' => 'player@exámple.com',
             ])
@@ -84,7 +84,7 @@ it('creates a registration that expires in one hour and emails its code', functi
     $this->travelTo('2026-11-15 12:00:00');
 
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/register', $this->validBody)
+        ->postJson('http://api.localhost/v3/registrations', $this->validBody)
         ->assertOk()
         ->assertExactJson([]);
 
@@ -113,7 +113,7 @@ it('replaces earlier registrations for the same player only', function () {
     $otherPlayers = MinecraftRegistration::factory()->create(['minecraft_uuid' => new MinecraftUUID('853c80ef3c3749fdaa49938b674adae6')]);
 
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/register', $this->validBody)
+        ->postJson('http://api.localhost/v3/registrations', $this->validBody)
         ->assertOk();
 
     $this->assertModelMissing($earlier);
@@ -125,7 +125,7 @@ it('stores the trimmed uuid for any Minecraft UUID format', function (string $uu
     Notification::fake();
 
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/register', [...$this->validBody, 'uuid' => $uuid])
+        ->postJson('http://api.localhost/v3/registrations', [...$this->validBody, 'uuid' => $uuid])
         ->assertOk();
 
     $this->assertDatabaseHas(MinecraftRegistration::tableName(), [

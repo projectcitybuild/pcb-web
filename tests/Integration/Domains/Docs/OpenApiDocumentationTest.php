@@ -57,7 +57,7 @@ it('documents a Laravel Data response with native nullable types and every prope
 });
 
 it('documents optional Laravel Data properties as not required, with their format and integer range', function () {
-    $document = generateV3OpenApiDocument(['v3/server/stats']);
+    $document = generateV3OpenApiDocument(['v3/server/ingest/player-stats']);
 
     $schema = $document['components']['schemas']['MinecraftPlayerStatsData'];
 
@@ -70,7 +70,7 @@ it('documents optional Laravel Data properties as not required, with their forma
 });
 
 it('documents v3 not-found, gone and validation errors with JSON error bodies', function () {
-    $document = generateV3OpenApiDocument(['v3/server/register', 'v3/warps/{warp}']);
+    $document = generateV3OpenApiDocument(['v3/registrations/verify', 'v3/warps/{warp}']);
 
     $messageSchema = [
         'type' => 'object',
@@ -78,7 +78,7 @@ it('documents v3 not-found, gone and validation errors with JSON error bodies', 
         'required' => ['message'],
     ];
 
-    expect($document['paths']['/v3/server/register']['put']['responses']['410']['content']['application/json']['schema'])
+    expect($document['paths']['/v3/registrations/verify']['post']['responses']['410']['content']['application/json']['schema'])
         ->toBe($messageSchema)
         ->and($document['components']['responses']['ModelNotFoundException']['content']['application/json']['schema'])
         ->toBe($messageSchema)
@@ -106,8 +106,8 @@ it('documents the fields of an event form request inside its payload only', func
         ->and(array_keys($schema['properties']['payload']['properties']))->toBe([$field])
         ->and($schema['properties']['payload']['required'])->toBe([$field]);
 })->with([
-    'player stats' => ['v3/server/stats', 'StoreMinecraftStatsRequest', 'players'],
-    'player world times' => ['v3/server/stats/world-times', 'StoreMinecraftPlayerWorldTimesRequest', 'increments'],
+    'player stats' => ['v3/server/ingest/player-stats', 'StoreMinecraftStatsRequest', 'players'],
+    'player world times' => ['v3/server/ingest/world-times', 'StoreMinecraftPlayerWorldTimesRequest', 'increments'],
 ])->with([
     'v3 document' => 'v3',
     'default document, which PCBridge downloads' => 'default',
@@ -121,9 +121,9 @@ it('documents event payloads that a controller validates separately as objects',
     expect($payload['type'])->toBe('object')
         ->and($payload['required'])->toBe($required);
 })->with([
-    'vote' => ['v3/server/votes', ['player_uuid', 'service_name', 'address', 'timestamp']],
-    'player kill' => ['v3/server/stats/kills', ['attacker_uuid', 'victim_uuid', 'killed_at']],
-    'ban' => ['v3/bans/uuid', ['banned_uuid', 'banned_alias']],
+    'vote' => ['v3/server/ingest/votes', ['player_uuid', 'service_name', 'address', 'timestamp']],
+    'player kill' => ['v3/server/ingest/kills', ['attacker_uuid', 'victim_uuid', 'killed_at']],
+    'ban' => ['v3/server/ingest/bans', ['banned_uuid', 'banned_alias']],
 ]);
 
 it('documents a Laravel Data object property with its PHPDoc array shape', function () {
@@ -138,7 +138,7 @@ it('documents a Laravel Data object property with its PHPDoc array shape', funct
 });
 
 it('documents the result of a versioned ban event with its possible statuses', function () {
-    $document = generateV3OpenApiDocument(['v3/bans/uuid']);
+    $document = generateV3OpenApiDocument(['v3/server/ingest/bans']);
 
     $result = $document['components']['schemas']['PlayerBanEventResultData'];
 

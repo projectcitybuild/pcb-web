@@ -37,7 +37,7 @@ function securityAlertPayload(array $overrides = []): array
 
 function postRawSecurityAlert(ServerToken $serverToken, string $body): TestResponse
 {
-    return test()->call('POST', 'http://api.localhost/v3/server/alerts', [], [], [], [
+    return test()->call('POST', 'http://api.localhost/v3/server/ingest/security-alerts', [], [], [], [
         'HTTP_ACCEPT' => 'application/json',
         'CONTENT_TYPE' => 'application/json',
         'HTTP_AUTHORIZATION' => 'Bearer '.$serverToken->token,
@@ -55,7 +55,7 @@ describe('authentication and validation', function () {
     it('returns 401 without a server token and reserves nothing', function () {
         Queue::fake([ProcessSecurityAlertJob::class]);
 
-        $this->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
+        $this->postJson('http://api.localhost/v3/server/ingest/security-alerts', securityAlertPayload())
             ->assertUnauthorized();
 
         Queue::assertNothingPushed();
@@ -66,7 +66,7 @@ describe('authentication and validation', function () {
         Queue::fake([ProcessSecurityAlertJob::class]);
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload($overrides))
+            ->postJson('http://api.localhost/v3/server/ingest/security-alerts', securityAlertPayload($overrides))
             ->assertInvalid([$invalidField]);
 
         Queue::assertNothingPushed();
@@ -108,7 +108,7 @@ describe('authentication and validation', function () {
         Queue::fake([ProcessSecurityAlertJob::class]);
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload(['occurred_at' => $occurredAt]))
+            ->postJson('http://api.localhost/v3/server/ingest/security-alerts', securityAlertPayload(['occurred_at' => $occurredAt]))
             ->assertAccepted();
 
         Queue::assertPushed(ProcessSecurityAlertJob::class, 1);
@@ -136,12 +136,12 @@ describe('authentication and validation', function () {
         $evidenceWithDetails = fn (int $length): array => ['findings' => [], 'details' => str_repeat('x', $length)];
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload([
+            ->postJson('http://api.localhost/v3/server/ingest/security-alerts', securityAlertPayload([
                 'evidence' => $evidenceWithDetails(32 * 1024 - $emptyEvidenceBytes),
             ]))
             ->assertAccepted();
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload([
+            ->postJson('http://api.localhost/v3/server/ingest/security-alerts', securityAlertPayload([
                 'event_id' => 'e4b7a6c1-0d2f-4e3a-8b9c-1a2b3c4d5e6f',
                 'evidence' => $evidenceWithDetails(32 * 1024 - $emptyEvidenceBytes + 1),
             ]))
@@ -183,7 +183,7 @@ describe('dispatch', function () {
         $serverToken = ServerToken::factory()->create();
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
+            ->postJson('http://api.localhost/v3/server/ingest/security-alerts', securityAlertPayload())
             ->assertAccepted()
             ->assertExactJson(['status' => 'accepted']);
 
@@ -205,7 +205,7 @@ describe('dispatch', function () {
         Queue::fake([ProcessSecurityAlertJob::class]);
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload([
+            ->postJson('http://api.localhost/v3/server/ingest/security-alerts', securityAlertPayload([
                 'occurred_at' => '2026-12-02T16:30:00.123456789Z',
             ]))
             ->assertAccepted();
@@ -221,11 +221,11 @@ describe('idempotency', function () {
         Queue::fake([ProcessSecurityAlertJob::class]);
         $serverToken = ServerToken::factory()->create();
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
+            ->postJson('http://api.localhost/v3/server/ingest/security-alerts', securityAlertPayload())
             ->assertAccepted();
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
+            ->postJson('http://api.localhost/v3/server/ingest/security-alerts', securityAlertPayload())
             ->assertAccepted()
             ->assertExactJson(['status' => 'processing'])
             ->assertHeader('X-Server-Event-Processing', 'true');
@@ -237,12 +237,12 @@ describe('idempotency', function () {
         Queue::fake([ProcessSecurityAlertJob::class]);
         $serverToken = ServerToken::factory()->create();
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
+            ->postJson('http://api.localhost/v3/server/ingest/security-alerts', securityAlertPayload())
             ->assertAccepted();
         processPushedSecurityAlertJob();
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
+            ->postJson('http://api.localhost/v3/server/ingest/security-alerts', securityAlertPayload())
             ->assertOk()
             ->assertExactJson(['status' => 'ingested', 'alert_id' => SecurityAlert::query()->sole()->id])
             ->assertHeader('X-Server-Event-Replayed', 'true');
@@ -255,11 +255,11 @@ describe('idempotency', function () {
         Queue::fake([ProcessSecurityAlertJob::class]);
         $serverToken = ServerToken::factory()->create();
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
+            ->postJson('http://api.localhost/v3/server/ingest/security-alerts', securityAlertPayload())
             ->assertAccepted();
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload([
+            ->postJson('http://api.localhost/v3/server/ingest/security-alerts', securityAlertPayload([
                 'description' => 'A different description for the same event.',
             ]))
             ->assertConflict();
@@ -277,11 +277,11 @@ describe('idempotency', function () {
         $secondServerToken = ServerToken::factory()->create();
 
         $this->withServerToken($firstServerToken)
-            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
+            ->postJson('http://api.localhost/v3/server/ingest/security-alerts', securityAlertPayload())
             ->assertAccepted()
             ->assertExactJson(['status' => 'accepted']);
         $this->withServerToken($secondServerToken)
-            ->postJson('http://api.localhost/v3/server/alerts', securityAlertPayload())
+            ->postJson('http://api.localhost/v3/server/ingest/security-alerts', securityAlertPayload())
             ->assertAccepted()
             ->assertExactJson(['status' => 'accepted']);
         Queue::pushed(ProcessSecurityAlertJob::class)->each(

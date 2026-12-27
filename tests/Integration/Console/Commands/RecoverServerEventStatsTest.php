@@ -26,7 +26,7 @@ it('re-dispatches a stats event whose job was lost and applies it exactly once',
     $player = MinecraftPlayer::factory()->create(['deaths' => 10]);
     $serverToken = ServerToken::factory()->create();
     $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/stats', lostStatsEnvelope($player))
+        ->postJson('http://api.localhost/v3/server/ingest/player-stats', lostStatsEnvelope($player))
         ->assertOk();
     $this->travelTo('2026-12-02 12:05:00');
 
@@ -43,7 +43,7 @@ it('re-dispatches a stats event whose job was lost and applies it exactly once',
 
     expect($player->refresh()->deaths)->toBe(12);
     $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/stats', lostStatsEnvelope($player))
+        ->postJson('http://api.localhost/v3/server/ingest/player-stats', lostStatsEnvelope($player))
         ->assertOk()
         ->assertHeader('X-Server-Event-Replayed', 'true');
 });
@@ -53,7 +53,7 @@ it('does not re-dispatch a stats event idle for less than five minutes', functio
     Queue::fake([IncrementPlayerStatsBatchJob::class]);
     $player = MinecraftPlayer::factory()->create();
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/stats', lostStatsEnvelope($player))
+        ->postJson('http://api.localhost/v3/server/ingest/player-stats', lostStatsEnvelope($player))
         ->assertOk();
     $this->travelTo('2026-12-02 12:04:59');
 
@@ -67,7 +67,7 @@ it('does not re-dispatch a stats event again until its claim is five minutes old
     Queue::fake([IncrementPlayerStatsBatchJob::class]);
     $player = MinecraftPlayer::factory()->create();
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/stats', lostStatsEnvelope($player))
+        ->postJson('http://api.localhost/v3/server/ingest/player-stats', lostStatsEnvelope($player))
         ->assertOk();
     $this->travelTo('2026-12-02 12:05:00');
     $this->artisan('server-events:recover-stats')->assertSuccessful();
@@ -83,7 +83,7 @@ it('does not re-dispatch a stats event that was already processed', function () 
     Queue::fake([IncrementPlayerStatsBatchJob::class]);
     $player = MinecraftPlayer::factory()->create();
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/stats', lostStatsEnvelope($player))
+        ->postJson('http://api.localhost/v3/server/ingest/player-stats', lostStatsEnvelope($player))
         ->assertOk();
     Queue::pushed(IncrementPlayerStatsBatchJob::class)->sole()->handle(app(ServerEventIdempotency::class));
     $this->travelTo('2026-12-02 13:00:00');

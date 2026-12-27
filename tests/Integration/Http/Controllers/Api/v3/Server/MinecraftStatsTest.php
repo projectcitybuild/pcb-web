@@ -32,7 +32,7 @@ describe('authentication and validation', function () {
     it('returns 401 without a server token and dispatches nothing', function () {
         Queue::fake([IncrementPlayerStatsBatchJob::class]);
 
-        $this->postJson('http://api.localhost/v3/server/stats', minecraftStatsEnvelope([
+        $this->postJson('http://api.localhost/v3/server/ingest/player-stats', minecraftStatsEnvelope([
             '069a79f444e94726a5befca90e38aaf5' => ['deaths' => 1],
         ]))->assertUnauthorized();
 
@@ -44,7 +44,7 @@ describe('authentication and validation', function () {
         Queue::fake([IncrementPlayerStatsBatchJob::class]);
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats', [
+            ->postJson('http://api.localhost/v3/server/ingest/player-stats', [
                 'players' => ['069a79f444e94726a5befca90e38aaf5' => ['deaths' => 1]],
             ])
             ->assertInvalid(['event_id', 'event_type', 'payload']);
@@ -56,7 +56,7 @@ describe('authentication and validation', function () {
         Queue::fake([IncrementPlayerStatsBatchJob::class]);
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats', minecraftStatsEnvelope([
+            ->postJson('http://api.localhost/v3/server/ingest/player-stats', minecraftStatsEnvelope([
                 'invalid' => ['deaths' => 1],
             ]))
             ->assertUnprocessable()
@@ -73,7 +73,7 @@ describe('authentication and validation', function () {
         Queue::fake([IncrementPlayerStatsBatchJob::class]);
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats', minecraftStatsEnvelope([
+            ->postJson('http://api.localhost/v3/server/ingest/player-stats', minecraftStatsEnvelope([
                 '069a79f444e94726a5befca90e38aaf5' => [$stat => $value],
             ]))
             ->assertInvalid(["players.069a79f444e94726a5befca90e38aaf5.{$stat}"]);
@@ -90,7 +90,7 @@ describe('authentication and validation', function () {
         $envelope['payload']['server_id'] = 1;
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats', $envelope)
+            ->postJson('http://api.localhost/v3/server/ingest/player-stats', $envelope)
             ->assertInvalid(['payload']);
 
         Queue::assertNothingPushed();
@@ -116,7 +116,7 @@ describe('dispatch', function () {
         ];
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats', minecraftStatsEnvelope($players))
+            ->postJson('http://api.localhost/v3/server/ingest/player-stats', minecraftStatsEnvelope($players))
             ->assertOk()
             ->assertExactJson([]);
 
@@ -146,7 +146,7 @@ describe('dispatch', function () {
         });
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/stats', minecraftStatsEnvelope([
+            ->postJson('http://api.localhost/v3/server/ingest/player-stats', minecraftStatsEnvelope([
                 '069a79f444e94726a5befca90e38aaf5' => ['afk_time' => 1],
                 '853c80ef3c3749fdaa49938b674adae6' => ['blocks_placed' => 2],
             ]))
@@ -162,10 +162,10 @@ describe('idempotency', function () {
         Queue::fake([IncrementPlayerStatsBatchJob::class]);
         $serverToken = ServerToken::factory()->create();
         $envelope = minecraftStatsEnvelope(['069a79f444e94726a5befca90e38aaf5' => ['deaths' => 3]]);
-        $this->withServerToken($serverToken)->postJson('http://api.localhost/v3/server/stats', $envelope)->assertOk();
+        $this->withServerToken($serverToken)->postJson('http://api.localhost/v3/server/ingest/player-stats', $envelope)->assertOk();
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats', $envelope)
+            ->postJson('http://api.localhost/v3/server/ingest/player-stats', $envelope)
             ->assertAccepted()
             ->assertExactJson(['status' => 'processing'])
             ->assertHeader('X-Server-Event-Processing', 'true');
@@ -179,7 +179,7 @@ describe('idempotency', function () {
         $player = MinecraftPlayer::factory()->create(['deaths' => 10]);
         $serverToken = ServerToken::factory()->create();
         $envelope = minecraftStatsEnvelope([$player->uuid => ['deaths' => 3]]);
-        $this->withServerToken($serverToken)->postJson('http://api.localhost/v3/server/stats', $envelope)->assertOk();
+        $this->withServerToken($serverToken)->postJson('http://api.localhost/v3/server/ingest/player-stats', $envelope)->assertOk();
         $job = Queue::pushed(IncrementPlayerStatsBatchJob::class)->sole();
 
         handleStatsJob($job);
@@ -187,7 +187,7 @@ describe('idempotency', function () {
 
         expect($player->refresh()->deaths)->toBe(13);
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats', $envelope)
+            ->postJson('http://api.localhost/v3/server/ingest/player-stats', $envelope)
             ->assertOk()
             ->assertExactJson([])
             ->assertHeader('X-Server-Event-Replayed', 'true');
@@ -200,11 +200,11 @@ describe('idempotency', function () {
         $player = MinecraftPlayer::factory()->create(['deaths' => 0]);
         $serverToken = ServerToken::factory()->create();
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats', minecraftStatsEnvelope([$player->uuid => ['deaths' => 3]]))
+            ->postJson('http://api.localhost/v3/server/ingest/player-stats', minecraftStatsEnvelope([$player->uuid => ['deaths' => 3]]))
             ->assertOk();
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/stats', minecraftStatsEnvelope([$player->uuid => ['deaths' => 4]]))
+            ->postJson('http://api.localhost/v3/server/ingest/player-stats', minecraftStatsEnvelope([$player->uuid => ['deaths' => 4]]))
             ->assertConflict();
 
         handleStatsJob(Queue::pushed(IncrementPlayerStatsBatchJob::class)->sole());
@@ -217,10 +217,10 @@ describe('idempotency', function () {
         $envelope = minecraftStatsEnvelope([$player->uuid => ['deaths' => 3]]);
 
         $this->withServerToken(ServerToken::factory()->create())
-            ->postJson('http://api.localhost/v3/server/stats', $envelope)
+            ->postJson('http://api.localhost/v3/server/ingest/player-stats', $envelope)
             ->assertOk();
         $this->withServerToken(ServerToken::factory()->create())
-            ->postJson('http://api.localhost/v3/server/stats', $envelope)
+            ->postJson('http://api.localhost/v3/server/ingest/player-stats', $envelope)
             ->assertOk();
         Queue::pushed(IncrementPlayerStatsBatchJob::class)->each(handleStatsJob(...));
 

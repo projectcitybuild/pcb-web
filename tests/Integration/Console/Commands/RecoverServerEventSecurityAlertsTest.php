@@ -38,7 +38,7 @@ it('re-dispatches an alert whose job was lost and stores it exactly once', funct
     Queue::fake([ProcessSecurityAlertJob::class]);
     $serverToken = ServerToken::factory()->create();
     $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/alerts', lostSecurityAlertRequest())
+        ->postJson('http://api.localhost/v3/server/ingest/security-alerts', lostSecurityAlertRequest())
         ->assertAccepted();
     $this->travelTo('2026-12-02 12:05:00');
 
@@ -56,7 +56,7 @@ it('re-dispatches an alert whose job was lost and stores it exactly once', funct
     $this->assertDatabaseCount(SecurityAlert::class, 1);
     expect(SecurityAlert::query()->sole()->occurrence_count)->toBe(1);
     $this->withServerToken($serverToken)
-        ->postJson('http://api.localhost/v3/server/alerts', lostSecurityAlertRequest())
+        ->postJson('http://api.localhost/v3/server/ingest/security-alerts', lostSecurityAlertRequest())
         ->assertOk()
         ->assertHeader('X-Server-Event-Replayed', 'true');
 });
@@ -65,7 +65,7 @@ it('does not re-dispatch an alert idle for less than five minutes', function () 
     $this->travelTo('2026-12-02 12:00:00');
     Queue::fake([ProcessSecurityAlertJob::class]);
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/alerts', lostSecurityAlertRequest())
+        ->postJson('http://api.localhost/v3/server/ingest/security-alerts', lostSecurityAlertRequest())
         ->assertAccepted();
     $this->travelTo('2026-12-02 12:04:59');
 
@@ -78,7 +78,7 @@ it('does not re-dispatch an alert that was already processed', function () {
     $this->travelTo('2026-12-02 12:00:00');
     Queue::fake([ProcessSecurityAlertJob::class]);
     $this->withServerToken()
-        ->postJson('http://api.localhost/v3/server/alerts', lostSecurityAlertRequest())
+        ->postJson('http://api.localhost/v3/server/ingest/security-alerts', lostSecurityAlertRequest())
         ->assertAccepted();
     handleRecoveredSecurityAlertJob(Queue::pushed(ProcessSecurityAlertJob::class)->sole());
     $this->travelTo('2026-12-02 13:00:00');

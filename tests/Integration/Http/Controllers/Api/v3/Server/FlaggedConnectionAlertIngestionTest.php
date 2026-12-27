@@ -15,7 +15,7 @@ it('ingests every flagged connection through the existing security alert pipelin
     foreach (range(1, 2) as $connection) {
         $eventId = (string) Str::uuid();
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/alerts', [
+            ->postJson('http://api.localhost/v3/server/ingest/security-alerts', [
                 'event_id' => $eventId,
                 'type' => 'player.connection_flagged',
                 'detector' => 'watchdog.connection_flagged',

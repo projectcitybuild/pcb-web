@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
  */
 final class ItemContentModeration
 {
-    public const string ENDPOINT = 'http://api.localhost/v3/server/audit/item-content';
+    public const string ENDPOINT = 'http://api.localhost/v3/server/ingest/item-content';
 
     /**
      * A valid item content audit request body.

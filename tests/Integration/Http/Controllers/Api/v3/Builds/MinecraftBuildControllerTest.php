@@ -248,7 +248,7 @@ describe('update', function () {
         $build = MinecraftBuild::factory()->for($owner, 'player')->create(['name' => 'castle']);
 
         $this->withServerToken()
-            ->patchJson("http://api.localhost/v3/builds/{$build->id}/set", [
+            ->patchJson("http://api.localhost/v3/builds/{$build->id}", [
                 'player_uuid' => $owner->uuid,
                 'name' => '',
             ])
@@ -339,7 +339,7 @@ describe('patch', function () {
         $build = MinecraftBuild::factory()->for($owner, 'player')->create(['name' => 'castle']);
 
         $this->withServerToken()
-            ->patchJson("http://api.localhost/v3/builds/{$build->id}/set", [
+            ->patchJson("http://api.localhost/v3/builds/{$build->id}", [
                 'player_uuid' => $owner->uuid,
                 'description' => 'Tall walls',
                 'lore' => 'Built in the first age',
@@ -362,7 +362,7 @@ describe('patch', function () {
         $build = MinecraftBuild::factory()->for($owner, 'player')->create(['name' => 'castle']);
 
         $this->withServerToken()
-            ->patchJson("http://api.localhost/v3/builds/{$build->id}/set", [
+            ->patchJson("http://api.localhost/v3/builds/{$build->id}", [
                 'player_uuid' => $owner->uuid,
                 'name' => 'fortress',
             ])
@@ -379,7 +379,7 @@ describe('patch', function () {
         ]);
 
         $this->withServerToken()
-            ->patchJson("http://api.localhost/v3/builds/{$build->id}/set", [
+            ->patchJson("http://api.localhost/v3/builds/{$build->id}", [
                 'player_uuid' => $owner->uuid,
                 'description' => '',
                 'lore' => '',
@@ -404,7 +404,7 @@ describe('patch', function () {
         ]);
 
         $this->withServerToken()
-            ->patchJson("http://api.localhost/v3/builds/{$build->id}/set", [
+            ->patchJson("http://api.localhost/v3/builds/{$build->id}", [
                 'player_uuid' => $owner->uuid,
             ])
             ->assertOk();
@@ -423,7 +423,7 @@ describe('patch', function () {
         MinecraftBuild::factory()->for($owner, 'player')->create(['name' => 'fortress']);
 
         $this->withServerToken()
-            ->patchJson("http://api.localhost/v3/builds/{$build->id}/set", [
+            ->patchJson("http://api.localhost/v3/builds/{$build->id}", [
                 'player_uuid' => $owner->uuid,
                 'name' => 'fortress',
             ])
@@ -437,7 +437,7 @@ describe('patch', function () {
         $otherPlayer = MinecraftPlayer::factory()->create();
 
         $this->withServerToken()
-            ->patchJson("http://api.localhost/v3/builds/{$build->id}/set", [
+            ->patchJson("http://api.localhost/v3/builds/{$build->id}", [
                 'player_uuid' => $otherPlayer->uuid,
                 'description' => 'Vandalised',
             ])
@@ -450,7 +450,7 @@ describe('patch', function () {
         $owner = MinecraftPlayer::factory()->create();
         $build = MinecraftBuild::factory()->for($owner, 'player')->create(['description' => 'Original']);
 
-        $this->patchJson("http://api.localhost/v3/builds/{$build->id}/set", [
+        $this->patchJson("http://api.localhost/v3/builds/{$build->id}", [
             'player_uuid' => $owner->uuid,
             'description' => 'Changed',
         ])->assertUnauthorized();

@@ -31,7 +31,7 @@ function commandExecutionEvent(array $overrides = []): array
 
 describe('authentication and validation', function () {
     it('returns 401 without a server token', function () {
-        $this->postJson('http://api.localhost/v3/server/audit/command-executions', [
+        $this->postJson('http://api.localhost/v3/server/ingest/command-executions', [
             'events' => [commandExecutionEvent()],
         ])->assertUnauthorized();
 
@@ -40,7 +40,7 @@ describe('authentication and validation', function () {
 
     it('returns 422 for the whole batch when any event is malformed', function () {
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', [
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', [
                 'events' => [
                     commandExecutionEvent(),
                     [
@@ -80,7 +80,7 @@ describe('authentication and validation', function () {
 
     it('returns 422 counting one rejection when events is not an array', function () {
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', ['events' => 'none'])
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', ['events' => 'none'])
             ->assertUnprocessable()
             ->assertJsonPath('rejected', 1)
             ->assertJsonValidationErrors(['events']);
@@ -94,7 +94,7 @@ describe('recording', function () {
         $elevation = PlayerOpElevation::factory()->for($player, 'player')->create();
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', [
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', [
                 'events' => [
                     commandExecutionEvent([
                         'player_uuid' => $player->uuid,
@@ -151,7 +151,7 @@ describe('recording', function () {
 
     it('stores an event without an outcome as a null outcome', function () {
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', [
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', [
                 'events' => [commandExecutionEvent(['outcome' => null])],
             ])
             ->assertOk()
@@ -164,7 +164,7 @@ describe('recording', function () {
         $player = MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5']);
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', [
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', [
                 'events' => [commandExecutionEvent([
                     'player_uuid' => '069a79f4-44e9-4726-a5be-fca90e38aaf5',
                     'created_at' => '2026-12-02T18:30:00+02:00',
@@ -180,7 +180,7 @@ describe('recording', function () {
 
     it('stores an event from an unknown player without a player link', function () {
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', [
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', [
                 'events' => [commandExecutionEvent(['player_uuid' => '069a79f444e94726a5befca90e38aaf5'])],
             ])
             ->assertOk()
@@ -195,7 +195,7 @@ describe('elevation ownership', function () {
         $player = MinecraftPlayer::factory()->create();
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', [
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', [
                 'events' => [commandExecutionEvent(['player_uuid' => $player->uuid, 'elevation_id' => 999999])],
             ])
             ->assertUnprocessable()
@@ -211,7 +211,7 @@ describe('elevation ownership', function () {
         $elevation = PlayerOpElevation::factory()->for(MinecraftPlayer::factory(), 'player')->create();
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', [
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', [
                 'events' => [commandExecutionEvent(['player_uuid' => $player->uuid, 'elevation_id' => $elevation->id])],
             ])
             ->assertUnprocessable()
@@ -225,7 +225,7 @@ describe('elevation ownership', function () {
         $elevation = PlayerOpElevation::factory()->create();
 
         $this->withServerToken()
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', [
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', [
                 'events' => [commandExecutionEvent(['elevation_id' => $elevation->id])],
             ])
             ->assertUnprocessable()
@@ -246,7 +246,7 @@ describe('elevation ownership', function () {
         ]);
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', [
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', [
                 'events' => [commandExecutionEvent(), $rejectedEvent],
             ])
             ->assertUnprocessable()
@@ -259,7 +259,7 @@ describe('elevation ownership', function () {
         $this->assertDatabaseMissing('event_receipts', ['event_id' => '1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e']);
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', [
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', [
                 'events' => [[...$rejectedEvent, 'elevation_id' => $elevation->id]],
             ])
             ->assertOk()
@@ -273,12 +273,12 @@ describe('idempotency', function () {
     it('counts a retried event and a repeat within one batch as duplicates', function () {
         $serverToken = ServerToken::factory()->create();
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', ['events' => [commandExecutionEvent()]])
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', ['events' => [commandExecutionEvent()]])
             ->assertOk()
             ->assertJsonPath('accepted', 1);
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', [
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', [
                 'events' => [commandExecutionEvent(), commandExecutionEvent()],
             ])
             ->assertOk()
@@ -294,13 +294,13 @@ describe('idempotency', function () {
         $serverToken = ServerToken::factory()->create();
         $event = commandExecutionEvent(['player_uuid' => $player->uuid, 'elevation_id' => $elevation->id, 'was_op' => true]);
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', ['events' => [$event]])
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', ['events' => [$event]])
             ->assertOk()
             ->assertJsonPath('accepted', 1);
         $elevation->update(['player_id' => MinecraftPlayer::factory()->create()->id]);
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', ['events' => [$event]])
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', ['events' => [$event]])
             ->assertOk()
             ->assertExactJson(['accepted' => 0, 'duplicated' => 1, 'rejected' => 0, 'errors' => []]);
 
@@ -311,13 +311,13 @@ describe('idempotency', function () {
         $serverToken = ServerToken::factory()->create();
         $event = commandExecutionEvent(['player_uuid' => '069a79f444e94726a5befca90e38aaf5']);
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', ['events' => [$event]])
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', ['events' => [$event]])
             ->assertOk();
         Queue::fake([FetchPlayerAliasJob::class]);
         MinecraftPlayer::factory()->create(['uuid' => '069a79f444e94726a5befca90e38aaf5']);
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', ['events' => [$event]])
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', ['events' => [$event]])
             ->assertOk()
             ->assertJsonPath('duplicated', 1);
     });
@@ -325,11 +325,11 @@ describe('idempotency', function () {
     it('returns 409 for an event ID reused with different content and stores nothing from that batch', function () {
         $serverToken = ServerToken::factory()->create();
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', ['events' => [commandExecutionEvent()]])
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', ['events' => [commandExecutionEvent()]])
             ->assertOk();
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', [
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', [
                 'events' => [
                     commandExecutionEvent(['id' => '1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e']),
                     commandExecutionEvent(['command_input' => 'say changed']),
@@ -345,12 +345,12 @@ describe('idempotency', function () {
     it('returns 503 for the batch while an event result is not stored', function () {
         $serverToken = ServerToken::factory()->create();
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', ['events' => [commandExecutionEvent()]])
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', ['events' => [commandExecutionEvent()]])
             ->assertOk();
         DB::table('event_receipts')->update(['response_body' => null, 'response_status' => null]);
 
         $this->withServerToken($serverToken)
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', ['events' => [commandExecutionEvent()]])
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', ['events' => [commandExecutionEvent()]])
             ->assertServiceUnavailable();
 
         $this->assertDatabaseCount(CommandExecution::class, 1);
@@ -358,12 +358,12 @@ describe('idempotency', function () {
 
     it('counts an event ID already stored by another server as a duplicate', function () {
         $this->withServerToken(ServerToken::factory()->create())
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', ['events' => [commandExecutionEvent()]])
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', ['events' => [commandExecutionEvent()]])
             ->assertOk()
             ->assertJsonPath('accepted', 1);
 
         $this->withServerToken(ServerToken::factory()->create())
-            ->postJson('http://api.localhost/v3/server/audit/command-executions', ['events' => [commandExecutionEvent()]])
+            ->postJson('http://api.localhost/v3/server/ingest/command-executions', ['events' => [commandExecutionEvent()]])
             ->assertOk()
             ->assertExactJson(['accepted' => 0, 'duplicated' => 1, 'rejected' => 0, 'errors' => []]);
 
