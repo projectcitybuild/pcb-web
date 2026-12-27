@@ -16,6 +16,7 @@ use App\Http\Data\Admin\Manage\Players\AdminPlayerPageData;
 use App\Http\Filters\LikeFilter;
 use App\Http\Requests\Admin\Manage\PlayerRequest;
 use App\Http\Routes\RoutesWebAdmin;
+use App\Models\Account;
 use App\Models\MinecraftPlayer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -107,7 +108,9 @@ class MinecraftPlayerController extends WebController
 
         $player = MinecraftPlayer::firstOrNew(['uuid' => $uuid->trimmed()])
             ->fill(['alias' => $validated['alias']]);
-        $changePlayerAccount->execute($player, $this->accountId($validated));
+        $accountId = $this->accountId($validated);
+        $this->authorizeAccountChange($player, $accountId);
+        $changePlayerAccount->execute($player, $accountId);
 
         return to_route(RoutesWebAdmin::MANAGE_PLAYERS_SHOW, $player)
             ->with(['success' => 'Player created successfully.']);
@@ -129,13 +132,25 @@ class MinecraftPlayerController extends WebController
         $validated['uuid'] = (new MinecraftUUID($validated['uuid']))->trimmed();
 
         $player->fill(Arr::except($validated, 'account_id'));
-        $changePlayerAccount->execute(
-            $player,
-            array_key_exists('account_id', $validated) ? $this->accountId($validated) : $player->account_id,
-        );
+        $accountId = array_key_exists('account_id', $validated) ? $this->accountId($validated) : $player->account_id;
+        $this->authorizeAccountChange($player, $accountId);
+        $changePlayerAccount->execute($player, $accountId);
 
         return to_route(RoutesWebAdmin::MANAGE_PLAYERS_SHOW, $player)
             ->with(['success' => 'Player updated successfully.']);
+    }
+
+    /**
+     * Whoever plays with the UUID gets the roles of the account, so changing the UUID counts as changing the account.
+     */
+    private function authorizeAccountChange(MinecraftPlayer $player, ?int $accountId): void
+    {
+        if ($player->account_id === $accountId && ! $player->isDirty('uuid')) {
+            return;
+        }
+
+        $this->requiresAdminForStaff($player->account);
+        $this->requiresAdminForStaff(Account::find($accountId));
     }
 
     /**

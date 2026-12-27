@@ -16,6 +16,7 @@ class AccountGameAccountController
     public function delete(Account $account, MinecraftPlayer $minecraftPlayer, ChangePlayerAccount $changePlayerAccount): RedirectResponse
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
+        $this->requiresAdminForStaff($account);
 
         if ($minecraftPlayer->account_id !== $account->id) {
             abort(422);

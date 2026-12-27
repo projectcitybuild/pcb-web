@@ -61,6 +61,18 @@ it('forbids detaching a game account without the account edit permission', funct
     expect($player->fresh()->account_id)->toBe($account->id);
 });
 
+it('forbids a non-admin from detaching a game account from a staff member', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $administrator = $this->adminAccount();
+    $player = MinecraftPlayer::factory()->for($administrator)->create();
+
+    $this->actingAs($manager)
+        ->delete(route(RoutesWebAdmin::MANAGE_ACCOUNTS_PLAYER_DESTROY, [$administrator, $player]))
+        ->assertForbidden();
+
+    expect($player->fresh()->account_id)->toBe($administrator->id);
+});
+
 it('tells the Minecraft servers when a game account is detached', function () {
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
     $account = Account::factory()->create();

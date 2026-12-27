@@ -36,4 +36,13 @@ class PermissionsRepository
         return false;
     }
 
+    /**
+     * Whether whoever controls the account gets staff powers, on the website or in game.
+     */
+    public function belongsToStaff(Account $account): bool
+    {
+        return $account->isAdmin()
+            || $account->isStaff()
+            || $this->getPermissionNames($account) !== [];
+    }
 }

@@ -156,6 +156,60 @@ it('forbids updating a player without the player edit permission', function () {
     expect($player->fresh()->alias)->toBe('Original');
 });
 
+it('forbids a non-admin from creating a player for the account of a staff member', function () {
+    fakePlayerDbLookup('069a79f444e94726a5befca90e38aaf5', 'Notch');
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_EDIT->value]);
+
+    $this->actingAs($manager)
+        ->post(route('manage.players.store'), [
+            'uuid' => '069a79f444e94726a5befca90e38aaf5',
+            'alias' => 'Notch',
+            'account_id' => $this->adminAccount()->id,
+        ])
+        ->assertForbidden();
+
+    expect(MinecraftPlayer::count())->toBe(0);
+});
+
+it('forbids a non-admin from moving a player to or from the account of a staff member', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_EDIT->value]);
+    $administrator = $this->adminAccount();
+    $ownPlayer = MinecraftPlayer::factory()->for($manager)->create();
+    $administratorsPlayer = MinecraftPlayer::factory()->for($administrator)->create();
+
+    $this->actingAs($manager)
+        ->put(route(RoutesWebAdmin::MANAGE_PLAYERS_UPDATE, $ownPlayer), [
+            'uuid' => $ownPlayer->uuid,
+            'alias' => $ownPlayer->alias,
+            'account_id' => $administrator->id,
+        ])
+        ->assertForbidden();
+    $this->put(route(RoutesWebAdmin::MANAGE_PLAYERS_UPDATE, $administratorsPlayer), [
+        'uuid' => $administratorsPlayer->uuid,
+        'alias' => $administratorsPlayer->alias,
+        'account_id' => null,
+    ])->assertForbidden();
+
+    expect($ownPlayer->fresh()->account_id)->toBe($manager->id)
+        ->and($administratorsPlayer->fresh()->account_id)->toBe($administrator->id);
+});
+
+it('lets a non-admin rename the player of a staff member but not change its uuid', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_EDIT->value]);
+    $player = MinecraftPlayer::factory()->for($this->adminAccount())->create();
+    $originalUuid = $player->uuid;
+    $url = route(RoutesWebAdmin::MANAGE_PLAYERS_UPDATE, $player);
+
+    $this->actingAs($manager)
+        ->put($url, ['uuid' => $originalUuid, 'alias' => 'Renamed', 'account_id' => $player->account_id])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect();
+    $this->put($url, ['uuid' => '069a79f444e94726a5befca90e38aaf5', 'alias' => 'Renamed'])
+        ->assertForbidden();
+
+    expect($player->fresh())->alias->toBe('Renamed')->uuid->toBe($originalUuid);
+});
+
 it('does not send the email of the linked account to the player page', function () {
     config(['inertia.ssr.enabled' => false]);
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_VIEW->value]);

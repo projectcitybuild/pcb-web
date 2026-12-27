@@ -101,6 +101,51 @@ it('forbids linking a player without the account edit permission', function () {
     expect(MinecraftPlayer::count())->toBe(0);
 });
 
+it('forbids a non-admin from linking a player to the account of a staff member', function (string $staffAccount) {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $player = MinecraftPlayer::factory()->for($manager)->create();
+
+    $this->actingAs($manager)
+        ->post(route(RoutesWebAdmin::MANAGE_ACCOUNTS_PLAYERS_STORE, $this->{$staffAccount}()), [
+            'uuid' => $player->uuid,
+            'alias' => $player->alias,
+        ])
+        ->assertForbidden();
+
+    expect($player->fresh()->account_id)->toBe($manager->id);
+})->with(['administrator' => 'adminAccount', 'other staff' => 'staffAccount']);
+
+it('forbids a non-admin from taking a player from the account of a staff member', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $administrator = $this->adminAccount();
+    $player = MinecraftPlayer::factory()->for($administrator)->create();
+
+    $this->actingAs($manager)
+        ->post(route(RoutesWebAdmin::MANAGE_ACCOUNTS_PLAYERS_STORE, Account::factory()->create()), [
+            'uuid' => $player->uuid,
+            'alias' => $player->alias,
+        ])
+        ->assertForbidden();
+    $this->delete(route(RoutesWebAdmin::MANAGE_ACCOUNTS_PLAYERS_DESTROY, [$administrator, $player]))
+        ->assertForbidden();
+
+    expect($player->fresh()->account_id)->toBe($administrator->id);
+});
+
+it('lets an administrator link a player to the account of a staff member', function () {
+    $staff = $this->staffAccount();
+    $player = MinecraftPlayer::factory()->create(['account_id' => null]);
+
+    $this->actingAs($this->adminAccount())
+        ->post(route(RoutesWebAdmin::MANAGE_ACCOUNTS_PLAYERS_STORE, $staff), [
+            'uuid' => $player->uuid,
+            'alias' => $player->alias,
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($player->fresh()->account_id)->toBe($staff->id);
+});
+
 it('unlinks a player from the account without deleting it', function () {
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
     $account = Account::factory()->create();

@@ -38,6 +38,7 @@ class AccountPlayerController extends WebController
     public function store(Request $request, Account $account): RedirectResponse
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
+        $this->requiresAdminForStaff($account);
 
         $validated = $request->validate([
             'uuid' => ['required', new MinecraftUUIDRule],
@@ -46,6 +47,8 @@ class AccountPlayerController extends WebController
 
         $uuid = MinecraftUUID::tryParse($validated['uuid']);
         $player = MinecraftPlayer::firstOrCreate($uuid, alias: $validated['alias']);
+
+        $this->requiresAdminForStaff($player->account);
 
         $this->changePlayerAccount->execute($player, $account->id);
 
@@ -56,6 +59,7 @@ class AccountPlayerController extends WebController
     public function destroy(Request $request, Account $account, MinecraftPlayer $player): RedirectResponse
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
+        $this->requiresAdminForStaff($account);
 
         if ($player->account_id !== $account->id) {
             abort(404);
