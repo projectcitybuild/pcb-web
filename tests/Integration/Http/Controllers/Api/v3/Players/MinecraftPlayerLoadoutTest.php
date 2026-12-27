@@ -45,14 +45,26 @@ it('keeps the latest change when requests arrive out of order', function (string
     'later, in another time zone' => ['2026-05-10T21:00:00.501+10:00', ['trail.snow']],
 ]);
 
-it('does not let a server with a fast clock block later changes', function () {
+it('does not let a resent change replace a later one when the clock of the server is ahead', function () {
+    $older = ['cosmetic_ids' => ['trail.flame'], 'changed_at' => '2026-05-10T12:05:00.000Z'];
+    $newer = ['cosmetic_ids' => ['trail.snow'], 'changed_at' => '2026-05-10T12:05:01.000Z'];
+
+    foreach ([$older, $newer, $older] as $change) {
+        $this->travel(1)->seconds();
+        $this->withServerToken()->putJson($this->url, $change)->assertNoContent();
+    }
+
+    expect($this->player->loadout()->sole()->cosmetic_ids)->toBe(['trail.snow']);
+});
+
+it('does not let a server with a wrong clock block later changes for long', function () {
     $this->withServerToken()
         ->putJson($this->url, ['cosmetic_ids' => ['trail.flame'], 'changed_at' => '2030-01-01T00:00:00.000Z'])
         ->assertNoContent();
 
-    $this->travel(1)->minutes();
+    $this->travel(11)->minutes();
     $this->withServerToken()
-        ->putJson($this->url, ['cosmetic_ids' => ['trail.snow'], 'changed_at' => '2026-05-10T12:00:30.000Z'])
+        ->putJson($this->url, ['cosmetic_ids' => ['trail.snow'], 'changed_at' => '2026-05-10T12:10:30.000Z'])
         ->assertNoContent();
 
     expect($this->player->loadout()->sole()->cosmetic_ids)->toBe(['trail.snow']);

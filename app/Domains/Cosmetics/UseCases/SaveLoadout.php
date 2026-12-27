@@ -10,6 +10,12 @@ use Illuminate\Support\Facades\DB;
 final class SaveLoadout
 {
     /**
+     * How far the clock of a server can be ahead before its times are changed. Up to this limit, a change that is sent
+     * again keeps its time, so that it cannot replace a later change.
+     */
+    private const int CLOCK_TOLERANCE_MINUTES = 10;
+
+    /**
      * Replaces what the player wears, unless a later change was already saved. Servers retry, so changes can arrive
      * twice or out of order.
      *
@@ -19,8 +25,8 @@ final class SaveLoadout
      */
     public function execute(MinecraftPlayer $player, array $cosmeticIds, CarbonImmutable $changedAt): void
     {
-        // A server whose clock is ahead must not block the changes that follow
-        $changedAt = $changedAt->min(CarbonImmutable::now());
+        // A server whose clock is far ahead must not block the changes that follow for long
+        $changedAt = $changedAt->min(CarbonImmutable::now()->addMinutes(self::CLOCK_TOLERANCE_MINUTES));
 
         DB::transaction(function () use ($player, $cosmeticIds, $changedAt): void {
             // Serialises changes to the player's loadout, which may not have a row to lock yet.
