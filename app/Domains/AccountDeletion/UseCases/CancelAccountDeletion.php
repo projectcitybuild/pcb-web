@@ -57,8 +57,12 @@ final class CancelAccountDeletion
         });
     }
 
-    private function availableUsername(string $username): string
+    private function availableUsername(?string $username): ?string
     {
+        if ($username === null) {
+            return null;
+        }
+
         $candidate = $username;
         for ($suffix = 1; Account::where('username', $candidate)->exists(); $suffix++) {
             $candidate = $username.'_'.$suffix;

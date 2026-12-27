@@ -98,6 +98,18 @@ it('restores the account and its players when cancelled', function () {
         ->and(AccountDeletion::count())->toBe(0);
 });
 
+it('restores an account that never had a username', function () {
+    $account = Account::factory()->create(['username' => null, 'stripe_id' => null]);
+    app(RequestAccountDeletion::class)->execute($account);
+
+    $this->actingAs(deleter())
+        ->delete(route(RoutesWebAdmin::MANAGE_ACCOUNTS_DELETION_CANCEL, $account))
+        ->assertSessionHasNoErrors();
+
+    expect($account->fresh()->isDeleted())->toBeFalse()
+        ->and($account->fresh()->username)->toBeNull();
+});
+
 it('cannot cancel once the grace period has ended', function () {
     $account = Account::factory()->create(['stripe_id' => null]);
     app(RequestAccountDeletion::class)->execute($account);
