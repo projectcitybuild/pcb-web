@@ -156,9 +156,8 @@ class AccountController extends WebController
     public function destroy(Request $request, Account $account, RequestAccountDeletion $requestAccountDeletion): RedirectResponse
     {
         $this->requires(WebManagePermission::ACCOUNTS_DELETE);
+        $this->requiresAdminForStaff($account);
 
-        // Only administrators may delete an administrator.
-        abort_if($account->isAdmin() && ! $request->user()->isAdmin(), 403);
         // Deleting yourself goes through your account settings, which confirms your password.
         abort_if($account->is($request->user()), 403);
 

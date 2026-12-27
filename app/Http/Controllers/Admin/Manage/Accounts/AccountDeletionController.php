@@ -13,7 +13,6 @@ use App\Http\Data\Admin\Manage\Accounts\AdminAccountDeletionArchivePageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Inertia\Response;
 
 final class AccountDeletionController extends WebController
@@ -24,11 +23,11 @@ final class AccountDeletionController extends WebController
     /**
      * Cancels a deletion that has not been scrubbed yet.
      */
-    public function destroy(Request $request, Account $account, CancelAccountDeletion $cancelAccountDeletion): RedirectResponse
+    public function destroy(Account $account, CancelAccountDeletion $cancelAccountDeletion): RedirectResponse
     {
         $this->requires(WebManagePermission::ACCOUNTS_DELETE);
+        $this->requiresAdminForStaff($account);
 
-        abort_if($account->isAdmin() && ! $request->user()->isAdmin(), 403);
         abort_if($account->deletion === null, 404);
 
         try {

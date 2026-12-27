@@ -1,7 +1,11 @@
 <?php
 
+use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
+use Tests\Support\StaffAccountFactory;
+
+uses(StaffAccountFactory::class);
 
 beforeEach(function () {
     config(['audit.console' => true]);
@@ -40,3 +44,14 @@ it('records account deactivation as a manual audit event', function () {
     expect($audit->new_values)->toBe(['activated' => false]);
     expect($account->audits()->where('event', 'updated')->exists())->toBeFalse();
 });
+
+it('forbids a non-admin from deactivating a staff member', function (string $staffAccount) {
+    $editor = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $staff = $this->{$staffAccount}();
+
+    $this->actingAs($editor)
+        ->delete('/manage/accounts/'.$staff->id.'/activate')
+        ->assertForbidden();
+
+    expect($staff->fresh()->activated)->toBeTrue();
+})->with(['administrator' => 'adminAccount', 'other staff' => 'staffAccount']);

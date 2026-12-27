@@ -138,15 +138,26 @@ it('forbids deletion actions without the permission for them', function (string 
     'view archive' => ['get', RoutesWebAdmin::MANAGE_ACCOUNTS_DELETION_ARCHIVE],
 ]);
 
-it('forbids a non-admin from deleting an administrator', function () {
-    $administrator = $this->adminAccount();
+it('forbids a non-admin from deleting a staff member', function (string $staffAccount) {
+    $staff = $this->{$staffAccount}();
 
     $this->actingAs(deleter())
-        ->delete(route(RoutesWebAdmin::MANAGE_ACCOUNTS_DESTROY, $administrator))
+        ->delete(route(RoutesWebAdmin::MANAGE_ACCOUNTS_DESTROY, $staff))
         ->assertForbidden();
 
-    expect($administrator->fresh()->isDeleted())->toBeFalse();
-});
+    expect($staff->fresh()->isDeleted())->toBeFalse();
+})->with(['administrator' => 'adminAccount', 'other staff' => 'staffAccount']);
+
+it('forbids a non-admin from cancelling the deletion of a staff member', function (string $staffAccount) {
+    $staff = $this->{$staffAccount}();
+    app(RequestAccountDeletion::class)->execute($staff);
+
+    $this->actingAs(deleter())
+        ->delete(route(RoutesWebAdmin::MANAGE_ACCOUNTS_DELETION_CANCEL, $staff))
+        ->assertForbidden();
+
+    expect($staff->fresh()->isDeleted())->toBeTrue();
+})->with(['administrator' => 'adminAccount', 'other staff' => 'staffAccount']);
 
 it('forbids deleting your own account from the admin panel', function () {
     $administrator = $this->adminAccount();
