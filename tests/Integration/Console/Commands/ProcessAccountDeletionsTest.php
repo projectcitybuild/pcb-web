@@ -18,6 +18,7 @@ use App\Models\MinecraftPlayer;
 use App\Models\Role;
 use App\Models\SecurityAlert;
 use App\Models\StaffApplication;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Notification;
 use Tests\Support\FakesStripeBilling;
@@ -130,6 +131,27 @@ it('removes personal details from the audit history', function () {
     $audits = Audit::where('auditable_type', $account->getMorphClass())->where('auditable_id', $account->id)->get();
     expect($audits)->not->toBeEmpty()
         ->and($audits->toJson())->not->toContain('person@example.com', 'renamed');
+});
+
+it('removes personal details from the audit history of what the person sent in', function () {
+    config(['audit.console' => true]);
+    $account = Account::factory()->create(['email' => 'person@example.com', 'stripe_id' => null]);
+    $guestAppeal = BanAppeal::factory()->create(['account_id' => null, 'email' => 'person@example.com']);
+    $otherAppeal = BanAppeal::factory()->create(['account_id' => null, 'email' => 'other@example.com']);
+    Audit::query()->update(['ip_address' => '203.0.113.10']);
+    app(RequestAccountDeletion::class)->execute($account);
+
+    $this->travel(14)->days();
+    process();
+
+    $auditOf = fn (Model $model): Audit => Audit::where('auditable_type', $model->getMorphClass())
+        ->where('auditable_id', $model->getKey())
+        ->where('event', 'created')
+        ->sole();
+    expect($auditOf($guestAppeal)->new_values['email'])->toBe(Account::DELETED_NAME)
+        ->and($auditOf($guestAppeal)->ip_address)->toBeNull()
+        ->and($auditOf($otherAppeal)->new_values['email'])->toBe('other@example.com')
+        ->and($auditOf($otherAppeal)->ip_address)->toBe('203.0.113.10');
 });
 
 it('keeps records for longer when the account is high risk', function (bool $isBanned, string $archiveFor, string $hashFor) {

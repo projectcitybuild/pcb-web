@@ -86,6 +86,8 @@ final class ScrubAccount
             $this->removeSocialLinks($account);
             $this->revokeCredentials->execute($account, $email);
             $this->closePendingApplications($account);
+            // Appeals sent while signed out can no longer be found once their email address is removed.
+            $banAppealIds = $this->banAppeals($account, $isVerified ? $email : null)->pluck('id')->all();
             $this->scrubSubmissions($account, $isVerified ? $email : null);
             // Scored again, as something may have come up during the grace period.
             $this->recordRetention($deletion, $account, $isVerified);
@@ -93,7 +95,7 @@ final class ScrubAccount
 
             $this->auditEventRecorder->record(subject: $account, event: 'deleted');
             // Last, so that it also covers the audits written above.
-            $this->scrubAudits($account);
+            $this->scrubAudits($account, $banAppealIds);
 
             return $email;
         });
@@ -209,8 +211,7 @@ final class ScrubAccount
             'other_server_positions' => Account::DELETED_NAME,
         ]);
 
-        BanAppeal::where('account_id', $account->id)
-            ->when($verifiedEmail, fn (Builder $query) => $query->orWhere('email', $verifiedEmail))
+        $this->banAppeals($account, $verifiedEmail)
             ->update(['email' => Account::DELETED_NAME]);
 
         PlayerReport::where('reporter_account_id', $account->id)
@@ -220,6 +221,15 @@ final class ScrubAccount
                 'reporter_contact' => Account::DELETED_NAME,
                 'reporter_email' => null,
             ]);
+    }
+
+    /**
+     * @return Builder<BanAppeal>
+     */
+    private function banAppeals(Account $account, ?string $verifiedEmail): Builder
+    {
+        return BanAppeal::where('account_id', $account->id)
+            ->when($verifiedEmail, fn (Builder $query) => $query->orWhere('email', $verifiedEmail));
     }
 
     private function scrubAccount(Account $account): void
@@ -244,12 +254,14 @@ final class ScrubAccount
 
     /**
      * Keeps the history of what changed, without who the person was or where they connected from.
+     *
+     * @param  list<int>  $banAppealIds
      */
-    private function scrubAudits(Account $account): void
+    private function scrubAudits(Account $account, array $banAppealIds): void
     {
         $subjects = [
             $account->getMorphClass() => [$account->id],
-            (new BanAppeal)->getMorphClass() => BanAppeal::where('account_id', $account->id)->pluck('id'),
+            (new BanAppeal)->getMorphClass() => $banAppealIds,
             (new BuilderRankApplication)->getMorphClass() => $account->builderRankApplications()->pluck('id'),
             (new StaffApplication)->getMorphClass() => StaffApplication::where('account_id', $account->id)->pluck('id'),
         ];
