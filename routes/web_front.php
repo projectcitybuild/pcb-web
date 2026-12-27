@@ -399,7 +399,8 @@ Route::group([
                 ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_PASSWORD);
 
             Route::post('/', [UpdatePasswordController::class, 'store'])
-                ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_PASSWORD_STORE);
+                ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_PASSWORD_STORE)
+                ->middleware('throttle:6,1,password');
         });
 
         Route::prefix('email')->group(function () {

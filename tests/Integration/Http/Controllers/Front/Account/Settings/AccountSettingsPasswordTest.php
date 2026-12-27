@@ -52,6 +52,19 @@ it('rejects an invalid new password', function (string $newPassword, string $con
     'confirmation mismatch' => ['new_password_1234', 'different_1234', 'new_password_confirm', 'The new password confirm and new password must match.'],
 ]);
 
+it('limits attempts to six per minute', function () {
+    $account = Account::factory()->passwordHashed('current_password_1')->create();
+    for ($attempt = 0; $attempt < 6; $attempt++) {
+        $this->submitPasswordChange($account, 'wrong_password_1', 'new_password_1234', 'new_password_1234')
+            ->assertSessionHasErrors('old_password');
+    }
+
+    $this->submitPasswordChange($account, 'current_password_1', 'new_password_1234', 'new_password_1234')
+        ->assertTooManyRequests();
+
+    expect(Hash::check('current_password_1', $account->refresh()->password))->toBeTrue();
+});
+
 it('requires the current password', function () {
     $account = Account::factory()->passwordHashed('current_password_1')->create();
 
