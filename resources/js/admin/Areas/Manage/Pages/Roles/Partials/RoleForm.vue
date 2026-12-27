@@ -50,6 +50,8 @@ const form = useForm<RoleFormData>(() => props.method, () => props.url, {
 })
 
 const isEdit = computed(() => props.role != null)
+const canDelete = computed(() => props.role != null && (page.props.is_admin
+    || (!props.role.is_admin && props.role.role_type !== 'staff' && props.role.permissions_count === 0)))
 const isTypeLocked = computed(() => props.role?.role_type === 'staff' && !page.props.is_admin)
 useUnsavedChangesWarning(form)
 
@@ -184,7 +186,7 @@ function destroy(): void {
         />
 
         <DangerZone
-            v-if="isEdit"
+            v-if="canDelete"
             title="Delete role"
             description="Permanently remove this role. This does not perform any other account or permission changes."
             confirm-message="This cannot be undone. Are you sure you want to delete this role?"

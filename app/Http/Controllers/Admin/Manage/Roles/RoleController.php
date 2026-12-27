@@ -97,7 +97,7 @@ class RoleController extends WebController
         $this->requires(WebManagePermission::ROLES_EDIT);
 
         return $this->inertiaRender('Roles/RoleEdit', new AdminRoleEditPageData(
-            role: AdminRoleData::fromModel($role),
+            role: AdminRoleData::fromModel($role->loadCount('permissions')),
         ));
     }
 
@@ -121,7 +121,8 @@ class RoleController extends WebController
     {
         $this->requires(WebManagePermission::ROLES_EDIT);
 
-        abort_if($role->is_admin && ! $request->user()->isAdmin(), 403);
+        // Deleting a role takes it from everybody who has it, and only administrators may take roles from staff
+        abort_unless($request->user()->isAdmin() || Role::whereKey($role->id)->whereNotForStaff()->exists(), 403);
 
         if ($role->discordRoleMappings()->exists()) {
             return to_route(RoutesWebAdmin::MANAGE_ROLES_INDEX)

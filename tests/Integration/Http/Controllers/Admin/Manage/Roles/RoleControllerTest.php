@@ -227,6 +227,25 @@ it('deletes a role that has no Discord mapping', function () {
     $this->assertModelMissing($role);
 });
 
+it('forbids a non-admin from deleting a role with staff powers', function (Closure $createRole) {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ROLES_EDIT->value]);
+    $role = $createRole();
+
+    $this->actingAs($manager)
+        ->delete(route(RoutesWebAdmin::MANAGE_ROLES_DESTROY, $role))
+        ->assertForbidden();
+
+    $this->assertModelExists($role);
+})->with([
+    'staff role without permissions' => [fn () => Role::factory()->staff()->create(['name' => 'helper'])],
+    'other role with a permission' => [function () {
+        $role = Role::factory()->architect()->create();
+        $role->permissions()->create(['permission' => WebManagePermission::BADGES_VIEW->value]);
+
+        return $role;
+    }],
+]);
+
 it('forbids a non-admin from changing or deleting an admin role', function () {
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ROLES_EDIT->value]);
     $adminRole = Role::factory()->administrator()->create();
