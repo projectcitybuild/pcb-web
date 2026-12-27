@@ -27,6 +27,36 @@ it('changes the password when the current password is correct', function () {
     expect(Hash::check('new_password_1234', $account->refresh()->password))->toBeTrue();
 });
 
+it('signs out every device except the one that changed the password', function () {
+    $account = Account::factory()->passwordHashed('current_password_1')->create();
+    $logIn = function () use ($account): array {
+        $this->flushSession();
+        auth()->forgetGuards();
+        $this->post(route(RoutesWebFront::FRONT_LOGIN_SUBMIT), ['email' => $account->email, 'password' => 'current_password_1'])
+            ->assertSessionHasNoErrors();
+
+        return session()->all();
+    };
+    $otherDevice = $logIn();
+    $logIn();
+
+    $this->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_PASSWORD_STORE), [
+        'old_password' => 'current_password_1',
+        'new_password' => 'new_password_1234',
+        'new_password_confirm' => 'new_password_1234',
+    ])->assertSessionHasNoErrors();
+
+    auth()->forgetGuards();
+    $this->get(route(RoutesWebFront::FRONT_ACCOUNT_PROFILE))->assertOk();
+
+    $this->flushSession();
+    auth()->forgetGuards();
+    $this->withSession($otherDevice)
+        ->get(route(RoutesWebFront::FRONT_ACCOUNT_PROFILE))
+        ->assertRedirectToRoute(RoutesWebFront::FRONT_LOGIN);
+    $this->assertGuest();
+});
+
 it('rejects an incorrect current password', function () {
     $account = Account::factory()->passwordHashed('current_password_1')->create();
     $originalPassword = $account->password;

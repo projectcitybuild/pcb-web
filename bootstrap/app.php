@@ -61,6 +61,8 @@ return Application::configure(basePath: dirname(__DIR__))
             search: TrustProxies::class,
             replace: App\Http\Middleware\TrustProxies::class,
         );
+        // Changing or resetting a password signs out every other device
+        $middleware->authenticateSessions();
         $middleware->web(append: [
             PreventRequestForgery::class,
             SignOutDeletedAccount::class,
