@@ -16,7 +16,7 @@ class MinecraftPlayerIpController extends WebController
 
     public function index(MinecraftPlayer $player): LengthAwarePaginator
     {
-        $this->requires(WebManagePermission::PLAYERS_VIEW);
+        $this->requires(WebManagePermission::PLAYERS_VIEW_IPS);
 
         return $player
             ->ips()

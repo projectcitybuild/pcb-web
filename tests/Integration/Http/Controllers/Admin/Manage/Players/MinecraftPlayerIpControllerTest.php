@@ -9,7 +9,7 @@ use Tests\Support\StaffAccountFactory;
 uses(StaffAccountFactory::class);
 
 it('lists the player ip addresses with the most used address first', function () {
-    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_VIEW->value]);
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_VIEW_IPS->value]);
     $player = MinecraftPlayer::factory()->create();
     $rarelyUsed = MinecraftPlayerIp::factory()->for($player, 'player')->create([
         'ip' => '198.51.100.1',
@@ -36,8 +36,8 @@ it('lists the player ip addresses with the most used address first', function ()
         ->assertJsonPath('data.1.created_at', '2026-01-01T10:00:00.000000Z');
 });
 
-it('forbids listing player ip addresses without the player view permission', function () {
-    $staff = $this->createStaffAccountWithPermissions([WebManagePermission::BADGES_VIEW->value]);
+it('forbids listing player ip addresses without the permission to view them', function () {
+    $staff = $this->createStaffAccountWithPermissions([WebManagePermission::PLAYERS_VIEW->value]);
     $player = MinecraftPlayer::factory()->create();
 
     $this->actingAs($staff)
