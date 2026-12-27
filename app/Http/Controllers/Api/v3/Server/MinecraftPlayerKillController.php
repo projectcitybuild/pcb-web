@@ -10,6 +10,7 @@ use App\Domains\MinecraftServerEvents\UseCases\RecordPlayerKill;
 use App\Http\Middleware\RequireServerToken;
 use Dedoc\Scramble\Attributes\BodyParameter;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -19,7 +20,7 @@ class MinecraftPlayerKillController
     #[BodyParameter('payload.victim_uuid', required: true, type: 'string', format: 'uuid')]
     #[BodyParameter('payload.weapon', type: 'string|null')]
     #[BodyParameter('payload.killed_at', required: true, type: 'string', format: 'date-time')]
-    public function store(Request $request, ServerEventIdempotency $idempotency, RecordPlayerKill $recordPlayerKill)
+    public function store(Request $request, ServerEventIdempotency $idempotency, RecordPlayerKill $recordPlayerKill): Response
     {
         $envelope = $request->validate([
             'event_id' => ['required', 'uuid'],

@@ -12,6 +12,8 @@ use App\Http\Data\Admin\Manage\Roles\AdminRoleData;
 use App\Models\Account;
 use App\Models\Role;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Inertia\Response;
 
 class RoleAccountController extends WebController
 {
@@ -19,7 +21,7 @@ class RoleAccountController extends WebController
     use RendersAdminLists;
     use SortsAdminLists;
 
-    public function index(Request $request, Role $role)
+    public function index(Request $request, Role $role): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::ROLES_VIEW);
 

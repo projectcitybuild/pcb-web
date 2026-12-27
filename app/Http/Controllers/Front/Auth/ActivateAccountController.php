@@ -8,12 +8,13 @@ use App\Domains\Activation\UseCases\ActivateUnverifiedAccount;
 use App\Domains\Activation\UseCases\SendActivationEmail;
 use App\Http\Controllers\WebController;
 use App\Http\Routes\RoutesWebFront;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 final class ActivateAccountController extends WebController
 {
-    public function show(Request $request)
+    public function show(Request $request): View
     {
         return view('front.pages.auth.activate.verify-mail')
             ->with('email', $request->user()->email);
@@ -47,7 +48,7 @@ final class ActivateAccountController extends WebController
     public function resendMail(
         Request $request,
         SendActivationEmail $sendActivationEmail,
-    ) {
+    ): RedirectResponse {
         $account = $request->user();
         if ($account === null) {
             abort(401);

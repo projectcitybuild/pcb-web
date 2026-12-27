@@ -12,7 +12,10 @@ use App\Http\Data\Admin\Manage\Events\AdminEventEditPageData;
 use App\Http\Requests\Admin\Manage\EventRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Event;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Inertia\Response;
 
 class EventController extends WebController
 {
@@ -20,7 +23,7 @@ class EventController extends WebController
     use RendersAdminLists;
     use SortsAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::EVENTS_VIEW);
 
@@ -49,14 +52,14 @@ class EventController extends WebController
         );
     }
 
-    public function create()
+    public function create(): Response
     {
         $this->requires(WebManagePermission::EVENTS_EDIT);
 
         return $this->inertiaRender('Events/EventCreate');
     }
 
-    public function store(EventRequest $request)
+    public function store(EventRequest $request): RedirectResponse
     {
         Event::create($request->validated());
 
@@ -64,7 +67,7 @@ class EventController extends WebController
             ->with(['success' => 'Event created successfully.']);
     }
 
-    public function edit(Event $event)
+    public function edit(Event $event): Response
     {
         $this->requires(WebManagePermission::EVENTS_EDIT);
 
@@ -75,7 +78,7 @@ class EventController extends WebController
         ));
     }
 
-    public function update(EventRequest $request, Event $event)
+    public function update(EventRequest $request, Event $event): RedirectResponse
     {
         $event->update($request->validated());
 
@@ -83,7 +86,7 @@ class EventController extends WebController
             ->with(['success' => 'Event updated successfully.']);
     }
 
-    public function destroy(Event $event)
+    public function destroy(Event $event): RedirectResponse
     {
         $this->requires(WebManagePermission::EVENTS_EDIT);
 

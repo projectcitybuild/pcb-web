@@ -6,6 +6,8 @@ use Admin9\OidcServer\Contracts\AuthenticationRecorder;
 use App\Http\Controllers\WebController;
 use App\Http\Middleware\MfaAuthenticated;
 use App\Http\Routes\RoutesWebFront;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Session;
@@ -17,12 +19,12 @@ class MfaLoginGateController extends WebController
         private Google2FA $google2FA
     ) {}
 
-    public function show()
+    public function show(): View
     {
         return view('front.pages.auth.mfa.mfa');
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $request->validate([
             'code' => 'required|numeric',

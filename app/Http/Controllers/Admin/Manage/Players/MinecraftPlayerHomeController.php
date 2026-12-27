@@ -8,12 +8,13 @@ use App\Http\Controllers\WebController;
 use App\Http\Data\Admin\Manage\Homes\AdminHomeData;
 use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class MinecraftPlayerHomeController extends WebController
 {
     use AuthorizesPermissions;
 
-    public function index(MinecraftPlayer $player)
+    public function index(MinecraftPlayer $player): LengthAwarePaginator
     {
         $this->requires(WebManagePermission::HOMES_VIEW);
 

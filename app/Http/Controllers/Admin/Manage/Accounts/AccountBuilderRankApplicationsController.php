@@ -8,12 +8,13 @@ use App\Http\Controllers\WebController;
 use App\Http\Data\Admin\Review\BuilderRanks\AdminBuilderRankApplicationData;
 use App\Models\Account;
 use App\Models\BuilderRankApplication;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class AccountBuilderRankApplicationsController extends WebController
 {
     use AuthorizesPermissions;
 
-    public function index(Account $account)
+    public function index(Account $account): LengthAwarePaginator
     {
         $this->requires(WebManagePermission::ACCOUNTS_VIEW);
 

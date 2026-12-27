@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\v3\Server;
 use App\Domains\MinecraftPim\Services\OpAuditService;
 use App\Http\Controllers\ApiController;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 final class MinecraftOpAuditController extends ApiController
 {
@@ -12,7 +13,7 @@ final class MinecraftOpAuditController extends ApiController
         private readonly OpAuditService $opAuditService,
     ) {}
 
-    public function store(Request $request)
+    public function store(Request $request): Response
     {
         // The column holds 191 characters and the service may prefix the command with "/".
         $validated = collect($request->validate([

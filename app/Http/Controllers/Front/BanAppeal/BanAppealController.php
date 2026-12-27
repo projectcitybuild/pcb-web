@@ -6,13 +6,14 @@ use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebReviewPermission;
 use App\Http\Controllers\WebController;
 use App\Models\BanAppeal;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class BanAppealController extends WebController
 {
     use AuthorizesPermissions;
 
-    public function show(BanAppeal $banAppeal, Request $request)
+    public function show(BanAppeal $banAppeal, Request $request): View
     {
         if (! $this->canView($banAppeal, $request)) {
             abort(403);

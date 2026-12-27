@@ -12,7 +12,9 @@ use App\Http\Controllers\WebController;
 use App\Http\Data\Admin\Manage\Accounts\AdminAccountDeletionArchivePageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Response;
 
 final class AccountDeletionController extends WebController
 {
@@ -22,7 +24,7 @@ final class AccountDeletionController extends WebController
     /**
      * Cancels a deletion that has not been scrubbed yet.
      */
-    public function destroy(Request $request, Account $account, CancelAccountDeletion $cancelAccountDeletion)
+    public function destroy(Request $request, Account $account, CancelAccountDeletion $cancelAccountDeletion): RedirectResponse
     {
         $this->requires(WebManagePermission::ACCOUNTS_DELETE);
 
@@ -39,7 +41,7 @@ final class AccountDeletionController extends WebController
             ->with(['success' => 'Deletion cancelled']);
     }
 
-    public function show(Account $account, AuditEventRecorder $auditEventRecorder)
+    public function show(Account $account, AuditEventRecorder $auditEventRecorder): Response
     {
         $this->requires(WebManagePermission::ACCOUNTS_VIEW_ARCHIVE);
 

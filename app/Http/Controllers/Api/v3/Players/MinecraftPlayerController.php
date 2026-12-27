@@ -13,12 +13,12 @@ use Illuminate\Validation\Rule;
 
 class MinecraftPlayerController
 {
-    public function show(Request $request, MinecraftUUID $uuid)
+    public function show(Request $request, MinecraftUUID $uuid): MinecraftPlayerData
     {
         return MinecraftPlayerData::fromModel(MinecraftPlayer::whereUuid($uuid)->firstOrFail());
     }
 
-    public function update(Request $request, MinecraftUUID $uuid, MinecraftWorldResolver $worlds)
+    public function update(Request $request, MinecraftUUID $uuid, MinecraftWorldResolver $worlds): MinecraftPlayerData
     {
         $validated = collect($request->validate([
             'alias' => ['nullable'],

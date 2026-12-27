@@ -12,6 +12,8 @@ use App\Http\Controllers\WebController;
 use App\Http\Requests\Front\BuilderRankApplicationRequest;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\BuilderRankApplication;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 final class BuilderRankApplicationController extends WebController
@@ -21,7 +23,7 @@ final class BuilderRankApplicationController extends WebController
     public function show(
         Request $request,
         BuilderRankApplication $application,
-    ) {
+    ): View {
         if (
             $request->user()->id !== $application->account_id &&
             ! $this->can(WebReviewPermission::BUILD_RANK_APPS_VIEW)
@@ -35,7 +37,7 @@ final class BuilderRankApplicationController extends WebController
 
     public function create(
         Request $request,
-    ) {
+    ): View|RedirectResponse {
         $minecraftUsername = $request->user()
             ?->minecraftAccount
             ?->first()
@@ -57,7 +59,7 @@ final class BuilderRankApplicationController extends WebController
     public function store(
         BuilderRankApplicationRequest $request,
         CreateBuildRankApplication $createBuildRankApplication,
-    ) {
+    ): RedirectResponse {
         $validated = $request->validated();
         $account = $request->user();
 

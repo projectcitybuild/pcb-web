@@ -9,6 +9,7 @@ use App\Domains\MinecraftRegistration\Data\MinecraftRegistrationExpiredException
 use App\Domains\MinecraftRegistration\UseCases\SendMinecraftRegisterCodeEmail;
 use App\Domains\MinecraftRegistration\UseCases\VerifyMinecraftRegistration;
 use App\Http\Controllers\ApiController;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -17,7 +18,7 @@ final class MinecraftRegisterController extends ApiController
     public function store(
         Request $request,
         SendMinecraftRegisterCodeEmail $createMinecraftRegistration,
-    ) {
+    ): JsonResponse {
         $validated = collect($request->validate([
             'email' => ['required', 'email', new NotAwaitingDeletion],
             'alias' => ['required', 'string'],
@@ -36,7 +37,7 @@ final class MinecraftRegisterController extends ApiController
     public function update(
         Request $request,
         VerifyMinecraftRegistration $verifyMinecraftRegistration,
-    ) {
+    ): JsonResponse {
         $validated = collect($request->validate([
             'uuid' => ['required', new MinecraftUUIDRule],
             'code' => ['required'],

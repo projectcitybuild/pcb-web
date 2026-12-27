@@ -17,7 +17,7 @@ final class MinecraftPlayerHomeLimitController extends ApiController
     /**
      * @response array{current: int, max: int, sources: array<string, int>}
      */
-    public function __invoke(Request $request, MinecraftUUID $minecraftUUID)
+    public function __invoke(Request $request, MinecraftUUID $minecraftUUID): array
     {
         $player = MinecraftPlayer::whereUuid($minecraftUUID)->first();
         abort_if($player === null, 404, 'Player not found');

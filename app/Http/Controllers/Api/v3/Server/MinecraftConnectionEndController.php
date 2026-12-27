@@ -9,11 +9,12 @@ use App\Domains\MinecraftWorlds\Services\MinecraftWorldResolver;
 use App\Http\Controllers\ApiController;
 use App\Http\Middleware\RequireServerToken;
 use App\Models\MinecraftPlayer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 final class MinecraftConnectionEndController extends ApiController
 {
-    public function __invoke(Request $request, MinecraftPlayerPresence $presence, MinecraftWorldResolver $worlds)
+    public function __invoke(Request $request, MinecraftPlayerPresence $presence, MinecraftWorldResolver $worlds): JsonResponse
     {
         $validated = collect($request->validate([
             'uuid' => ['required', new MinecraftUUIDRule],

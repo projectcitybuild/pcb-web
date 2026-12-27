@@ -16,7 +16,7 @@ use Illuminate\Validation\ValidationException;
 
 final class MinecraftBuildVoteController extends ApiController
 {
-    public function store(Request $request, MinecraftBuild $build)
+    public function store(Request $request, MinecraftBuild $build): MinecraftBuildData
     {
         $input = $request->validate([
             'player_uuid' => ['required', new MinecraftUUIDRule],
@@ -55,7 +55,7 @@ final class MinecraftBuildVoteController extends ApiController
         return MinecraftBuildData::fromModel($build->refresh());
     }
 
-    public function destroy(Request $request, MinecraftBuild $build)
+    public function destroy(Request $request, MinecraftBuild $build): MinecraftBuildData
     {
         $input = $request->validate([
             'player_uuid' => ['required', new MinecraftUUIDRule],

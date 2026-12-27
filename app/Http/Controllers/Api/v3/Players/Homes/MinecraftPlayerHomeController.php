@@ -12,6 +12,7 @@ use App\Http\Controllers\ApiController;
 use App\Http\Data\Api\v3\Players\Homes\MinecraftHomeData;
 use App\Models\MinecraftHome;
 use App\Models\MinecraftPlayer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -41,7 +42,7 @@ final class MinecraftPlayerHomeController extends ApiController
      *     total: int
      * }
      */
-    public function index(Request $request, MinecraftUUID $minecraftUUID)
+    public function index(Request $request, MinecraftUUID $minecraftUUID): array
     {
         $validated = $request->validate([
             ...$this->paginationRules,
@@ -63,13 +64,13 @@ final class MinecraftPlayerHomeController extends ApiController
         Request $request,
         MinecraftUUID $minecraftUUID,
         MinecraftHome $home,
-    ) {
+    ): MinecraftHomeData {
         $player = MinecraftPlayer::whereUuid($minecraftUUID)->firstOrFail();
 
         return MinecraftHomeData::fromModel($this->homeService->show($home, $player));
     }
 
-    public function store(Request $request, MinecraftUUID $minecraftUUID)
+    public function store(Request $request, MinecraftUUID $minecraftUUID): MinecraftHomeData
     {
         $validated = $request->validate([
             'name' => ['required', 'string'],
@@ -95,7 +96,7 @@ final class MinecraftPlayerHomeController extends ApiController
         Request $request,
         MinecraftUUID $minecraftUUID,
         MinecraftHome $home,
-    ) {
+    ): MinecraftHomeData {
         $validated = $request->validate([
             'name' => ['required', 'string'],
             ...$this->worldUuidCoordinateRules,
@@ -115,7 +116,7 @@ final class MinecraftPlayerHomeController extends ApiController
         Request $request,
         MinecraftUUID $minecraftUUID,
         MinecraftHome $home,
-    ) {
+    ): JsonResponse {
         $player = MinecraftPlayer::whereUuid($minecraftUUID)->firstOrFail();
 
         $this->homeService->delete($home, $player);

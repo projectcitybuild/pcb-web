@@ -9,11 +9,13 @@ use App\Http\Requests\Front\Auth\ResetPasswordRequest;
 use App\Http\Requests\Front\Auth\SendPasswordEmailRequest;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\PasswordReset;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 final class PasswordResetController extends WebController
 {
-    public function create()
+    public function create(): View
     {
         return view('front.pages.auth.password-reset.form');
     }
@@ -21,7 +23,7 @@ final class PasswordResetController extends WebController
     public function store(
         SendPasswordEmailRequest $request,
         SendPasswordResetEmail $sendPasswordResetEmail,
-    ) {
+    ): RedirectResponse {
         $input = $request->validated();
 
         $sendPasswordResetEmail->execute(email: $input['email']);
@@ -31,7 +33,7 @@ final class PasswordResetController extends WebController
             ->with(['success' => 'If an account exists for that email address, password reset instructions have been sent.']);
     }
 
-    public function edit(Request $request)
+    public function edit(Request $request): View|RedirectResponse
     {
         $token = $request->query->get('token');
 
@@ -59,7 +61,7 @@ final class PasswordResetController extends WebController
     public function update(
         ResetPasswordRequest $request,
         ResetAccountPassword $resetAccountPassword,
-    ) {
+    ): RedirectResponse {
         $input = $request->validated();
 
         $resetAccountPassword->execute(

@@ -6,12 +6,13 @@ use App\Domains\HoneyPot\Rules\HoneyPotRule;
 use App\Http\Controllers\WebController;
 use App\Http\Filters\LikeFilter;
 use App\Models\GamePlayerBan;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Pipeline;
 
 class BanAppealSearchController extends WebController
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $validated = collect($request->validate([
             'query' => ['nullable', 'string'],

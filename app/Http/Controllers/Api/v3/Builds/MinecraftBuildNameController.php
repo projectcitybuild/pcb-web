@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\v3\Builds;
 
 use App\Http\Controllers\ApiController;
 use App\Models\MinecraftBuild;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 
 final class MinecraftBuildNameController extends ApiController
@@ -11,7 +12,7 @@ final class MinecraftBuildNameController extends ApiController
     /**
      * @response list<array{id: int, name: string}>
      */
-    public function index(Request $request)
+    public function index(Request $request): Collection
     {
         return MinecraftBuild::get(['id', 'name']);
     }

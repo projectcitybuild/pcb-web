@@ -17,9 +17,12 @@ use App\Http\Data\Admin\Manage\Bans\AdminIPBanEditPageData;
 use App\Http\Requests\Admin\Manage\IPBanRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\GameIPBan;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
+use Inertia\Response;
 
 class GameIPBanController extends WebController
 {
@@ -31,7 +34,7 @@ class GameIPBanController extends WebController
         private readonly IPBanService $ipBanService,
     ) {}
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::IP_BANS_VIEW);
 
@@ -60,14 +63,14 @@ class GameIPBanController extends WebController
         );
     }
 
-    public function create(Request $request)
+    public function create(Request $request): Response
     {
         $this->requires(WebManagePermission::IP_BANS_EDIT);
 
         return $this->inertiaRender('IPBans/IPBanCreate');
     }
 
-    public function store(IPBanRequest $request)
+    public function store(IPBanRequest $request): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -87,7 +90,7 @@ class GameIPBanController extends WebController
             ->with(['success' => 'Ban created successfully']);
     }
 
-    public function edit(GameIPBan $ipBan)
+    public function edit(GameIPBan $ipBan): Response
     {
         $this->requires(WebManagePermission::IP_BANS_EDIT);
 
@@ -98,7 +101,7 @@ class GameIPBanController extends WebController
         ));
     }
 
-    public function update(IPBanRequest $request, GameIPBan $ipBan)
+    public function update(IPBanRequest $request, GameIPBan $ipBan): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -119,7 +122,7 @@ class GameIPBanController extends WebController
             ->with(['success' => 'Ban updated successfully']);
     }
 
-    public function destroy(Request $request, GameIPBan $ipBan)
+    public function destroy(Request $request, GameIPBan $ipBan): RedirectResponse
     {
         $this->requires(WebManagePermission::IP_BANS_EDIT);
 

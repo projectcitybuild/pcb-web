@@ -7,6 +7,7 @@ use App\Domains\MinecraftBans\Services\PlayerBanService;
 use App\Domains\MinecraftEventBus\Data\MinecraftPlayerBanData;
 use App\Models\GamePlayerBan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class MinecraftPlayerBanController
 {
@@ -17,7 +18,7 @@ class MinecraftPlayerBanController
     /**
      * @response list<MinecraftPlayerBanData>
      */
-    public function index(Request $request, MinecraftUUID $uuid)
+    public function index(Request $request, MinecraftUUID $uuid): Collection
     {
         $validated = collect($request->validate([
             'only_active' => ['nullable', 'boolean'],

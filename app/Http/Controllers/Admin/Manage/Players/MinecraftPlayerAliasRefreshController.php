@@ -9,13 +9,14 @@ use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\WebController;
 use App\Http\Data\Admin\Manage\Players\AdminPlayerData;
 use App\Models\MinecraftPlayer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 
 class MinecraftPlayerAliasRefreshController extends WebController
 {
     use AuthorizesPermissions;
 
-    public function __invoke(MinecraftPlayer $player, LookupMinecraftUUID $lookupMinecraftUUID)
+    public function __invoke(MinecraftPlayer $player, LookupMinecraftUUID $lookupMinecraftUUID): JsonResponse
     {
         $this->requires(WebManagePermission::PLAYERS_EDIT);
 

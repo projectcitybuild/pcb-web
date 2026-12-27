@@ -18,10 +18,13 @@ use App\Http\Requests\Admin\Manage\PlayerRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftPlayer;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Pipeline;
 use Illuminate\Validation\ValidationException;
+use Inertia\Response;
 
 class MinecraftPlayerController extends WebController
 {
@@ -29,7 +32,7 @@ class MinecraftPlayerController extends WebController
     use RendersAdminLists;
     use SortsAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::PLAYERS_VIEW);
 
@@ -68,7 +71,7 @@ class MinecraftPlayerController extends WebController
         );
     }
 
-    public function show(MinecraftPlayer $player)
+    public function show(MinecraftPlayer $player): Response
     {
         $this->requires(WebManagePermission::PLAYERS_VIEW);
 
@@ -79,7 +82,7 @@ class MinecraftPlayerController extends WebController
         ));
     }
 
-    public function create()
+    public function create(): Response
     {
         $this->requires(WebManagePermission::PLAYERS_EDIT);
 
@@ -90,7 +93,7 @@ class MinecraftPlayerController extends WebController
         PlayerRequest $request,
         LookupMinecraftUUID $lookupMinecraftUUID,
         ChangePlayerAccount $changePlayerAccount,
-    ) {
+    ): RedirectResponse {
         $validated = $request->validated();
 
         $uuid = MinecraftUUID::tryParse($validated['uuid']);
@@ -110,7 +113,7 @@ class MinecraftPlayerController extends WebController
             ->with(['success' => 'Player created successfully.']);
     }
 
-    public function edit(MinecraftPlayer $player)
+    public function edit(MinecraftPlayer $player): Response
     {
         $this->requires(WebManagePermission::PLAYERS_EDIT);
 
@@ -119,7 +122,7 @@ class MinecraftPlayerController extends WebController
         ));
     }
 
-    public function update(PlayerRequest $request, MinecraftPlayer $player, ChangePlayerAccount $changePlayerAccount)
+    public function update(PlayerRequest $request, MinecraftPlayer $player, ChangePlayerAccount $changePlayerAccount): RedirectResponse
     {
         $validated = $request->validated();
         // Players are stored and looked up by trimmed UUID, so a dashed UUID would no longer match the player.

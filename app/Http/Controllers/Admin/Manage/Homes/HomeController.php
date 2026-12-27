@@ -23,7 +23,9 @@ use App\Models\MinecraftPlayer;
 use App\Models\MinecraftWorld;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\ValidationException;
+use Inertia\Response;
 
 class HomeController extends WebController
 {
@@ -36,7 +38,7 @@ class HomeController extends WebController
         private readonly HomeService $homeService,
     ) {}
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::HOMES_VIEW);
 
@@ -74,7 +76,7 @@ class HomeController extends WebController
         );
     }
 
-    public function create(Request $request)
+    public function create(Request $request): Response
     {
         $this->requires(WebManagePermission::HOMES_EDIT);
 
@@ -108,7 +110,7 @@ class HomeController extends WebController
             ->with(['success' => 'Home created successfully.']);
     }
 
-    public function edit(MinecraftHome $home)
+    public function edit(MinecraftHome $home): Response
     {
         $this->requires(WebManagePermission::HOMES_EDIT);
 
@@ -120,7 +122,7 @@ class HomeController extends WebController
         ));
     }
 
-    public function update(HomeRequest $request, MinecraftHome $home)
+    public function update(HomeRequest $request, MinecraftHome $home): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -146,7 +148,7 @@ class HomeController extends WebController
             ->with(['success' => 'Home updated successfully.']);
     }
 
-    public function destroy(Request $request, MinecraftHome $home)
+    public function destroy(Request $request, MinecraftHome $home): RedirectResponse
     {
         $this->requires(WebManagePermission::HOMES_EDIT);
 

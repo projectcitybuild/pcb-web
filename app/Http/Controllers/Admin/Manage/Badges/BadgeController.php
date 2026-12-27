@@ -12,7 +12,10 @@ use App\Http\Data\Admin\Manage\Badges\AdminBadgeEditPageData;
 use App\Http\Requests\Admin\Manage\BadgeRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Badge;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Inertia\Response;
 
 class BadgeController extends WebController
 {
@@ -20,7 +23,7 @@ class BadgeController extends WebController
     use RendersAdminLists;
     use SortsAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::BADGES_VIEW);
 
@@ -51,14 +54,14 @@ class BadgeController extends WebController
         );
     }
 
-    public function create(Request $request)
+    public function create(Request $request): Response
     {
         $this->requires(WebManagePermission::BADGES_EDIT);
 
         return $this->inertiaRender('Badges/BadgeCreate');
     }
 
-    public function store(BadgeRequest $request)
+    public function store(BadgeRequest $request): RedirectResponse
     {
         Badge::create($request->validated());
 
@@ -66,7 +69,7 @@ class BadgeController extends WebController
             ->with(['success' => 'Badge created successfully.']);
     }
 
-    public function edit(Badge $badge)
+    public function edit(Badge $badge): Response
     {
         $this->requires(WebManagePermission::BADGES_EDIT);
 
@@ -75,7 +78,7 @@ class BadgeController extends WebController
         ));
     }
 
-    public function update(BadgeRequest $request, Badge $badge)
+    public function update(BadgeRequest $request, Badge $badge): RedirectResponse
     {
         $badge->update($request->validated());
 
@@ -83,7 +86,7 @@ class BadgeController extends WebController
             ->with(['success' => 'Badge updated successfully.']);
     }
 
-    public function destroy(Request $request, Badge $badge)
+    public function destroy(Request $request, Badge $badge): RedirectResponse
     {
         $this->requires(WebManagePermission::BADGES_EDIT);
 

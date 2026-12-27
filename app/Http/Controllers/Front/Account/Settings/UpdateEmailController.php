@@ -10,12 +10,13 @@ use App\Http\Requests\Front\Account\AccountChangeEmailRequest;
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
 use App\Models\EmailChange;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 final class UpdateEmailController extends WebController
 {
-    public function show(Request $request)
+    public function show(Request $request): View
     {
         return view('front.pages.account.settings.update-email');
     }
@@ -41,7 +42,7 @@ final class UpdateEmailController extends WebController
     public function update(
         Request $request,
         UpdateAccountEmail $updateAccountEmail
-    ) {
+    ): RedirectResponse {
         $token = $request->query->get('token');
         $account = $request->user();
 

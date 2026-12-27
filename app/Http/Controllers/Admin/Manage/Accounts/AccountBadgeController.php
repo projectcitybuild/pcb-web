@@ -11,15 +11,17 @@ use App\Http\Data\Admin\Manage\Accounts\AdminAccountBadgeSelectPageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\Badge;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Inertia\Response;
 
 class AccountBadgeController
 {
     use AuthorizesPermissions;
     use RendersAdminApp;
 
-    public function index(Request $request, Account $account)
+    public function index(Request $request, Account $account): Response
     {
         $this->requires(WebManagePermission::ACCOUNTS_VIEW);
 
@@ -33,7 +35,7 @@ class AccountBadgeController
         ));
     }
 
-    public function update(Request $request, Account $account)
+    public function update(Request $request, Account $account): RedirectResponse
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
 

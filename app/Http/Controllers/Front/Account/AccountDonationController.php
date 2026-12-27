@@ -4,11 +4,12 @@ namespace App\Http\Controllers\Front\Account;
 
 use App\Http\Controllers\WebController;
 use App\Models\DonationPerk;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 final class AccountDonationController extends WebController
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $user = $request->user();
         $user->load([

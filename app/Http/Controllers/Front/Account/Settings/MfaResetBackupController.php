@@ -4,13 +4,14 @@ namespace App\Http\Controllers\Front\Account\Settings;
 
 use App\Domains\Mfa\Notifications\MfaBackupCodeRegeneratedNotification;
 use App\Http\Controllers\WebController;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 
 class MfaResetBackupController extends WebController
 {
-    public function show(Request $request)
+    public function show(Request $request): View
     {
         if (! $request->user()->is_totp_enabled) {
             abort(403);
@@ -19,7 +20,7 @@ class MfaResetBackupController extends WebController
         return view('front.pages.account.settings.mfa-backup-refresh');
     }
 
-    public function update(Request $request)
+    public function update(Request $request): View
     {
         if (! $request->user()->is_totp_enabled) {
             abort(403);

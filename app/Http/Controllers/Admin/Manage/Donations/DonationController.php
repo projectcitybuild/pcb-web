@@ -14,9 +14,12 @@ use App\Http\Data\Admin\Manage\Donations\AdminDonationPageData;
 use App\Http\Requests\Admin\Manage\DonationRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Donation;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
+use Inertia\Response;
 
 class DonationController extends WebController
 {
@@ -24,7 +27,7 @@ class DonationController extends WebController
     use RendersAdminLists;
     use SortsAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::DONATIONS_VIEW);
 
@@ -53,7 +56,7 @@ class DonationController extends WebController
         );
     }
 
-    public function show(Donation $donation)
+    public function show(Donation $donation): Response
     {
         $this->requires(WebManagePermission::DONATIONS_VIEW);
 
@@ -64,14 +67,14 @@ class DonationController extends WebController
         ));
     }
 
-    public function create(Request $request)
+    public function create(Request $request): Response
     {
         $this->requires(WebManagePermission::DONATIONS_EDIT);
 
         return $this->inertiaRender('Donations/DonationCreate');
     }
 
-    public function store(DonationRequest $request)
+    public function store(DonationRequest $request): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -86,7 +89,7 @@ class DonationController extends WebController
             ->with(['success' => 'Donation created successfully.']);
     }
 
-    public function edit(Donation $donation)
+    public function edit(Donation $donation): Response
     {
         $this->requires(WebManagePermission::DONATIONS_EDIT);
 
@@ -95,7 +98,7 @@ class DonationController extends WebController
         ));
     }
 
-    public function update(DonationRequest $request, Donation $donation)
+    public function update(DonationRequest $request, Donation $donation): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -110,7 +113,7 @@ class DonationController extends WebController
             ->with(['success' => 'Donation updated successfully.']);
     }
 
-    public function destroy(Request $request, Donation $donation)
+    public function destroy(Request $request, Donation $donation): RedirectResponse
     {
         $this->requires(WebManagePermission::DONATIONS_EDIT);
 

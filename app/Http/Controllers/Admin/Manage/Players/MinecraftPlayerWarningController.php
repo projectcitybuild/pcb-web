@@ -8,12 +8,13 @@ use App\Http\Controllers\WebController;
 use App\Http\Data\Admin\Manage\Warnings\AdminPlayerWarningData;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerWarning;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class MinecraftPlayerWarningController extends WebController
 {
     use AuthorizesPermissions;
 
-    public function index(MinecraftPlayer $player)
+    public function index(MinecraftPlayer $player): LengthAwarePaginator
     {
         $this->requires(WebManagePermission::WARNINGS_VIEW);
 

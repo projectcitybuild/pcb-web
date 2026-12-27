@@ -12,6 +12,8 @@ use App\Http\Data\Admin\Manage\Accounts\AdminAccountData;
 use App\Models\Account;
 use App\Models\Badge;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Inertia\Response;
 
 class BadgeAccountsController extends WebController
 {
@@ -19,7 +21,7 @@ class BadgeAccountsController extends WebController
     use RendersAdminLists;
     use SortsAdminLists;
 
-    public function index(Request $request, Badge $badge)
+    public function index(Request $request, Badge $badge): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::BADGES_VIEW);
 

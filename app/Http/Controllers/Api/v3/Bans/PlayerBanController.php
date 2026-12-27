@@ -17,6 +17,7 @@ use App\Http\Middleware\RequireServerToken;
 use Dedoc\Scramble\Attributes\BodyParameter;
 use Dedoc\Scramble\Attributes\IgnoreResponse;
 use Dedoc\Scramble\Attributes\Response as OpenApiResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
@@ -45,7 +46,7 @@ final class PlayerBanController extends ApiController
     #[BodyParameter('payload.state_version', description: 'Required for ban.unban events.', type: 'non-negative-int', format: 'int64')]
     #[OpenApiResponse(status: 200, description: 'The result of a versioned event. A ban.create event without a state_version returns the ban itself.', type: PlayerBanEventResultData::class)]
     #[IgnoreResponse(202)]
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $event = $request->validate([
             'event_id' => ['required', 'uuid'],
@@ -165,7 +166,7 @@ final class PlayerBanController extends ApiController
     }
 
     #[OpenApiResponse(status: 200, type: MinecraftPlayerBanData::class)]
-    public function update(Request $request, int $banId)
+    public function update(Request $request, int $banId): array
     {
         $validated = collect($request->validate([
             'banned_uuid' => ['required', new MinecraftUUIDRule],
@@ -201,7 +202,7 @@ final class PlayerBanController extends ApiController
         ))->toArray();
     }
 
-    public function delete(Request $request, int $banId)
+    public function delete(Request $request, int $banId): JsonResponse
     {
         $this->playerBanService->delete(id: $banId);
 

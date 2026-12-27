@@ -13,7 +13,9 @@ use App\Http\Data\Admin\Manage\Accounts\AdminAccountPlayerSelectPageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Response;
 
 class AccountPlayerController extends WebController
 {
@@ -24,7 +26,7 @@ class AccountPlayerController extends WebController
         private readonly ChangePlayerAccount $changePlayerAccount,
     ) {}
 
-    public function create(Request $request, Account $account)
+    public function create(Request $request, Account $account): Response
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
 
@@ -33,7 +35,7 @@ class AccountPlayerController extends WebController
         ));
     }
 
-    public function store(Request $request, Account $account)
+    public function store(Request $request, Account $account): RedirectResponse
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
 
@@ -51,7 +53,7 @@ class AccountPlayerController extends WebController
             ->with(['success' => 'Player linked successfully.']);
     }
 
-    public function destroy(Request $request, Account $account, MinecraftPlayer $player)
+    public function destroy(Request $request, Account $account, MinecraftPlayer $player): RedirectResponse
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
 

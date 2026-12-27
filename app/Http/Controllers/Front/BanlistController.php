@@ -65,7 +65,7 @@ final class BanlistController extends WebController
         return view('front.pages.bans.index', compact('bans', 'query'));
     }
 
-    public function show(Request $request, GamePlayerBan $ban)
+    public function show(Request $request, GamePlayerBan $ban): View
     {
         return view('front.pages.bans.show', compact('ban'));
     }

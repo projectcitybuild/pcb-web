@@ -12,15 +12,17 @@ use App\Http\Data\Admin\Manage\Permissions\AdminPermissionData;
 use App\Http\Data\Admin\Manage\Roles\AdminRolePermissionSelectPageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Role;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Inertia\Response;
 
 class RolePermissionController extends WebController
 {
     use AuthorizesPermissions;
     use RendersAdminApp;
 
-    public function index(Request $request, Role $role)
+    public function index(Request $request, Role $role): Response
     {
         $this->requires(WebManagePermission::PERMISSIONS_ASSIGN);
 
@@ -37,7 +39,7 @@ class RolePermissionController extends WebController
         ));
     }
 
-    public function update(Request $request, Role $role, UpdateRolePermissions $updateRolePermissions)
+    public function update(Request $request, Role $role, UpdateRolePermissions $updateRolePermissions): RedirectResponse
     {
         $this->requires(WebManagePermission::PERMISSIONS_ASSIGN);
 

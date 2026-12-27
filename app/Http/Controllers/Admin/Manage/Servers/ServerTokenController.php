@@ -15,7 +15,9 @@ use App\Http\Requests\Admin\Manage\ServerTokenRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Server;
 use App\Models\ServerToken;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Response;
 
 class ServerTokenController extends WebController
 {
@@ -25,7 +27,7 @@ class ServerTokenController extends WebController
 
     private const REVEALED_TOKEN_SESSION_KEY = 'revealed_server_token';
 
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $this->requires(WebManagePermission::SERVER_TOKENS_VIEW);
 
@@ -50,7 +52,7 @@ class ServerTokenController extends WebController
         ));
     }
 
-    public function create(Request $request)
+    public function create(Request $request): Response
     {
         $this->requires(WebManagePermission::SERVER_TOKENS_EDIT);
 
@@ -59,7 +61,7 @@ class ServerTokenController extends WebController
         ));
     }
 
-    public function store(ServerTokenRequest $request)
+    public function store(ServerTokenRequest $request): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -75,7 +77,7 @@ class ServerTokenController extends WebController
             ]);
     }
 
-    public function edit(ServerToken $serverToken)
+    public function edit(ServerToken $serverToken): Response
     {
         $this->requires(WebManagePermission::SERVER_TOKENS_EDIT);
 
@@ -85,7 +87,7 @@ class ServerTokenController extends WebController
         ));
     }
 
-    public function update(ServerTokenRequest $request, ServerToken $serverToken)
+    public function update(ServerTokenRequest $request, ServerToken $serverToken): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -97,7 +99,7 @@ class ServerTokenController extends WebController
             ->with(['success' => 'Server token updated successfully.']);
     }
 
-    public function destroy(Request $request, ServerToken $serverToken)
+    public function destroy(Request $request, ServerToken $serverToken): RedirectResponse
     {
         $this->requires(WebManagePermission::SERVER_TOKENS_EDIT);
 

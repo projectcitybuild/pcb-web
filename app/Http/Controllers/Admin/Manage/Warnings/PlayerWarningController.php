@@ -14,7 +14,10 @@ use App\Http\Requests\Admin\Manage\WarningRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftPlayer;
 use App\Models\PlayerWarning;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Inertia\Response;
 
 class PlayerWarningController extends WebController
 {
@@ -22,7 +25,7 @@ class PlayerWarningController extends WebController
     use RendersAdminLists;
     use SortsAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::WARNINGS_VIEW);
 
@@ -50,14 +53,14 @@ class PlayerWarningController extends WebController
         );
     }
 
-    public function create(Request $request)
+    public function create(Request $request): Response
     {
         $this->requires(WebManagePermission::WARNINGS_EDIT);
 
         return $this->inertiaRender('Warnings/WarningCreate');
     }
 
-    public function store(WarningRequest $request)
+    public function store(WarningRequest $request): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -75,7 +78,7 @@ class PlayerWarningController extends WebController
             ->with(['success' => 'Warning created successfully.']);
     }
 
-    public function edit(PlayerWarning $warning)
+    public function edit(PlayerWarning $warning): Response
     {
         $this->requires(WebManagePermission::WARNINGS_EDIT);
 
@@ -86,7 +89,7 @@ class PlayerWarningController extends WebController
         ));
     }
 
-    public function update(WarningRequest $request, PlayerWarning $warning)
+    public function update(WarningRequest $request, PlayerWarning $warning): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -104,7 +107,7 @@ class PlayerWarningController extends WebController
             ->with(['success' => 'Warning updated successfully.']);
     }
 
-    public function destroy(Request $request, PlayerWarning $warning)
+    public function destroy(Request $request, PlayerWarning $warning): RedirectResponse
     {
         $this->requires(WebManagePermission::WARNINGS_EDIT);
 

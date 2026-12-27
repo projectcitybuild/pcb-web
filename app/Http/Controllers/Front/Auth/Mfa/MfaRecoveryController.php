@@ -6,17 +6,19 @@ use App\Domains\Login\UseCases\LogoutAccount;
 use App\Domains\Mfa\Notifications\MfaBackupCodeUsedNotification;
 use App\Http\Controllers\WebController;
 use App\Http\Routes\RoutesWebFront;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 
 class MfaRecoveryController extends WebController
 {
-    public function show(Request $request)
+    public function show(Request $request): View
     {
         return view('front.pages.auth.mfa.recover');
     }
 
-    public function destroy(Request $request, LogoutAccount $logoutService)
+    public function destroy(Request $request, LogoutAccount $logoutService): RedirectResponse
     {
         $validated = $request->validate([
             'backup_code' => ['required', 'string'],

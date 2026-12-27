@@ -19,6 +19,8 @@ use App\Models\MinecraftWarp;
 use App\Models\MinecraftWorld;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Inertia\Response;
 
 class MinecraftWarpController extends WebController
 {
@@ -27,7 +29,7 @@ class MinecraftWarpController extends WebController
     use SortsAdminLists;
     use ValidatesCoordinates;
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::WARPS_VIEW);
 
@@ -65,7 +67,7 @@ class MinecraftWarpController extends WebController
         );
     }
 
-    public function create(Request $request)
+    public function create(Request $request): Response
     {
         $this->requires(WebManagePermission::WARPS_EDIT);
 
@@ -84,7 +86,7 @@ class MinecraftWarpController extends WebController
             ->with(['success' => 'Warp created successfully.']);
     }
 
-    public function edit(MinecraftWarp $warp)
+    public function edit(MinecraftWarp $warp): Response
     {
         $this->requires(WebManagePermission::WARPS_EDIT);
 
@@ -94,7 +96,7 @@ class MinecraftWarpController extends WebController
         ));
     }
 
-    public function update(WarpRequest $request, MinecraftWarp $warp, MinecraftWorldResolver $worlds)
+    public function update(WarpRequest $request, MinecraftWarp $warp, MinecraftWorldResolver $worlds): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -104,7 +106,7 @@ class MinecraftWarpController extends WebController
             ->with(['success' => 'Warp updated successfully.']);
     }
 
-    public function destroy(Request $request, MinecraftWarp $warp)
+    public function destroy(Request $request, MinecraftWarp $warp): RedirectResponse
     {
         $this->requires(WebManagePermission::WARPS_EDIT);
 

@@ -14,14 +14,17 @@ use App\Http\Routes\RoutesWebFront;
 use App\Models\ShopItem;
 use App\Models\StripeProduct;
 use Illuminate\Contracts\Database\Eloquent\Builder;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Laravel\Cashier\Checkout;
 
 final class ShopController extends WebController
 {
     private const string OTHER_SECTION = 'Other perks';
 
-    public function index(Request $request, ItemAvailabilityChecker $availabilityChecker, AccountAvatarUuid $avatars)
+    public function index(Request $request, ItemAvailabilityChecker $availabilityChecker, AccountAvatarUuid $avatars): View
     {
         $items = ShopItem::where('is_listed', true)
             ->with(['perks.perk.cosmetics' => fn (Builder $query) => $query->orderBy('sort_order'), 'perks.perk.cosmetics.publishedRevision'])
@@ -69,7 +72,7 @@ final class ShopController extends WebController
         return $position === false ? count($order) : $position;
     }
 
-    public function success()
+    public function success(): View
     {
         return view('front.pages.shop.shop-thanks');
     }
@@ -77,7 +80,7 @@ final class ShopController extends WebController
     /**
      * Starts a payment of real money for in-game currency.
      */
-    public function checkout(Request $request, BeginCurrencyCheckout $beginCurrencyCheckout)
+    public function checkout(Request $request, BeginCurrencyCheckout $beginCurrencyCheckout): Checkout|RedirectResponse
     {
         $account = $request->user();
         if ($account === null) {
@@ -98,7 +101,7 @@ final class ShopController extends WebController
     /**
      * Buys an item with in-game currency.
      */
-    public function buy(Request $request, BuyShopItem $buyShopItem)
+    public function buy(Request $request, BuyShopItem $buyShopItem): RedirectResponse
     {
         $account = $request->user();
         if ($account === null) {

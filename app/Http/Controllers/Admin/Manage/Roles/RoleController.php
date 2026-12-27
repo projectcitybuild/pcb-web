@@ -16,6 +16,7 @@ use App\Models\Role;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class RoleController extends WebController
 {
@@ -23,7 +24,7 @@ class RoleController extends WebController
     use RendersAdminApp;
     use SortsAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $this->requires(WebManagePermission::ROLES_VIEW);
 
@@ -70,7 +71,7 @@ class RoleController extends WebController
         ]);
     }
 
-    public function create(Request $request)
+    public function create(Request $request): Response
     {
         $this->requires(WebManagePermission::ROLES_EDIT);
 
@@ -91,7 +92,7 @@ class RoleController extends WebController
             ->with(['success' => 'Role created successfully.']);
     }
 
-    public function edit(Role $role)
+    public function edit(Role $role): Response
     {
         $this->requires(WebManagePermission::ROLES_EDIT);
 

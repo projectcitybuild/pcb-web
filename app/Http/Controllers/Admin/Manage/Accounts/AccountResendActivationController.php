@@ -9,12 +9,13 @@ use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
+use Illuminate\Http\RedirectResponse;
 
 class AccountResendActivationController
 {
     use AuthorizesPermissions;
 
-    public function __invoke(Account $account, SendActivationEmail $sendActivationEmail)
+    public function __invoke(Account $account, SendActivationEmail $sendActivationEmail): RedirectResponse
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
 

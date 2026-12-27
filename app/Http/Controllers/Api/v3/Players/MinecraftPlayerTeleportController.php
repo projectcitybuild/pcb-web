@@ -39,7 +39,7 @@ final class MinecraftPlayerTeleportController extends ApiController
      * }
      */
     #[QueryParameter('page', type: 'int')]
-    public function index(Request $request, MinecraftUUID $minecraftUUID)
+    public function index(Request $request, MinecraftUUID $minecraftUUID): array
     {
         $validated = $request->validate([
             ...$this->paginationRules,

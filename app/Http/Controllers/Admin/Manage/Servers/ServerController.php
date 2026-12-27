@@ -15,6 +15,7 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Server;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Response;
 
 class ServerController extends WebController
 {
@@ -22,7 +23,7 @@ class ServerController extends WebController
     use RendersAdminApp;
     use SortsAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $this->requires(WebManagePermission::SERVERS_VIEW);
 
@@ -45,7 +46,7 @@ class ServerController extends WebController
         ));
     }
 
-    public function create(Request $request)
+    public function create(Request $request): Response
     {
         $this->requires(WebManagePermission::SERVERS_EDIT);
 
@@ -62,7 +63,7 @@ class ServerController extends WebController
             ->with(['success' => 'Server created successfully.']);
     }
 
-    public function edit(Server $server)
+    public function edit(Server $server): Response
     {
         $this->requires(WebManagePermission::SERVERS_EDIT);
 
@@ -71,7 +72,7 @@ class ServerController extends WebController
         ));
     }
 
-    public function update(ServerRequest $request, Server $server)
+    public function update(ServerRequest $request, Server $server): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -81,7 +82,7 @@ class ServerController extends WebController
             ->with(['success' => 'Server updated successfully.']);
     }
 
-    public function destroy(Request $request, Server $server)
+    public function destroy(Request $request, Server $server): RedirectResponse
     {
         $this->requires(WebManagePermission::SERVERS_EDIT);
 

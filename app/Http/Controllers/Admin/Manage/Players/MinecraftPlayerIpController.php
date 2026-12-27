@@ -8,12 +8,13 @@ use App\Http\Controllers\WebController;
 use App\Http\Data\Admin\Manage\Players\MinecraftPlayerIpData;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerIp;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class MinecraftPlayerIpController extends WebController
 {
     use AuthorizesPermissions;
 
-    public function index(MinecraftPlayer $player)
+    public function index(MinecraftPlayer $player): LengthAwarePaginator
     {
         $this->requires(WebManagePermission::PLAYERS_VIEW);
 

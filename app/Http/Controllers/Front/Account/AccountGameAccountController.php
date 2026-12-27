@@ -16,7 +16,7 @@ class AccountGameAccountController extends WebController
         return redirect()->route(RoutesWebFront::FRONT_ACCOUNT_PROFILE);
     }
 
-    public function destroy(MinecraftPlayer $minecraftPlayer, Request $request, ChangePlayerAccount $changePlayerAccount)
+    public function destroy(MinecraftPlayer $minecraftPlayer, Request $request, ChangePlayerAccount $changePlayerAccount): RedirectResponse
     {
         if ($minecraftPlayer->account_id !== $request->user()->id) {
             abort(403, 'You cannot unlink an account that belongs to a different user');

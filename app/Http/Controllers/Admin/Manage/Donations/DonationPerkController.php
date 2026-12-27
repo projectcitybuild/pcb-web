@@ -15,7 +15,10 @@ use App\Http\Requests\Admin\Manage\DonationPerkRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\DonationPerk;
 use App\Models\DonationTier;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Inertia\Response;
 
 class DonationPerkController extends WebController
 {
@@ -23,7 +26,7 @@ class DonationPerkController extends WebController
     use RendersAdminLists;
     use SortsAdminLists;
 
-    public function index(Request $request, DonationPerkListQuery $perkListQuery)
+    public function index(Request $request, DonationPerkListQuery $perkListQuery): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::DONATIONS_VIEW);
 
@@ -59,7 +62,7 @@ class DonationPerkController extends WebController
         );
     }
 
-    public function create()
+    public function create(): Response
     {
         $this->requires(WebManagePermission::DONATIONS_EDIT);
 
@@ -68,7 +71,7 @@ class DonationPerkController extends WebController
         ));
     }
 
-    public function store(DonationPerkRequest $request)
+    public function store(DonationPerkRequest $request): RedirectResponse
     {
         DonationPerk::create($request->validated());
 
@@ -76,7 +79,7 @@ class DonationPerkController extends WebController
             ->with(['success' => 'Donation perk created successfully.']);
     }
 
-    public function edit(DonationPerk $donationPerk)
+    public function edit(DonationPerk $donationPerk): Response
     {
         $this->requires(WebManagePermission::DONATIONS_EDIT);
 
@@ -91,7 +94,7 @@ class DonationPerkController extends WebController
         ));
     }
 
-    public function update(DonationPerkRequest $request, DonationPerk $donationPerk)
+    public function update(DonationPerkRequest $request, DonationPerk $donationPerk): RedirectResponse
     {
         $donationPerk->update($request->validated());
 
@@ -99,7 +102,7 @@ class DonationPerkController extends WebController
             ->with(['success' => 'Donation perk updated successfully.']);
     }
 
-    public function destroy(DonationPerk $donationPerk)
+    public function destroy(DonationPerk $donationPerk): RedirectResponse
     {
         $this->requires(WebManagePermission::DONATIONS_EDIT);
 

@@ -11,6 +11,7 @@ use App\Http\Data\Admin\Manage\Minecraft\AdminMinecraftConfigPageData;
 use App\Http\Data\Admin\Manage\Minecraft\MinecraftConfigPageData;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftConfig;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
@@ -35,7 +36,7 @@ class MinecraftConfigController extends WebController
         ));
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $this->requires(WebManagePermission::REMOTE_CONFIG_EDIT);
 

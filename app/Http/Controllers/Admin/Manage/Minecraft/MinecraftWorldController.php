@@ -14,6 +14,8 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Models\MinecraftWorld;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Inertia\Response;
 
 class MinecraftWorldController extends WebController
 {
@@ -21,7 +23,7 @@ class MinecraftWorldController extends WebController
     use RendersAdminLists;
     use SortsAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::WORLDS_VIEW);
 
@@ -51,7 +53,7 @@ class MinecraftWorldController extends WebController
         );
     }
 
-    public function create(Request $request)
+    public function create(Request $request): Response
     {
         $this->requires(WebManagePermission::WORLDS_EDIT);
 
@@ -68,7 +70,7 @@ class MinecraftWorldController extends WebController
             ->with(['success' => 'World created successfully.']);
     }
 
-    public function edit(MinecraftWorld $world)
+    public function edit(MinecraftWorld $world): Response
     {
         $this->requires(WebManagePermission::WORLDS_EDIT);
 
@@ -77,7 +79,7 @@ class MinecraftWorldController extends WebController
         ));
     }
 
-    public function update(WorldRequest $request, MinecraftWorld $world)
+    public function update(WorldRequest $request, MinecraftWorld $world): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -87,7 +89,7 @@ class MinecraftWorldController extends WebController
             ->with(['success' => 'World updated successfully.']);
     }
 
-    public function destroy(Request $request, MinecraftWorld $world)
+    public function destroy(Request $request, MinecraftWorld $world): RedirectResponse
     {
         $this->requires(WebManagePermission::WORLDS_EDIT);
 

@@ -8,13 +8,14 @@ use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\WebController;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class AccountMfaController extends WebController
 {
     use AuthorizesPermissions;
 
-    public function destroy(Request $request, Account $account)
+    public function destroy(Request $request, Account $account): RedirectResponse
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
 

@@ -22,15 +22,18 @@ use App\Models\BuilderRankApplication;
 use App\Models\ReviewDiscussion;
 use App\Models\Role;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\Rule;
+use Inertia\Response;
 
 class BuilderRanksController extends WebController
 {
     use AuthorizesPermissions;
     use RendersAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebReviewPermission::BUILD_RANK_APPS_VIEW);
 
@@ -58,7 +61,7 @@ class BuilderRanksController extends WebController
         );
     }
 
-    public function show(Request $request, BuilderRankApplication $application, ReviewDiscussionAccess $reviewDiscussionAccess)
+    public function show(Request $request, BuilderRankApplication $application, ReviewDiscussionAccess $reviewDiscussionAccess): Response
     {
         $this->requires(WebReviewPermission::BUILD_RANK_APPS_VIEW);
 
@@ -102,7 +105,7 @@ class BuilderRanksController extends WebController
         Request $request,
         BuilderRankApplication $application,
         ApproveBuildRankApplication $approveBuildRankApplication,
-    ) {
+    ): RedirectResponse {
         $this->requires(WebReviewPermission::BUILD_RANK_APPS_DECIDE);
 
         $allowedRoles = Role::whereBuildType()->get()
@@ -126,7 +129,7 @@ class BuilderRanksController extends WebController
         Request $request,
         BuilderRankApplication $application,
         DenyBuildRankApplication $denyBuildRankApplication,
-    ) {
+    ): RedirectResponse {
         $this->requires(WebReviewPermission::BUILD_RANK_APPS_DECIDE);
 
         $validated = $request->validate([

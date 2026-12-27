@@ -8,16 +8,18 @@ use App\Domains\MinecraftBanAppeals\BanAppealSignedUrl;
 use App\Domains\MinecraftBanAppeals\UseCases\CreateBanAppeal;
 use App\Http\Controllers\WebController;
 use App\Models\GamePlayerBan;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class BanAppealFormController extends WebController
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         return view('front.pages.ban-appeal.form', ['ban' => null]);
     }
 
-    public function show(Request $request, GamePlayerBan $ban)
+    public function show(Request $request, GamePlayerBan $ban): View
     {
         return view('front.pages.ban-appeal.form', compact('ban'));
     }
@@ -27,7 +29,7 @@ class BanAppealFormController extends WebController
         CaptchaRule $captchaRule,
         HoneyPotRule $honeyPotRule,
         CreateBanAppeal $createBanAppeal,
-    ) {
+    ): RedirectResponse {
         $validated = collect($request->validate([
             'captcha-response' => ['required', $captchaRule],
             'minecraft_uuid' => 'required',

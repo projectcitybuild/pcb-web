@@ -9,13 +9,14 @@ use App\Http\Controllers\Admin\RendersAdminApp;
 use App\Http\Controllers\WebController;
 use App\Http\Data\Admin\Manage\Permissions\AdminPermissionData;
 use App\Http\Data\Admin\Manage\Permissions\AdminPermissionListPageData;
+use Inertia\Response;
 
 class PermissionsController extends WebController
 {
     use AuthorizesPermissions;
     use RendersAdminApp;
 
-    public function index()
+    public function index(): Response
     {
         $this->requires(WebManagePermission::PERMISSIONS_VIEW);
 

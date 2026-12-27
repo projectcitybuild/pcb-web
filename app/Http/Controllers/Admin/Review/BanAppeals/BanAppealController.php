@@ -20,15 +20,18 @@ use App\Http\Requests\Admin\Review\BanAppealUpdateRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\BanAppeal;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\ValidationException;
+use Inertia\Response;
 
 class BanAppealController
 {
     use AuthorizesPermissions;
     use RendersAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebReviewPermission::BAN_APPEALS_VIEW);
 
@@ -58,7 +61,7 @@ class BanAppealController
         );
     }
 
-    public function show(BanAppeal $banAppeal)
+    public function show(BanAppeal $banAppeal): Response
     {
         $this->requires(WebReviewPermission::BAN_APPEALS_VIEW);
 
@@ -81,7 +84,7 @@ class BanAppealController
         UpdateBanAppeal $useCase,
         BanAppealUpdateRequest $request,
         BanAppeal $banAppeal,
-    ) {
+    ): RedirectResponse {
         $this->requires(WebReviewPermission::BAN_APPEALS_DECIDE);
 
         $validated = $request->validated();

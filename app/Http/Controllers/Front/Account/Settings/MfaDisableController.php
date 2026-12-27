@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Front\Account\Settings;
 use App\Domains\Mfa\Notifications\MfaDisabledNotification;
 use App\Http\Controllers\WebController;
 use App\Http\Routes\RoutesWebFront;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class MfaDisableController extends WebController
 {
-    public function show(Request $request)
+    public function show(Request $request): View|RedirectResponse
     {
         if (! $request->user()->is_totp_enabled) {
             return redirect(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA));
@@ -18,7 +20,7 @@ class MfaDisableController extends WebController
         return view('front.pages.account.settings.mfa-disable');
     }
 
-    public function destroy(Request $request)
+    public function destroy(Request $request): RedirectResponse
     {
         $account = $request->user();
         $account->resetTotp();

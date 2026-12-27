@@ -7,17 +7,19 @@ use App\Domains\Contact\Notifications\ContactNotification;
 use App\Http\Controllers\WebController;
 use App\Http\Requests\Front\ContactRequest;
 use App\Http\Routes\RoutesWebFront;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 
 final class ContactController extends WebController
 {
-    public function index()
+    public function index(): View
     {
         return view('front.pages.contact');
     }
 
-    public function store(ContactRequest $request)
+    public function store(ContactRequest $request): RedirectResponse
     {
         $validated = $request->validated();
 

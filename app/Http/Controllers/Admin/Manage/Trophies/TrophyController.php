@@ -19,7 +19,10 @@ use App\Models\Account;
 use App\Models\Event;
 use App\Models\MinecraftPlayer;
 use App\Models\Trophy;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Inertia\Response;
 
 class TrophyController extends WebController
 {
@@ -27,7 +30,7 @@ class TrophyController extends WebController
     use RendersAdminLists;
     use SortsAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::TROPHIES_VIEW);
 
@@ -62,7 +65,7 @@ class TrophyController extends WebController
         );
     }
 
-    public function create(Request $request)
+    public function create(Request $request): Response
     {
         $this->requires(WebManagePermission::TROPHIES_EDIT);
 
@@ -75,7 +78,7 @@ class TrophyController extends WebController
         ));
     }
 
-    public function store(TrophyRequest $request)
+    public function store(TrophyRequest $request): RedirectResponse
     {
         $trophy = Trophy::create($request->trophyAttributes());
         $this->updatePlayersInGame($trophy->account_id);
@@ -84,7 +87,7 @@ class TrophyController extends WebController
             ->with(['success' => 'Trophy awarded successfully.']);
     }
 
-    public function edit(Trophy $trophy)
+    public function edit(Trophy $trophy): Response
     {
         $this->requires(WebManagePermission::TROPHIES_EDIT);
 
@@ -94,7 +97,7 @@ class TrophyController extends WebController
         ));
     }
 
-    public function update(TrophyRequest $request, Trophy $trophy)
+    public function update(TrophyRequest $request, Trophy $trophy): RedirectResponse
     {
         $previousAccountId = $trophy->account_id;
         $trophy->update($request->trophyAttributes());
@@ -104,7 +107,7 @@ class TrophyController extends WebController
             ->with(['success' => 'Trophy updated successfully.']);
     }
 
-    public function destroy(Trophy $trophy)
+    public function destroy(Trophy $trophy): RedirectResponse
     {
         $this->requires(WebManagePermission::TROPHIES_EDIT);
 

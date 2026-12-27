@@ -7,12 +7,13 @@ use App\Domains\Permissions\AuthorizesPermissions;
 use App\Domains\Permissions\WebManagePermission;
 use App\Models\Account;
 use App\Models\MinecraftPlayer;
+use Illuminate\Http\RedirectResponse;
 
 class AccountGameAccountController
 {
     use AuthorizesPermissions;
 
-    public function delete(Account $account, MinecraftPlayer $minecraftPlayer, ChangePlayerAccount $changePlayerAccount)
+    public function delete(Account $account, MinecraftPlayer $minecraftPlayer, ChangePlayerAccount $changePlayerAccount): RedirectResponse
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
 

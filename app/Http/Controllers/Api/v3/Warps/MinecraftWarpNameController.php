@@ -12,7 +12,7 @@ final class MinecraftWarpNameController extends ApiController
     /**
      * @response list<MinecraftWarpNameData>
      */
-    public function index(Request $request)
+    public function index(Request $request): array
     {
         return MinecraftWarpNameData::collect(MinecraftWarp::get(['id', 'name']))->toArray();
     }

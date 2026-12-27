@@ -35,7 +35,7 @@ final class MinecraftWarpController extends ApiController
      *     total: int
      * }
      */
-    public function index(Request $request)
+    public function index(Request $request): array
     {
         $validated = $request->validate([
             ...$this->paginationRules,
@@ -52,12 +52,12 @@ final class MinecraftWarpController extends ApiController
     /**
      * @response list<MinecraftWarpData>
      */
-    public function bulk(Request $request)
+    public function bulk(Request $request): array
     {
         return MinecraftWarpData::collect(MinecraftWarp::with('world')->orderBy('name', 'asc')->get())->toArray();
     }
 
-    public function show(Request $request, MinecraftWarp $warp)
+    public function show(Request $request, MinecraftWarp $warp): MinecraftWarpData
     {
         return MinecraftWarpData::from($warp);
     }
@@ -77,7 +77,7 @@ final class MinecraftWarpController extends ApiController
         );
     }
 
-    public function update(Request $request, MinecraftWarp $warp, MinecraftWorldResolver $worlds)
+    public function update(Request $request, MinecraftWarp $warp, MinecraftWorldResolver $worlds): MinecraftWarpData
     {
         /** @schemaName MinecraftWarpUpdateRequest */
         $validated = $request->validate([
@@ -90,7 +90,7 @@ final class MinecraftWarpController extends ApiController
         return MinecraftWarpData::from($warp);
     }
 
-    public function destroy(Request $request, MinecraftWarp $warp)
+    public function destroy(Request $request, MinecraftWarp $warp): JsonResponse
     {
         $warp->delete();
 

@@ -24,10 +24,13 @@ use App\Http\Filters\PlayerBanStatusFilter;
 use App\Http\Requests\Admin\Manage\PlayerBanRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\GamePlayerBan;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Pipeline;
 use Illuminate\Validation\ValidationException;
+use Inertia\Response;
 
 class GamePlayerBanController extends WebController
 {
@@ -39,7 +42,7 @@ class GamePlayerBanController extends WebController
         private readonly PlayerBanService $playerBanService,
     ) {}
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::UUID_BANS_VIEW);
 
@@ -84,14 +87,14 @@ class GamePlayerBanController extends WebController
         );
     }
 
-    public function create()
+    public function create(): Response
     {
         $this->requires(WebManagePermission::UUID_BANS_EDIT);
 
         return $this->inertiaRender('PlayerBans/PlayerBanCreate');
     }
 
-    public function store(PlayerBanRequest $request)
+    public function store(PlayerBanRequest $request): RedirectResponse
     {
         $validated = collect($request->validated());
 
@@ -122,7 +125,7 @@ class GamePlayerBanController extends WebController
             ->with(['success' => 'Ban created successfully.']);
     }
 
-    public function edit(GamePlayerBan $playerBan)
+    public function edit(GamePlayerBan $playerBan): Response
     {
         $this->requires(WebManagePermission::UUID_BANS_EDIT);
 
@@ -133,7 +136,7 @@ class GamePlayerBanController extends WebController
         ));
     }
 
-    public function update(PlayerBanRequest $request, GamePlayerBan $playerBan)
+    public function update(PlayerBanRequest $request, GamePlayerBan $playerBan): RedirectResponse
     {
         $validated = collect($request->validated());
 
@@ -159,7 +162,7 @@ class GamePlayerBanController extends WebController
             ->with(['success' => 'Ban updated successfully.']);
     }
 
-    public function destroy(Request $request, GamePlayerBan $playerBan)
+    public function destroy(Request $request, GamePlayerBan $playerBan): RedirectResponse
     {
         $this->requires(WebManagePermission::UUID_BANS_EDIT);
 

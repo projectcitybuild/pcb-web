@@ -18,9 +18,12 @@ use App\Http\Requests\Admin\Manage\AccountRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Pipeline;
+use Inertia\Response;
 use Stripe\Exception\ApiErrorException;
 
 class AccountController extends WebController
@@ -29,7 +32,7 @@ class AccountController extends WebController
     use RendersAdminLists;
     use SortsAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::ACCOUNTS_VIEW);
 
@@ -83,7 +86,7 @@ class AccountController extends WebController
         );
     }
 
-    public function show(Account $account)
+    public function show(Account $account): Response
     {
         $this->requires(WebManagePermission::ACCOUNTS_VIEW);
 
@@ -117,14 +120,14 @@ class AccountController extends WebController
         ));
     }
 
-    public function create()
+    public function create(): Response
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
 
         return $this->inertiaRender('Accounts/AccountCreate');
     }
 
-    public function store(AccountRequest $request, CreateUnactivatedAccount $createUnactivatedAccount)
+    public function store(AccountRequest $request, CreateUnactivatedAccount $createUnactivatedAccount): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -141,7 +144,7 @@ class AccountController extends WebController
             ->with(['success' => 'Account created successfully.']);
     }
 
-    public function edit(Account $account)
+    public function edit(Account $account): Response
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
 
@@ -150,7 +153,7 @@ class AccountController extends WebController
         ));
     }
 
-    public function destroy(Request $request, Account $account, RequestAccountDeletion $requestAccountDeletion)
+    public function destroy(Request $request, Account $account, RequestAccountDeletion $requestAccountDeletion): RedirectResponse
     {
         $this->requires(WebManagePermission::ACCOUNTS_DELETE);
 
@@ -177,7 +180,7 @@ class AccountController extends WebController
                 : 'Account locked. It will be scrubbed after the grace period.']);
     }
 
-    public function update(AccountRequest $request, Account $account)
+    public function update(AccountRequest $request, Account $account): RedirectResponse
     {
         // Only administrators may change an administrator's credentials, so a non-admin cannot take over their account.
         abort_if($account->isAdmin() && ! $request->user()->isAdmin(), 403);

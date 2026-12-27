@@ -14,7 +14,10 @@ use App\Http\Data\Admin\Manage\Milestones\AdminMilestoneTypeData;
 use App\Http\Requests\Admin\Manage\MilestoneRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Milestone;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Inertia\Response;
 
 class MilestoneController extends WebController
 {
@@ -22,7 +25,7 @@ class MilestoneController extends WebController
     use RendersAdminLists;
     use SortsAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::MILESTONES_VIEW);
 
@@ -55,7 +58,7 @@ class MilestoneController extends WebController
         );
     }
 
-    public function create()
+    public function create(): Response
     {
         $this->requires(WebManagePermission::MILESTONES_EDIT);
 
@@ -64,7 +67,7 @@ class MilestoneController extends WebController
         ));
     }
 
-    public function store(MilestoneRequest $request)
+    public function store(MilestoneRequest $request): RedirectResponse
     {
         Milestone::create($request->validated());
 
@@ -72,7 +75,7 @@ class MilestoneController extends WebController
             ->with(['success' => 'Milestone created successfully. Accounts that have reached it will get it within an hour.']);
     }
 
-    public function edit(Milestone $milestone)
+    public function edit(Milestone $milestone): Response
     {
         $this->requires(WebManagePermission::MILESTONES_EDIT);
 
@@ -82,7 +85,7 @@ class MilestoneController extends WebController
         ));
     }
 
-    public function update(MilestoneRequest $request, Milestone $milestone)
+    public function update(MilestoneRequest $request, Milestone $milestone): RedirectResponse
     {
         $milestone->update($request->validated());
 
@@ -90,7 +93,7 @@ class MilestoneController extends WebController
             ->with(['success' => 'Milestone updated successfully.']);
     }
 
-    public function destroy(Milestone $milestone)
+    public function destroy(Milestone $milestone): RedirectResponse
     {
         $this->requires(WebManagePermission::MILESTONES_EDIT);
 

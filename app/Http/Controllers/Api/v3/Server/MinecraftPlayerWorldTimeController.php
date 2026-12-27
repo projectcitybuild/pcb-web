@@ -17,7 +17,7 @@ class MinecraftPlayerWorldTimeController
         StoreMinecraftPlayerWorldTimesRequest $request,
         ServerEventIdempotency $idempotency,
         PlayerStatsService $playerStats,
-    ) {
+    ): JsonResponse {
         $validated = $request->validated();
 
         return $idempotency->execute(

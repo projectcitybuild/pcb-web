@@ -8,6 +8,7 @@ use App\Domains\Permissions\WebManagePermission;
 use App\Http\Controllers\WebController;
 use App\Models\Account;
 use App\Models\EmailChange;
+use Illuminate\Http\RedirectResponse;
 
 class AccountApproveEmailChangeController extends WebController
 {
@@ -17,7 +18,7 @@ class AccountApproveEmailChangeController extends WebController
         Account $account,
         EmailChange $accountEmailChange,
         UpdateAccountEmail $updateAccountEmail,
-    ) {
+    ): RedirectResponse {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
 
         if (! $accountEmailChange->account->is($account)) {

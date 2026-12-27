@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Front\Account\Settings;
 use App\Domains\Mfa\Notifications\MfaEnabledNotification;
 use App\Http\Controllers\WebController;
 use App\Http\Routes\RoutesWebFront;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Validation\ValidationException;
@@ -16,7 +17,7 @@ class MfaFinishController extends WebController
         private readonly Google2FA $google2FA,
     ) {}
 
-    public function __invoke(Request $request)
+    public function __invoke(Request $request): RedirectResponse
     {
         if ($request->user()->is_totp_enabled) {
             abort(403);
