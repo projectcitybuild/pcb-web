@@ -70,55 +70,56 @@ it('forbids updating roles without the roles assign permission', function () {
     expect($editor->roles()->whereKey($role->id)->exists())->toBeFalse();
 });
 
-it('prevents an account editor from promoting themselves to an admin role', function () {
+it('prevents a non-admin from granting an admin role', function () {
     $editor = $this->createStaffAccountWithPermissions([
         WebManagePermission::ACCOUNTS_EDIT->value,
         WebManagePermission::ROLES_ASSIGN->value,
     ]);
+    $account = Account::factory()->create();
     $adminRole = Role::factory()->administrator()->create();
 
     $this->actingAs($editor)
-        ->put('/manage/accounts/'.$editor->id.'/roles', [
+        ->put('/manage/accounts/'.$account->id.'/roles', [
             'account_role_ids' => [$adminRole->id],
         ])
         ->assertForbidden();
 
-    expect($editor->fresh()->isAdmin())->toBeFalse();
-    expect($editor->roles()->whereKey($adminRole->id)->exists())->toBeFalse();
+    expect($account->fresh()->isAdmin())->toBeFalse();
 });
 
-it('prevents a non-admin from removing an admin role from an account', function () {
+it('prevents a non-admin from changing the roles of a staff member', function (string $staffAccount) {
     $editor = $this->createStaffAccountWithPermissions([
         WebManagePermission::ACCOUNTS_EDIT->value,
         WebManagePermission::ROLES_ASSIGN->value,
     ]);
-    $adminRole = Role::factory()->administrator()->create();
-    $admin = Account::factory()->create();
-    $admin->roles()->attach($adminRole->id);
+    $staff = $staffAccount === 'self' ? $editor : $this->{$staffAccount}();
+    $originalRoleIds = $staff->roles()->pluck('roles.id')->all();
 
     $this->actingAs($editor)
-        ->put('/manage/accounts/'.$admin->id.'/roles', [
+        ->put('/manage/accounts/'.$staff->id.'/roles', [
             'account_role_ids' => [],
         ])
         ->assertForbidden();
 
-    expect($admin->fresh()->isAdmin())->toBeTrue();
-});
+    expect($originalRoleIds)->not->toBeEmpty()
+        ->and($staff->roles()->pluck('roles.id')->all())->toBe($originalRoleIds);
+})->with(['administrator' => 'adminAccount', 'other staff' => 'staffAccount', 'themselves' => 'self']);
 
 it('allows a non-admin role assigner to grant non-admin roles', function () {
     $editor = $this->createStaffAccountWithPermissions([
         WebManagePermission::ACCOUNTS_EDIT->value,
         WebManagePermission::ROLES_ASSIGN->value,
     ]);
+    $account = Account::factory()->create();
     $role = Role::factory()->create(['is_admin' => false]);
 
     $this->actingAs($editor)
-        ->put('/manage/accounts/'.$editor->id.'/roles', [
+        ->put('/manage/accounts/'.$account->id.'/roles', [
             'account_role_ids' => [$role->id],
         ])
-        ->assertRedirect(route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $editor));
+        ->assertRedirect(route(RoutesWebAdmin::MANAGE_ACCOUNTS_SHOW, $account));
 
-    expect($editor->roles()->whereKey($role->id)->exists())->toBeTrue();
+    expect($account->roles()->whereKey($role->id)->exists())->toBeTrue();
 });
 
 it('lists assignable roles without the default role and with the account roles selected', function () {

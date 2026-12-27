@@ -42,6 +42,8 @@ class AccountRoleController extends WebController
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
         $this->requires(WebManagePermission::ROLES_ASSIGN);
+        // Otherwise removing a staff role would also remove the protection of the account
+        $this->requiresAdminForStaff($account);
 
         $validated = collect($request->validate([
             'account_role_ids' => ['array'],
@@ -53,7 +55,7 @@ class AccountRoleController extends WebController
             ->values();
 
         if (! $request->user()->isAdmin()) {
-            $this->abortIfAdminRolesWouldChange($account, $requestedRoleIds);
+            $this->abortIfAdminRoleRequested($requestedRoleIds);
         }
 
         $changeAccountRoles->replace($account, $requestedRoleIds->all());
@@ -63,29 +65,16 @@ class AccountRoleController extends WebController
     }
 
     /**
-     * Only administrators may grant or revoke admin roles, so a non-admin
-     * cannot escalate their own account or demote an existing administrator.
+     * Only administrators may grant admin roles, so that a non-admin cannot make an administrator of another account.
      *
      * @param  Collection<int, int>  $requestedRoleIds
      */
-    private function abortIfAdminRolesWouldChange(Account $account, Collection $requestedRoleIds): void
+    private function abortIfAdminRoleRequested(Collection $requestedRoleIds): void
     {
-        $currentAdminRoleIds = $account->roles()
-            ->where('roles.is_admin', true)
-            ->pluck('roles.id')
-            ->map(intval(...))
-            ->sort()
-            ->values()
-            ->all();
-
-        $requestedAdminRoleIds = Role::whereIn(Role::primaryKey(), $requestedRoleIds)
+        $includesAdminRole = Role::whereIn(Role::primaryKey(), $requestedRoleIds)
             ->where('is_admin', true)
-            ->pluck(Role::primaryKey())
-            ->map(intval(...))
-            ->sort()
-            ->values()
-            ->all();
+            ->exists();
 
-        abort_unless($currentAdminRoleIds === $requestedAdminRoleIds, 403);
+        abort_if($includesAdminRole, 403);
     }
 }
