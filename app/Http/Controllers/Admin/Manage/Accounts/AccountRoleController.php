@@ -27,7 +27,7 @@ class AccountRoleController extends WebController
         $this->requires(WebManagePermission::ROLES_ASSIGN);
 
         $roles = Role::where('is_default', false)
-            ->when(! $request->user()->isAdmin(), fn ($query) => $query->where('is_admin', false))
+            ->when(! $request->user()->isAdmin(), fn ($query) => $query->whereNotForStaff())
             ->get();
         $accountRoleIds = $account->roles->pluck(Role::primaryKey())->all();
 
@@ -55,7 +55,7 @@ class AccountRoleController extends WebController
             ->values();
 
         if (! $request->user()->isAdmin()) {
-            $this->abortIfAdminRoleRequested($requestedRoleIds);
+            $this->abortIfStaffRoleRequested($requestedRoleIds);
         }
 
         $changeAccountRoles->replace($account, $requestedRoleIds->all());
@@ -65,16 +65,17 @@ class AccountRoleController extends WebController
     }
 
     /**
-     * Only administrators may grant admin roles, so that a non-admin cannot make an administrator of another account.
+     * Only administrators may grant roles with staff powers. Otherwise staff could give themselves more permissions
+     * through another account.
      *
      * @param  Collection<int, int>  $requestedRoleIds
      */
-    private function abortIfAdminRoleRequested(Collection $requestedRoleIds): void
+    private function abortIfStaffRoleRequested(Collection $requestedRoleIds): void
     {
-        $includesAdminRole = Role::whereIn(Role::primaryKey(), $requestedRoleIds)
-            ->where('is_admin', true)
-            ->exists();
+        $grantableRoleCount = Role::whereIn(Role::primaryKey(), $requestedRoleIds)
+            ->whereNotForStaff()
+            ->count();
 
-        abort_if($includesAdminRole, 403);
+        abort_if($grantableRoleCount !== $requestedRoleIds->count(), 403);
     }
 }

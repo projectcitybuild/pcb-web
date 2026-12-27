@@ -94,6 +94,18 @@ final class Role extends Model implements AuditableContract, LinkableAuditModel
             ->orWhere('role_type', '!=', 'donor'));
     }
 
+    /**
+     * Roles that give no staff powers. Must match PermissionsRepository::belongsToStaff.
+     */
+    public function scopeWhereNotForStaff(Builder $query): void
+    {
+        $query->where('is_admin', false)
+            ->where(fn (Builder $query) => $query
+                ->whereNull('role_type')
+                ->orWhere('role_type', '!=', 'staff'))
+            ->whereDoesntHave('permissions');
+    }
+
     public function isDonorType(): bool
     {
         return $this->role_type === 'donor';

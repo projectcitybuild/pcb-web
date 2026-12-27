@@ -18,6 +18,17 @@ beforeEach(function () {
     config(['audit.console' => true]);
 });
 
+dataset('roles with staff powers', [
+    'admin role' => [fn () => Role::factory()->administrator()->create()],
+    'staff role without permissions' => [fn () => Role::factory()->staff()->create(['name' => 'helper'])],
+    'other role with a permission' => [function () {
+        $role = Role::factory()->architect()->create();
+        $role->permissions()->create(['permission' => WebManagePermission::BADGES_VIEW->value]);
+
+        return $role;
+    }],
+]);
+
 it('revokes permissions on the next request when an account loses a role', function () {
     config(['inertia.ssr.enabled' => false]);
 
@@ -70,22 +81,23 @@ it('forbids updating roles without the roles assign permission', function () {
     expect($editor->roles()->whereKey($role->id)->exists())->toBeFalse();
 });
 
-it('prevents a non-admin from granting an admin role', function () {
+it('prevents a non-admin from granting a role with staff powers', function (Closure $createRole) {
     $editor = $this->createStaffAccountWithPermissions([
         WebManagePermission::ACCOUNTS_EDIT->value,
         WebManagePermission::ROLES_ASSIGN->value,
     ]);
     $account = Account::factory()->create();
-    $adminRole = Role::factory()->administrator()->create();
+    $harmlessRole = Role::factory()->create();
+    $staffRole = $createRole();
 
     $this->actingAs($editor)
         ->put('/manage/accounts/'.$account->id.'/roles', [
-            'account_role_ids' => [$adminRole->id],
+            'account_role_ids' => [$harmlessRole->id, $staffRole->id],
         ])
         ->assertForbidden();
 
-    expect($account->fresh()->isAdmin())->toBeFalse();
-});
+    expect($account->roles()->count())->toBe(0);
+})->with('roles with staff powers');
 
 it('prevents a non-admin from changing the roles of a staff member', function (string $staffAccount) {
     $editor = $this->createStaffAccountWithPermissions([
@@ -122,12 +134,12 @@ it('allows a non-admin role assigner to grant non-admin roles', function () {
     expect($account->roles()->whereKey($role->id)->exists())->toBeTrue();
 });
 
-it('lists assignable roles without the default role and with the account roles selected', function () {
+it('lists assignable roles without default and staff roles and with the account roles selected', function (Closure $createRole) {
     config(['inertia.ssr.enabled' => false]);
     $assigner = $this->createStaffAccountWithPermissions([WebManagePermission::ROLES_ASSIGN->value]);
     $account = Account::factory()->create();
     Role::factory()->member()->create();
-    $adminRole = Role::factory()->administrator()->create();
+    $staffRole = $createRole();
     $assignedRole = Role::factory()->create(['name' => 'assigned-role']);
     $account->roles()->attach($assignedRole);
 
@@ -138,11 +150,11 @@ it('lists assignable roles without the default role and with the account roles s
             ->component('Accounts/AccountRoleSelect')
             ->where('account_id', $account->id)
             ->where('account_role_ids', [$assignedRole->id])
-            ->where('roles', fn ($roles) => collect($roles)->pluck('id')->doesntContain($adminRole->id)
+            ->where('roles', fn ($roles) => collect($roles)->pluck('id')->doesntContain($staffRole->id)
                 && collect($roles)->pluck('name')->doesntContain('member')
                 && collect($roles)->pluck('id')->contains($assignedRole->id))
         );
-});
+})->with('roles with staff powers');
 
 it('lists admin roles as assignable to administrators', function () {
     config(['inertia.ssr.enabled' => false]);
