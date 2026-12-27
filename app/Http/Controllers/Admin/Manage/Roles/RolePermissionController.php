@@ -41,14 +41,9 @@ class RolePermissionController extends WebController
 
     public function update(Request $request, Role $role, UpdateRolePermissions $updateRolePermissions): RedirectResponse
     {
-        $this->requires(WebManagePermission::PERMISSIONS_ASSIGN);
-
-        // A non-admin may not change an admin role, or grant permissions to a role they hold themselves.
-        $actor = $request->user();
-        abort_if(
-            ! $actor->isAdmin() && ($role->is_admin || $actor->roles->contains($role)),
-            403,
-        );
+        // Otherwise staff could give themselves permissions, through a role of another account that they own.
+        // The permission to assign permissions only lets them view the page.
+        abort_unless($request->user()->isAdmin(), 403);
 
         $validated = $request->validate([
             'role_permissions' => ['array'],

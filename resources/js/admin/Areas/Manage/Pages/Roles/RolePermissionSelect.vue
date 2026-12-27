@@ -76,11 +76,14 @@ function deselectAll(): void {
 <template>
     <ManageFormPage
         title="Role Permissions"
-        description="Choose the permissions granted by this role."
+        :description="is_admin
+            ? 'Choose the permissions granted by this role.'
+            : 'The permissions granted by this role. Only administrators can change them.'"
         :framed="false"
     >
         <template #actions>
             <FilledButton
+                v-if="is_admin"
                 variant="primary"
                 :loading="form.processing"
                 :disabled="!form.isDirty"
@@ -101,7 +104,7 @@ function deselectAll(): void {
                     </p>
                 </Card>
 
-                <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
+                <div v-if="is_admin" class="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
                     <FilledButton
                         variant="secondary"
                         type="button"
@@ -129,7 +132,7 @@ function deselectAll(): void {
 
                 <FormSection
                     title="Available permissions"
-                    description="Filter by permission name, then select the permissions this role should grant."
+                    description="Filter by permission name to find what this role grants."
                     framed
                 >
                     <FormField id="permission-search" label="Filter permissions">
@@ -162,6 +165,7 @@ function deselectAll(): void {
                                             :value="permission.name"
                                             :id="`permission-${permission.name}`"
                                             type="checkbox"
+                                            :disabled="!is_admin"
                                         >
                                     </TableCell>
                                     <TableCell>

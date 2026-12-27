@@ -2,6 +2,7 @@
 
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
+use App\Models\Account;
 use App\Models\Role;
 use Tests\Support\StaffAccountFactory;
 
@@ -31,11 +32,11 @@ it('revokes permissions on the next request when a role loses a permission', fun
 
 it('replaces the role permissions and audits the change', function () {
     config(['audit.console' => true]);
-    $assigner = $this->createStaffAccountWithPermissions([WebManagePermission::PERMISSIONS_ASSIGN->value]);
+    $administrator = $this->adminAccount();
     $role = Role::factory()->create();
     $role->permissions()->create(['permission' => 'web.manage.removed_from_code']);
 
-    $this->actingAs($assigner)
+    $this->actingAs($administrator)
         ->put(route(RoutesWebAdmin::MANAGE_ROLES_PERMISSIONS_UPDATE, $role), [
             'role_permissions' => [WebManagePermission::BADGES_VIEW->value],
         ])
@@ -44,16 +45,16 @@ it('replaces the role permissions and audits the change', function () {
 
     expect($role->permissions()->pluck('permission')->all())->toBe([WebManagePermission::BADGES_VIEW->value]);
     $audit = $role->audits()->where('event', 'sync')->firstOrFail();
-    expect($audit->user_id)->toBe($assigner->id)
+    expect($audit->user_id)->toBe($administrator->id)
         ->and($audit->new_values)->toBe(['permission_names' => [WebManagePermission::BADGES_VIEW->value]]);
 });
 
 it('rejects permission names that do not exist without changing the role', function () {
-    $assigner = $this->createStaffAccountWithPermissions([WebManagePermission::PERMISSIONS_ASSIGN->value]);
+    $administrator = $this->adminAccount();
     $role = Role::factory()->create();
     $role->permissions()->create(['permission' => WebManagePermission::BADGES_VIEW->value]);
 
-    $this->actingAs($assigner)
+    $this->actingAs($administrator)
         ->put(route(RoutesWebAdmin::MANAGE_ROLES_PERMISSIONS_UPDATE, $role), [
             'role_permissions' => [WebManagePermission::BADGES_VIEW->value, 'web.manage.unknown'],
         ])
@@ -79,31 +80,23 @@ it('forbids viewing or changing role permissions without the permission assign p
     expect($role->permissions()->count())->toBe(0);
 });
 
-it('forbids a non-admin from changing the permissions of an admin role', function () {
+it('forbids a non-admin from changing the permissions of any role', function (Closure $findRole) {
     $assigner = $this->createStaffAccountWithPermissions([WebManagePermission::PERMISSIONS_ASSIGN->value]);
-    $adminRole = Role::factory()->administrator()->create();
+    $role = $findRole($assigner);
+    $originalPermissions = $role->permissions()->pluck('permission')->all();
 
     $this->actingAs($assigner)
-        ->put(route(RoutesWebAdmin::MANAGE_ROLES_PERMISSIONS_UPDATE, $adminRole), [
+        ->put(route(RoutesWebAdmin::MANAGE_ROLES_PERMISSIONS_UPDATE, $role), [
             'role_permissions' => [WebManagePermission::BADGES_VIEW->value],
         ])
         ->assertForbidden();
 
-    expect($adminRole->permissions()->count())->toBe(0);
-});
-
-it('forbids a non-admin from granting permissions to a role they hold', function () {
-    $assigner = $this->createStaffAccountWithPermissions([WebManagePermission::PERMISSIONS_ASSIGN->value]);
-    $ownRole = $assigner->roles()->firstOrFail();
-
-    $this->actingAs($assigner)
-        ->put(route(RoutesWebAdmin::MANAGE_ROLES_PERMISSIONS_UPDATE, $ownRole), [
-            'role_permissions' => [WebManagePermission::BADGES_VIEW->value],
-        ])
-        ->assertForbidden();
-
-    expect($ownRole->permissions()->pluck('permission')->all())->toBe([WebManagePermission::PERMISSIONS_ASSIGN->value]);
-});
+    expect($role->permissions()->pluck('permission')->all())->toBe($originalPermissions);
+})->with([
+    'role they do not hold' => [fn (Account $assigner) => Role::factory()->create()],
+    'role they hold' => [fn (Account $assigner) => $assigner->roles()->firstOrFail()],
+    'admin role' => [fn (Account $assigner) => Role::factory()->administrator()->create()],
+]);
 
 it('lets an administrator change the permissions of their own admin role', function () {
     $administrator = $this->adminAccount();
