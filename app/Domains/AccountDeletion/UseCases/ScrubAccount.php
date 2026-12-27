@@ -36,13 +36,14 @@ use Stripe\StripeClient;
  */
 final class ScrubAccount
 {
-    /** Audit values that identify the person */
+    /** Audit values that identify the person, or in which they can write about themselves */
     private const array PERSONAL_AUDIT_KEYS = [
         'email',
         'username',
         'discord_user_id',
         'discord_username',
         'minecraft_alias',
+        'additional_notes',
     ];
 
     public function __construct(

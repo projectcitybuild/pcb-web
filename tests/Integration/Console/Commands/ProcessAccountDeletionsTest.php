@@ -138,6 +138,7 @@ it('removes personal details from the audit history of what the person sent in',
     $account = Account::factory()->create(['email' => 'person@example.com', 'stripe_id' => null]);
     $guestAppeal = BanAppeal::factory()->create(['account_id' => null, 'email' => 'person@example.com']);
     $otherAppeal = BanAppeal::factory()->create(['account_id' => null, 'email' => 'other@example.com']);
+    $application = BuilderRankApplication::factory()->create(['account_id' => $account->id, 'additional_notes' => 'My name is Alex']);
     Audit::query()->update(['ip_address' => '203.0.113.10']);
     app(RequestAccountDeletion::class)->execute($account);
 
@@ -150,6 +151,7 @@ it('removes personal details from the audit history of what the person sent in',
         ->sole();
     expect($auditOf($guestAppeal)->new_values['email'])->toBe(Account::DELETED_NAME)
         ->and($auditOf($guestAppeal)->ip_address)->toBeNull()
+        ->and($auditOf($application)->new_values['additional_notes'])->toBe(Account::DELETED_NAME)
         ->and($auditOf($otherAppeal)->new_values['email'])->toBe('other@example.com')
         ->and($auditOf($otherAppeal)->ip_address)->toBe('203.0.113.10');
 });
