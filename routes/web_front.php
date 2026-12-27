@@ -45,6 +45,11 @@ use App\Http\Controllers\Front\VoteController;
 use App\Http\Routes\RoutesWebFront;
 use Illuminate\Support\Facades\Route;
 
+/*
+ * Laravel counts all `throttle` limits of a person together, unless the last argument names a separate counter. Forms
+ * that check the password share one on purpose, so that using several forms does not allow more guesses.
+ */
+
 Route::get('/', HomeController::class)
     ->name(RoutesWebFront::FRONT_HOME);
 
@@ -73,7 +78,7 @@ Route::prefix('player-report')->group(function () {
 
     Route::post('/', [PlayerReportController::class, 'store'])
         ->name(RoutesWebFront::REPORT_SUBMIT)
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:5,1,player-report');
 });
 
 Route::prefix('contact')->group(function () {
@@ -82,7 +87,7 @@ Route::prefix('contact')->group(function () {
 
     Route::post('/', [ContactController::class, 'store'])
         ->name(RoutesWebFront::FRONT_CONTACT_SUBMIT)
-        ->middleware('throttle:3,1');
+        ->middleware('throttle:3,1,contact');
 });
 
 Route::prefix('donate')->group(function () {
@@ -102,11 +107,11 @@ Route::prefix('shop')->group(function () {
 
     Route::post('buy', [ShopController::class, 'buy'])
         ->name(RoutesWebFront::FRONT_SHOP_BUY)
-        ->middleware('throttle:30,1');
+        ->middleware('throttle:30,1,shop-buy');
 
     Route::post('checkout', [ShopController::class, 'checkout'])
         ->name(RoutesWebFront::FRONT_SHOP_CHECKOUT)
-        ->middleware('throttle:10,1');
+        ->middleware('throttle:10,1,shop-checkout');
 
     Route::get('success', [ShopController::class, 'success'])
         ->name(RoutesWebFront::FRONT_SHOP_SUCCESS);
@@ -146,7 +151,7 @@ Route::prefix('appeal')->group(function () {
 
     Route::get('search', [BanAppealSearchController::class, 'index'])
         ->name(RoutesWebFront::FRONT_APPEAL_SEARCH)
-        ->middleware('throttle:15,1');
+        ->middleware('throttle:15,1,ban-appeal-search');
 
     Route::prefix('create')->group(function () {
         Route::get('/', [BanAppealFormController::class, 'index'])
@@ -154,7 +159,7 @@ Route::prefix('appeal')->group(function () {
 
         Route::post('/', [BanAppealFormController::class, 'store'])
             ->name(RoutesWebFront::FRONT_APPEAL_FORM_SUBMIT)
-            ->middleware('throttle:8,1');
+            ->middleware('throttle:8,1,ban-appeal');
 
         Route::get('{ban}', [BanAppealFormController::class, 'show'])
             ->name(RoutesWebFront::FRONT_APPEAL_FORM_PREFILLED);
@@ -176,7 +181,7 @@ Route::prefix('bans')->group(function () {
 
     Route::post('{ban}/appeal', [BanAppealFormController::class, 'store'])
         ->name(RoutesWebFront::FRONT_APPEAL_SUBMIT)
-        ->middleware('throttle:8,1');
+        ->middleware('throttle:8,1,ban-appeal');
 });
 
 Route::prefix('auth')->group(function () {
@@ -198,7 +203,7 @@ Route::prefix('auth')->group(function () {
 
         Route::post('/', [OidcReauthenticationController::class, 'store'])
             ->name(RoutesWebFront::FRONT_OIDC_REAUTH_SUBMIT)
-            ->middleware('throttle:6,1')
+            ->middleware('throttle:6,1,password')
             ->block();
     });
 
@@ -214,7 +219,7 @@ Route::prefix('auth')->group(function () {
 
         Route::post('/', [ReauthController::class, 'store'])
             ->name(RoutesWebFront::FRONT_PASSWORD_CONFIRM_SUBMIT)
-            ->middleware(['auth', 'throttle:6,1']);
+            ->middleware(['auth', 'throttle:6,1,password']);
     });
 
     Route::prefix('mfa')->group(function () {
@@ -224,7 +229,7 @@ Route::prefix('auth')->group(function () {
 
         Route::post('/', [MfaLoginGateController::class, 'store'])
             ->name(RoutesWebFront::FRONT_LOGIN_MFA_SUBMIT)
-            ->middleware(['auth', 'activated', 'active-mfa', 'throttle:6,1'])
+            ->middleware(['auth', 'activated', 'active-mfa', 'throttle:6,1,mfa'])
             ->block();
 
         Route::get('recover', [MfaRecoveryController::class, 'show'])
@@ -233,7 +238,7 @@ Route::prefix('auth')->group(function () {
 
         Route::delete('recover', [MfaRecoveryController::class, 'destroy'])
             ->name(RoutesWebFront::FRONT_LOGIN_MFA_RECOVER_SUBMIT)
-            ->middleware(['auth', 'activated', 'active-mfa', 'throttle:6,1']);
+            ->middleware(['auth', 'activated', 'active-mfa', 'throttle:6,1,mfa']);
     });
 
     Route::prefix('password-reset')->group(function () {
@@ -275,7 +280,7 @@ Route::prefix('auth')->group(function () {
 
         Route::post('resend', [ActivateAccountController::class, 'resendMail'])
             ->name(RoutesWebFront::FRONT_ACTIVATE_RESEND)
-            ->middleware(['auth', 'not-activated', 'throttle:3,1']);
+            ->middleware(['auth', 'not-activated', 'throttle:3,1,activation-mail']);
     });
 });
 
@@ -311,11 +316,11 @@ Route::group([
 
         Route::get('recipient', [AccountMailController::class, 'findRecipient'])
             ->name(RoutesWebFront::FRONT_ACCOUNT_MAIL_RECIPIENT)
-            ->middleware('throttle:60,1');
+            ->middleware('throttle:60,1,mail-recipient');
 
         Route::post('/', [AccountMailController::class, 'store'])
             ->name(RoutesWebFront::FRONT_ACCOUNT_MAIL_STORE)
-            ->middleware('throttle:5,1');
+            ->middleware('throttle:5,1,mail-send');
 
         Route::get('{recipient}', [AccountMailController::class, 'show'])
             ->whereNumber('recipient')
@@ -332,7 +337,7 @@ Route::group([
         Route::post('{recipient}/reply', [AccountMailController::class, 'reply'])
             ->whereNumber('recipient')
             ->name(RoutesWebFront::FRONT_ACCOUNT_MAIL_REPLY)
-            ->middleware('throttle:5,1');
+            ->middleware('throttle:5,1,mail-send');
     });
 
     Route::prefix('games')->group(function () {
@@ -403,7 +408,7 @@ Route::group([
 
             Route::post('/', [UpdateEmailController::class, 'store'])
                 ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_EMAIL_VERIFY)
-                ->middleware('throttle:6,1');
+                ->middleware('throttle:6,1,password');
 
             Route::get('update', [UpdateEmailController::class, 'update'])
                 ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_EMAIL_UPDATE)
@@ -424,7 +429,7 @@ Route::group([
 
             Route::post('finish', MfaFinishController::class)
                 ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_FINISH)
-                ->middleware(['password.confirm', 'throttle:6,1']);
+                ->middleware(['password.confirm', 'throttle:6,1,mfa']);
 
             Route::get('disable', [MfaDisableController::class, 'show'])
                 ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_DISABLE)
@@ -449,7 +454,7 @@ Route::group([
 
             Route::delete('/', [DeleteAccountController::class, 'destroy'])
                 ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_DELETE_CONFIRM)
-                ->middleware('throttle:6,1')
+                ->middleware('throttle:6,1,password')
                 ->block();
         });
 

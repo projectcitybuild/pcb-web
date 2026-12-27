@@ -63,6 +63,15 @@ it('shows only what is listed', function () {
         ->assertDontSee(['Hidden item', 'Hidden pack']);
 });
 
+it('still lets somebody check out after they bought many items', function () {
+    $this->actingAs($this->account);
+    foreach (range(1, 10) as $purchase) {
+        $this->post(route(RoutesWebFront::FRONT_SHOP_BUY))->assertRedirect();
+    }
+
+    $this->post(route(RoutesWebFront::FRONT_SHOP_CHECKOUT))->assertRedirect();
+});
+
 it('shows the in-game currency of the logged-in account', function () {
     $account = Account::factory()->create(['currency_balance' => 1250]);
 

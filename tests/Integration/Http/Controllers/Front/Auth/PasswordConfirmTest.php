@@ -83,4 +83,7 @@ it('limits confirmation attempts to six per minute', function () {
         ->post(route(RoutesWebFront::FRONT_PASSWORD_CONFIRM_SUBMIT), ['password' => 'secret'])
         ->assertTooManyRequests()
         ->assertSessionMissing('auth.password_confirmed_at');
+    // Other forms that check the password must not allow more guesses
+    $this->delete(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_DELETE_CONFIRM), ['password' => 'secret'])
+        ->assertTooManyRequests();
 });
