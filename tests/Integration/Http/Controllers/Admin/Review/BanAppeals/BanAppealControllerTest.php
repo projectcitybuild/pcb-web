@@ -24,7 +24,7 @@ beforeEach(function () {
 
 function banAppealUpdateRoute(BanAppeal $banAppeal): string
 {
-    return route(RoutesWebAdmin::REVIEW_BAN_APPEALS->value.'.update', $banAppeal);
+    return route(RoutesWebAdmin::REVIEW_BAN_APPEALS_UPDATE, $banAppeal);
 }
 
 function deciderWithLinkedPlayer(array $permissions): Account

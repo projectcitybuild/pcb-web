@@ -127,7 +127,7 @@ it('renders the create page without sending the signed-in account', function () 
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::UUID_BANS_EDIT->value]);
 
     $this->actingAs($manager)
-        ->get(route(RoutesWebAdmin::MANAGE_PLAYER_BANS->value.'.create'))
+        ->get(route(RoutesWebAdmin::MANAGE_PLAYER_BANS_CREATE))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('PlayerBans/PlayerBanCreate')
@@ -140,7 +140,7 @@ describe('store', function () {
         $staff = $this->createStaffAccountWithPermissions([WebManagePermission::UUID_BANS_VIEW->value]);
 
         $this->actingAs($staff)
-            ->post(route(RoutesWebAdmin::MANAGE_PLAYER_BANS->value.'.store'), [
+            ->post(route(RoutesWebAdmin::MANAGE_PLAYER_BANS_STORE), [
                 'banned_uuid' => MinecraftUUID::random()->trimmed(),
                 'banned_alias' => 'Griefer',
                 'reason' => 'Griefing',
@@ -155,7 +155,7 @@ describe('store', function () {
         $manager = $this->createStaffAccountWithPermissions([WebManagePermission::UUID_BANS_EDIT->value]);
 
         $this->actingAs($manager)
-            ->post(route(RoutesWebAdmin::MANAGE_PLAYER_BANS->value.'.store'), [])
+            ->post(route(RoutesWebAdmin::MANAGE_PLAYER_BANS_STORE), [])
             ->assertInvalid([
                 'banned_uuid' => 'The banned uuid field is required.',
                 'banned_alias' => 'The banned alias field is required.',
@@ -170,7 +170,7 @@ describe('store', function () {
         $manager = $this->createStaffAccountWithPermissions([WebManagePermission::UUID_BANS_EDIT->value]);
 
         $this->actingAs($manager)
-            ->post(route(RoutesWebAdmin::MANAGE_PLAYER_BANS->value.'.store'), [
+            ->post(route(RoutesWebAdmin::MANAGE_PLAYER_BANS_STORE), [
                 'banned_uuid' => MinecraftUUID::random()->trimmed(),
                 'banned_alias' => 'Griefer',
                 'banner_uuid' => 'bad-uuid',
@@ -193,7 +193,7 @@ describe('store', function () {
         Event::fake([MinecraftUuidBanned::class]);
 
         $this->actingAs($manager)
-            ->post(route(RoutesWebAdmin::MANAGE_PLAYER_BANS->value.'.store'), [
+            ->post(route(RoutesWebAdmin::MANAGE_PLAYER_BANS_STORE), [
                 'banned_uuid' => $bannedUuid->full(),
                 'banned_alias' => 'Griefer',
                 'banner_uuid' => $banner->uuid,
@@ -229,7 +229,7 @@ describe('store', function () {
         Event::fake([MinecraftUuidBanned::class]);
 
         $this->actingAs($manager)
-            ->post(route(RoutesWebAdmin::MANAGE_PLAYER_BANS->value.'.store'), [
+            ->post(route(RoutesWebAdmin::MANAGE_PLAYER_BANS_STORE), [
                 'banned_uuid' => $player->uuid,
                 'banned_alias' => $player->alias,
                 'reason' => 'Second ban',
@@ -258,7 +258,7 @@ describe('edit and update', function () {
         $ban = GamePlayerBan::factory()->bannedPlayer($player)->create(['reason' => 'Original']);
 
         $this->actingAs($staff)
-            ->put(route(RoutesWebAdmin::MANAGE_PLAYER_BANS->value.'.update', $ban), [
+            ->put(route(RoutesWebAdmin::MANAGE_PLAYER_BANS_UPDATE, $ban), [
                 'banned_uuid' => $player->uuid,
                 'banned_alias' => $player->alias,
                 'reason' => 'Changed',
@@ -275,7 +275,7 @@ describe('edit and update', function () {
         $ban = GamePlayerBan::factory()->bannedPlayer($player)->create();
 
         $this->actingAs($manager)
-            ->put(route(RoutesWebAdmin::MANAGE_PLAYER_BANS->value.'.update', $ban), [
+            ->put(route(RoutesWebAdmin::MANAGE_PLAYER_BANS_UPDATE, $ban), [
                 'banned_uuid' => $player->uuid,
                 'banned_alias' => $player->alias,
                 'reason' => 'Griefing',
@@ -294,7 +294,7 @@ describe('edit and update', function () {
         Event::fake([MinecraftUuidBanned::class]);
 
         $this->actingAs($manager)
-            ->put(route(RoutesWebAdmin::MANAGE_PLAYER_BANS->value.'.update', $ban), [
+            ->put(route(RoutesWebAdmin::MANAGE_PLAYER_BANS_UPDATE, $ban), [
                 'banned_uuid' => $player->uuid,
                 'banned_alias' => $player->alias,
                 'reason' => 'Appeal accepted',
@@ -323,7 +323,7 @@ describe('edit and update', function () {
         Event::fake([MinecraftUuidBanned::class]);
 
         $this->actingAs($manager)
-            ->put(route(RoutesWebAdmin::MANAGE_PLAYER_BANS->value.'.update', $ban), [
+            ->put(route(RoutesWebAdmin::MANAGE_PLAYER_BANS_UPDATE, $ban), [
                 'banned_uuid' => $player->uuid,
                 'banned_alias' => $player->alias,
                 'reason' => 'Fixed a typo',
@@ -347,7 +347,7 @@ describe('destroy', function () {
         $ban = GamePlayerBan::factory()->bannedPlayer(MinecraftPlayer::factory())->create();
 
         $this->actingAs($staff)
-            ->delete(route(RoutesWebAdmin::MANAGE_PLAYER_BANS->value.'.destroy', $ban))
+            ->delete(route(RoutesWebAdmin::MANAGE_PLAYER_BANS_DESTROY, $ban))
             ->assertForbidden();
 
         $this->assertModelExists($ban);
@@ -359,7 +359,7 @@ describe('destroy', function () {
         $ban = GamePlayerBan::factory()->bannedPlayer(MinecraftPlayer::factory())->create();
 
         $this->actingAs($manager)
-            ->delete(route(RoutesWebAdmin::MANAGE_PLAYER_BANS->value.'.destroy', $ban))
+            ->delete(route(RoutesWebAdmin::MANAGE_PLAYER_BANS_DESTROY, $ban))
             ->assertRedirect(route(RoutesWebAdmin::MANAGE_PLAYER_BANS_INDEX))
             ->assertSessionHas('success', 'Ban deleted successfully.');
 
@@ -375,7 +375,7 @@ describe('destroy', function () {
         $otherAppeal = BanAppeal::factory()->create(['game_ban_id' => $otherBan->id]);
 
         $this->actingAs($manager)
-            ->delete(route(RoutesWebAdmin::MANAGE_PLAYER_BANS->value.'.destroy', $ban))
+            ->delete(route(RoutesWebAdmin::MANAGE_PLAYER_BANS_DESTROY, $ban))
             ->assertRedirect(route(RoutesWebAdmin::MANAGE_PLAYER_BANS_INDEX))
             ->assertSessionHas('success', 'Ban deleted successfully.');
 

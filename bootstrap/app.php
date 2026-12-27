@@ -45,9 +45,11 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: [
-            __DIR__.'/../routes/web_front.php',
-            __DIR__.'/../routes/web_admin.php',
-            __DIR__.'/../routes/web_redirects.php',
+            __DIR__.'/../routes/web/public.php',
+            __DIR__.'/../routes/web/auth.php',
+            __DIR__.'/../routes/web/account.php',
+            __DIR__.'/../routes/web/admin.php',
+            __DIR__.'/../routes/web/redirects.php',
         ],
         api: [
             __DIR__.'/../routes/api.php',

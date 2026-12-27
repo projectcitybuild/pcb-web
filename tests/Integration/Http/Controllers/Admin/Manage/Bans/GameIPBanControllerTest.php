@@ -13,11 +13,6 @@ use Tests\Support\StaffAccountFactory;
 
 uses(StaffAccountFactory::class);
 
-function ipBanRoute(string $action, mixed $parameters = []): string
-{
-    return route(RoutesWebAdmin::MANAGE_IP_BANS->value.'.'.$action, $parameters);
-}
-
 it('redirects a guest to the login page', function () {
     $this->get(route(RoutesWebAdmin::MANAGE_IP_BANS_INDEX))
         ->assertRedirect(route(RoutesWebFront::FRONT_LOGIN));
@@ -49,10 +44,10 @@ it('renders the create page for an editor and refuses it otherwise', function ()
     $viewer = $this->createStaffAccountWithPermissions([WebManagePermission::IP_BANS_VIEW->value]);
     $editor = $this->createStaffAccountWithPermissions([WebManagePermission::IP_BANS_EDIT->value]);
 
-    $this->actingAs($viewer)->get(ipBanRoute('create'))->assertForbidden();
+    $this->actingAs($viewer)->get(route(RoutesWebAdmin::MANAGE_IP_BANS_CREATE))->assertForbidden();
 
     $this->actingAs($editor)
-        ->get(ipBanRoute('create'))
+        ->get(route(RoutesWebAdmin::MANAGE_IP_BANS_CREATE))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('IPBans/IPBanCreate'));
 });
@@ -62,7 +57,7 @@ describe('store', function () {
         $staff = $this->createStaffAccountWithPermissions([WebManagePermission::IP_BANS_VIEW->value]);
 
         $this->actingAs($staff)
-            ->post(ipBanRoute('store'), [
+            ->post(route(RoutesWebAdmin::MANAGE_IP_BANS_STORE), [
                 'banner_uuid' => MinecraftUUID::random()->trimmed(),
                 'banner_alias' => 'Moderator',
                 'ip_address' => '192.0.2.1',
@@ -78,7 +73,7 @@ describe('store', function () {
         $manager = $this->createStaffAccountWithPermissions([WebManagePermission::IP_BANS_EDIT->value]);
 
         $this->actingAs($manager)
-            ->post(ipBanRoute('store'), ['banner_uuid' => 'bad-uuid', 'created_at' => 'yesterday-ish'])
+            ->post(route(RoutesWebAdmin::MANAGE_IP_BANS_STORE), ['banner_uuid' => 'bad-uuid', 'created_at' => 'yesterday-ish'])
             ->assertInvalid([
                 'banner_uuid' => 'bad-uuid is not a valid Minecraft UUID',
                 'banner_alias' => 'The banner alias field is required.',
@@ -96,7 +91,7 @@ describe('store', function () {
         Event::fake([IpAddressBanned::class]);
 
         $this->actingAs($manager)
-            ->post(ipBanRoute('store'), [
+            ->post(route(RoutesWebAdmin::MANAGE_IP_BANS_STORE), [
                 'banner_uuid' => $bannerUuid->full(),
                 'banner_alias' => 'Moderator',
                 'ip_address' => '192.0.2.1',
@@ -123,8 +118,8 @@ describe('edit and update', function () {
         $banner = MinecraftPlayer::factory()->create();
         $ban = GameIPBan::factory()->bannedBy($banner)->create(['reason' => 'Original']);
 
-        $this->actingAs($staff)->get(ipBanRoute('edit', $ban))->assertForbidden();
-        $this->put(ipBanRoute('update', $ban), [
+        $this->actingAs($staff)->get(route(RoutesWebAdmin::MANAGE_IP_BANS_EDIT, $ban))->assertForbidden();
+        $this->put(route(RoutesWebAdmin::MANAGE_IP_BANS_UPDATE, $ban), [
             'banner_uuid' => $banner->uuid,
             'banner_alias' => $banner->alias,
             'ip_address' => '192.0.2.99',
@@ -141,7 +136,7 @@ describe('edit and update', function () {
         $ban = GameIPBan::factory()->bannedBy($banner)->create(['ip_address' => '192.0.2.1']);
 
         $this->actingAs($manager)
-            ->put(ipBanRoute('update', $ban), [
+            ->put(route(RoutesWebAdmin::MANAGE_IP_BANS_UPDATE, $ban), [
                 'banner_uuid' => $banner->uuid,
                 'banner_alias' => $banner->alias,
                 'ip_address' => '192.0.2.99',
@@ -163,7 +158,7 @@ describe('edit and update', function () {
         $newBanner = MinecraftPlayer::factory()->create();
 
         $this->actingAs($manager)
-            ->put(ipBanRoute('update', $ban), [
+            ->put(route(RoutesWebAdmin::MANAGE_IP_BANS_UPDATE, $ban), [
                 'banner_uuid' => $newBanner->uuid,
                 'banner_alias' => $newBanner->alias,
                 'ip_address' => $ban->ip_address,
@@ -181,7 +176,7 @@ describe('destroy', function () {
         $staff = $this->createStaffAccountWithPermissions([WebManagePermission::IP_BANS_VIEW->value]);
         $ban = GameIPBan::factory()->bannedBy(MinecraftPlayer::factory())->create();
 
-        $this->actingAs($staff)->delete(ipBanRoute('destroy', $ban))->assertForbidden();
+        $this->actingAs($staff)->delete(route(RoutesWebAdmin::MANAGE_IP_BANS_DESTROY, $ban))->assertForbidden();
 
         $this->assertModelExists($ban);
     });
@@ -191,7 +186,7 @@ describe('destroy', function () {
         $ban = GameIPBan::factory()->bannedBy(MinecraftPlayer::factory())->create();
 
         $this->actingAs($manager)
-            ->delete(ipBanRoute('destroy', $ban))
+            ->delete(route(RoutesWebAdmin::MANAGE_IP_BANS_DESTROY, $ban))
             ->assertRedirect(route(RoutesWebAdmin::MANAGE_IP_BANS_INDEX))
             ->assertSessionHas('success', 'Ban deleted successfully');
 
@@ -213,9 +208,9 @@ it('refuses to create or change a ban when its IP address already has an active 
     Event::fake([IpAddressBanned::class]);
 
     $this->actingAs($manager)
-        ->post(ipBanRoute('store'), $input)
+        ->post(route(RoutesWebAdmin::MANAGE_IP_BANS_STORE), $input)
         ->assertInvalid(['ip_address' => 'IP address already banned (192.0.2.1)']);
-    $this->put(ipBanRoute('update', $otherBan), $input)
+    $this->put(route(RoutesWebAdmin::MANAGE_IP_BANS_UPDATE, $otherBan), $input)
         ->assertInvalid(['ip_address' => 'IP address already banned (192.0.2.1)']);
 
     $this->assertDatabaseCount(GameIPBan::tableName(), 2);

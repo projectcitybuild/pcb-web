@@ -68,7 +68,7 @@ The causer name is written to the audit `tags` column. [ExpireDonorPerks](../../
 
 Sensitive attributes are masked as `[REDACTED]` by [MaskedValueRedactor](../../../app/Core/Domains/Auditing/Redactors/MaskedValueRedactor.php). Keep secrets out of `$auditInclude` lists in the first place.
 
-Staff can browse the trail under `/audit` (see [routes/web_admin.php](../../../routes/web_admin.php)). Access is gated by the `access-audit` permission.
+Staff can browse the trail under `/audit` (see [routes/web/admin.php](../../../routes/web/admin.php)). Access is gated by the `access-audit` permission.
 
 ## Server Endpoint Auditing
 
@@ -181,7 +181,7 @@ Grouped occurrences and lower severities do not notify. Resolution has its own `
 
 ### Triage
 
-Staff work alerts in the admin area under `/review/security-alerts` (see [routes/web_admin.php](../../../routes/web_admin.php)). The use cases are:
+Staff work alerts in the admin area under `/review/security-alerts` (see [routes/web/admin.php](../../../routes/web/admin.php)). The use cases are:
 
 - mark investigating
 - close, with a reason

@@ -11,11 +11,6 @@ use Tests\Support\StaffAccountFactory;
 
 uses(StaffAccountFactory::class);
 
-function warningRoute(string $action, mixed $parameters = []): string
-{
-    return route(RoutesWebAdmin::MANAGE_WARNINGS->value.'.'.$action, $parameters);
-}
-
 /**
  * @return array<string, mixed>
  */
@@ -64,10 +59,10 @@ it('renders the create page for an editor and refuses it otherwise', function ()
     $viewer = $this->createStaffAccountWithPermissions([WebManagePermission::WARNINGS_VIEW->value]);
     $editor = $this->createStaffAccountWithPermissions([WebManagePermission::WARNINGS_EDIT->value]);
 
-    $this->actingAs($viewer)->get(warningRoute('create'))->assertForbidden();
+    $this->actingAs($viewer)->get(route(RoutesWebAdmin::MANAGE_WARNINGS_CREATE))->assertForbidden();
 
     $this->actingAs($editor)
-        ->get(warningRoute('create'))
+        ->get(route(RoutesWebAdmin::MANAGE_WARNINGS_CREATE))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('Warnings/WarningCreate'));
 });
@@ -76,7 +71,7 @@ describe('store', function () {
     it('refuses to create a warning without the edit permission', function () {
         $staff = $this->createStaffAccountWithPermissions([WebManagePermission::WARNINGS_VIEW->value]);
 
-        $this->actingAs($staff)->post(warningRoute('store'), warningPayload())->assertForbidden();
+        $this->actingAs($staff)->post(route(RoutesWebAdmin::MANAGE_WARNINGS_STORE), warningPayload())->assertForbidden();
 
         $this->assertDatabaseCount(PlayerWarning::tableName(), 0);
     });
@@ -85,7 +80,7 @@ describe('store', function () {
         $manager = $this->createStaffAccountWithPermissions([WebManagePermission::WARNINGS_EDIT->value]);
 
         $this->actingAs($manager)
-            ->post(warningRoute('store'), [])
+            ->post(route(RoutesWebAdmin::MANAGE_WARNINGS_STORE), [])
             ->assertInvalid([
                 'warned_uuid' => 'The warned uuid field is required.',
                 'warned_alias' => 'The warned alias field is required.',
@@ -102,7 +97,7 @@ describe('store', function () {
         $manager = $this->createStaffAccountWithPermissions([WebManagePermission::WARNINGS_EDIT->value]);
 
         $this->actingAs($manager)
-            ->post(warningRoute('store'), warningPayload(['warned_uuid' => 'bad-warned', 'warner_uuid' => 'bad-warner']))
+            ->post(route(RoutesWebAdmin::MANAGE_WARNINGS_STORE), warningPayload(['warned_uuid' => 'bad-warned', 'warner_uuid' => 'bad-warner']))
             ->assertInvalid([
                 'warned_uuid' => 'bad-warned is not a valid Minecraft UUID',
                 'warner_uuid' => 'bad-warner is not a valid Minecraft UUID',
@@ -114,7 +109,7 @@ describe('store', function () {
         $payload = warningPayload(['weight' => 5, 'is_acknowledged' => true]);
 
         $this->actingAs($manager)
-            ->post(warningRoute('store'), $payload)
+            ->post(route(RoutesWebAdmin::MANAGE_WARNINGS_STORE), $payload)
             ->assertRedirect(route(RoutesWebAdmin::MANAGE_WARNINGS_INDEX))
             ->assertSessionHas('success', 'Warning created successfully.');
 
@@ -138,8 +133,8 @@ describe('edit and update', function () {
         $staff = $this->createStaffAccountWithPermissions([WebManagePermission::WARNINGS_VIEW->value]);
         $warning = PlayerWarning::factory()->withPlayers()->create(['reason' => 'Original']);
 
-        $this->actingAs($staff)->get(warningRoute('edit', $warning))->assertForbidden();
-        $this->put(warningRoute('update', $warning), warningPayload())->assertForbidden();
+        $this->actingAs($staff)->get(route(RoutesWebAdmin::MANAGE_WARNINGS_EDIT, $warning))->assertForbidden();
+        $this->put(route(RoutesWebAdmin::MANAGE_WARNINGS_UPDATE, $warning), warningPayload())->assertForbidden();
 
         expect($warning->refresh()->reason)->toBe('Original');
     });
@@ -150,7 +145,7 @@ describe('edit and update', function () {
         $newWarned = MinecraftPlayer::factory()->create();
 
         $this->actingAs($manager)
-            ->put(warningRoute('update', $warning), warningPayload([
+            ->put(route(RoutesWebAdmin::MANAGE_WARNINGS_UPDATE, $warning), warningPayload([
                 'warned_uuid' => $newWarned->uuid,
                 'warned_alias' => $newWarned->alias,
                 'reason' => 'Updated reason',
@@ -172,7 +167,7 @@ describe('destroy', function () {
         $staff = $this->createStaffAccountWithPermissions([WebManagePermission::WARNINGS_VIEW->value]);
         $warning = PlayerWarning::factory()->withPlayers()->create();
 
-        $this->actingAs($staff)->delete(warningRoute('destroy', $warning))->assertForbidden();
+        $this->actingAs($staff)->delete(route(RoutesWebAdmin::MANAGE_WARNINGS_DESTROY, $warning))->assertForbidden();
 
         $this->assertModelExists($warning);
     });
@@ -182,7 +177,7 @@ describe('destroy', function () {
         $warning = PlayerWarning::factory()->withPlayers()->create();
 
         $this->actingAs($manager)
-            ->delete(warningRoute('destroy', $warning))
+            ->delete(route(RoutesWebAdmin::MANAGE_WARNINGS_DESTROY, $warning))
             ->assertRedirect(route(RoutesWebAdmin::MANAGE_WARNINGS_INDEX))
             ->assertSessionHas('success', 'Warning deleted successfully.');
 
