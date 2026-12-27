@@ -19,7 +19,9 @@ use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Cosmetic;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Inertia\Response;
 
 /**
  * Manages the effects that perks can give. A cosmetic cannot be deleted, because players can own it.
@@ -35,7 +37,7 @@ class CosmeticController extends WebController
         private readonly PublishCosmetic $publishCosmetic,
     ) {}
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::SHOP_VIEW);
 
@@ -70,7 +72,7 @@ class CosmeticController extends WebController
         );
     }
 
-    public function create()
+    public function create(): Response
     {
         $this->requires(WebManagePermission::SHOP_EDIT);
 
@@ -79,12 +81,12 @@ class CosmeticController extends WebController
         ));
     }
 
-    public function store(CosmeticRequest $request)
+    public function store(CosmeticRequest $request): RedirectResponse
     {
         return $this->save($request);
     }
 
-    public function edit(Cosmetic $cosmetic)
+    public function edit(Cosmetic $cosmetic): Response
     {
         $this->requires(WebManagePermission::SHOP_EDIT);
 
@@ -94,7 +96,7 @@ class CosmeticController extends WebController
         ));
     }
 
-    public function update(CosmeticRequest $request, Cosmetic $cosmetic)
+    public function update(CosmeticRequest $request, Cosmetic $cosmetic): RedirectResponse
     {
         return $this->save($request);
     }

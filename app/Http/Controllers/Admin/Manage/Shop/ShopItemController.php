@@ -15,7 +15,10 @@ use App\Http\Requests\Admin\Manage\ShopItemRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Perk;
 use App\Models\ShopItem;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Inertia\Response;
 
 /**
  * Manages what players can buy with in-game currency. An item cannot be deleted, because purchases refer to it.
@@ -26,7 +29,7 @@ class ShopItemController extends WebController
     use RendersAdminLists;
     use SortsAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::SHOP_VIEW);
 
@@ -55,7 +58,7 @@ class ShopItemController extends WebController
         );
     }
 
-    public function create()
+    public function create(): Response
     {
         $this->requires(WebManagePermission::SHOP_EDIT);
 
@@ -64,7 +67,7 @@ class ShopItemController extends WebController
         ));
     }
 
-    public function store(ShopItemRequest $request, SaveShopItem $saveShopItem)
+    public function store(ShopItemRequest $request, SaveShopItem $saveShopItem): RedirectResponse
     {
         $saveShopItem->execute(new ShopItem, $request->itemAttributes(), $request->perks());
 
@@ -72,7 +75,7 @@ class ShopItemController extends WebController
             ->with(['success' => 'Item created successfully.']);
     }
 
-    public function edit(ShopItem $shopItem)
+    public function edit(ShopItem $shopItem): Response
     {
         $this->requires(WebManagePermission::SHOP_EDIT);
 
@@ -82,9 +85,8 @@ class ShopItemController extends WebController
         ));
     }
 
-    public function update(ShopItemRequest $request, ShopItem $shopItem, SaveShopItem $saveShopItem)
+    public function update(ShopItemRequest $request, ShopItem $shopItem, SaveShopItem $saveShopItem): RedirectResponse
     {
-
         $saveShopItem->execute($shopItem, $request->itemAttributes(), $request->perks());
 
         return to_route(RoutesWebAdmin::MANAGE_SHOP_ITEMS_INDEX)

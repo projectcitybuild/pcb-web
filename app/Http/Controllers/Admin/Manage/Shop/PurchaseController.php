@@ -10,7 +10,10 @@ use App\Http\Controllers\Admin\SortsAdminLists;
 use App\Http\Controllers\WebController;
 use App\Http\Data\Admin\Manage\Shop\AdminPurchaseData;
 use App\Models\ShopPurchase;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Inertia\Response;
 
 /**
  * Manages what players bought with in-game currency.
@@ -21,7 +24,7 @@ class PurchaseController extends WebController
     use RendersAdminLists;
     use SortsAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::SHOP_VIEW);
 
@@ -48,7 +51,7 @@ class PurchaseController extends WebController
         );
     }
 
-    public function revoke(Request $request, ShopPurchase $purchase, RevokePurchase $revokePurchase)
+    public function revoke(Request $request, ShopPurchase $purchase, RevokePurchase $revokePurchase): RedirectResponse
     {
         $this->requires(WebManagePermission::SHOP_EDIT);
         $isRefund = $request->validate(['is_refund' => ['required', 'boolean']])['is_refund'];

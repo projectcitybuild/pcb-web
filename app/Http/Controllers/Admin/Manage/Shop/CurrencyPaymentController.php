@@ -11,7 +11,9 @@ use App\Http\Data\Admin\Manage\Shop\AdminCurrencyPaymentData;
 use App\Models\Payment;
 use App\Models\StripeProduct;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Inertia\Response;
 
 /**
  * Shows the real money that was paid for in-game currency.
@@ -22,7 +24,7 @@ class CurrencyPaymentController extends WebController
     use RendersAdminLists;
     use SortsAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::SHOP_VIEW);
 

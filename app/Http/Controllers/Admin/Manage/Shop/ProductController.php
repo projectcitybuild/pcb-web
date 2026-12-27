@@ -14,7 +14,10 @@ use App\Http\Data\Admin\Manage\Shop\AdminProductEditPageData;
 use App\Http\Requests\Admin\Manage\ProductRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\StripeProduct;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Inertia\Response;
 
 /**
  * Manages the packs of in-game currency that players buy with real money. Donation products are not managed here.
@@ -27,7 +30,7 @@ class ProductController extends WebController
     use RendersAdminLists;
     use SortsAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::SHOP_VIEW);
 
@@ -57,14 +60,14 @@ class ProductController extends WebController
         );
     }
 
-    public function create()
+    public function create(): Response
     {
         $this->requires(WebManagePermission::SHOP_EDIT);
 
         return $this->inertiaRender('Products/ProductCreate');
     }
 
-    public function store(ProductRequest $request, SaveCurrencyPack $saveCurrencyPack)
+    public function store(ProductRequest $request, SaveCurrencyPack $saveCurrencyPack): RedirectResponse
     {
         $saveCurrencyPack->create(
             priceId: $request->validated('price_id'),
@@ -76,7 +79,7 @@ class ProductController extends WebController
             ->with(['success' => 'Currency pack created successfully.']);
     }
 
-    public function edit(StripeProduct $product)
+    public function edit(StripeProduct $product): Response
     {
         $this->requires(WebManagePermission::SHOP_EDIT);
         abort_if($product->kind !== ProductKind::CURRENCY, 404);
@@ -86,7 +89,7 @@ class ProductController extends WebController
         ));
     }
 
-    public function update(ProductRequest $request, StripeProduct $product, SaveCurrencyPack $saveCurrencyPack)
+    public function update(ProductRequest $request, StripeProduct $product, SaveCurrencyPack $saveCurrencyPack): RedirectResponse
     {
         abort_if($product->kind !== ProductKind::CURRENCY, 404);
 

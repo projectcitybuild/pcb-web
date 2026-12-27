@@ -16,7 +16,10 @@ use App\Http\Requests\Admin\Manage\PerkRequest;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Cosmetic;
 use App\Models\Perk;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Inertia\Response;
 
 class PerkController extends WebController
 {
@@ -24,7 +27,7 @@ class PerkController extends WebController
     use RendersAdminLists;
     use SortsAdminLists;
 
-    public function index(Request $request)
+    public function index(Request $request): Response|LengthAwarePaginator
     {
         $this->requires(WebManagePermission::SHOP_VIEW);
 
@@ -53,7 +56,7 @@ class PerkController extends WebController
         );
     }
 
-    public function create()
+    public function create(): Response
     {
         $this->requires(WebManagePermission::SHOP_EDIT);
 
@@ -63,7 +66,7 @@ class PerkController extends WebController
         ));
     }
 
-    public function store(PerkRequest $request, SavePerk $savePerk)
+    public function store(PerkRequest $request, SavePerk $savePerk): RedirectResponse
     {
         $savePerk->execute(new Perk, $request->perkAttributes(), $request->permissionNodes(), $request->cosmeticIds());
 
@@ -71,7 +74,7 @@ class PerkController extends WebController
             ->with(['success' => 'Perk created successfully.']);
     }
 
-    public function edit(Perk $perk)
+    public function edit(Perk $perk): Response
     {
         $this->requires(WebManagePermission::SHOP_EDIT);
 
@@ -84,7 +87,7 @@ class PerkController extends WebController
         ));
     }
 
-    public function update(PerkRequest $request, Perk $perk, SavePerk $savePerk)
+    public function update(PerkRequest $request, Perk $perk, SavePerk $savePerk): RedirectResponse
     {
         $savePerk->execute($perk, $request->perkAttributes(), $request->permissionNodes(), $request->cosmeticIds());
 
@@ -92,7 +95,7 @@ class PerkController extends WebController
             ->with(['success' => 'Perk updated successfully.']);
     }
 
-    public function destroy(Perk $perk)
+    public function destroy(Perk $perk): RedirectResponse
     {
         $this->requires(WebManagePermission::SHOP_EDIT);
 
