@@ -496,22 +496,40 @@ it('forbids updating an account without the account edit permission', function (
     expect($account->fresh()->email)->toBe('original@example.test');
 });
 
-it('forbids a non-admin from changing an administrator\'s account', function () {
+it('forbids a non-admin from changing the account of a staff member', function (string $staffAccount) {
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
-    $administrator = $this->adminAccount();
-    $originalEmail = $administrator->email;
+    $staff = $this->{$staffAccount}();
+    $originalEmail = $staff->email;
 
     $this->actingAs($manager)
-        ->put(route(RoutesWebAdmin::MANAGE_ACCOUNTS_UPDATE, $administrator), [
+        ->put(route(RoutesWebAdmin::MANAGE_ACCOUNTS_UPDATE, $staff), [
             'email' => 'attacker@example.test',
-            'username' => $administrator->username,
+            'username' => $staff->username,
             'password' => 'Another-Passphrase-417!',
             'created_at' => '2025-01-02T03:04:05.000Z',
         ])
         ->assertForbidden();
 
-    expect($administrator->refresh()->email)->toBe($originalEmail)
-        ->and(Hash::check('Another-Passphrase-417!', $administrator->password))->toBeFalse();
+    expect($staff->refresh()->email)->toBe($originalEmail)
+        ->and(Hash::check('Another-Passphrase-417!', $staff->password))->toBeFalse();
+})->with(['administrator' => 'adminAccount', 'other staff' => 'staffAccount']);
+
+it('forbids a non-admin from changing an account whose role only grants website permissions', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $account = Account::factory()->create(['email' => 'original@example.test']);
+    $role = Role::factory()->member()->create();
+    $role->permissions()->create(['permission' => WebManagePermission::BADGES_VIEW->value]);
+    $account->roles()->attach($role);
+
+    $this->actingAs($manager)
+        ->put(route(RoutesWebAdmin::MANAGE_ACCOUNTS_UPDATE, $account), [
+            'email' => 'attacker@example.test',
+            'username' => $account->username,
+            'created_at' => '2025-01-02T03:04:05.000Z',
+        ])
+        ->assertForbidden();
+
+    expect($account->fresh()->email)->toBe('original@example.test');
 });
 
 it('lets an administrator change another administrator\'s account', function () {

@@ -182,8 +182,7 @@ class AccountController extends WebController
 
     public function update(AccountRequest $request, Account $account): RedirectResponse
     {
-        // Only administrators may change an administrator's credentials, so a non-admin cannot take over their account.
-        abort_if($account->isAdmin() && ! $request->user()->isAdmin(), 403);
+        $this->requiresAdminForStaff($account);
 
         $validated = $request->validated();
 

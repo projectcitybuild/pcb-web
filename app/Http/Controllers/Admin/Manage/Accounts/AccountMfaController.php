@@ -9,18 +9,15 @@ use App\Http\Controllers\WebController;
 use App\Http\Routes\RoutesWebAdmin;
 use App\Models\Account;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 class AccountMfaController extends WebController
 {
     use AuthorizesPermissions;
 
-    public function destroy(Request $request, Account $account): RedirectResponse
+    public function destroy(Account $account): RedirectResponse
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
-
-        // Only administrators may remove an administrator's second factor.
-        abort_if($account->isAdmin() && ! $request->user()->isAdmin(), 403);
+        $this->requiresAdminForStaff($account);
 
         $account->resetTotp();
         $account->save();

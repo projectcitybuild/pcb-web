@@ -68,3 +68,18 @@ it('forbids approving an email change without the account edit permission', func
     $this->assertModelExists($emailChange);
     Notification::assertNothingSent();
 });
+
+it('forbids a non-admin from approving an email change of a staff member', function () {
+    Notification::fake();
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $staff = $this->staffAccount();
+    $originalEmail = $staff->email;
+    $emailChange = EmailChange::factory()->create(['account_id' => $staff->id]);
+
+    $this->actingAs($manager)
+        ->post(route(RoutesWebAdmin::MANAGE_ACCOUNTS_EMAIL_CHANGE_APPROVE, [$staff, $emailChange]))
+        ->assertForbidden();
+
+    expect($staff->fresh()->email)->toBe($originalEmail);
+    Notification::assertNothingSent();
+});

@@ -20,6 +20,7 @@ class AccountApproveEmailChangeController extends WebController
         UpdateAccountEmail $updateAccountEmail,
     ): RedirectResponse {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
+        $this->requiresAdminForStaff($account);
 
         if (! $accountEmailChange->account->is($account)) {
             abort(422);

@@ -40,15 +40,15 @@ it('forbids disabling two factor authentication without the account edit permiss
     Notification::assertNothingSent();
 });
 
-it('forbids a non-admin from disabling an administrator\'s two factor authentication', function () {
+it('forbids a non-admin from disabling the two factor authentication of a staff member', function (string $staffAccount) {
     Notification::fake();
     $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
-    $administrator = $this->adminAccount();
+    $staff = $this->{$staffAccount}();
 
     $this->actingAs($manager)
-        ->delete(route(RoutesWebAdmin::MANAGE_ACCOUNTS_MFA_DESTROY, $administrator))
+        ->delete(route(RoutesWebAdmin::MANAGE_ACCOUNTS_MFA_DESTROY, $staff))
         ->assertForbidden();
 
-    expect($administrator->refresh()->is_totp_enabled)->toBeTrue();
+    expect($staff->refresh()->is_totp_enabled)->toBeTrue();
     Notification::assertNothingSent();
-});
+})->with(['administrator' => 'adminAccount', 'other staff' => 'staffAccount']);
