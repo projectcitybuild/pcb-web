@@ -55,3 +55,15 @@ it('forbids a non-admin from deactivating a staff member', function (string $sta
 
     expect($staff->fresh()->activated)->toBeTrue();
 })->with(['administrator' => 'adminAccount', 'other staff' => 'staffAccount']);
+
+it('forbids a non-admin from activating a staff member', function (string $staffAccount) {
+    $editor = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $staff = $this->{$staffAccount}();
+    $staff->forceFill(['activated' => false])->save();
+
+    $this->actingAs($editor)
+        ->post('/manage/accounts/'.$staff->id.'/activate')
+        ->assertForbidden();
+
+    expect($staff->fresh()->activated)->toBeFalse();
+})->with(['administrator' => 'adminAccount', 'other staff' => 'staffAccount']);

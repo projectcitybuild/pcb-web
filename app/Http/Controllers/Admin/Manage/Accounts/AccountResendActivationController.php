@@ -18,6 +18,7 @@ class AccountResendActivationController
     public function __invoke(Account $account, SendActivationEmail $sendActivationEmail): RedirectResponse
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
+        $this->requiresAdminForStaff($account);
 
         try {
             $sendActivationEmail->execute($account);

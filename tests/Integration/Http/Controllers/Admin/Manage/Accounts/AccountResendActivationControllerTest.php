@@ -49,3 +49,17 @@ it('does not send an activation email to an account that is already activated', 
     expect($account->activations()->count())->toBe(0);
     Notification::assertNothingSent();
 });
+
+it('forbids a non-admin from sending an activation email to a staff member', function () {
+    Notification::fake();
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ACCOUNTS_EDIT->value]);
+    $staff = $this->staffAccount();
+    $staff->forceFill(['activated' => false])->save();
+
+    $this->actingAs($manager)
+        ->post(route(RoutesWebAdmin::MANAGE_ACCOUNTS_ACTIVATE_SEND, $staff))
+        ->assertForbidden();
+
+    expect($staff->activations()->count())->toBe(0);
+    Notification::assertNothingSent();
+});

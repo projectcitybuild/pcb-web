@@ -17,6 +17,7 @@ class AccountActivateController extends WebController
     public function update(Account $account, AuditEventRecorder $auditEventRecorder): RedirectResponse
     {
         $this->requires(WebManagePermission::ACCOUNTS_EDIT);
+        $this->requiresAdminForStaff($account);
 
         $wasActivated = $account->activated;
         $account->activated = true;
