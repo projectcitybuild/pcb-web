@@ -9,6 +9,7 @@ use App\Http\Routes\RoutesWebFront;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Session;
 use PragmaRX\Google2FA\Google2FA;
@@ -52,6 +53,9 @@ class MfaLoginGateController extends WebController
         $request->user()->save();
 
         Session::forget(MfaAuthenticated::NEEDS_MFA_KEY);
+        if (Session::pull(MfaAuthenticated::REMEMBER_KEY, false)) {
+            Auth::login($request->user(), remember: true);
+        }
         $request->session()->regenerate(true);
         app(AuthenticationRecorder::class)->markAuthenticated('web', $request->user());
 

@@ -89,6 +89,21 @@ it('completes the challenge with a valid code and records the code as used', fun
     $this->get(route(RoutesWebFront::FRONT_ACCOUNT_PROFILE))->assertOk();
 });
 
+it('remembers the account after the challenge only when asked to at login', function (array $login, bool $isRemembered) {
+    $account = Account::factory()->passwordHashed('secret')->hasFinishedTotp()->create();
+    $code = app(Google2FA::class)->getCurrentOtp(Crypt::decryptString($account->totp_secret));
+    $recallerName = auth()->guard('web')->getRecallerName();
+    $this->post(route(RoutesWebFront::FRONT_LOGIN_SUBMIT), ['email' => $account->email, 'password' => 'secret', ...$login]);
+
+    $response = $this->post(route(RoutesWebFront::FRONT_LOGIN_MFA_SUBMIT), ['code' => $code])
+        ->assertSessionHasNoErrors();
+
+    expect($response->getCookie($recallerName) !== null)->toBe($isRemembered);
+})->with([
+    'asked to' => [['remember_me' => 'on'], true],
+    'not asked to' => [[], false],
+]);
+
 it('returns to the page originally requested after the challenge', function () {
     $account = Account::factory()->hasFinishedTotp()->create();
     expectAuthenticationRecordedFor($account);

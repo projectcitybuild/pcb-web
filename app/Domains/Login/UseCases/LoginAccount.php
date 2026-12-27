@@ -30,16 +30,20 @@ class LoginAccount
         }
         $account->updateLastLogin($ip);
 
+        $needsMfa = $account->is_totp_enabled;
+
+        // A remembered login does not ask for a 2FA code again, so it has to wait until the code is accepted
         Auth::loginUsingId(
             id: $account->id,
-            remember: $shouldRemember,
+            remember: $shouldRemember && ! $needsMfa,
         );
 
-        Session::forget(MfaAuthenticated::NEEDS_MFA_KEY);
+        Session::forget([MfaAuthenticated::NEEDS_MFA_KEY, MfaAuthenticated::REMEMBER_KEY]);
 
         // Check if the user needs to complete 2FA
-        if ($account->is_totp_enabled) {
+        if ($needsMfa) {
             Session::put(MfaAuthenticated::NEEDS_MFA_KEY, 'true');
+            Session::put(MfaAuthenticated::REMEMBER_KEY, $shouldRemember);
         }
 
         return $account;

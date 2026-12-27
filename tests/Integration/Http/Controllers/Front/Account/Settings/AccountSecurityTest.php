@@ -116,6 +116,30 @@ describe('finishing TOTP setup', function () {
         Notification::assertSentTo($account, MfaEnabledNotification::class);
     });
 
+    it('ends logins that were remembered before TOTP was enabled', function () {
+        Notification::fake();
+        $account = Account::factory()->passwordHashed('secret')->hasStartedTotp()->create();
+        $recallerName = auth()->guard('web')->getRecallerName();
+        $recaller = $this->post(route(RoutesWebFront::FRONT_LOGIN_SUBMIT), [
+            'email' => $account->email,
+            'password' => 'secret',
+            'remember_me' => 'on',
+        ])->getCookie($recallerName)->getValue();
+
+        $this->withSession(passwordJustConfirmed())
+            ->post(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_MFA_FINISH), [
+                'backup_saved' => 1,
+                'code' => currentTotpCode($account),
+            ])
+            ->assertSessionHasNoErrors();
+        $this->flushSession();
+        auth()->forgetGuards();
+
+        $this->withCookie($recallerName, $recaller)
+            ->get(route(RoutesWebFront::FRONT_ACCOUNT_PROFILE))
+            ->assertRedirectToRoute(RoutesWebFront::FRONT_LOGIN);
+    });
+
     it('rejects an incorrect code without enabling TOTP', function () {
         Notification::fake();
         $account = Account::factory()->hasStartedTotp()->create();

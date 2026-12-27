@@ -45,6 +45,8 @@ class MfaFinishController extends WebController
 
         $request->user()->is_totp_enabled = true;
         $request->user()->totp_last_used = $keyTimestamp;
+        // Devices that were remembered with only a password have to log in again
+        $request->user()->remember_token = null;
         $request->user()->save();
 
         $request->user()->notify(new MfaEnabledNotification);

@@ -12,6 +12,9 @@ class MfaAuthenticated
 {
     const NEEDS_MFA_KEY = 'auth.needs-mfa';
 
+    /** Whether to remember the login once the 2FA code is accepted */
+    const REMEMBER_KEY = 'auth.remember-after-mfa';
+
     public function __construct(
         private readonly ResponseFactory $responseFactory,
     ) {}

@@ -190,4 +190,21 @@ describe('mfa', function () {
         $this->get(route(RoutesWebFront::FRONT_ACCOUNT_PROFILE))
             ->assertRedirectToRoute(RoutesWebFront::FRONT_LOGIN_MFA);
     });
+
+    it('does not remember an MFA account that only gave its password', function () {
+        $account = Account::factory()
+            ->passwordHashed('secret')
+            ->hasFinishedTotp()
+            ->create(['remember_token' => null]);
+
+        $this->post($this->submitEndpoint, [
+            'email' => $account->email,
+            'password' => 'secret',
+            'remember_me' => 'on',
+        ])
+            ->assertSessionHas(MfaAuthenticated::NEEDS_MFA_KEY)
+            ->assertCookieMissing(auth()->guard('web')->getRecallerName());
+
+        expect($account->refresh()->remember_token)->toBeNull();
+    });
 });
