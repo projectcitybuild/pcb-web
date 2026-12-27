@@ -34,8 +34,32 @@ class RoleRequest extends ManageFormRequest
             'minecraft_display_name' => [],
             'minecraft_hover_text' => [],
             'additional_homes' => ['required', 'int', 'gte:0'],
-            'role_type' => [],
+            'role_type' => $this->roleTypeRules(),
             'display_priority' => $isUpdate ? ['nullable', 'int'] : ['int'],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'role_type.not_in' => 'Only administrators can make this a staff role.',
+        ];
+    }
+
+    /**
+     * Staff may only assign roles that are not for staff, so they could assign a staff role by changing its type first.
+     *
+     * @return array<mixed>
+     */
+    private function roleTypeRules(): array
+    {
+        if ($this->user()->isAdmin()) {
+            return [];
+        }
+
+        return $this->route('role')?->role_type === 'staff' ? ['exclude'] : [Rule::notIn(['staff'])];
     }
 }

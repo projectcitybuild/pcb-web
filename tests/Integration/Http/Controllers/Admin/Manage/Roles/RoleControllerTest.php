@@ -165,6 +165,38 @@ it('lets a non-admin save a role without setting its Minecraft group', function 
         ->and(Role::where('name', 'Created')->sole()->minecraft_name)->toBeNull();
 });
 
+it('keeps the type of a staff role when a non-admin saves it', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ROLES_EDIT->value]);
+    $role = Role::factory()->staff()->create();
+
+    $this->actingAs($manager)
+        ->putJson(route(RoutesWebAdmin::MANAGE_ROLES_UPDATE, $role), [
+            'name' => 'Renamed',
+            'additional_homes' => 1,
+            'role_type' => 'build',
+        ])
+        ->assertRedirect(route(RoutesWebAdmin::MANAGE_ROLES_INDEX));
+
+    expect($role->refresh()->name)->toBe('Renamed')
+        ->and($role->role_type)->toBe('staff');
+});
+
+it('only lets an administrator turn a role into a staff role', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ROLES_EDIT->value]);
+    $role = Role::factory()->create(['role_type' => 'build']);
+    $input = ['name' => 'Helper', 'minecraft_name' => 'helper', 'additional_homes' => 1, 'role_type' => 'staff'];
+
+    $this->actingAs($manager)
+        ->putJson(route(RoutesWebAdmin::MANAGE_ROLES_UPDATE, $role), $input)
+        ->assertJsonValidationErrors(['role_type' => 'Only administrators can make this a staff role.']);
+    expect($role->refresh()->role_type)->toBe('build');
+
+    $this->actingAs($this->adminAccount())
+        ->putJson(route(RoutesWebAdmin::MANAGE_ROLES_UPDATE, $role), $input)
+        ->assertRedirect(route(RoutesWebAdmin::MANAGE_ROLES_INDEX));
+    expect($role->refresh()->role_type)->toBe('staff');
+});
+
 it('forbids changing roles without the role edit permission', function () {
     $viewer = $this->createStaffAccountWithPermissions([WebManagePermission::ROLES_VIEW->value]);
     $role = Role::factory()->create(['name' => 'Builder']);

@@ -50,6 +50,7 @@ const form = useForm<RoleFormData>(() => props.method, () => props.url, {
 })
 
 const isEdit = computed(() => props.role != null)
+const isTypeLocked = computed(() => props.role?.role_type === 'staff' && !page.props.is_admin)
 useUnsavedChangesWarning(form)
 
 function submit(): void {
@@ -96,15 +97,16 @@ function destroy(): void {
                 <FormField
                     id="role_type"
                     label="Role type"
+                    :description="page.props.is_admin ? undefined : 'Only administrators can change a role to or from Staff.'"
                     :error="form.errors.role_type"
                     required
                     v-slot="field"
                 >
-                    <Select v-bind="field" v-model="form.role_type" @change="form.validate('role_type')">
+                    <Select v-bind="field" v-model="form.role_type" :disabled="isTypeLocked" @change="form.validate('role_type')">
                         <option value="build">Build</option>
                         <option value="trust">Trust</option>
                         <option value="donor">Donor</option>
-                        <option value="staff">Staff</option>
+                        <option value="staff" :disabled="!page.props.is_admin">Staff</option>
                     </Select>
                 </FormField>
             </div>
