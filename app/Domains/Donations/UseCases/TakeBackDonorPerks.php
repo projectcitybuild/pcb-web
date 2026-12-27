@@ -13,7 +13,7 @@ final class TakeBackDonorPerks
 {
     /**
      * Takes back the months of donor perks that were bought with a payment whose money was returned. Months from other
-     * donations stay. If none are left, ExpireDonorPerks ends the perks like any others that ran out.
+     * donations stay, even if the returned months were already used. If none are left, ExpireDonorPerks ends the perks like any others that ran out.
      */
     public function execute(Payment $payment): void
     {
@@ -46,8 +46,35 @@ final class TakeBackDonorPerks
                 return;
             }
 
-            $perk->expires_at = $perk->expires_at->copy()->subMonths($payment->unit_quantity);
+            $expiresAt = $perk->expires_at->copy()->subMonths($payment->unit_quantity);
+
+            // Months run in the order they were bought, so months bought later can be used from now at the earliest
+            $laterMonths = $this->monthsBoughtAfter($donation, $donationTierId);
+            if ($laterMonths > 0) {
+                $expiresAt = $expiresAt->max(now()->addMonths($laterMonths)->min($perk->expires_at));
+            }
+
+            $perk->expires_at = $expiresAt;
             $perk->save();
         });
+    }
+
+    /**
+     * The months of the same tier that the account bought after the donation, without those whose money was returned.
+     */
+    private function monthsBoughtAfter(Donation $donation, int $donationTierId): int
+    {
+        $paymentIds = Donation::where('account_id', $donation->account_id)
+            ->where('id', '>', $donation->id)
+            ->whereNotNull('payment_id')
+            ->lockForUpdate()
+            ->pluck('payment_id');
+
+        return (int) Payment::whereKey($paymentIds)
+            ->whereNull('reversed_at')
+            ->lockForUpdate()
+            ->get()
+            ->filter(fn (Payment $payment): bool => $payment->stripeProduct()?->donation_tier_id === $donationTierId)
+            ->sum('unit_quantity');
     }
 }

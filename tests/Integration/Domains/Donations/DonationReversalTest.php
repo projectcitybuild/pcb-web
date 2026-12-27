@@ -116,6 +116,31 @@ it('only takes back the months of the returned donation, once', function () {
     expect(DonationPerk::sole()->expires_at->toDateTimeString())->toBe('2026-06-15 12:00:00');
 });
 
+it('keeps every month of a later donation when the returned months were already used', function (int $returnedMonths, string $expiresAt) {
+    $returned = donateMonths($this->account, $this->product, $returnedMonths);
+    $this->travelTo('2026-04-15 11:00:00');
+    donateMonths($this->account, $this->product, 1);
+
+    $this->travelTo('2026-04-25 12:00:00');
+    app(RecordRefund::class)->disputed($returned);
+
+    expect(DonationPerk::sole()->expires_at->toDateTimeString())->toBe($expiresAt);
+})->with([
+    'all used' => [1, '2026-05-15 12:00:00'],
+    'partly used' => [2, '2026-05-25 12:00:00'],
+]);
+
+it('ends the perks when a later donation was returned too', function () {
+    $first = donateMonths($this->account, $this->product, 2);
+    $second = donateMonths($this->account, $this->product, 1);
+
+    $this->travelTo('2026-04-25 12:00:00');
+    app(RecordRefund::class)->disputed($second);
+    app(RecordRefund::class)->disputed($first);
+
+    expect(DonationPerk::sole()->isActive())->toBeFalse();
+});
+
 it('keeps a perk that started after the perk of the returned donation had ended', function () {
     $returned = donateMonths($this->account, $this->product, 1);
     $this->travelTo('2026-04-20 12:00:00');
