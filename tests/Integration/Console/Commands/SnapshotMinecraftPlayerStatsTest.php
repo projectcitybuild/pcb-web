@@ -98,8 +98,8 @@ it('does not replace a snapshot when it runs again later that day', function () 
     expect(($this->statSnapshots)($player, 'deaths'))->toBe(['2026-07-14' => 1, '2026-07-15' => 5]);
 });
 
-it('does not count the progress of today for a player who was idle yesterday when it runs again', function () {
-    MinecraftPlayer::factory()->create([...EMPTY_PLAYER_STATS, 'deaths' => 1]);
+it('does not count the progress of today for a player who was idle yesterday when it runs again', function (int $deathsOfOtherPlayer) {
+    MinecraftPlayer::factory()->create([...EMPTY_PLAYER_STATS, 'deaths' => $deathsOfOtherPlayer]);
     $idle = MinecraftPlayer::factory()->create(EMPTY_PLAYER_STATS);
 
     ($this->snapshotAt)('2026-07-15 00:00:00');
@@ -108,4 +108,7 @@ it('does not count the progress of today for a player who was idle yesterday whe
     ($this->snapshotAt)('2026-07-16 00:00:00');
 
     expect(($this->statSnapshots)($idle, 'deaths'))->toBe(['2026-07-15' => 2]);
-});
+})->with([
+    'another player was active' => 1,
+    'nobody was active' => 0,
+]);
