@@ -48,7 +48,7 @@ describe('requesting an email change', function () {
     it('stores a pending change that expires in 20 minutes and emails the new address', function () {
         Notification::fake();
         $this->travelTo('2026-01-01 12:00:00');
-        $account = Account::factory()->create(['email' => 'old@example.com']);
+        $account = Account::factory()->passwordHashed()->create(['email' => 'old@example.com']);
 
         $this->from(route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_EMAIL))
             ->submitEmailChange($account, 'new@example.com')
@@ -70,7 +70,7 @@ describe('requesting an email change', function () {
 
     it('replaces an earlier pending request so its link stops working', function () {
         Notification::fake();
-        $account = Account::factory()->create();
+        $account = Account::factory()->passwordHashed()->create();
         $earlierRequest = EmailChange::factory()->create([
             'account_id' => $account->id,
             'email' => 'earlier@example.com',
@@ -91,7 +91,7 @@ describe('requesting an email change', function () {
 
     it('does not replace pending requests belonging to other accounts', function () {
         Notification::fake();
-        $account = Account::factory()->create();
+        $account = Account::factory()->passwordHashed()->create();
         $otherAccountsRequest = EmailChange::factory()->create([
             'account_id' => Account::factory()->create()->id,
         ]);
@@ -104,7 +104,7 @@ describe('requesting an email change', function () {
 
     it('rejects an invalid email address', function (?string $email, string $message) {
         Notification::fake();
-        $account = Account::factory()->create();
+        $account = Account::factory()->passwordHashed()->create();
 
         $this->submitEmailChange($account, $email ?? '')
             ->assertSessionHasErrors(['email' => $message]);
@@ -116,9 +116,32 @@ describe('requesting an email change', function () {
         'malformed' => ['not-an-email', 'The email must be a valid email address.'],
     ]);
 
+    it('does not send a link without the current password', function (string $password) {
+        Notification::fake();
+        $account = Account::factory()->passwordHashed()->create();
+
+        $this->submitEmailChange($account, 'new@example.com', $password)
+            ->assertSessionHasErrors('password');
+
+        $this->assertDatabaseCount(EmailChange::tableName(), 0);
+        Notification::assertNothingSent();
+    })->with(['', 'wrong_password_1']);
+
+    it('limits how often the password can be guessed', function () {
+        Notification::fake();
+        $account = Account::factory()->passwordHashed()->create();
+        foreach (range(1, 6) as $attempt) {
+            $this->submitEmailChange($account, 'new@example.com', 'wrong_password_1')->assertRedirect();
+        }
+
+        $this->submitEmailChange($account, 'new@example.com')->assertTooManyRequests();
+
+        $this->assertDatabaseCount(EmailChange::tableName(), 0);
+    });
+
     it('rejects an email address already used by another account', function () {
         Notification::fake();
-        $account = Account::factory()->create();
+        $account = Account::factory()->passwordHashed()->create();
         $otherAccount = Account::factory()->create();
 
         $this->submitEmailChange($account, $otherAccount->email)
@@ -130,7 +153,7 @@ describe('requesting an email change', function () {
 
     it('rejects the account\'s current email address', function () {
         Notification::fake();
-        $account = Account::factory()->create();
+        $account = Account::factory()->passwordHashed()->create();
 
         $this->submitEmailChange($account, $account->email)
             ->assertSessionHasErrors(['email' => 'You are already using this email address']);
@@ -143,7 +166,7 @@ describe('requesting an email change', function () {
 describe('confirming an email change', function () {
     it('updates the email using the link sent to the new address and tells the old address', function () {
         Notification::fake();
-        $account = Account::factory()->create(['email' => 'old@example.com']);
+        $account = Account::factory()->passwordHashed()->create(['email' => 'old@example.com']);
         $this->submitEmailChange($account, 'new@example.com');
         $confirmLink = null;
         Notification::assertSentOnDemand(

@@ -13,6 +13,7 @@ final class AccountChangeEmailRequest extends FormRequest
     {
         return [
             'email' => ['required', 'email', new NotAwaitingDeletion],
+            'password' => ['required', 'current_password'],
         ];
     }
 

@@ -4,17 +4,21 @@ namespace Tests\Support;
 
 use App\Http\Routes\RoutesWebFront;
 use App\Models\Account;
+use Database\Factories\AccountFactory;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /** @mixin TestCase */
 trait AccountSettingsTestActions
 {
-    protected function submitEmailChange(Account $account, string $newEmail): TestResponse
-    {
+    protected function submitEmailChange(
+        Account $account,
+        string $newEmail,
+        string $password = AccountFactory::UNHASHED_PASSWORD,
+    ): TestResponse {
         return $this->actingAs($account)->post(
             uri: route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_EMAIL),
-            data: ['email' => $newEmail],
+            data: ['email' => $newEmail, 'password' => $password],
         );
     }
 

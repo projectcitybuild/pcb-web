@@ -33,6 +33,10 @@
             />
         </x-front::form-field>
 
+        <x-front::form-field for="password" label="Current password">
+            <x-front::form-input id="password" name="password" type="password" autocomplete="current-password" required />
+        </x-front::form-field>
+
         <x-front::form-button type="submit">Update email address</x-front::form-button>
     </form>
 @endsection

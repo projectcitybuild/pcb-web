@@ -402,7 +402,8 @@ Route::group([
                 ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_EMAIL);
 
             Route::post('/', [UpdateEmailController::class, 'store'])
-                ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_EMAIL_VERIFY);
+                ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_EMAIL_VERIFY)
+                ->middleware('throttle:6,1');
 
             Route::get('update', [UpdateEmailController::class, 'update'])
                 ->name(RoutesWebFront::FRONT_ACCOUNT_SETTINGS_EMAIL_UPDATE)
