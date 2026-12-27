@@ -114,6 +114,7 @@ describe('requesting an email change', function () {
     })->with([
         'empty' => [null, 'The email field is required.'],
         'malformed' => ['not-an-email', 'The email must be a valid email address.'],
+        'with accents' => ['new@exámple.com', 'The email must not contain accents or other special characters.'],
     ]);
 
     it('does not send a link without the current password', function (string $password) {

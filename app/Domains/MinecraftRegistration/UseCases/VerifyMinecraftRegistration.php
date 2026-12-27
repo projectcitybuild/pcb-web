@@ -13,6 +13,7 @@ use App\Models\MinecraftRegistration;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class VerifyMinecraftRegistration
 {
@@ -38,7 +39,7 @@ class VerifyMinecraftRegistration
 
         DB::beginTransaction();
         try {
-            $account = Account::whereEmail($registration->email)->first()
+            $account = $this->findAccount($registration->email)
                 ?? Account::create([
                     'email' => $registration->email,
                     'activated' => true,
@@ -74,6 +75,16 @@ class VerifyMinecraftRegistration
         assert($player !== null);
         Log::debug('Dispatching MinecraftPlayerUpdated event for player id '.$player->id);
         MinecraftPlayerUpdated::dispatch($player);
+    }
+
+    /**
+     * The database ignores accents, so it also finds accounts of people with a similar email address.
+     */
+    private function findAccount(string $email): ?Account
+    {
+        return Account::whereEmail($email)
+            ->get()
+            ->first(fn (Account $account): bool => Str::lower($account->email) === Str::lower($email));
     }
 
     private function generateUniqueUsername(string $initial): string

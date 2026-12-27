@@ -12,7 +12,7 @@ final class AccountChangeEmailRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'email', new NotAwaitingDeletion],
+            'email' => ['required', 'email', 'ascii', new NotAwaitingDeletion],
             'password' => ['required', 'current_password'],
         ];
     }

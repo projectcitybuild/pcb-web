@@ -164,6 +164,30 @@ describe('valid request', function () {
         ]);
     });
 
+    it('links the player to an account whose email address has different capitals', function () {
+        Notification::fake();
+        Event::fake([MinecraftPlayerUpdated::class]);
+        $registration = MinecraftRegistration::factory()->create(['email' => 'Player@Example.com']);
+        $existing = Account::factory()->create(['email' => 'player@example.com']);
+
+        completeRegistration($registration)->assertOk();
+
+        expect(MinecraftPlayer::whereUuid($registration->minecraft_uuid)->sole()->account_id)->toBe($existing->id);
+    });
+
+    it('does not link the player to an account whose email address only looks similar', function () {
+        Notification::fake();
+        Event::fake([MinecraftPlayerUpdated::class]);
+        $registration = MinecraftRegistration::factory()->create(['email' => 'player@exámple.com']);
+        $similar = Account::factory()->create(['email' => 'player@example.com']);
+
+        completeRegistration($registration)->assertOk();
+
+        $linked = MinecraftPlayer::whereUuid($registration->minecraft_uuid)->sole()->account;
+        expect($linked->id)->not->toBe($similar->id)
+            ->and($linked->email)->toBe('player@exámple.com');
+    });
+
     it('suffixes the username when the alias is already taken', function () {
         Notification::fake();
         Event::fake([MinecraftPlayerUpdated::class]);

@@ -76,6 +76,17 @@ describe('validation errors', function () {
         $this->assertDatabaseCount(Account::tableName(), 1);
     });
 
+    it('throws if email has accents', function () {
+        $this->mockCaptcha();
+
+        $unactivatedAccount = $this->createUnactivatedAccount(['email' => 'me@exámple.com']);
+
+        $this->post(route(RoutesWebFront::FRONT_REGISTER_SUBMIT), $this->validFormDataFor($unactivatedAccount))
+            ->assertInvalid(['email' => 'accents']);
+
+        $this->assertDatabaseCount(Account::tableName(), 0);
+    });
+
     it('throws if captcha is invalid', function () {
         $this->mockCaptcha(passed: false);
 

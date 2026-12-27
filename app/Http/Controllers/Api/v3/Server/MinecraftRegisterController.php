@@ -20,7 +20,7 @@ final class MinecraftRegisterController extends ApiController
         SendMinecraftRegisterCodeEmail $createMinecraftRegistration,
     ): JsonResponse {
         $validated = collect($request->validate([
-            'email' => ['required', 'email', new NotAwaitingDeletion],
+            'email' => ['required', 'email', 'ascii', new NotAwaitingDeletion],
             'alias' => ['required', 'string'],
             'uuid' => ['required', new MinecraftUUIDRule],
         ]));

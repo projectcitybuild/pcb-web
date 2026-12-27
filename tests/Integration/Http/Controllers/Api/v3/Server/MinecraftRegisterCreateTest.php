@@ -62,6 +62,20 @@ describe('validation errors', function () {
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['email' => 'The email must be a valid email address.']);
     });
+
+    it('rejects an email address with accents', function () {
+        Notification::fake();
+
+        $this->withServerToken()
+            ->postJson('http://api.localhost/v3/server/register', [
+                ...$this->validBody,
+                'email' => 'player@exámple.com',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['email' => 'The email must not contain accents or other special characters.']);
+
+        Notification::assertNothingSent();
+    });
 });
 
 it('creates a registration that expires in one hour and emails its code', function () {
