@@ -64,9 +64,9 @@ it('renders the role creation form', function () {
 });
 
 it('creates a role and stores zero additional homes as none', function () {
-    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ROLES_EDIT->value]);
+    $administrator = $this->adminAccount();
 
-    $this->actingAs($manager)
+    $this->actingAs($administrator)
         ->postJson(route(RoutesWebAdmin::MANAGE_ROLES_STORE), [
             'name' => 'Moderator',
             'minecraft_name' => 'moderator',
@@ -122,10 +122,10 @@ it('ignores an is_admin flag submitted with a role', function () {
 });
 
 it('updates a role', function () {
-    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ROLES_EDIT->value]);
+    $administrator = $this->adminAccount();
     $role = Role::factory()->create(['name' => 'Builder', 'additional_homes' => 2]);
 
-    $this->actingAs($manager)
+    $this->actingAs($administrator)
         ->putJson(route(RoutesWebAdmin::MANAGE_ROLES_UPDATE, $role), [
             'name' => 'Senior Builder',
             'minecraft_name' => 'senior_builder',
@@ -140,6 +140,29 @@ it('updates a role', function () {
     expect($role->name)->toBe('Senior Builder')
         ->and($role->minecraft_name)->toBe('senior_builder')
         ->and($role->additional_homes)->toBe(5);
+});
+
+it('lets a non-admin save a role without setting its Minecraft group', function () {
+    $manager = $this->createStaffAccountWithPermissions([WebManagePermission::ROLES_EDIT->value]);
+    $role = Role::factory()->create(['minecraft_name' => 'builder']);
+    $input = [
+        'minecraft_name' => 'owner',
+        'minecraft_display_name' => '[B]',
+        'minecraft_hover_text' => 'Builder',
+        'additional_homes' => 1,
+        'display_priority' => 1,
+    ];
+
+    $this->actingAs($manager)
+        ->putJson(route(RoutesWebAdmin::MANAGE_ROLES_UPDATE, $role), [...$input, 'name' => 'Renamed'])
+        ->assertRedirect(route(RoutesWebAdmin::MANAGE_ROLES_INDEX));
+    $this->actingAs($manager)
+        ->postJson(route(RoutesWebAdmin::MANAGE_ROLES_STORE), [...$input, 'name' => 'Created'])
+        ->assertRedirect(route(RoutesWebAdmin::MANAGE_ROLES_INDEX));
+
+    expect($role->refresh()->name)->toBe('Renamed')
+        ->and($role->minecraft_name)->toBe('builder')
+        ->and(Role::where('name', 'Created')->sole()->minecraft_name)->toBeNull();
 });
 
 it('forbids changing roles without the role edit permission', function () {

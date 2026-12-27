@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Routes } from '@/admin/Navigation/Routes'
-import { useForm } from '@inertiajs/vue3'
+import { useForm, usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import FormActions from '@/admin/Components/Forms/FormActions.vue'
 import FormErrorSummary from '@/admin/Components/Forms/FormErrorSummary.vue'
@@ -33,6 +33,7 @@ interface RoleFormData {
 }
 
 const props = defineProps<Props>()
+const page = usePage()
 
 const form = useForm<RoleFormData>(() => props.method, () => props.url, {
     name: props.role?.name ?? '',
@@ -116,11 +117,13 @@ function destroy(): void {
             <FormField
                 id="minecraft_name"
                 label="Minecraft group name"
-                description="The permission-system group name this role is linked to (for example, in LuckPerms)."
+                :description="page.props.is_admin
+                    ? 'The permission-system group name this role is linked to (for example, in LuckPerms).'
+                    : 'The permission-system group name this role is linked to. Only administrators can change it.'"
                 :error="form.errors.minecraft_name"
                 v-slot="field"
             >
-                <Input v-bind="field" v-model="form.minecraft_name" @change="form.validate('minecraft_name')" />
+                <Input v-bind="field" v-model="form.minecraft_name" :disabled="!page.props.is_admin" @change="form.validate('minecraft_name')" />
             </FormField>
             <MiniMessageInput
                 id="minecraft_display_name"
