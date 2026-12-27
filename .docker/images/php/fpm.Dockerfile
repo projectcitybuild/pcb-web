@@ -39,7 +39,16 @@ RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
 
 FROM php-base AS fpm
 
-COPY --chown=www-data:www-data . .
+# Name everything that the app needs, so that tests, docs and development files stay out of the image
+COPY --chown=www-data:www-data artisan composer.json composer.lock ./
+COPY --chown=www-data:www-data app ./app
+COPY --chown=www-data:www-data bootstrap ./bootstrap
+COPY --chown=www-data:www-data config ./config
+COPY --chown=www-data:www-data database ./database
+COPY --chown=www-data:www-data public ./public
+COPY --chown=www-data:www-data resources ./resources
+COPY --chown=www-data:www-data routes ./routes
+COPY --chown=www-data:www-data storage ./storage
 COPY --from=dependencies --chown=www-data:www-data /var/www/html/vendor ./vendor
 COPY --from=assets --chown=www-data:www-data /app/public/build ./public/build
 RUN composer dump-autoload --no-dev --optimize --no-interaction \
