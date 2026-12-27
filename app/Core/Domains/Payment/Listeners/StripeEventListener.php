@@ -156,6 +156,8 @@ class StripeEventListener implements ShouldQueue
             lineItem: $lineItem,
             originalPrice: $originalPrice,
             metadata: $this->subscriptionMetadata($invoice, $lineItem),
+            // API versions from 2025-03-31 no longer send this, so refunds of these invoices would not be matched
+            paymentIntentId: $payload['data']['object']['payment_intent'] ?? null,
         );
     }
 
@@ -188,7 +190,7 @@ class StripeEventListener implements ShouldQueue
     /**
      * Updates the payment that a charge or dispute belongs to, once per Stripe event.
      *
-     * Subscriptions and payments from before payment intents were stored have no match, so they are only logged.
+     * Payments from before their payment intent was stored have no match, so they are only logged.
      * No receipt is kept for those, so the event can be sent again from Stripe.
      *
      * @param  array<string, mixed>  $payload

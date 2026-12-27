@@ -23,6 +23,7 @@ flowchart TD
     CurrencyPaymentListener --> CreditCurrencyPayment[CreditCurrencyPayment]
     CurrencyPaymentListener -->|fulfilled_at| Outbox
     Listener -->|refund or dispute| TakeBackCurrencyPayment[TakeBackCurrencyPayment]
+    Listener -->|refund or dispute| TakeBackDonorPerks[TakeBackDonorPerks]
 ```
 
 Stripe never tells us about a payment through the browser redirect. The success page doesn't grant anything. Only the webhook does, so a donor who closes the tab after paying still gets their perks.
@@ -43,7 +44,7 @@ Stripe never tells us about a payment through the browser redirect. The success 
 | Donation fulfilment | `app/Domains/Donations/UseCases/ProcessDonation.php` |
 | Currency checkout start | `app/Domains/Shop/UseCases/BeginCurrencyCheckout.php` |
 | Currency fulfilment | `app/Domains/Shop/Listeners/CurrencyPaymentListener.php` and `app/Domains/Shop/UseCases/CreditCurrencyPayment.php` |
-| Refunds and disputes | `app/Core/Domains/Payment/UseCases/RecordRefund.php` and `app/Domains/Shop/UseCases/TakeBackCurrencyPayment.php` |
+| Refunds and disputes | `app/Core/Domains/Payment/UseCases/RecordRefund.php`, `app/Domains/Shop/UseCases/TakeBackCurrencyPayment.php` and `app/Domains/Donations/UseCases/TakeBackDonorPerks.php` |
 | Customer link to accounts | `app/Models/Account.php` and `app/Core/Support/Cashier/CashierServiceProvider.php` |
 | Price IDs per tier | `config/donations.php` |
 
@@ -96,8 +97,8 @@ We listen to `WebhookReceived` in `PaymentServiceProvider` and act on six types:
 | `checkout.session.async_payment_succeeded` | A delayed payment method settled | Records the one-off payment the same way as above, once the session is `paid`. |
 | `checkout.session.async_payment_failed` | A delayed payment method failed to settle | Logs a warning. Nothing is recorded and nothing is granted. |
 | `invoice.paid` | An invoice was paid | Records a payment for each subscription invoice, including the first. |
-| `charge.refunded` | A charge was partly or fully refunded | Updates `payments.refunded_amount`. A full refund also takes back the currency of a pack. A partial refund doesn't, so staff have to decide what to do. |
-| `charge.dispute.funds_withdrawn` | The bank took the money back for a dispute | Takes back the currency of a pack. |
+| `charge.refunded` | A charge was partly or fully refunded | Updates `payments.refunded_amount`. A full refund also takes back the currency of a pack, or the months of donor perks that a donation added. A partial refund doesn't, so staff have to decide what to do. |
+| `charge.dispute.funds_withdrawn` | The bank took the money back for a dispute | Takes back the same things as a full refund. |
 
 Subscriptions are handled by `invoice.paid` only. The `checkout.session.completed` event also fires for subscriptions, so the listener returns early for those to avoid counting the payment twice.
 
@@ -131,17 +132,23 @@ A row can be dispatched more than once, for example if the process dies after th
 
 #### The webhook endpoint must be subscribed to refunds and disputes.
 
-Stripe only sends the event types selected for the endpoint. Without `charge.refunded` and `charge.dispute.funds_withdrawn`, refunded buyers keep their currency.
+Stripe only sends the event types selected for the endpoint. Without `charge.refunded` and `charge.dispute.funds_withdrawn`, refunded buyers keep their currency and donor perks.
 
-#### Refunds don't affect donations.
+#### Refunds are only matched if the payment intent is stored.
 
-Refund events are matched by `payments.stripe_payment_intent`, which is only stored for one-off payments. Donor perks are never revoked by a refund.
+Refund and dispute events are matched by `payments.stripe_payment_intent`. Older payments don't have it, and subscription payments only have it since 27 December 2026. Events without a match are only logged (`No payment found for Stripe event`), so remove those perks by hand in the admin panel.
+
+Invoices only include the payment intent if the webhook endpoint uses a Stripe API version before `2025-03-31`. Check this before you upgrade the version of the endpoint.
+
+#### A refund only takes back the months of that donation.
+
+`TakeBackDonorPerks` moves the expiry date of the perk back by the number of months that were paid for. Months from other donations stay. If the new date is in the past, `donor-perks:expire` removes the donor role, and tells the donor, 12 hours after that date.
 
 #### Currency that was already spent can't be taken back.
 
 A balance can't go below zero. If a buyer spent some of the currency before the money was returned, we take what is left and raise a [security alert](auditing-and-alerting.md#security-alerts). Staff can then revoke what the buyer bought on the Purchases page.
 
-#### A won dispute doesn't restore currency.
+#### A won dispute doesn't restore currency or donor perks.
 
 `charge.dispute.funds_reinstated` isn't handled.
 

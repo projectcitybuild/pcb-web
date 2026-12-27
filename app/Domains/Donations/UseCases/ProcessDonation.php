@@ -35,8 +35,13 @@ class ProcessDonation
         throw_if($unitQuantity <= 0, new InvalidPaymentException('Quantity purchased was zero'));
 
         DB::transaction(function () use ($account, $productId, $priceId, $paymentId, $unitAmount, $unitQuantity, $isPublic) {
-            // Locks the payment so concurrent deliveries of the same payment are serialised
-            Payment::whereKey($paymentId)->lockForUpdate()->firstOrFail();
+            // Locks the payment so concurrent deliveries of the same payment, and its refund, are serialised
+            $payment = Payment::whereKey($paymentId)->lockForUpdate()->firstOrFail();
+
+            if ($payment->reversed_at !== null) {
+                Log::info('Donation payment was reversed before it was processed', ['payment_id' => $paymentId]);
+                return;
+            }
 
             // Serialises perk fulfilment per account, so concurrent donations from different
             // payments cannot read the same perk state and overwrite each other's expiry.

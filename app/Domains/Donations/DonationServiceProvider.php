@@ -3,11 +3,13 @@
 namespace App\Domains\Donations;
 
 use App\Core\Domains\Payment\Events\PaymentCreated;
+use App\Core\Domains\Payment\Events\PaymentReversed;
 use App\Core\Domains\Scheduling\SchedulesTasks;
 use App\Core\Domains\Scheduling\TaskSchedule;
 use App\Domains\Donations\Components\DonationBarComponent;
 use App\Domains\Donations\Components\DonationCardComponent;
 use App\Domains\Donations\Listeners\DonationListener;
+use App\Domains\Donations\Listeners\TakeBackReversedDonation;
 use App\Models\DonationPerk;
 use App\Models\Payment;
 use Illuminate\Support\Facades\Blade;
@@ -29,6 +31,10 @@ final class DonationServiceProvider extends ServiceProvider
         Event::listen(
             PaymentCreated::class,
             DonationListener::class,
+        );
+        Event::listen(
+            PaymentReversed::class,
+            TakeBackReversedDonation::class,
         );
 
         DonationPerk::observe(DonationPerkObserver::class);
