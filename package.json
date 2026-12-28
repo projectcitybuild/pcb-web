@@ -33,7 +33,7 @@
         "@codemirror/lang-json": "^6.0.2",
         "@inertiajs/vue3": "^3.12.0",
         "@sentry/vue": "^11.28.0",
-        "@tabler/icons-vue": "^3.60.0",
+        "@tabler/icons-vue": "^3.61.0",
         "@tailwindcss/forms": "^0.5.11",
         "@vitejs/plugin-vue": "^6.1.2",
         "@vuepic/vue-datepicker": "^14.0.0",
