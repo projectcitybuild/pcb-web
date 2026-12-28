@@ -53,6 +53,7 @@ final readonly class PlayerRetentionQuery
      *     previous: array{dailyActive: float, weeklyActive: int, monthlyActive: int, newPlayers: int, returningPlayers: int, medianSessionSeconds: int|null},
      *     interval: 'day'|'week',
      *     timeline: list<array{start: string, newPlayers: int, returningPlayers: int}>,
+     *     accounts: array{linked: int, notLinked: int},
      * }
      */
     public function activity(DayRange $range): array
@@ -71,6 +72,7 @@ final readonly class PlayerRetentionQuery
             ),
             'interval' => $intervalDays === 1 ? 'day' : 'week',
             'timeline' => $this->timeline($range, $intervalDays, $daysPlayed, $joinDays),
+            'accounts' => $this->accounts($range, $daysPlayed),
         ];
     }
 
@@ -244,6 +246,25 @@ final readonly class PlayerRetentionQuery
     }
 
     /**
+     * How many of the players who were active in the range have a linked account now. This includes players who linked
+     * their account after the range.
+     *
+     * @param  array<int, array<string, true>>  $daysPlayed
+     * @return array{linked: int, notLinked: int}
+     */
+    private function accounts(DayRange $range, array $daysPlayed): array
+    {
+        $activePlayers = $this->activePlayers($daysPlayed, $range->firstDay->toDateString(), $range->lastDay->toDateString());
+        $linkedPlayers = MinecraftPlayer::query()->whereNotNull('account_id')->toBase()->pluck('account_id', 'id')->all();
+        $linked = count(array_intersect_key($activePlayers, $linkedPlayers));
+
+        return [
+            'linked' => $linked,
+            'notLinked' => count($activePlayers) - $linked,
+        ];
+    }
+
+    /**
      * The players who were active in each period of the range, keyed by player.
      *
      * @param  array<int, array<string, true>>  $daysPlayed
@@ -271,13 +292,24 @@ final readonly class PlayerRetentionQuery
      */
     private function countActive(array $daysPlayed, string $firstDay, string $lastDay): int
     {
-        return count(array_filter(
+        return count($this->activePlayers($daysPlayed, $firstDay, $lastDay));
+    }
+
+    /**
+     * Only the players who played from `$firstDay` to `$lastDay`, both included.
+     *
+     * @param  array<int, array<string, true>>  $daysPlayed
+     * @return array<int, array<string, true>>
+     */
+    private function activePlayers(array $daysPlayed, string $firstDay, string $lastDay): array
+    {
+        return array_filter(
             $daysPlayed,
             fn (array $days): bool => array_any(
                 $days,
                 fn (bool $played, string $day): bool => $day >= $firstDay && $day <= $lastDay,
             ),
-        ));
+        );
     }
 
     /**

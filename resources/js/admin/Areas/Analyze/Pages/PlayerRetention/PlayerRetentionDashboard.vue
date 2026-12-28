@@ -7,6 +7,7 @@ import ErrorAlert from '@/admin/Components/Ui/ErrorAlert.vue'
 import FunnelChart from '@/admin/Components/Charts/FunnelChart.vue'
 import HeatmapTable from '@/admin/Components/Charts/HeatmapTable.vue'
 import PageHeader from '@/admin/Components/Page/PageHeader.vue'
+import ProportionBar from '@/admin/Components/Charts/ProportionBar.vue'
 import RelativeTime from '@/admin/Components/Ui/RelativeTime.vue'
 import StackedColumnGraph from '@/admin/Components/Charts/StackedColumnGraph.vue'
 import StatTile from '@/admin/Components/Charts/StatTile.vue'
@@ -64,6 +65,11 @@ const chartColumns = computed(() => props.timeline.map(({ start, newPlayers, ret
     timestamp: start,
     values: { newPlayers, returningPlayers },
 })))
+
+const accountSegments = computed(() => [
+    { key: 'linked', label: 'Linked account', value: props.accounts.linked, barClass: 'bg-accent' },
+    { key: 'notLinked', label: 'No linked account', value: props.accounts.notLinked, barClass: 'bg-chart-context' },
+])
 
 const funnelSteps = computed(() => [
     { key: 'joined', label: 'Joined', description: 'Played for the first time', value: props.retentionFunnel.players },
@@ -184,6 +190,21 @@ function applyFilters(): void {
                     :label="`Active players per ${interval}`"
                     empty-title="Nobody was online in this range"
                     empty-description="Try a longer date range."
+                />
+            </Card>
+
+            <Card class="space-y-4">
+                <div>
+                    <h2 class="text-base font-semibold text-foreground">Do players have an account?</h2>
+                    <p class="mt-1 text-sm text-muted">
+                        Different players online in this range, and whether they have a linked account now.
+                    </p>
+                </div>
+                <ProportionBar
+                    :segments="accountSegments"
+                    label="Players by whether they have a linked account"
+                    :format-value="value => `${value.toLocaleString()} ${value === 1 ? 'player' : 'players'}`"
+                    empty-message="Nobody was online in this range"
                 />
             </Card>
         </div>

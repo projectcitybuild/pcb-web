@@ -662,6 +662,10 @@ declare namespace App {
                             newPlayers: number;
                             returningPlayers: number;
                         }[];
+                        accounts: {
+                            linked: number;
+                            notLinked: number;
+                        };
                         cohorts: {
                             week: string;
                             players: number;

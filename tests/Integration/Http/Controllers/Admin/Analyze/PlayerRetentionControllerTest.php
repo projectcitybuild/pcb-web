@@ -3,6 +3,7 @@
 use App\Domains\Permissions\WebAnalyzePermission;
 use App\Domains\Permissions\WebManagePermission;
 use App\Http\Routes\RoutesWebAdmin;
+use App\Models\Account;
 use App\Models\GamePlayerBan;
 use App\Models\MinecraftPlayer;
 use App\Models\MinecraftPlayerSession;
@@ -124,6 +125,19 @@ it('compares today with the same part of the day before', function () {
             'returningPlayers' => 1,
             'medianSessionSeconds' => 300,
         ])
+    );
+});
+
+it('splits the players of the range by whether they have an account', function () {
+    $link = fn (MinecraftPlayer $player): bool => $player->update(['account_id' => Account::factory()->create()->id]);
+    $link(($this->playerWithSessions)('2025-01-01 00:00:00', ['2026-07-13 10:00:00', '2026-07-14 10:00:00']));
+    ($this->playerWithSessions)('2025-01-01 00:00:00', ['2026-07-13 10:00:00']);
+    ($this->playerWithSessions)('2026-07-14 10:00:00', ['2026-07-14 10:00:00']);
+    // Before the range, but within the 30 days that the monthly players are counted for.
+    $link(($this->playerWithSessions)('2025-01-01 00:00:00', ['2026-07-12 10:00:00']));
+
+    ($this->visitPage)(['from' => '2026-07-13', 'to' => '2026-07-14'])->assertInertia(fn (Assert $page) => $page
+        ->where('accounts', ['linked' => 1, 'notLinked' => 2])
     );
 });
 
