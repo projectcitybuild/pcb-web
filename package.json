@@ -19,7 +19,7 @@
         "@types/node": "^26.6.12",
         "@types/three": "^0.187.0",
         "axios": "^1.22.0",
-        "laravel-vite-plugin": "^3.2.1",
+        "laravel-vite-plugin": "^3.2.2",
         "openapi-typescript": "7.13.0",
         "tailwindcss": "^4.3.5",
         "typescript": "^5.9.3",
