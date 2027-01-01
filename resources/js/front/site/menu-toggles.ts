@@ -21,6 +21,15 @@ const setMenuOpen = (toggle: HTMLButtonElement, isOpen: boolean): void => {
     toggle.setAttribute('aria-expanded', isOpen.toString())
 }
 
+/** Closes the open menus that a click elsewhere on the page would close. */
+export const closeDismissibleMenus = (): void => {
+    menuToggles.forEach(toggle => {
+        if (toggle.dataset.menuDismiss === 'outside' && toggle.getAttribute('aria-expanded') === 'true') {
+            setMenuOpen(toggle, false)
+        }
+    })
+}
+
 menuToggles.forEach(toggle => {
     toggle.addEventListener('click', () => {
         setMenuOpen(toggle, toggle.getAttribute('aria-expanded') !== 'true')

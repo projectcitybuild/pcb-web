@@ -11,6 +11,7 @@ import './forms/player-report-form'
 import './forms/staff-application-form'
 
 import './site/menu-toggles'
+import './site/navbar-menus'
 import './site/sticky-navbar'
 import './home/home-hero-background'
 import './home/home-reveal'

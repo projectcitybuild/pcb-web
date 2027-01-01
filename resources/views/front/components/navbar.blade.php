@@ -2,212 +2,194 @@
     'variant' => 'opaque',
 ])
 
-<nav
-    data-sticky-navbar
-    data-variant="{{ $variant }}"
-    class="front-navbar border-white/65 relative z-50 w-full {{ $variant != 'opaque' ? 'border-b' : 'bg-gray-900/90 backdrop-blur-sm' }}"
->
-    <div class="max-w-screen-2xl flex flex-wrap items-center justify-between mx-auto p-4">
-        <x-logo />
+@php
+    use App\Http\Routes\RoutesWebAdmin;
+    use App\Http\Routes\RoutesWebFront;
+    use App\Http\Routes\RoutesWebRedirects;
 
-        <div class="flex md:order-2 items-center gap-2 md:gap-3">
+    $menus = [
+        [
+            'id' => 'navbar-new-players',
+            'label' => 'New here?',
+            'groups' => [
+                'Start playing' => [
+                    ['href' => route(RoutesWebFront::FRONT_CONNECT), 'icon' => 'play', 'title' => 'Join the server', 'description' => 'Connect to pcbmc.co'],
+                    ['href' => config('discord.invite_url'), 'icon' => 'discord', 'title' => 'Discord', 'description' => 'Chat with other players'],
+                ],
+                'Good to know' => [
+                    ['href' => route(RoutesWebRedirects::PORTAL), 'icon' => 'portal', 'title' => 'Portal', 'description' => 'Guides and server information'],
+                    ['href' => route(RoutesWebRedirects::RULES), 'icon' => 'document', 'title' => 'Rules', 'description' => 'What is and isn’t allowed'],
+                    ['href' => route(RoutesWebRedirects::RANKS), 'icon' => 'star', 'title' => 'Player Ranks', 'description' => 'Every rank you can reach'],
+                ],
+            ],
+        ],
+        [
+            'id' => 'navbar-players',
+            'label' => 'Players',
+            'groups' => [
+                'Explore' => [
+                    ['href' => route(RoutesWebFront::FRONT_LEADERBOARDS), 'icon' => 'leaderboards', 'title' => 'Leaderboards', 'description' => 'Top players by time and blocks'],
+                ],
+                'Move up' => [
+                    ['href' => route(RoutesWebFront::FRONT_RANK_UP), 'icon' => 'rank-up', 'title' => 'Get a Build Rank', 'description' => 'Show us what you can build'],
+                    ['href' => route(RoutesWebFront::FRONT_STAFF_APPLY), 'icon' => 'volunteer', 'title' => 'Volunteer as Staff', 'description' => 'Help us run the server'],
+                ],
+            ],
+        ],
+        [
+            'id' => 'navbar-help',
+            'label' => 'Help',
+            'groups' => [
+                'Find answers' => [
+                    ['href' => route(RoutesWebFront::FRONT_CONTACT), 'icon' => 'mail', 'title' => 'Contact Us', 'description' => 'Ask us a question'],
+                    ['href' => route(RoutesWebRedirects::STAFF), 'icon' => 'shield', 'title' => 'Meet the Staff', 'description' => 'Our current and past volunteers'],
+                ],
+                'Bans and reports' => [
+                    ['href' => route(RoutesWebFront::REPORT), 'icon' => 'flag', 'title' => 'Report a Player', 'description' => 'Tell staff about bad behaviour'],
+                    ['href' => route(RoutesWebFront::FRONT_APPEAL), 'icon' => 'appeal', 'title' => 'Appeal a Ban', 'description' => 'Ask us to lift a ban'],
+                    ['href' => route(RoutesWebFront::FRONT_BANLIST), 'icon' => 'bans', 'title' => 'Ban List', 'description' => 'Players who are banned'],
+                ],
+            ],
+            'footnote' => ['text' => 'Looking for a retired world?', 'href' => route(RoutesWebRedirects::MAP_ARCHIVE), 'title' => 'Map Archives'],
+        ],
+    ];
+
+    $links = [
+        ['href' => route(RoutesWebFront::FRONT_MAPS), 'title' => 'Live Maps'],
+        ['href' => route(RoutesWebFront::FRONT_VOTE), 'title' => 'Vote'],
+        ['href' => route(RoutesWebFront::FRONT_DONATE), 'title' => 'Donate'],
+    ];
+
+    $barItem = 'rounded-full px-4 py-2.5 text-[15.5px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300';
+    $surface = 'bg-white text-gray-900 dark:bg-[#1e2a3d] dark:text-slate-100 dark:ring-1 dark:ring-white/20';
+@endphp
+
+<nav
+    aria-label="Main"
+    data-sticky-navbar
+    data-navbar-menus
+    data-variant="{{ $variant }}"
+    class="front-navbar relative z-50 w-full {{ $variant != 'opaque' ? '' : 'bg-gray-900/90 backdrop-blur-sm' }}"
+>
+    <div class="mx-auto flex max-w-screen-2xl flex-wrap items-center justify-between p-4 lg:h-20 lg:flex-nowrap">
+        <div class="lg:flex-1">
+            <x-logo class="block w-fit" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 lg:order-2 lg:flex-1">
+            <button
+                type="button"
+                data-menu-toggle-target="navbar-menu"
+                data-menu-dismiss="outside"
+                aria-controls="navbar-menu"
+                aria-expanded="false"
+                class="{{ $barItem }} inline-flex items-center gap-2 text-white transition-colors hover:bg-white/15 aria-expanded:bg-white/15 lg:hidden"
+            >
+                Menu
+                <x-front::navbar-chevron />
+            </button>
+
             @auth
+                @php
+                    $profileUuid = Auth::user()->minecraftAccount->first()?->uuid;
+                @endphp
                 <div class="relative">
-                    <button type="button" class="flex text-sm bg-gray-800 rounded-full md:me-0" id="user-menu-button" aria-expanded="false" aria-controls="user-dropdown" data-menu-toggle-target="user-dropdown" data-menu-dismiss="outside">
+                    <button
+                        type="button"
+                        id="user-menu-button"
+                        data-menu-toggle-target="user-dropdown"
+                        data-menu-dismiss="outside"
+                        aria-controls="user-dropdown"
+                        aria-expanded="false"
+                        class="flex items-center gap-2.5 rounded-full p-1.5 text-[15.5px] font-medium text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 aria-expanded:bg-white/15 lg:pr-4"
+                    >
                         <span class="sr-only">Open user menu</span>
                         <x-avatar />
+                        <span class="hidden max-w-24 truncate lg:block xl:max-w-44">{{ Auth::user()->username }}</span>
+                        <x-front::navbar-chevron class="hidden lg:block" />
                     </button>
-                    <!-- Dropdown menu -->
-                    <div class="absolute right-0 top-full z-50 hidden my-4 text-base list-none bg-gray-800 divide-y divide-gray-700 rounded-lg shadow" id="user-dropdown">
-                        <div class="px-4 py-3">
-                            <span class="block text-sm text-gray-100">{{ Auth::user()->username }}</span>
-                            <span class="block text-sm text-gray-400 truncate">{{ Auth::user()->email }}</span>
+
+                    <div id="user-dropdown" data-navbar-rows class="{{ $surface }} absolute right-0 top-full z-50 mt-3 hidden max-h-[calc(100dvh-6rem)] w-[290px] overflow-y-auto rounded-[18px] p-3 shadow-2xl lg:mt-4">
+                        <div class="px-3 pb-3 pt-2">
+                            <span class="block truncate font-semibold">{{ Auth::user()->username }}</span>
+                            <span class="block truncate text-[13.5px] text-gray-600 dark:text-slate-300">{{ Auth::user()->email }}</span>
                         </div>
-                        <ul class="py-2" aria-labelledby="user-menu-button">
-                            <li>
-                                <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_PROFILE) }}" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-700">Dashboard</a>
-                            </li>
+                        <x-front::navbar-item :href="route(RoutesWebFront::FRONT_ACCOUNT_PROFILE)" icon="dashboard" title="Dashboard" description="Your account at a glance" />
+                        @if ($profileUuid !== null)
+                            <x-front::navbar-item :href="route(RoutesWebFront::FRONT_PROFILE_SHOW, $profileUuid)" icon="profile" title="Public Profile" description="How other players see you" />
+                        @endif
+                        <x-front::navbar-item :href="route(RoutesWebFront::FRONT_ACCOUNT_MAIL)" icon="mail" title="Mail" description="Messages from other players" />
+                        <x-front::navbar-item :href="route(RoutesWebFront::FRONT_ACCOUNT_SETTINGS)" icon="settings" title="Settings" description="Email, password and security" />
+                        @canany(['access-manage', 'access-review'])
+                            <hr class="mx-3 my-2 border-gray-200 dark:border-white/15">
                             @can('access-manage')
-                                <li>
-                                    <a href="{{ route(\App\Http\Routes\RoutesWebAdmin::MANAGE_INDEX) }}" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-700">Management</a>
-                                </li>
+                                <x-front::navbar-item :href="route(RoutesWebAdmin::MANAGE_INDEX)" icon="shield" title="Management" description="Players, bans and warnings" />
                             @endcan
                             @can('access-review')
-                                <li>
-                                    <a href="{{ route(\App\Http\Routes\RoutesWebAdmin::REVIEW_INDEX) }}" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-700">Review</a>
-                                </li>
+                                <x-front::navbar-item :href="route(RoutesWebAdmin::REVIEW_INDEX)" icon="document" title="Review" description="Applications and appeals" />
                             @endcan
-                            <li>
-                                <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_ACCOUNT_SETTINGS) }}" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-700">Settings</a>
-                            </li>
-                        </ul>
-                        <ul class="py-2" aria-labelledby="user-menu-button">
-                            <li>
-                                <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_LOGOUT) }}" class="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-700">Sign out</a>
-                            </li>
-                        </ul>
+                        @endcanany
+                        <hr class="mx-3 my-2 border-gray-200 dark:border-white/15">
+                        <x-front::navbar-item :href="route(RoutesWebFront::FRONT_LOGOUT)" icon="sign-out" title="Sign out" description="End your session" />
                     </div>
                 </div>
             @else
-                <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_LOGIN) }}" class="rounded-md text-sm px-6 py-3 text-center bg-white text-gray-900 hover:bg-gray-200">
-                    Sign In
+                <a href="{{ route(RoutesWebFront::FRONT_LOGIN) }}" class="rounded-full bg-white px-[18px] py-2.5 text-[15px] font-medium text-gray-900 transition-colors hover:bg-amber-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300">
+                    Sign in
                 </a>
             @endauth
-
-            <button data-menu-toggle-target="mega-menu-full" type="button" class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-300 rounded-lg md:hidden hover:bg-gray-700 focus:outline-hidden focus:ring-2 focus:ring-gray-600" aria-controls="mega-menu-full" aria-expanded="false">
-                <span class="sr-only">Open main menu</span>
-                <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1h15M1 7h15M1 13h15"/>
-                </svg>
-            </button>
         </div>
 
-        <div
-            id="mega-menu-full"
-            class="hidden max-h-[calc(100dvh-5rem)] w-full overflow-y-auto pb-2 md:flex md:max-h-none md:w-auto md:overflow-visible md:pb-0 md:order-1"
+        {{-- The one background that glides and resizes between the menus. Only used on wide screens. --}}
+        <div data-navbar-pane aria-hidden="true" class="navbar-pane {{ $surface }} rounded-[18px] shadow-2xl"></div>
+
+        <ul
+            id="navbar-menu"
+            class="mt-3 hidden max-h-[calc(100dvh-6rem)] w-full flex-col overflow-y-auto rounded-[18px] bg-white px-3 text-gray-900 shadow-2xl [&:not(.hidden)]:flex lg:order-1 lg:mt-0 lg:flex lg:max-h-none lg:w-auto lg:flex-row lg:items-center lg:gap-1 lg:overflow-visible lg:bg-transparent lg:px-0 lg:text-white lg:shadow-none dark:bg-[#1e2a3d] dark:text-slate-100 dark:ring-1 dark:ring-white/20 lg:dark:bg-transparent lg:dark:ring-0 lg:dark:text-white"
         >
-            <ul
-                class="mt-3 flex flex-col gap-1 rounded-2xl border border-gray-700/80 bg-gray-900/95 p-2 font-medium md:mt-0 md:flex-row md:items-center md:gap-0 md:space-x-8 md:rounded-none md:border-0 md:bg-transparent md:p-0"
-            >
-                <li>
-                    <a
-                        href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_HOME) }}"
-                        class="block rounded-xl px-4 py-3 text-gray-100 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 md:rounded-md md:px-0 md:py-2 md:text-gray-50 md:hover:bg-transparent md:hover:text-gray-300"
-                    >Home</a>
-                </li>
-                <li>
-                    <a
-                        href="{{ route(\App\Http\Routes\RoutesWebRedirects::PORTAL) }}"
-                        class="block rounded-xl px-4 py-3 text-gray-100 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 md:rounded-md md:px-0 md:py-2 md:text-gray-50 md:hover:bg-transparent md:hover:text-gray-300"
-                    >Portal</a>
-                </li>
-                <li>
-                    <a
-                        href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_MAPS) }}"
-                        class="block rounded-xl px-4 py-3 text-gray-100 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 md:rounded-md md:px-0 md:py-2 md:text-gray-50 md:hover:bg-transparent md:hover:text-gray-300"
-                    >Live Maps</a>
-                </li>
-                <li>
-                    <a
-                        href="{{ route(\App\Http\Routes\RoutesWebRedirects::VOTE) }}"
-                        class="block rounded-xl px-4 py-3 text-gray-100 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 md:rounded-md md:px-0 md:py-2 md:text-gray-50 md:hover:bg-transparent md:hover:text-gray-300"
-                    >Vote For Us</a>
-                </li>
-                <li>
-                    <a
-                        href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_DONATE) }}"
-                        class="block rounded-xl px-4 py-3 text-gray-100 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 md:rounded-md md:px-0 md:py-2 md:text-gray-50 md:hover:bg-transparent md:hover:text-gray-300"
-                    >Donate</a>
-                </li>
-                <li>
+            @foreach ($menus as $menu)
+                <li class="order-2 border-t border-gray-200 lg:order-none lg:border-t-0 dark:border-white/15">
                     <button
                         type="button"
-                        id="mega-menu-full-dropdown-button"
-                        data-menu-toggle-target="mega-menu-full-dropdown"
-                        data-menu-dismiss="outside"
-                        aria-controls="mega-menu-full-dropdown"
+                        data-navbar-menu
+                        aria-controls="{{ $menu['id'] }}"
                         aria-expanded="false"
-                        class="flex min-h-12 w-full items-center justify-between rounded-xl px-4 py-3 text-gray-100 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 md:w-auto md:rounded-md md:px-0 md:py-2 md:text-gray-50 md:hover:bg-transparent md:hover:text-gray-300"
+                        class="flex w-full items-center justify-between gap-2 rounded-[10px] px-3 py-4 text-xl font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-400 lg:w-auto lg:rounded-full lg:px-4 lg:py-2.5 lg:text-[15.5px] lg:transition-colors lg:hover:bg-white/15 lg:aria-expanded:bg-white/15"
                     >
-                        More
-                        <svg class="w-2.5 h-2.5 ms-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
-                        </svg>
+                        {{ $menu['label'] }}
+                        <x-front::navbar-chevron />
                     </button>
-                </li>
-            </ul>
 
-            <div id="mega-menu-full-dropdown" aria-labelledby="mega-menu-full-dropdown-button" class="hidden mt-3 w-full rounded-2xl border border-gray-700/80 bg-gray-800/60 p-3 backdrop-blur-xl md:absolute md:left-0 md:top-full md:mt-4 md:rounded-3xl md:bg-gray-900/95 md:p-6 md:shadow-2xl">
-                <div class="grid max-w-screen-xl grid-cols-1 gap-4 mx-auto text-gray-100 sm:grid-cols-2 lg:grid-cols-3">
-            <ul>
-                <li class="mb-2 px-3 text-xs font-semibold tracking-[0.18em] text-gray-400 uppercase">About</li>
-                <li>
-                    <a href="{{ route(\App\Http\Routes\RoutesWebRedirects::RULES) }}" class="block rounded-xl px-3 py-2.5 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300">
-                        <div class="font-semibold">Rules & Guidelines</div>
-                        <span class="text-sm text-gray-400">Terms for using our services</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route(\App\Http\Routes\RoutesWebRedirects::RANKS) }}" class="block rounded-xl px-3 py-2.5 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300">
-                        <div class="font-semibold">Ranks</div>
-                        <span class="text-sm text-gray-400">List of all attainable player ranks</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route(\App\Http\Routes\RoutesWebRedirects::STAFF) }}" class="block rounded-xl px-3 py-2.5 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300">
-                        <div class="font-semibold">Staff</div>
-                        <span class="text-sm text-gray-400">List of all current and past volunteers</span>
-                    </a>
-                </li>
-            </ul>
-            <ul class="border-t border-gray-700/70 pt-3 sm:border-0 sm:pt-0">
-                <li class="mb-2 px-3 text-xs font-semibold tracking-[0.18em] text-gray-400 uppercase">Explore</li>
-                <li>
-                    <a href="{{ route(\App\Http\Routes\RoutesWebRedirects::MAP_ARCHIVE) }}" class="block rounded-xl px-3 py-2.5 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300">
-                        <div class="font-semibold flex gap-1 items-center">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                <path fill-rule="evenodd" d="M2 3a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H2Zm0 4.5h16l-.811 7.71a2 2 0 0 1-1.99 1.79H4.802a2 2 0 0 1-1.99-1.79L2 7.5ZM10 9a.75.75 0 0 1 .75.75v2.546l.943-1.048a.75.75 0 1 1 1.114 1.004l-2.25 2.5a.75.75 0 0 1-1.114 0l-2.25-2.5a.75.75 0 1 1 1.114-1.004l.943 1.048V9.75A.75.75 0 0 1 10 9Z" clip-rule="evenodd" />
-                            </svg>
-                            Map Archive
+                    <div id="{{ $menu['id'] }}" data-navbar-rows class="navbar-panel pb-3 lg:p-3 lg:text-gray-900 lg:dark:text-slate-100">
+                        <div class="grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-[292px_292px] lg:gap-y-0">
+                            @foreach ($menu['groups'] as $heading => $items)
+                                <div @class(['lg:relative lg:before:absolute lg:before:inset-y-1.5 lg:before:-left-3 lg:before:w-px lg:before:bg-gray-200 lg:dark:before:bg-white/15' => ! $loop->first])>
+                                    <p class="px-3 pb-1.5 pt-2 text-sm font-medium text-gray-600 dark:text-slate-300">{{ $heading }}</p>
+                                    @foreach ($items as $item)
+                                        <x-front::navbar-item :href="$item['href']" :icon="$item['icon']" :title="$item['title']" :description="$item['description']" />
+                                    @endforeach
+                                </div>
+                            @endforeach
                         </div>
-                        <span class="text-sm text-gray-400">Download server maps no longer available</span>
-                    </a>
+                        @isset($menu['footnote'])
+                            <p class="mx-3 mb-1 mt-2.5 border-t border-gray-200 pt-3 text-sm text-gray-600 dark:border-white/15 dark:text-slate-300">
+                                {{ $menu['footnote']['text'] }}
+                                <a href="{{ $menu['footnote']['href'] }}" class="font-medium text-gray-900 underline underline-offset-2 dark:text-white">{{ $menu['footnote']['title'] }}</a>
+                            </p>
+                        @endisset
+                    </div>
                 </li>
-                <li>
-                    <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_BANLIST) }}" class="block rounded-xl px-3 py-2.5 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300">
-                        <div class="font-semibold flex gap-1 items-center">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-                                <path fill-rule="evenodd" d="m5.965 4.904 9.131 9.131a6.5 6.5 0 0 0-9.131-9.131Zm8.07 10.192L4.904 5.965a6.5 6.5 0 0 0 9.131 9.131ZM4.343 4.343a8 8 0 1 1 11.314 11.314A8 8 0 0 1 4.343 4.343Z" clip-rule="evenodd" />
-                            </svg>
-                            Banned Players
-                        </div>
-                        <span class="text-sm text-gray-400">List of players banned from our services</span>
-                    </a>
+            @endforeach
+
+            @foreach ($links as $link)
+                <li @class(['order-1 lg:order-none', 'border-t border-gray-200 lg:border-t-0 dark:border-white/15' => ! $loop->first])>
+                    <a
+                        href="{{ $link['href'] }}"
+                        data-navbar-link
+                        class="block rounded-[10px] px-3 py-4 text-xl font-medium decoration-2 underline-offset-[7px] hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-400 lg:px-4 lg:py-2.5 lg:text-[15.5px]"
+                    >{{ $link['title'] }}</a>
                 </li>
-                <li class="mt-4 px-3 pt-3 text-xs font-semibold tracking-[0.18em] text-gray-400 uppercase">
-                    Help
-                </li>
-                <li>
-                    <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_CONTACT) }}" class="block rounded-xl px-3 py-2.5 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300">
-                        <div class="font-semibold flex gap-1 items-center">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
-                            </svg>
-                            Contact Us
-                        </div>
-                        <span class="text-sm text-gray-400">For general inquiries</span>
-                    </a>
-                </li>
-            </ul>
-            <ul class="border-t border-gray-700/70 pt-3 sm:border-0 sm:pt-0">
-                <li class="mb-2 px-3 text-xs font-semibold tracking-[0.18em] text-gray-400 uppercase">Get involved</li>
-                <li>
-                    <a href="{{ route(\App\Http\Routes\RoutesWebFront::REPORT) }}" class="block rounded-xl px-3 py-2.5 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300">
-                        <div class="font-semibold">Report a Player</div>
-                        <span class="text-sm text-gray-400">Notify staff of player misconduct</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_APPEAL) }}" class="block rounded-xl px-3 py-2.5 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300">
-                        <div class="font-semibold">Appeal a Ban</div>
-                        <span class="text-sm text-gray-400">Request the removal of a player ban</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_RANK_UP) }}" class="block rounded-xl px-3 py-2.5 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300">
-                        <div class="font-semibold">Apply for Build Rank</div>
-                        <span class="text-sm text-gray-400">Submit an application for a higher build rank</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_STAFF_APPLY) }}" class="block rounded-xl px-3 py-2.5 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300">
-                        <div class="font-semibold">Apply for Staff</div>
-                        <span class="text-sm text-gray-400">Volunteer for the staff team</span>
-                    </a>
-                </li>
-            </ul>
-                </div>
-            </div>
-        </div>
+            @endforeach
+        </ul>
     </div>
 </nav>

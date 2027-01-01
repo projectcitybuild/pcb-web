@@ -36,7 +36,7 @@ Route::view('connect', 'front.pages.connect')
 Route::get('maps', fn () => view('front.pages.maps'))
     ->name(RoutesWebFront::FRONT_MAPS);
 
-Route::get('vote-new', [VoteController::class, 'index'])
+Route::get('vote', [VoteController::class, 'index'])
     ->name(RoutesWebFront::FRONT_VOTE);
 
 Route::get('leaderboards', [LeaderboardController::class, 'index'])

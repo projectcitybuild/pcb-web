@@ -63,12 +63,15 @@ for (const [viewportName, viewport] of Object.entries(viewports)) {
             await openFrontPage(page, 'home')
 
             if (viewportName === 'mobile') {
-                await page.getByRole('button', { name: 'Open main menu' }).click()
+                await page.getByRole('button', { name: 'Menu', exact: true }).click()
             }
-            await page.getByRole('button', { name: 'More' }).click()
+            await page.getByRole('button', { name: 'Help' }).click()
 
-            await expect(page.getByRole('link', { name: 'Banned Players' }).first()).toBeVisible()
+            await expect(page.getByRole('link', { name: 'Ban List' })).toBeVisible()
             await expect(page).toHaveScreenshot(`navigation-menu-${viewportName}.png`)
+
+            await page.emulateMedia({ colorScheme: 'dark' })
+            await expect(page).toHaveScreenshot(`navigation-menu-dark-${viewportName}.png`)
         })
 
         test('user menu', async ({ page }) => {

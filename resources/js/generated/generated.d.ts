@@ -2668,7 +2668,6 @@ declare namespace App {
                 | "rules"
                 | "ranks"
                 | "staff"
-                | "vote"
                 | "map-archive";
         }
     }

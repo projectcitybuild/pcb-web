@@ -40,7 +40,6 @@ stickyNavbars.forEach(navbar => {
             const backgroundOpacity = Math.min(window.scrollY / 120, 0.95)
 
             navbar.style.setProperty('--navbar-background-opacity', backgroundOpacity.toString())
-            navbar.style.setProperty('--navbar-border-opacity', (0.65 * (1 - backgroundOpacity / 0.95)).toString())
         }
     }
 

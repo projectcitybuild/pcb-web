@@ -11,6 +11,5 @@ enum RoutesWebRedirects: string
     case RULES = 'rules';
     case RANKS = 'ranks';
     case STAFF = 'staff';
-    case VOTE = 'vote';
     case MAP_ARCHIVE = 'map-archive';
 }

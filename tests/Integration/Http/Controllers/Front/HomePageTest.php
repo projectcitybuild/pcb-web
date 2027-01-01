@@ -432,6 +432,7 @@ test('homepage shows unique players ordered by their most recent connection', fu
             'OldestPlayer',
             '6 hours ago',
         ])
+        ->assertSee('href="'.route(RoutesWebFront::FRONT_PROFILE_SHOW, $newestPlayer->uuid).'"', false)
         ->assertSee('https://minotar.net/helm/'.$newestPlayer->uuid.'/64', false)
         ->assertSee('https://minotar.net/helm/'.$middlePlayer->uuid.'/64', false)
         ->assertSee('https://minotar.net/helm/'.$oldestPlayer->uuid.'/64', false);

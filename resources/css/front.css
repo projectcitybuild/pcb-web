@@ -5,6 +5,8 @@
 @import "./front/vote-podium.css";
 @import "./front/vote-clock.css";
 @import "./front/leaderboard.css";
+@import "./front/navbar.css";
+@import "./front/logo.css";
 
 @source "../views/front";
 @source "../views/errors";
@@ -78,7 +80,6 @@ body {
 
 .front-navbar[data-variant="clear"] {
     background-color: rgb(17 24 39 / var(--navbar-background-opacity, 0));
-    border-color: rgb(255 255 255 / var(--navbar-border-opacity, 0.65));
 }
 
 @media (min-width: 640px) {

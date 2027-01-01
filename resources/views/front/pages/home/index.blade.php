@@ -209,7 +209,7 @@
                 <ul class="mt-10 grid gap-4 grid-cols-2 md:mt-14 md:grid-cols-4">
                     @foreach ($recentPlayers as $player)
                         <li data-home-reveal data-home-reveal-delay="{{ $loop->index % 4 * 60 }}" class="min-w-0">
-                            <a href="javascript:void" class="group relative isolate flex h-full min-h-56 w-full cursor-default flex-col items-center gap-4 overflow-hidden rounded-2xl border p-5 text-center shadow-amber-950/5 transition-[border-color,box-shadow,translate] duration-300 ease-out hover:-translate-y-1 hover:shadow-xl border-gray-800 bg-gray-950 shadow-sm hover:border-amber-700 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                            <a href="{{ route(\App\Http\Routes\RoutesWebFront::FRONT_PROFILE_SHOW, $player->uuid) }}" class="group relative isolate flex h-full min-h-56 w-full flex-col items-center gap-4 overflow-hidden rounded-2xl border p-5 text-center shadow-amber-950/5 transition-[border-color,box-shadow,translate] duration-300 ease-out hover:-translate-y-1 hover:shadow-xl border-gray-800 bg-gray-950 shadow-sm hover:border-amber-700 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
                                 <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b to-transparent from-amber-400/10"></div>
                                 <div aria-hidden="true" class="pointer-events-none absolute -right-8 -top-8 size-32 rounded-full blur-2xl bg-amber-400/10"></div>
 

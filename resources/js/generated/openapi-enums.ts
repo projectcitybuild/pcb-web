@@ -277,7 +277,6 @@ export const RoutesWebRedirects = {
     "rules": "rules",
     "ranks": "ranks",
     "staff": "staff",
-    "vote": "vote",
     "mapArchive": "map-archive",
 } as const
 

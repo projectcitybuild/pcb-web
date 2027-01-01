@@ -24,9 +24,6 @@ Route::permanentRedirect('ranks', 'https://portal.projectcitybuild.com/books/pla
 Route::permanentRedirect('staff', 'https://portal.projectcitybuild.com/books/list-of-staff/page/active')
     ->name(RoutesWebRedirects::STAFF);
 
-Route::permanentRedirect('vote', 'https://portal.projectcitybuild.com/books/server-voting/page/server-voting')
-    ->name(RoutesWebRedirects::VOTE);
-
 Route::permanentRedirect('map-archive', 'https://portal.projectcitybuild.com/books/map-archive/page/map-archive')
     ->name(RoutesWebRedirects::MAP_ARCHIVE);
 
