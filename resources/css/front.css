@@ -6,7 +6,6 @@
 @import "./front/vote-clock.css";
 @import "./front/leaderboard.css";
 @import "./front/navbar.css";
-@import "./front/logo.css";
 
 @source "../views/front";
 @source "../views/errors";
