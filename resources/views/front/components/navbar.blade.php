@@ -35,6 +35,7 @@
                     ['href' => route(RoutesWebFront::FRONT_STAFF_APPLY), 'icon' => 'volunteer', 'title' => 'Volunteer as Staff', 'description' => 'Help us run the server'],
                 ],
             ],
+            'footnote' => ['text' => 'Looking for a retired world?', 'href' => route(RoutesWebRedirects::MAP_ARCHIVE), 'title' => 'Map Archives'],
         ],
         [
             'id' => 'navbar-help',
@@ -50,7 +51,6 @@
                     ['href' => route(RoutesWebFront::FRONT_BANLIST), 'icon' => 'bans', 'title' => 'Ban List', 'description' => 'Players who are banned'],
                 ],
             ],
-            'footnote' => ['text' => 'Looking for a retired world?', 'href' => route(RoutesWebRedirects::MAP_ARCHIVE), 'title' => 'Map Archives'],
         ],
     ];
 
