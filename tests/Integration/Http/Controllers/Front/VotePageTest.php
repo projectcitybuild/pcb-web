@@ -8,12 +8,18 @@ use App\Models\MinecraftPlayer;
 use App\Models\MinecraftVote;
 use Illuminate\Support\Collection;
 
-it('lists the voting sites', function () {
+it('lists the voting sites with how often a player can vote', function () {
+    config(['voting.sites' => [
+        ['name' => 'Daily List', 'url' => 'https://daily.example/vote', 'cooldown_hours' => 24],
+        ['name' => 'Frequent List', 'url' => 'https://frequent.example/vote', 'cooldown_hours' => 8],
+    ]]);
+
     $this->get(route(RoutesWebFront::FRONT_VOTE))
         ->assertOk()
-        ->assertSee('Planet Minecraft')
-        ->assertSee('https://www.planetminecraft.com/server/project-city-build/vote/', false)
-        ->assertSee('Every 8 hours');
+        ->assertSeeInOrder([
+            'https://daily.example/vote', 'Daily List', 'Every 24 hours',
+            'https://frequent.example/vote', 'Frequent List', 'Every 8 hours',
+        ]);
 });
 
 it('shows recent votes with the player and the site they voted on', function () {
