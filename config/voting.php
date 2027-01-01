@@ -39,11 +39,6 @@ return [
             'url' => 'https://minecraft-mp.com/server/290843/vote/',
             'cooldown_hours' => 24,
         ],
-        [
-            'name' => 'Polymart',
-            'url' => 'https://polymart.org/server/project-city-build.20/vote',
-            'cooldown_hours' => 8,
-        ],
     ],
 
     /*
